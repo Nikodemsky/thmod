@@ -943,7 +943,7 @@ bool UsesTownAnimations()
 	return Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT;
 }
 
-// (thmod) PISTOLEER LOOK (test): a Guardian with the Pistoleer trait gets his own sprites (LoadPlayerGFX). Not with the
+// (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait gets his own sprites (LoadPlayerGFX). Not with the
 // Super Mutant / Enclave soldier game changers, which have their own looks.
 bool IsPistoleerLook( int playerIndex )
 {
@@ -1140,12 +1140,14 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 			}
 		}
 
-		// (thmod) PISTOLEER LOOK (test): a Guardian with the Pistoleer trait is drawn from his own warrior set,
-		// PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2 from TH_ns_assets.mor. Per file, like
-		// Two Towers above: the file of the hero's real armour if the set has it, otherwise the normal file (so far only
-		// the light armour pistol set WLG is made; medium / heavy armour and the bare hands keep the normal look).
+		// (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait is drawn from his own warrior set,
+		// PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2 from TH_ns_assets.mor
+		// (assets/TH_ns_assets in the repo). Per file, like Two Towers above: the file for the hero's real armour and
+		// weapon if the set has it, otherwise the normal warrior file. Made so far: pistol (G), bare hands (N) and
+		// shield only (U), each in light / medium / heavy armour; an axe or a staff still shows the normal look.
+		// Death always loads the bare hands file (StartPlayerKill clears the weapon), so W?NDT is the death of every set.
 		// The game takes the FRAME COUNTS from the class tables (SetPlrAnims; the Pistoleer fires on frame 10), so each
-		// file has as many frames as the original WLG file of the same name. The files are counted in
+		// file has as many frames as the original warrior file of the same name. The files are counted in
 		// SelectPlrAnimation (animation buffers) as well. The Guardian TRN (below) is not applied to them: the set has
 		// its own colours. Multiplayer: nothing to send, every client sees the trait and loads the files itself.
 		bool pistolLook = false;
