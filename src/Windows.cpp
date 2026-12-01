@@ -1,7 +1,7 @@
 ﻿#include "stdafx.h"
 #include "LinuxCompat.h" // (fixes) Wine / Proton
 
-// (thmod) optional archive with the submod's own assets (Data\CharMore.CEL, ...), see OpenMPQ calls below
+// (thmod) optional archive with the submod's own assets (sprites, tiles, panels...), see OpenMPQ calls below
 static HANDLE thmodMPQPtr = NULL;
 static char MpqPath_thmod[MAX_PATH];
 
