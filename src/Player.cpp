@@ -7690,7 +7690,6 @@ void ProcessPlayers()
 			default: PlayGlobalSound( SoundMessage ); break;
 		}
 	}
-	TraitVoiceUpdate(); // (thmod) Siegemaster / Pistoleer voice lines (test)
 	if( !CooldownDecDelay ){
         for( auto& cooldown : player.cooldowns ){
             if( cooldown > 0 ){
@@ -8499,10 +8498,6 @@ void PlayDungMsgs()
 
 	Player& player = Players[CurrentPlayerIndex];
 	if( Dungeon == DUN_1_CHURCH_1 && ! player.dungeonVisited[DUN_1_CHURCH_1] && !(player.DungeonMessageFlags1 & 1) ){
-		if( TraitVoiceQueue( TVL_DUNGEON_ENTRY, 40 ) ){ // (thmod) Siegemaster's / Pistoleer's own line instead of the warrior's
-			player.DungeonMessageFlags1 |= 1;
-			return;
-		}
 		PlayerSoundMessageDelay = 40;
 		switch (player.fullClassId ){
 		case PFC_EXECUTIONER:	SoundMessage = S_1125_EXE_ENTER_LVL1;	break;
