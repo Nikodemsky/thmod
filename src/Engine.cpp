@@ -214,6 +214,7 @@ void FreeAllSound()
 	for( int i = 0; i < S_COUNT; i++ ) if( Sounds[i].buffer ) FreeSoundData(Sounds[i]);
 	SiegeSoundsFree(); // (thmod) Siegemaster's own sounds (Traits.cpp)
 	FreeMonsterSounds();
+	GuardianSoundsFree(); // (thmod) the Guardian's own sounds (Player.cpp)
 	StopSpeech();
 	StopMusic();
 	StopAmbient();
