@@ -953,6 +953,67 @@ bool IsPistoleerLook( int playerIndex )
 		&& !(player.gameChanger & BIT(GC_28_SUPERMUTANT)) && !(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER));
 }
 
+// (thmod) GUARDIAN LOOK: the plain Guardian (no Pistoleer trait, no Super Mutant / Enclave soldier game changer) gets
+// his own sprites (LoadPlayerGFX). The Pistoleer keeps his own set (IsPistoleerLook).
+bool IsGuardianLook( int playerIndex )
+{
+	if( (uint) playerIndex >= PlayersMax_4 ) return false;
+	const Player& player = Players[ playerIndex ];
+	return player.fullClassId == PFC_GUARDIAN && !HasTrait( player, TraitId::Pistoleer )
+		&& !(player.gameChanger & BIT(GC_28_SUPERMUTANT)) && !(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER));
+}
+
+// (thmod) GUARDIAN LOOK: frame width of a loaded CL2, read from its first frame: the frame header holds the offset of
+// row 32, and the pixels encoded before it are 32 rows of the frame. 0 when it cannot be read (under 32 rows, odd data).
+static int Cl2FrameWidth( const char* cel )
+{
+	const uchar* dir = (const uchar*) cel + *(const uint*) cel;
+	if( *(const uint*) dir == 0 ) return 0;
+	const uchar* frame = dir + ((const uint*) dir)[ 1 ];
+	const ushort* header = (const ushort*) frame;
+	if( header[ 0 ] != 10 || header[ 1 ] <= header[ 0 ] ) return 0;
+	const uchar* p = frame + header[ 0 ];
+	const uchar* end = frame + header[ 1 ];
+	int pixels = 0;
+	while( p < end ){
+		int run = (signed char) *p++;
+		if( run >= 0 ){ pixels += run; continue; }	// transparent
+		run = -run;
+		if( run > 65 ){ pixels += run - 65; ++p; }	// one colour repeated
+		else{ pixels += run; p += run; }			// plain colours
+	}
+	if( p != end || pixels % 32 ) return 0;
+	const int width = pixels / 32;
+	return width >= 64 && width <= 320 ? width : 0;
+}
+
+// (thmod) GUARDIAN LOOK: frames of a different size than the class default. The game draws every frame of an
+// animation with one width, AnimPitch* from SetPlrAnims (96 / 128 for a warrior), and centres it by (width - 64) / 2.
+// Many files of the Guardian set are wider (e.g. stand 112, sword attack 168, casts 112-168; heights up to 136 need
+// nothing, frames are drawn from the bottom). So LoadPlayerGFX measures the width of every Guardian file it loads
+// and NewPlayerAnimation uses it in place of AnimPitch* whenever it starts an animation of that file. Per hero and
+// per animation, so town / dungeon files (ST 96, AS 112) and each weapon get their own width; any other file
+// (the normal warrior look) keeps the class width.
+struct GuardianLookCel { char** dirs; int pitch; };
+static GuardianLookCel GuardianLookCels[ PlayersMax_4 ][ 16 ];
+static GuardianLookCel& GuardianLookSlot( uint playerIndex, uint animMask )
+{
+	uint slot = 0;
+	while( animMask > 1 && slot < 15 ){ animMask >>= 1; ++slot; }
+	return GuardianLookCels[ playerIndex ][ slot ];
+}
+static int GuardianLookPitch( uint playerIndex, const char* animation, int animPitch )
+{
+	if( playerIndex >= PlayersMax_4 ) return animPitch;
+	for( const GuardianLookCel& cel: GuardianLookCels[ playerIndex ] ){
+		if( !cel.pitch || !cel.dirs ) continue;
+		for( int dir = 0; dir < 8; dir++ ){
+			if( cel.dirs[ dir ] == animation ) return cel.pitch;
+		}
+	}
+	return animPitch;
+}
+
 // (th4) True when this player is DRAWN from the angry (dungeon) cels even though the level
 // itself uses town animations, so the frame counts and walk sub-steps must follow the angry
 // sheets rather than the town ones. Only case: the Assassin's claws+shield look
@@ -1029,6 +1090,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		if (!(loadingMask & animMask)) {
 			continue;
 		}
+		GuardianLookSlot( playerIndex, animMask ).pitch = 0; // (thmod) GUARDIAN LOOK: set again below when the file is his
 
 		// SMutant death animation override------------------------
 		if (animMask == PAF_8_DEATH && (player.gameChanger & BIT(GC_28_SUPERMUTANT))) {
@@ -1162,6 +1224,29 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 			}
 		}
 
+		// (thmod) GUARDIAN LOOK: the plain Guardian (IsGuardianLook: not the Pistoleer, who has the set above) is drawn
+		// from his own warrior set, PlrGFX\Warrior\Guardian\W<armour><weapon>\W<armour><weapon><anim>.CL2 from
+		// TH_ns_assets.mor (assets/TH_ns_assets in the repo). Per file, like the Pistoleer: the file for the hero's real
+		// armour and weapon if the set has it, otherwise the normal warrior file with the Guardian TRN. Made so far
+		// (sprite-guardian-v1): bare hands (N), sword (S), mace (M) and bow (B), each in light / medium / heavy armour;
+		// shield looks (U / D / H), axe and staff still show the normal look. Death always loads the bare hands file
+		// (StartPlayerKill clears the weapon), so W?NDT is the death of every set.
+		// FRAME COUNTS come from the class tables as for any warrior (SetPlrAnims): stand 10 (bow 8), walk 8, attack 16,
+		// hit 6, block 2, casts 20, death 20, town stand 20 / walk 8. FRAME WIDTHS may differ from the class widths:
+		// measured here and used by NewPlayerAnimation (GuardianLookPitch). The files are counted in SelectPlrAnimation
+		// (animation buffers) as well. No Guardian TRN on them: the set has its own colours.
+		bool guardianLook = false;
+		if( animMask != PAF_10_TURNING && IsGuardianLook( playerIndex ) ){
+			char gdName[256];
+			sprintf( gdName, "PlrGFX\\%s\\Guardian\\%s\\%s%s.CL2", ClassAnimName[classId], look, look, szSuffix );
+			HANDLE gd;
+			if( File_Open( gdName, &gd, ONE_TRY ) ){
+				File_Close( gd );
+				strcpy( fileName, gdName );
+				guardianLook = true;
+			}
+		}
+
 		// === CUSTOM ASSASSIN ANIMATION ===
 		if (player.fullClassId == PFC_ASSASSIN) {
 			// CLAWS attack
@@ -1258,6 +1343,11 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 
 		LoadFileWithMem( fileName, animPtr );
 		SplitAnimationPointerToDirections( animPtr, dirAnimPtr );
+		if( guardianLook ){ // (thmod) GUARDIAN LOOK: this file's own frame width (see GuardianLookPitch)
+			GuardianLookCel& cel = GuardianLookSlot( playerIndex, animMask );
+			cel.dirs = dirAnimPtr;
+			cel.pitch = Cl2FrameWidth( animPtr );
+		}
 		if( true /*! UseTestTrn*/ ){ // #player TRN
 			 // (rt) fix the light rogue without a weapon
 			if( classId == PC_4_ROGUE /* classId == PC_4_ROGUE */ ){
@@ -1557,8 +1647,8 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 					SetPlayerTrn(dirAnimPtr, &InquizTrn[2], "X\\plrtrn\\Warrior04blue2beigeandorng2beige2.TRN");
 				}
 			}
-			else if( player.fullClassId == PFC_GUARDIAN && pistolLook ){
-				// (thmod) PISTOLEER LOOK: own colours, no TRN
+			else if( player.fullClassId == PFC_GUARDIAN && ( pistolLook || guardianLook ) ){
+				// (thmod) PISTOLEER LOOK / GUARDIAN LOOK: own colours, no TRN
 			}
 			else if( player.fullClassId == PFC_GUARDIAN && !(player.gameChanger & BIT(GC_28_SUPERMUTANT)) && !(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))){
 				if (armor == 'L') {
@@ -1770,11 +1860,13 @@ uint __fastcall SelectPlrAnimation(char* animType)
 		}
 	}
 
-	// (thmod) PISTOLEER LOOK: the Guardian's own warrior set (LoadPlayerGFX swaps it in) must fit these buffers too
-	// (LoadFileWithMem does not check the size). All three armours; counted whether or not anyone uses it.
-	for( auto armorAnim: ArmorAnim ) for( auto& weaponAnim: WeaponAnims ){
+	// (thmod) PISTOLEER LOOK / GUARDIAN LOOK: the Guardian's own warrior sets (LoadPlayerGFX swaps them in) must fit
+	// these buffers too (LoadFileWithMem does not check the size). All three armours; counted whether or not anyone
+	// uses them.
+	static const char* guardianSets[] = { "Pistoleer", "Guardian" };
+	for( const char* set: guardianSets ) for( auto armorAnim: ArmorAnim ) for( auto& weaponAnim: WeaponAnims ){
 		sprintf( classAnim, "%c%c%c", ClassAnim[PC_0_WARRIOR], armorAnim, weaponAnim.select );
-		sprintf( fileName, "PlrGFX\\%s\\Pistoleer\\%s\\%s%s.CL2", ClassAnimName[PC_0_WARRIOR], classAnim, classAnim, animType );
+		sprintf( fileName, "PlrGFX\\%s\\%s\\%s\\%s%s.CL2", ClassAnimName[PC_0_WARRIOR], set, classAnim, classAnim, animType );
 		if( File_Open( fileName, &animFile, ONE_TRY ) ){
 			uint fileSize = File_GetSize( animFile, 0 );
 			File_Close( animFile );
@@ -1924,6 +2016,7 @@ void __fastcall NewPlayerAnimation(int playerIndex, char* animation, int framesC
 	player.currentAnimationFrame = 1;
 	player.currentAnimationFrameTick = 0;
 	player.currentAnimationDelay = animationDelay;
+	animPitch = GuardianLookPitch( playerIndex, animation, animPitch ); // (thmod) GUARDIAN LOOK: wider frames
 	player.animWidth = animPitch;
 	player.animWidth2 = (animPitch - 64) / 2;
 }
