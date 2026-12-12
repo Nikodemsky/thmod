@@ -1049,6 +1049,48 @@ int GuardianLookShiftY( int playerIndex, const char* animation )
 	return cel ? cel->shiftY : 0;
 }
 
+// (thmod) GUARDIAN CROSSBOW SOUND: a Guardian shooting a crossbow (an IC_3_BOW whose base item has Name2 "Crossbow",
+// the same test as the smart drop in Item.cpp) is heard with Sfx\Guardian\Crossbow.wav from TH_ns_assets.mor instead
+// of the five bow sounds (PM_DoRangedAttack). Every Guardian, whatever his traits. A normal (buffered, SF_2_MIX) sound,
+// loaded on the first shot and freed with the rest in FreeAllSound. No file -> false, the bow sounds play.
+static Sound GuardianCrossbowSound;
+static const char* const GuardianCrossbowFile = "Sfx\\Guardian\\Crossbow.wav";
+
+bool GuardianCrossbowShotSound( int playerIndex )
+{
+	if( (uint) playerIndex >= PlayersMax_4 ) return false;
+	Player& player = Players[ playerIndex ];
+	if( player.fullClassId != PFC_GUARDIAN ) return false;
+	bool crossbow = false;
+	for( int hand: { IS_LeftHand, IS_RightHand } ){
+		const Item& item = player.OnBodySlots[ hand ];
+		if( item.ItemCode == IC_3_BOW ){
+			const char* name2 = BaseItems[ item.baseItemIndex ].Name2;
+			crossbow = name2 && !strcmpi( name2, "crossbow" );
+			break;
+		}
+	}
+	if( !crossbow ) return false;
+	static int fileThere = -1; // TH_ns_assets.mor is opened at start-up, so one look is enough
+	if( fileThere < 0 ){
+		HANDLE file;
+		fileThere = File_Open( GuardianCrossbowFile, &file, ONE_TRY ) ? 1 : 0;
+		if( fileThere ) File_Close( file );
+	}
+	if( !fileThere ) return false;
+	if( !GuardianCrossbowSound.name[ 0 ] ){
+		strcpy( GuardianCrossbowSound.name, GuardianCrossbowFile );
+		GuardianCrossbowSound.flag = SF_2_MIX;
+	}
+	LoadAndPlaySoundFile( GuardianCrossbowSound, 1, player.Row, player.Col );
+	return true;
+}
+
+void GuardianSoundsFree()
+{
+	FreeSoundData( GuardianCrossbowSound );
+}
+
 // (th4) True when this player is DRAWN from the angry (dungeon) cels even though the level
 // itself uses town animations, so the frame counts and walk sub-steps must follow the angry
 // sheets rather than the town ones. Only case: the Assassin's claws+shield look
@@ -6959,7 +7001,9 @@ bool __fastcall PM_DoRangedAttack( int playerIndex )
 					}
 				}
 			else if (missile < MI_139_THROWING_KNIFE) {// (x)bow sfx
-				PlayLocalSound(multiArrowFlag ? S_12_STING1 : (1710 + RNG(5)), player.Row, player.Col);
+				if( multiArrowFlag || !GuardianCrossbowShotSound( playerIndex ) ){ // (thmod) the Guardian's own crossbow sound
+					PlayLocalSound(multiArrowFlag ? S_12_STING1 : (1710 + RNG(5)), player.Row, player.Col);
+				}
 			}
 		}
 

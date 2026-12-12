@@ -95,6 +95,12 @@ feet; the frame is then drawn that much lower. The current set:
 
 `N` also has `DT` 128x96.
 
+## Guardian crossbow sound
+
+`Sfx\Guardian\Crossbow.wav`: played instead of the five bow sounds when any Guardian shoots a
+crossbow (a bow whose base item is named "Crossbow"). Without the file the bow sounds play.
+Mono 22050 Hz, 16-bit PCM, about 0.9 s.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:
@@ -108,7 +114,9 @@ Three source files, all marked `(thmod)`:
 
 For the Guardian look: `IsGuardianLook()`, `Cl2FrameSize()`, `GuardianLookGrounds` / `GuardianLookCels`
 and the lookup in `LoadPlayerGFX` (`src/Player.cpp`), the width in `NewPlayerAnimation`, the
-`Guardian` folder in `SelectPlrAnimation`, and the shift at the top of `DrawPlayer` (`src/Draw.cpp`).
+`Guardian` folder in `SelectPlrAnimation`, and the shift at the top of `DrawPlayer` (`src/Draw.cpp`). Crossbow sound:
+`GuardianCrossbowShotSound()` in `src/Player.cpp` (called in `PM_DoRangedAttack`) and
+`GuardianSoundsFree()` in `FreeAllSound` (`src/Engine.cpp`).
 
 The same pattern works for any other trait or game changer: a check like `IsPistoleerLook`,
 its own folder under `PlrGFX\<Class>\`, and the same two spots in `LoadPlayerGFX` and

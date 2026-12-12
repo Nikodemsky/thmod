@@ -2776,6 +2776,8 @@ template<typename... T> __forceinline bool HasTrait(const Player& player, T&&...
 bool IsPistoleerLook( int playerIndex ); // (thmod) PISTOLEER LOOK (Player.cpp)
 bool IsGuardianLook( int playerIndex ); // (thmod) GUARDIAN LOOK (Player.cpp)
 int GuardianLookShiftY( int playerIndex, const char* animation ); // (thmod) GUARDIAN LOOK: rows to draw lower (Player.cpp)
+bool GuardianCrossbowShotSound( int playerIndex ); // (thmod) the Guardian's own crossbow sound (Player.cpp)
+void GuardianSoundsFree(); // (thmod) FreeAllSound
 
 bool IsMonsterImmuneToMissile(int monsterIndex, int damageType, int playerIndex);
 
