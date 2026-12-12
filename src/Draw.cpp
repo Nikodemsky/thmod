@@ -4406,6 +4406,9 @@ namespace {
 //----- (0046775B) --------------------------------------------------------
 void __fastcall DrawPlayer(int playerIndex, int row, int col, int rowOffset, int colOffset, char* currentAnimationPointer, int currentAnimationFrame, int pitch, int shiftY, int screenCellRow)
 {
+	// (thmod) GUARDIAN LOOK: a frame with extra rows below the feet is drawn that much lower (Player.cpp
+	// GuardianLookGrounds). Not in the LightSurface replay: it gets the position saved below, already moved.
+	if( !g_LightSurfaceOnlyPass ) colOffset += GuardianLookShiftY( playerIndex, currentAnimationPointer );
 	if( (FlagMap[ row ][ col ] & CF_64_VISIBLE_BY_CURSOR ||	Players[CurrentPlayerIndex].Infravision || !Dungeon->isQuest && Dungeon == DUN_0_TOWN )
 	 && currentAnimationPointer && currentAnimationFrame >= 1 && *(int*)currentAnimationPointer <= 50 && currentAnimationFrame <= *(int*)currentAnimationPointer ){
 		// Save player draw params for post-render LightSurface-only re-draw pass

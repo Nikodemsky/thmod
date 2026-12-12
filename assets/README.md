@@ -67,6 +67,34 @@ Rules for new files:
 - **Death always uses the bare hands file** (`W?NDT`): when the hero dies the game clears the
   weapon from his look before loading the animation. A `W?GDT` or `W?UDT` file would never be read.
 
+## Guardian look
+
+A **Guardian without the Pistoleer trait** (and without the Super Mutant / Enclave Soldier game
+changers) is drawn from his own warrior sprites, file by file like the Pistoleer.
+
+Path: `PlrGFX\Warrior\Guardian\W<armour><weapon>\W<armour><weapon><anim>.CL2`
+
+- weapon: `N` bare hands, `S` sword, `M` mace, `B` bow / crossbow (no `BL`, a bow cannot block);
+  shield looks (`U`, `D`, `H`), axe and staff are not made yet and show the normal look
+- frame counts as in the table above, except: `BL` **2**, bow `AS` **8**
+- death: `W?NDT` only, as for the Pistoleer
+
+**Frame sizes may differ from the originals.** The code measures every Guardian file when it loads
+it and draws that animation with the file's own width (centred as usual), so wider frames need no
+code change. Taller frames need nothing either while the feet stay the same distance above the
+bottom row (extra rows on top). When rows are added **below** the feet, list the file in
+`GuardianLookGrounds` (`src/Player.cpp`): weapon, animation, frame height and the rows below the
+feet; the frame is then drawn that much lower. The current set:
+
+| set | AS | AW | AT | BL | HT | FM | LM | QM | ST | WL |
+|-----|----|----|----|----|----|----|----|----|----|----|
+| `S` | 112x104 | 112x104 | 168x128 | 128x104 | 136x112 | 160x136 (8 rows below the feet) | 168x112 | 128x136 | 96x104 | 96x104 |
+| `M` | 112x104 | 112x104 | 144x128 | 128x104 | 136x112 | 160x136 (8 rows below the feet) | 168x112 | 128x136 | 96x128 | 96x128 |
+| `N` | 96x96 | 96x96 | 128x128 | 96x96 | 96x96 | 128x112 | 128x112 | 112x112 | 96x96 | 96x96 |
+| `B` | 96x96 | 96x96 | 112x128 | - | 96x96 | 112x104 | 112x104 | 112x104 | 96x96 | 96x96 |
+
+`N` also has `DT` 128x96.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:
@@ -77,6 +105,10 @@ Three source files, all marked `(thmod)`:
   `Pistoleer` folder and skipping the Guardian TRN; in `SelectPlrAnimation` the Pistoleer files
   are counted when the animation buffers are sized (the game does not check the size on load).
 - `src/funcs.h`: the declaration of `IsPistoleerLook()`.
+
+For the Guardian look: `IsGuardianLook()`, `Cl2FrameSize()`, `GuardianLookGrounds` / `GuardianLookCels`
+and the lookup in `LoadPlayerGFX` (`src/Player.cpp`), the width in `NewPlayerAnimation`, the
+`Guardian` folder in `SelectPlrAnimation`, and the shift at the top of `DrawPlayer` (`src/Draw.cpp`).
 
 The same pattern works for any other trait or game changer: a check like `IsPistoleerLook`,
 its own folder under `PlrGFX\<Class>\`, and the same two spots in `LoadPlayerGFX` and
