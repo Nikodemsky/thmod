@@ -4675,6 +4675,7 @@ void __fastcall CastMagicExplosion(int missileIndex, int casterRow, int casterCo
 	missile.CasterRow = sourceSpell.CasterRow;
 	missile.CasterCol = sourceSpell.CasterCol;
 	missile.ColDisplacement = sourceSpell.ColDisplacement;
+	MissileLifts[ missileIndex ] = (short) MissileLift( sourceCastIndex ); // (thmod) MISSILE LIFT: explode where the bolt is drawn
 	missile.RowDisplacement = sourceSpell.RowDisplacement;
 	missile.WholeDeltaY = sourceSpell.WholeDeltaY;
 	missile.WholeDeltaX = sourceSpell.WholeDeltaX;
@@ -6890,6 +6891,31 @@ void __fastcall ActTentacle(int missileIndex)
 }
 
 //----- (0043572F) --------------------------------------------------------
+// (thmod) MISSILE LIFT: px a missile is DRAWN higher than its position (DrawMissile). Only the picture moves: position,
+// collisions and light are unchanged. Set in CastMissile for the hero's own spell projectiles (GuardianLookCastLift),
+// passed on to the explosion (CastMagicExplosion). Not saved: a missile in flight during a save / load loses it.
+static short MissileLifts[ MissilesMax ];
+int MissileLift( int missileIndex )
+{
+	return (uint) missileIndex < MissilesMax ? MissileLifts[ missileIndex ] : 0;
+}
+// Projectiles that leave the hero's hand and fly. Not walls, novas or ground spells.
+static bool IsLiftedProjectile( int baseMissileIndex )
+{
+	return is( baseMissileIndex, MI_1_FIREBOLT, MI_6_FIREBLAST, MI_21_MAGMA_BALL, MI_24_ARCANE_STAR, MI_52_CHARGED_BOLT,
+		MI_53_HOLY_BOLT, MI_57_ACID_MISSILE, MI_127_HABIBI, MI_129_SNOW_BOLT, MI_131_ARCANE_STAR_BLUE, MI_135_TOXIC_BALL,
+		MI_137_RANCID_BOLT, MI_138_FREEZING_BALL );
+}
+// (thmod) A lifted projectile flying AWAY from the viewer (up the screen: N, NW, NE) starts in its caster's tile, and
+// missiles of a tile are drawn after the heroes standing there -- so it was drawn across his back and head. While it is
+// still in that tile it is drawn in the pass before the heroes instead (DrawMissile), i.e. behind him.
+bool MissileDrawnBehindCaster( const Missile& missile )
+{
+	const int missileIndex = int( &missile - Missiles );
+	return MissileLift( missileIndex ) > 0 && missile.CasterType == CT_0_PLAYER && missile.DeltaX < 0
+		&& missile.Row == missile.CasterRow && missile.Col == missile.CasterCol;
+}
+
 int __fastcall CastMissile(int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection_missileIndex, int baseMissileIndex, int casterType, int casterIndex, int damage, int spellLevel, int spellIndex, const int(&value)[8], bool isSpriteToBeHidden /*= false*/, int flag /*=0*/)
 {
 	if( MissileAmount >= MissilesMax - 1 ) return -1;
@@ -6952,7 +6978,13 @@ int __fastcall CastMissile(int casterRow, int casterCol, int targetRow, int targ
 		case BM_259_WATER_WYRM or BM_263_RED_WYRM: missile.drawDelay = 8; break;
 		}
 	}
+	MissileLifts[ missileIndex ] = 0; // (thmod) MISSILE LIFT: castFunc may pass one on (CastMagicExplosion)
 	baseMissile.castFunc(missileIndex, casterRow, casterCol, targetRow, targetCol, casterDirection_missileIndex, casterType, casterIndex, damage);
+	// (thmod) MISSILE LIFT: the hero's own spell projectile, cast from where he stands (not a Hydra's, not a trap's)
+	if( casterType == CT_0_PLAYER && (uint) casterIndex < PlayersMax_4 && spellIndex > 0 && IsLiftedProjectile( baseMissileIndex )
+	 && casterRow == Players[ casterIndex ].Row && casterCol == Players[ casterIndex ].Col ){
+		MissileLifts[ missileIndex ] = (short) GuardianLookCastLift( casterIndex );
+	}
 	// (th4) optional Shockwave screen effect (dx_utility.cpp): a distortion ring where an
 	// Exploder's explosion starts. The only other source is the Fireblast IMPACT, which is
 	// not a separate missile -- see ActFireblast, where it switches to its explosion sprite.
