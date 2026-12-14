@@ -95,6 +95,15 @@ feet; the frame is then drawn that much lower. The current set:
 
 `N` also has `DT` 128x96.
 
+## Guardian cast lift
+
+Spell projectiles (Firebolt, Fireball, Charged Bolt, Holy Bolt, Arcane Star ...) start from the caster's tile at a
+fixed height, which sits below the hand in the Guardian's own casts. A projectile the Guardian casts with a weapon look
+listed in `GuardianLookCastLifts` (`src/Player.cpp`) is drawn that many px higher for its whole flight and its
+explosion; now bare hands (`N`), 14 px (hand ~31 px, Firebolt ~17 px above the floor). Drawing only: where it flies
+and what it hits are unchanged. While such a projectile flies away from the viewer (N, NW, NE) and is still in the
+caster's tile it is drawn behind him, not across his back.
+
 ## Guardian crossbow sound
 
 `Sfx\Guardian\Crossbow.wav`: played instead of the five bow sounds when any Guardian shoots a
@@ -116,7 +125,9 @@ For the Guardian look: `IsGuardianLook()`, `Cl2FrameSize()`, `GuardianLookGround
 and the lookup in `LoadPlayerGFX` (`src/Player.cpp`), the width in `NewPlayerAnimation`, the
 `Guardian` folder in `SelectPlrAnimation`, and the shift at the top of `DrawPlayer` (`src/Draw.cpp`). Crossbow sound:
 `GuardianCrossbowShotSound()` in `src/Player.cpp` (called in `PM_DoRangedAttack`) and
-`GuardianSoundsFree()` in `FreeAllSound` (`src/Engine.cpp`).
+`GuardianSoundsFree()` in `FreeAllSound` (`src/Engine.cpp`). Cast lift: `GuardianLookCastLifts` /
+`GuardianLookCastLift()` (`src/Player.cpp`), `MissileLift()` / `MissileDrawnBehindCaster()` and the two lines in
+`CastMissile` / `CastMagicExplosion` (`src/Missile.cpp`), the lift and the draw pass in `DrawMissile` (`src/Draw.cpp`).
 
 The same pattern works for any other trait or game changer: a check like `IsPistoleerLook`,
 its own folder under `PlrGFX\<Class>\`, and the same two spots in `LoadPlayerGFX` and
