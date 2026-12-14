@@ -2774,6 +2774,13 @@ template<typename... T> __forceinline bool HasTrait(uint playerIndex, T&&... val
 template<typename... T> __forceinline bool CurTrait(T&&... val){ return has(Players[CurrentPlayerIndex].traits, val...); }
 template<typename... T> __forceinline bool HasTrait(const Player& player, T&&... val) { return has(player.traits, val...); }
 bool IsPistoleerLook( int playerIndex ); // (thmod) PISTOLEER LOOK (Player.cpp)
+bool IsGuardianLook( int playerIndex ); // (thmod) GUARDIAN LOOK (Player.cpp)
+int GuardianLookShiftY( int playerIndex, const char* animation ); // (thmod) GUARDIAN LOOK: rows to draw lower (Player.cpp)
+bool GuardianCrossbowShotSound( int playerIndex ); // (thmod) the Guardian's own crossbow sound (Player.cpp)
+void GuardianSoundsFree(); // (thmod) FreeAllSound
+int GuardianLookCastLift( int playerIndex ); // (thmod) GUARDIAN CAST LIFT: px to draw his spell projectiles higher (Player.cpp)
+int MissileLift( int missileIndex ); // (thmod) px a missile is drawn higher (Missile.cpp)
+bool MissileDrawnBehindCaster( const Missile& missile ); // (thmod) lifted projectile still in the caster's tile, flying away (Missile.cpp)
 
 bool IsMonsterImmuneToMissile(int monsterIndex, int damageType, int playerIndex);
 

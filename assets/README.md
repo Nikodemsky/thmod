@@ -67,6 +67,49 @@ Rules for new files:
 - **Death always uses the bare hands file** (`W?NDT`): when the hero dies the game clears the
   weapon from his look before loading the animation. A `W?GDT` or `W?UDT` file would never be read.
 
+## Guardian look
+
+A **Guardian without the Pistoleer trait** (and without the Super Mutant / Enclave Soldier game
+changers) is drawn from his own warrior sprites, file by file like the Pistoleer.
+
+Path: `PlrGFX\Warrior\Guardian\W<armour><weapon>\W<armour><weapon><anim>.CL2`
+
+- weapon: `N` bare hands, `S` sword, `M` mace, `B` bow / crossbow (no `BL`, a bow cannot block);
+  shield looks (`U`, `D`, `H`), axe and staff are not made yet and show the normal look
+- frame counts as in the table above, except: `BL` **2**, bow `AS` **8**
+- death: `W?NDT` only, as for the Pistoleer
+
+**Frame sizes may differ from the originals.** The code measures every Guardian file when it loads
+it and draws that animation with the file's own width (centred as usual), so wider frames need no
+code change. Taller frames need nothing either while the feet stay the same distance above the
+bottom row (extra rows on top). When rows are added **below** the feet, list the file in
+`GuardianLookGrounds` (`src/Player.cpp`): weapon, animation, frame height and the rows below the
+feet; the frame is then drawn that much lower. The current set:
+
+| set | AS | AW | AT | BL | HT | FM | LM | QM | ST | WL |
+|-----|----|----|----|----|----|----|----|----|----|----|
+| `S` | 112x104 | 112x104 | 168x128 | 128x104 | 136x112 | 160x136 (8 rows below the feet) | 168x112 | 128x136 | 96x104 | 96x104 |
+| `M` | 112x104 | 112x104 | 144x128 | 128x104 | 136x112 | 160x136 (8 rows below the feet) | 168x112 | 128x136 | 96x128 | 96x128 |
+| `N` | 96x96 | 96x96 | 128x128 | 96x96 | 96x96 | 128x112 | 128x112 | 112x112 | 96x96 | 96x96 |
+| `B` | 96x96 | 96x96 | 112x128 | - | 96x96 | 112x104 | 112x104 | 112x104 | 96x96 | 96x96 |
+
+`N` also has `DT` 128x96.
+
+## Guardian cast lift
+
+Spell projectiles (Firebolt, Fireball, Charged Bolt, Holy Bolt, Arcane Star ...) start from the caster's tile at a
+fixed height, which sits below the hand in the Guardian's own casts. A projectile the Guardian casts with a weapon look
+listed in `GuardianLookCastLifts` (`src/Player.cpp`) is drawn that many px higher for its whole flight and its
+explosion; now bare hands (`N`), 14 px (hand ~31 px, Firebolt ~17 px above the floor). Drawing only: where it flies
+and what it hits are unchanged. While such a projectile flies away from the viewer (N, NW, NE) and is still in the
+caster's tile it is drawn behind him, not across his back.
+
+## Guardian crossbow sound
+
+`Sfx\Guardian\Crossbow.wav`: played instead of the five bow sounds when any Guardian shoots a
+crossbow (a bow whose base item is named "Crossbow"). Without the file the bow sounds play.
+Mono 22050 Hz, 16-bit PCM, about 0.9 s.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:
@@ -77,6 +120,14 @@ Three source files, all marked `(thmod)`:
   `Pistoleer` folder and skipping the Guardian TRN; in `SelectPlrAnimation` the Pistoleer files
   are counted when the animation buffers are sized (the game does not check the size on load).
 - `src/funcs.h`: the declaration of `IsPistoleerLook()`.
+
+For the Guardian look: `IsGuardianLook()`, `Cl2FrameSize()`, `GuardianLookGrounds` / `GuardianLookCels`
+and the lookup in `LoadPlayerGFX` (`src/Player.cpp`), the width in `NewPlayerAnimation`, the
+`Guardian` folder in `SelectPlrAnimation`, and the shift at the top of `DrawPlayer` (`src/Draw.cpp`). Crossbow sound:
+`GuardianCrossbowShotSound()` in `src/Player.cpp` (called in `PM_DoRangedAttack`) and
+`GuardianSoundsFree()` in `FreeAllSound` (`src/Engine.cpp`). Cast lift: `GuardianLookCastLifts` /
+`GuardianLookCastLift()` (`src/Player.cpp`), `MissileLift()` / `MissileDrawnBehindCaster()` and the two lines in
+`CastMissile` / `CastMagicExplosion` (`src/Missile.cpp`), the lift and the draw pass in `DrawMissile` (`src/Draw.cpp`).
 
 The same pattern works for any other trait or game changer: a check like `IsPistoleerLook`,
 its own folder under `PlrGFX\<Class>\`, and the same two spots in `LoadPlayerGFX` and
