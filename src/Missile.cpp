@@ -4630,6 +4630,15 @@ void __fastcall Cast_Lightning_Segment(int missileIndex, int casterRow, int cast
 	missile.LightIndex = AddLight(missile.Row, missile.Col, 4);
 }
 
+// (thmod) MISSILE LIFT: px a missile is DRAWN higher than its position (DrawMissile). Only the picture moves: position,
+// collisions and light are unchanged. Set in CastMissile for the hero's own spell projectiles (GuardianLookCastLift),
+// passed on to the explosion (CastMagicExplosion). Not saved: a missile in flight during a save / load loses it.
+static short MissileLifts[ MissilesMax ];
+int MissileLift( int missileIndex )
+{
+	return (uint) missileIndex < MissilesMax ? MissileLifts[ missileIndex ] : 0;
+}
+
 //----- (00432BB6) --------------------------------------------------------
 void __fastcall CastMagicExplosion(int missileIndex, int casterRow, int casterCol, int sourceCastIndex, int targetCol, int casterDirection, int casterType, int casterIndex, int damage)
 {
@@ -6891,14 +6900,6 @@ void __fastcall ActTentacle(int missileIndex)
 }
 
 //----- (0043572F) --------------------------------------------------------
-// (thmod) MISSILE LIFT: px a missile is DRAWN higher than its position (DrawMissile). Only the picture moves: position,
-// collisions and light are unchanged. Set in CastMissile for the hero's own spell projectiles (GuardianLookCastLift),
-// passed on to the explosion (CastMagicExplosion). Not saved: a missile in flight during a save / load loses it.
-static short MissileLifts[ MissilesMax ];
-int MissileLift( int missileIndex )
-{
-	return (uint) missileIndex < MissilesMax ? MissileLifts[ missileIndex ] : 0;
-}
 // Projectiles that leave the hero's hand and fly. Not walls, novas or ground spells.
 static bool IsLiftedProjectile( int baseMissileIndex )
 {
