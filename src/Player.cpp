@@ -1091,6 +1091,29 @@ void GuardianSoundsFree()
 	FreeSoundData( GuardianCrossbowSound );
 }
 
+// (thmod) GUARDIAN CAST LIFT: a spell projectile (Firebolt, Fireball, Charged Bolt ...) is drawn from the caster's
+// tile at a fixed height, which in the Guardian's own casts sits well below his hand: in the bare-hands casts
+// (W?NFM / W?NLM / W?NQM, frame 14) the hand is ~31 px above the floor, the Firebolt ~17 px. So a projectile he casts
+// with this look is DRAWN that many px higher for its whole flight and its explosion (Missile.cpp MissileLift, used in
+// DrawMissile); where it flies, what it hits and its light are unchanged. Per weapon look; every armour (the hand
+// height differs by 1-2 px between L / M / H). 0 = no lift.
+struct GuardianLookCastLiftRow { char weapon; int liftY; };
+static const GuardianLookCastLiftRow GuardianLookCastLifts[] = {
+	{ 'N', 14 },	// sprite-guardian-v2, bare hands: hand ~31 px, Firebolt ~17 px above the floor
+};
+int GuardianLookCastLift( int playerIndex )
+{
+	if( !IsGuardianLook( playerIndex ) ) return 0;
+	const Player& player = Players[ playerIndex ];
+	const uint look = player.Appearance & 0xF;
+	if( look >= PAW_COUNT ) return 0;
+	const char weapon = WeaponAnims[ look ].select;
+	for( const GuardianLookCastLiftRow& row: GuardianLookCastLifts ){
+		if( row.weapon == weapon ) return row.liftY;
+	}
+	return 0;
+}
+
 // (th4) True when this player is DRAWN from the angry (dungeon) cels even though the level
 // itself uses town animations, so the frame counts and walk sub-steps must follow the angry
 // sheets rather than the town ones. Only case: the Assassin's claws+shield look

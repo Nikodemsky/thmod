@@ -3964,10 +3964,13 @@ void ZeroCursorImageWidth()
 //----- (th2) -------------------------------------------------------------
 void __fastcall DrawMissile(Missile& mis, int mayBeIsExploding, int playerOffsetX, int playerOffsetY, int shiftY, int tileInCellIndex)
 {
-	if( mis.HasActSprite && mis.timeFrame >= mis.drawDelay && mis.MayBeIsExploding == mayBeIsExploding && mis.curAnimationPtr
+	// (thmod) a lifted projectile flying away from the viewer is drawn behind its caster while in his tile (Missile.cpp)
+	const int drawPass = MissileDrawnBehindCaster( mis ) ? 1 : mis.MayBeIsExploding;
+	if( mis.HasActSprite && mis.timeFrame >= mis.drawDelay && drawPass == mayBeIsExploding && mis.curAnimationPtr
 		&& mis.FrameIndex >= 1 && *(int*) mis.curAnimationPtr <= 100 && mis.FrameIndex <= *(int*) mis.curAnimationPtr ){
 		int x = playerOffsetX + mis.ColDisplacement - mis.animOffset; // here missile coord
 		int y = playerOffsetY + mis.RowDisplacement;
+		y -= MissileLift( int( &mis - Missiles ) ); // (thmod) MISSILE LIFT: drawn higher, e.g. from the Guardian's hand
 		switch(mis.BaseMissileIndex){
 		case MI_139_THROWING_KNIFE: y -= 35; break;
 		case MI_142_AURA_HIT_GFX: {
