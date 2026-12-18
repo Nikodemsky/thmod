@@ -166,7 +166,7 @@ void __fastcall SetupItemSizes(int graphicsIndex)
 {
 	uint w = ItemWidthTable[graphicsIndex], h = ItemHeightTable[graphicsIndex];
 	if( graphicsIndex && ( w == 0 || h == 0 ) ){
-		TerminateWithError( "Please update TH4data.mor file, item %i not found", graphicsIndex );
+		TerminateWithError( "Please update TH_base.mor file, item %i not found", graphicsIndex );
 	}
 	Cur.ItemWidth = w; Cur.ItemHeight = h;
 	ItemWidthCells = w / CELL_SIZE; ItemHeightCells = h / CELL_SIZE;

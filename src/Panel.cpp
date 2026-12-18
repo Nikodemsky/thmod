@@ -1102,7 +1102,7 @@ void MayBeViewInit()
 		FreeMemZero(colorTable);
 	}
 	Data_CharCEL = (char*)LoadFile("Data\\Char.CEL");
-	CharPanelMore_LoadGfx(); // (thmod) More page background (TH_ns_assets.mor, optional)
+	CharPanelMore_LoadGfx(); // (thmod) More page background (Sanctuary.mor, optional)
 	InfoWindow_Init();
 	Data_HotkeyIconsCEL = (char*)LoadFile("Data\\HotkeyIcons.CEL");
 	Data_SpelIconCEL = (char*)LoadFile(GameMode == GM_CLASSIC ? "Data\\SpelIconOL.CEL" : "Data\\SpelIcon.CEL");

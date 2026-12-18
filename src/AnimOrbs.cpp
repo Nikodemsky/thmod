@@ -18,7 +18,7 @@
 typedef unsigned char uchar;
 typedef long long      i64;
 
-// MPQ file loader: returns a SMalloc'd buffer of the file from th4data.mor.
+// MPQ file loader: returns a SMalloc'd buffer of the file from TH_base.mor.
 void* __fastcall LoadFile(const char* fileName, int* byteReaded);
 // Storm free (matches LoadFile's allocator).
 int    __stdcall  eSMemFree(void* location, char* logfilename, int logline, int defaultValue);

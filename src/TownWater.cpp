@@ -2033,7 +2033,7 @@ uchar* SnowArtLay = 0;				// per pre-zoom pixel: the ART's palette entry of the 
 //   THE ANCHOR (THE MAP ANCHOR, MapC00X / Y, shared with the RUNNING RIVER): where the centre of map cell (0,0) is
 //     in the layer. Grass.hlsl measures everything from it: the cell densities, and the per-blade hash -- so every
 //     blade belongs to its spot of ground and stays the same when the screen scrolls.
-// The entries were measured offline on the whole town (TH4data's NLevels\TownData\Town.CEL laid out by
+// The entries were measured offline on the whole town (TH_base's NLevels\TownData\Town.CEL laid out by
 // Sector1s..4s.DUN, the way TownMap.cpp LoadTownMap does): for every entry, the share of its floor pixels
 // lying in a green area (at least half of a 9 x 9 window "green" = hue 70..140, saturation >= 0.35 in
 // Levels\TownData\town.pal). A NEW TOWN ART (a Town.CEL with other entries) needs these lists redone.
@@ -2461,7 +2461,7 @@ bool TownWater_SunGround( const uchar*& g, int& w, int& h )
 	return SunGroundValid;
 }
 // (th4) SNOW GROUND RULES (SNOW GROUND above): which recorded floor pixels get snow -- SnowLay = the art's entry there, 0 = none.
-// Like the GRASS it goes by the ART's palette entries, three lists measured offline on the whole town (TH4data's
+// Like the GRASS it goes by the ART's palette entries, three lists measured offline on the whole town (TH_base's
 // NLevels\TownData\Town.CEL laid out by Sector1s..4s.DUN, NLevels\TownData\Town.SOL): for every entry, its share among
 // the pixels the cells' upper layers draw (walls, roofs, rock tops, fences) against its share among the floor of open
 // ground (walkable cells whose 8 neighbours are walkable too), each share taken of its own set's total -- the "score",

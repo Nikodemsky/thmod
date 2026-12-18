@@ -37,7 +37,7 @@
 //  NOT share an encoding:
 //
 //   1. IN-GAME (this file's tables). Real EUC-KR. The CEL fonts ship under the
-//      stock English names so they shadow TH4data.mor with no loader change.
+//      stock English names so they shadow TH_base.mor with no loader change.
 //      Frames 0..255 stay the original Latin font; Hangul is appended from
 //      KOR_FIRST_ID, so letterID = 257 + (lead-0xB0)*94 + (trail-0xA1).
 //      IsChiLead/ChiLetterID in Localization.cpp handle both CJK scripts.
