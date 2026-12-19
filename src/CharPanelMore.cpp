@@ -14,10 +14,12 @@
 // Data kept here (CharStats):
 //  - playtime, total for the hero and for the current session (real time, the pause and the
 //    single player game menu excluded),
+//  - the number of sessions: how many times the hero entered the game (Load Game inside a
+//    running session does not count),
 //  - kills by type (bosses / champions / grunts); the total is the TH4 Player::totalKills,
 //    counted under the same rules (single player, not Coliseum, see CreditMonsterKill),
 //  - the length of the last finished attack and spell cast, in animation frames (see ActionEnd).
-// Playtime and kill counters are stored as their own entry in the hero archive, so the TH4 save
+// Playtime, session and kill counters are stored as their own entry in the hero archive, so the TH4 save
 // format itself is unchanged and a TH4 build without this code just ignores the entry.
 
 bool CharPanelMorePage = false;
@@ -48,12 +50,14 @@ struct CharStatsSave
 	uint	bossKills;			// monster.newBossId != 0 (uniques)
 	uint	championKills;		// monster.ChampionNumber > 0
 	uint	gruntKills;			// everything else ("normal" on the panel), boss minions included
-	uint	reserved[9];		// zero; room for more counters without a format change
+	uint	sessionCount;		// how many times the hero entered the game (was reserved[0]: 0 in older entries)
+	uint	reserved[8];		// zero; room for more counters without a format change
 };
 static_assert( sizeof(CharStatsSave) == 64, "CharStatsSave is a part of the hero save" );
 
 static CharStatsSave CharStats {};
 static i64 SessionPlaytimeUs = 0;
+static bool SessionCounted = false;	// sessionCount already raised for the current session
 static bool PlaytimeClockRunning = false;
 static std::chrono::steady_clock::time_point PlaytimeLastTick;
 
@@ -78,6 +82,12 @@ void CharStats_Tick()
 	}
 	PlaytimeLastTick = now;
 	PlaytimeClockRunning = true;
+	// A session is counted on its first logic tick: only a game that really started counts, and
+	// LoadCurrentPlayerInfo running twice in NetInit (multiplayer) does not count it twice.
+	if( ! SessionCounted ){
+		SessionCounted = true;
+		if( CharStats.sessionCount < UINT_MAX ) ++CharStats.sessionCount;
+	}
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -175,7 +185,8 @@ static bool CharStats_ReadEntry( HANDLE save, CharStatsSave& stats )
 //----- (thmod) -----------------------------------------------------------
 // heroSelected: the hero was chosen in the menu (LoadCurrentPlayerInfo) -- everything is loaded
 // and a new session starts. Otherwise it is Load Game (ReadSaveFile): only the kill counters go
-// back to the saved state, the playtime keeps what was really played.
+// back to the saved state, the playtime and the session count keep what was really played
+// (Load Game inside a session is not a new session).
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 {
 	CharStatsSave loaded;
@@ -183,6 +194,7 @@ void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 	if( heroSelected ){
 		CharStats = loaded; // zero when there is no entry
 		SessionPlaytimeUs = 0;
+		SessionCounted = false;
 		PlaytimeClockRunning = false;
 		ActionStartType = -1;
 		LastAttackFrames = 0;
