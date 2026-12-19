@@ -636,7 +636,7 @@ bool NetInit( bool singleGame, bool* exitProgram )
         clientInfo.Name = GameClientName;
         clientInfo.Version = GameVersionString;
         // clientInfo.Product = 'HRTL'; // Hellfire Retail (original hellfire)
-        clientInfo.Product = (('4H' + charInfo.GameMode) << 16) | TH4_REVISION; //th2 ? TH2_REVISION : TH1_REVISION; // 1216 - The Hell version
+        clientInfo.Product = (('4H' + charInfo.GameMode) << 16) | 10; // SANCTUARY_REVISION (0,10) minor component - Product field needs a single int // 1216 - The Hell version
         clientInfo.Verbyte = 42; // (rt) 43 // used to be 34
         clientInfo.gameCriteriaData = 0;
         clientInfo.MaxPlayers = 4;

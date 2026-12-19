@@ -957,8 +957,8 @@ END
 //
 
 1 VERSIONINFO
- FILEVERSION THE_HELL_VERSION_INT
- PRODUCTVERSION THE_HELL_VERSION_INT
+ FILEVERSION SANCTUARY_VERSION_INT
+ PRODUCTVERSION SANCTUARY_VERSION_INT
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -975,12 +975,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Mordor"
             VALUE "FileDescription", "The Hell 4"
-            VALUE "FileVersion", THE_HELL_VERSION_STRING
+            VALUE "FileVersion", SANCTUARY_VERSION_STRING
             VALUE "InternalName", "The Hell 4"
             VALUE "LegalCopyright", "...."
-            VALUE "OriginalFilename", "TH4.exe"
+            VALUE "OriginalFilename", "Sanctuary.exe"
             VALUE "ProductName", "The Hell 4"
-            VALUE "ProductVersion", THE_HELL_VERSION_STRING
+            VALUE "ProductVersion", SANCTUARY_VERSION_STRING
         END
     END
     BLOCK "VarFileInfo"

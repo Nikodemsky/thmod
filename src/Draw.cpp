@@ -7376,7 +7376,7 @@ void MainDrawFunc() // DrawAndBlit
                // #if comment
                 if (ShowVersionOnScreen) {
                     char dest[64];
-                    sprintf(dest, PRJ_NAME" %s %s", THE_HELL_VERSION_STRING, DifNameInGame()); // (th4) CEL font, not the menu atlas // disabled showing version on the center of the top part of the screen
+                    sprintf(dest, PRJ_NAME" %s %s", SANCTUARY_VERSION_STRING, DifNameInGame()); // (th4) CEL font, not the menu atlas // disabled showing version on the center of the top part of the screen
                    // DrawLevelInfoText(ScreenWidth / 2 - 112, 14, dest, 3);// old
 					DrawLevelInfoText(ScreenWidth / 2 - GetTextWidth(dest) / 2, ScreenHeight - 132, dest, 3, true); // this is drawn below now (because of new monster HP bar)
                 }

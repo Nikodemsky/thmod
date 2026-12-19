@@ -214,7 +214,7 @@ bool __fastcall ReadHotkeysInfoFromSave(HANDLE save)
 //----- (th2) -------------------------------------------------------------
 void __fastcall WriteAdditionalHeroDataToSave(void)
 {
-	memcpy(&AdditionalStateData.lastsave_version, &THE_HELL_VERSION_STRING, 8);
+	memcpy(&AdditionalStateData.lastsave_version, &SANCTUARY_VERSION_STRING, sizeof(SANCTUARY_VERSION_STRING));
 	int blockSize = sizeof(SaveBuffer_AdditionalInfo);
 	uchar* heroDataBuffer = SaveBuffer_AdditionalInfo;
 	memcpy(heroDataBuffer, &AdditionalStateData, sizeof(AdditionalSaveInfo));
@@ -552,7 +552,7 @@ int __stdcall UiCreateHero( CharSaveInfo* newSaveInfo )
 
 	AdditionalStateData.StashTabsPurchased = 1;
 	AdditionalStateData.StashCurrentTab = 0;
-	memcpy(&AdditionalStateData.creation_version, &THE_HELL_VERSION_STRING, 8);
+	memcpy(&AdditionalStateData.creation_version, &SANCTUARY_VERSION_STRING, sizeof(SANCTUARY_VERSION_STRING));
 	WriteAdditionalHeroDataToSave();
 
 	WriteHotkeysDataToSave();

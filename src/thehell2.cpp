@@ -1,7 +1,7 @@
 ﻿#include "stdafx.h"
 
 // 0x004A08C0
-char TheHellVersion[MAX_PATH] = THE_HELL_VERSION_HUMAN_STRING;
+char TheHellVersion[MAX_PATH] = SANCTUARY_VERSION_HUMAN_STRING;
 
 //----- (00720700) --------------------------------------------------------
 void __fastcall AcidPoolLimiter( int missileIndex )

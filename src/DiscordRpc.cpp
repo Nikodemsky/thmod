@@ -213,9 +213,9 @@ DWORD WINAPI Worker( void* )
 //----- activity (main thread) ----------------------------------------------
 void AppendCommon( std::string& out )
 {
-	// "Diablo: The Hell 4 (ALPHA 2), v0.774"
+	// "Sanctuary (beta) v0.10"
 	out += ",\"assets\":{\"large_image\":\"logo\",\"large_text\":";
-	AppendJsonString( out, THE_HELL_VERSION_HUMAN_STRING );
+	AppendJsonString( out, SANCTUARY_VERSION_HUMAN_STRING );
 	out += '}';
 }
 

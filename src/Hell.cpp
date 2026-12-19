@@ -575,7 +575,8 @@ int SupportWidth;
 int SupportHeight; // weak
 unsigned __int8 *SupportSurface;
 void *SupportFont;
-HANDLE DialogAnimTitle[ 30 ];
+static const int AnimTitleMaxFrames = 60; // was hardcoded 30; raises the title-logo animation length (30 frames @ 55ms timer = 1.65s loop; 60 = 3.3s)
+HANDLE DialogAnimTitle[ AnimTitleMaxFrames ];
 int AnimTitleWidth;
 int AnimTitleHeight;
 int CurAnimTitleFrame; // weak
@@ -18182,7 +18183,7 @@ void __fastcall AnimateDialogTitle( HWND hdlg )
 					if( DialogAnimTitle[ 0 ] ){
 						nextAnimTitleFrame = CurAnimTitleFrame + 1;
 						CurAnimTitleFrame = nextAnimTitleFrame;
-						if( !DialogAnimTitle[ nextAnimTitleFrame ] || nextAnimTitleFrame >= 30 ){
+						if( !DialogAnimTitle[ nextAnimTitleFrame ] || nextAnimTitleFrame >= AnimTitleMaxFrames ){
 							CurAnimTitleFrame = 0;
 						}
 						//if( CurAnimTitleFrame && IsDebuggerPresent() ) __debugbreak();
@@ -18236,7 +18237,7 @@ void __cdecl DeleteDialogTitleAnim()
 			*titleAnimFrame = 0;
 		}
 		++titleAnimFrame;
-	} while( titleAnimFrame < &DialogAnimTitle[30] );
+	} while( titleAnimFrame < &DialogAnimTitle[AnimTitleMaxFrames] );
 	if( TitleDialogSurface ){
 		SMemFree( TitleDialogSurface, __FILE__, __LINE__, 0 );
 		TitleDialogSurface = 0;
@@ -18297,8 +18298,8 @@ void __fastcall InitDialogAnimTitle( HWND hdlg, char *picName )
 	if( transBuf ){
 		height = AnimTitleHeight;
 		lastFrameIndex = size.cy / AnimTitleHeight;
-		if( size.cy / AnimTitleHeight > 30 ){
-			lastFrameIndex = 30;
+		if( size.cy / AnimTitleHeight > AnimTitleMaxFrames ){
+			lastFrameIndex = AnimTitleMaxFrames;
 		}
 		frameIndex = 0;
 		if( lastFrameIndex > 0 ){
@@ -18359,7 +18360,7 @@ int __stdcall DialogTitleScreen( HWND hDlg, unsigned int msg, WPARAM wParam, LPA
 					*dlgTrans = 0;
 				}
 				++dlgTrans;
-			} while( dlgTrans < &DialogAnimTitle[30] );
+			} while( dlgTrans < &DialogAnimTitle[AnimTitleMaxFrames] );
 			if( TitleDialogSurface ){
 				SMemFree( TitleDialogSurface, __FILE__, __LINE__, 0 );
 				TitleDialogSurface = 0;

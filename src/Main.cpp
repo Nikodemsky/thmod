@@ -5367,7 +5367,7 @@ void __fastcall KeyPressHandler(WPARAM key)
 				// for the title-screen DiabloFont (CP1251 - 0x40), which that font maps to a
 				// blank glyph -- the mode and difficulty names showed as nothing. The *English
 				// accessors return the raw table entries. Do not swap these for L()/LMenu().
-				snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
+				snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", SANCTUARY_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
 				NetSendString(1 << CurrentPlayerIndex, buf);
 				break;
 			}
