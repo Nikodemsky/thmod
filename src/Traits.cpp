@@ -1851,8 +1851,15 @@ int __stdcall DialogSelectTrait( HWND hdlg, unsigned int Msg, WPARAM wParam, LPA
             if( HIWORD_IDA( wParam ) == BN_KILLFOCUS ){
                 LeaveButton( hdlg, (HWND) lParam );
             }else if( HIWORD_IDA( wParam ) == BN_SETFOCUS ){
-                InvalidateRect( GetParent( hdlg ), NULL, NULL ); //removes menu freezes // character selection menu
-                UpdateWindow( GetParent( hdlg ) ); //removes menu freezes // character selection menu
+                // removes menu freezes // character selection menu (copy-pasted from
+                // DialogSelectSave, stray comment and all) -- the forced SYNCHRONOUS
+                // UpdateWindow on every single focus change (not just rapid bursts) made this
+                // screen laggy on every step: its background (portrait + description + list)
+                // is heavy to redraw. MenuForceRepaint already guarantees the invalidated
+                // region gets drawn on the next paint without blocking this handler, so the
+                // extra UpdateWindow is redundant -- see Hell.cpp's DialogSelectSave for the
+                // same fix and the full reasoning.
+                InvalidateRect( GetParent( hdlg ), NULL, NULL );
                 SelectButton( (HWND) lParam );
                 AnimateSelectionPentagram( hdlg, (HWND) lParam );
                 TraitRefreshCurrentTraitInfo( hdlg, (unsigned __int16) wParam );

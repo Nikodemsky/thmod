@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "MenuPortrait.h"
+#include "LinuxCompat.h" // (fixes) menu diagnostics -- temporary MenuDiagFocusScope profiling
 
 // hellfrui.dll sources
 const char MultiRestrictedChars[] = ",<>%&\\\"?*#/"; // multi player name restricted chars (originally " ,<>%&\\\"?*#/")
@@ -16005,12 +16006,34 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			if( HIWORD_IDA( wParam ) == BN_KILLFOCUS ){
 				LeaveButton( hdlg, (HWND) lParam );
 			}else if( HIWORD_IDA( wParam ) == BN_SETFOCUS ){
-                InvalidateRect( GetParent( hdlg ), NULL, NULL ); //removes menu freezes // character selection menu
-                UpdateWindow( GetParent( hdlg ) ); //removes menu freezes // character selection menu
-                SelectButton( (HWND) lParam );
-                AnimateSelectionPentagram( hdlg, (HWND) lParam );
-                SaveRefreshCurrentSaveInfo( hdlg, (unsigned __int16) wParam );
-                SaveRefreshScrollState( hdlg );
+                // removes menu freezes // character selection menu -- but a synchronous,
+                // full-window UpdateWindow on every single focus change meant that rapid
+                // wheel-driven scrolling (MenuWheelToArrows posts one VK_UP/VK_DOWN per wheel
+                // notch, each moving focus to the next save button) did a full blocking
+                // repaint of the whole parent window back-to-back, which is what looked like
+                // stutter/freezing while scrolling. Always invalidate (so the normal paint
+                // path still catches it), but only force the synchronous repaint at most
+                // once per ~55ms (the menu's own timer tick), same as the rest of the UI.
+                {
+                    // temporary: times the per-step block -- see TH4_menu_diag.log's "focus="
+                    // column. removes menu freezes // character selection menu -- the forced,
+                    // SYNCHRONOUS UpdateWindow on every single focus change (not just rapid
+                    // bursts: even one isolated wheel notch or arrow key press pays for it) is
+                    // what made this screen laggier than the others that share this same
+                    // BN_SETFOCUS pattern: its background (portrait + stat panel + list) is
+                    // heavier to redraw than e.g. the main menu's, which has the same call but
+                    // a light background and so no perceptible lag. MenuForceRepaint already
+                    // guarantees the invalidated region gets drawn on the next paint (draws
+                    // happen 60-160x/s per the diag log, far more than once per 55ms), so the
+                    // extra synchronous UpdateWindow here is redundant: InvalidateRect alone
+                    // is enough, and it does not block this handler.
+                    MenuDiagFocusScope focusTiming;
+                    InvalidateRect( GetParent( hdlg ), NULL, NULL );
+                    SelectButton( (HWND) lParam );
+                    AnimateSelectionPentagram( hdlg, (HWND) lParam );
+                    SaveRefreshCurrentSaveInfo( hdlg, (unsigned __int16) wParam );
+                    SaveRefreshScrollState( hdlg );
+                }
             }else if( HIWORD_IDA( wParam ) == BN_DOUBLECLICKED || (ushort)wParam == 1 ){ // Enter
                 PlaySoundTitleSelect();
                 SDlgKillTimer( hdlg, 1 );
@@ -18166,6 +18189,7 @@ BOOL __fastcall ScrollSupportDialog( HWND hdlg )
 //----- (20013E80) --------------------------------------------------------
 void __fastcall AnimateDialogTitle( HWND hdlg )
 {
+	MenuDiag_OnTitleAnim(); // temporary: see TH4_menu_diag.log's "title=" column
 	HWND hdlg_1; // esi@1
 	TextWin *dlgData; // edi@1
 	HWND staticControl; // ebp@1
