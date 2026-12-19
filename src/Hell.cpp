@@ -13504,18 +13504,20 @@ static void ClsDescUpdateScroll( HWND scrollDlg, TextWin* field, int totalLines 
 //
 // The Level / Strength / Magic / Dexterity / Vitality label + value controls are gone: the whole
 // panel is ONE field, ID_HERO_INFO, holding
-//     Easy                                 <- game mode
-//     Elementalist, level 13               <- class (trait / game changer variants) + level
-//     Playtime: 12h 47m
-//     Sessions/Deaths: 23/4
-//     str/mag/dex/vit:
-//     10 / 80 / 15 / 20
+//     Elementalist                         <- class (trait / game changer variants)
+//     playtime: 12h 47m
+//     sessions: 23
+//     deaths: 4
+//     str/mag/dex/vit :
+//     10 / 80 / 15 / 20                    <- high values wrap (a space is 10 px in this font)
+// The game mode and the level moved to the hero list (HeroList_DrawButtons).
 //     (6 px gap)
 //     Modifiers                            <- gold
 //     Traits: Gifted                       <- "-" when there are none
 //     Game changers: -
 // Labels are drawn silver as before, values brighter, the "Modifiers" header gold. The three
-// fonts are 14 px: they are BUILT here from the 16 px menu font that is loaded anyway (whatever
+// fonts are the 16 px menu font NOT scaled (a scaled one was soft once the game is upscaled), so a
+// typical hero needs the scrollbar for the modifiers. They are they are BUILT here from the 16 px menu font that is loaded anyway (whatever
 // archive provides ui_art\\font16s.pcx / font16g.pcx, so the Polish / Czech / Croatian atlases
 // with their own letters are scaled too), see HeroInfo_BuildFont. No asset file is needed.
 // When everything does not fit (long class name, several traits / game changers) the panel
@@ -13527,12 +13529,17 @@ static void ClsDescUpdateScroll( HWND scrollDlg, TextWin* field, int totalLines 
 // same text without the control bytes through the stock DrawFontString (one font, no gap).
 //----------------------------------------------------------------------------------------------
 enum : char { HI_LABEL = 1, HI_VALUE = 2, HI_HEADER = 3, HI_GAP = 4 };
-static constexpr int HeroInfoFontH   = 14;	// px, the 16 px menu font scaled by 7/8
-static constexpr int HeroInfoLineGap = 3;	// px between lines (was ~5 with the 16 px font)
+static constexpr int HeroInfoFontH   = 16;	// px; the menu font is 16 px, so the glyphs are copied 1:1 (14 and 15 px were tried, scaled)
+static constexpr int HeroInfoLineGap = 2;	// px between lines (was ~5 in the old panel)
 static constexpr int HeroInfoGapH    = 6;	// px of the gap paragraph above "Modifiers"
 static constexpr int HeroInfoBright  = 180;	// % brightness of the value font
 
 static DiabloFont HeroInfoFonts[ 3 ];		// HI_LABEL, HI_VALUE, HI_HEADER - 1
+// (thmod) the hero list (HeroList_DrawButtons): silver game mode, "lvl 27" brightened x1.5, gold name.
+// Made from the 24 px menu font the list used before, scaled down (sharper than the 16 px one scaled up)
+static constexpr int HeroListFontH  = 20;	// px (cell); font24 has a 26 px cell: about an 18 px font
+static constexpr int HeroListBright = 150;	// % brightness of the level
+static DiabloFont HeroListFonts[ 3 ];		// HI_LABEL, HI_VALUE, HI_HEADER - 1
 static char HeroInfoText[ MENU_TEXT_CAP ];	// the rich text of the shown hero
 static char HeroInfoShownName[ 16 ];		// whose text it is: the scroll resets on another hero
 static int  HeroInfoTop  = 0;				// first shown line
@@ -13550,18 +13557,18 @@ static void HeroInfo_FreeFont( DiabloFont& font )
 }
 
 //----- (thmod) -----------------------------------------------------------
-// The 16 px font sheet `pcxName` (glyph c in rows c*16 .. c*16+15, colour 32 transparent, widths in
-// ui_art\\font16.bin) scaled to HeroInfoFontH: area average of the opaque pixels in the menu palette,
+// The menu font sheet `pcxName` (glyph c in rows c*h .. c*h+h-1, colour 32 transparent, h and the
+// widths in `binName`) scaled to newH px (copied 1:1 when newH is its own height): area average of the opaque pixels in the menu palette,
 // a pixel is kept when at least 110/255 of it is covered, its colour is the nearest of the colours
 // the sheet itself uses (so it stays an 8-bit menu font). brightPct > 100 first moves the light
 // and middle greys of the menu grey ramp (palette 224..239) up; the dark outline stays.
-static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int brightPct )
+static bool HeroInfo_BuildFont( DiabloFont& out, const char* binName, const char* pcxName, int newH, int brightPct )
 {
 	HeroInfo_FreeFont( out );
 	constexpr int TRANSP = 32;
 	uchar header[ 258 ];
 	HANDLE bin;
-	if( ! SFileOpenFile( "ui_art\\font16.bin", &bin ) ) return false;
+	if( ! SFileOpenFile( binName, &bin ) ) return false;
 	DWORD read = 0;
 	const bool binOk = SFileReadFile( bin, header, sizeof(header), &read, 0 ) && read >= sizeof(header);
 	SFileCloseFile( bin );
@@ -13597,7 +13604,7 @@ static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int bright
 	uchar aim[ 256 ]; int aimCount = 0;
 	for( int i = 0; i < 256; ++i ) if( count[ i ] >= 8 ) aim[ aimCount++ ] = (uchar) i;
 
-	const int dstH = HeroInfoFontH * 256;
+	const int dstH = newH * 256;
 	uchar* dst = (uchar*) SMemAlloc( w * dstH, __FILE__, __LINE__, 0 );
 	if( ! dst || ! aimCount ){
 		if( dst ) SMemFree( dst, __FILE__, __LINE__, 0 );
@@ -13605,26 +13612,32 @@ static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int bright
 		return false;
 	}
 	memset( dst, TRANSP, w * dstH );
-	out.height = HeroInfoFontH;
-	out.spaceWidth = (uchar) std::max( 1, ( header[ 0 ] * HeroInfoFontH + srcH / 2 ) / srcH );
+	out.height = newH;
+	out.spaceWidth = (uchar) std::max( 1, ( header[ 0 ] * newH + srcH / 2 ) / srcH );
 	for( int c = 0; c < 256; ++c ){
 		const int cw = std::min( (int) header[ 2 + c ], w );
 		out.charWidth[ c ] = 0;
 		if( ! cw ) continue;
-		const int nw = std::min( w, std::max( 1, ( cw * HeroInfoFontH + srcH / 2 ) / srcH ) );
+		const int nw = std::min( w, std::max( 1, ( cw * newH + srcH / 2 ) / srcH ) );
 		out.charWidth[ c ] = (uchar) nw;
-		const double sx = (double) cw / nw, sy = (double) srcH / HeroInfoFontH;
-		for( int dy = 0; dy < HeroInfoFontH; ++dy ){
+		const double sx = (double) cw / nw, sy = (double) srcH / newH;
+		for( int dy = 0; dy < newH; ++dy ){
 			const double y0 = dy * sy, y1 = y0 + sy;
 			for( int dx = 0; dx < nw; ++dx ){
 				const double x0 = dx * sx, x1 = x0 + sx;
+				if( nw == cw && newH == srcH ){	// not scaled: the pixel as it is
+					// except a stray colour: font16g has two green (palette 250) pixels in its comma
+					const uchar p = src[ ( c * srcH + dy ) * w + dx ];
+					dst[ ( c * newH + dy ) * w + dx ] = ( p == TRANSP || count[ p ] < 8 ) ? (uchar) TRANSP : p;
+					continue;
+				}
 				double cov = 0, r = 0, g = 0, b = 0;
 				for( int yy = (int) y0; yy < y1 && yy < srcH; ++yy ){
 					const double oy = std::min( y1, yy + 1.0 ) - std::max( y0, (double) yy );
 					for( int xx = (int) x0; xx < x1 && xx < cw; ++xx ){
 						const double ox = std::min( x1, xx + 1.0 ) - std::max( x0, (double) xx );
 						const uchar p = src[ ( c * srcH + yy ) * w + xx ];
-						if( p == TRANSP ) continue;
+						if( p == TRANSP || count[ p ] < 8 ) continue;	// stray colours (green dots in font16g's comma)
 						const double wt = ox * oy;
 						cov += wt; r += wt * pal[ p ].peRed; g += wt * pal[ p ].peGreen; b += wt * pal[ p ].peBlue;
 					}
@@ -13639,7 +13652,7 @@ static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int bright
 					const double d = ( e.peRed - r ) * ( e.peRed - r ) + ( e.peGreen - g ) * ( e.peGreen - g ) + ( e.peBlue - b ) * ( e.peBlue - b );
 					if( d < bestD ){ bestD = d; best = aim[ k ]; }
 				}
-				dst[ ( c * HeroInfoFontH + dy ) * w + dx ] = (uchar) best;
+				dst[ ( c * newH + dy ) * w + dx ] = (uchar) best;
 			}
 		}
 	}
@@ -13649,9 +13662,9 @@ static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int bright
 		if( ! out.charWidth[ c ] ) continue;
 		TransSize transSize;
 		transSize.field_0 = 0;
-		transSize.width = HeroInfoFontH * c;						// top
+		transSize.width = newH * c;						// top
 		transSize.height = out.charWidth[ c ];						// right
-		transSize.size = HeroInfoFontH * c + HeroInfoFontH - 1;	// bottom
+		transSize.size = newH * c + newH - 1;	// bottom
 		STransCreate( dst, w, dstH, 8, &transSize, 0x1000020, &out.trans[ c ] );
 	}
 	SMemFree( dst, __FILE__, __LINE__, 0 );
@@ -13663,13 +13676,17 @@ static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int bright
 // Called from DialogSelectHero (WM_INITDIALOG / WM_DESTROY)
 static void HeroInfo_LoadFonts()
 {
-	HeroInfo_BuildFont( HeroInfoFonts[ 0 ], "ui_art\\font16s.pcx", 100 );
-	HeroInfo_BuildFont( HeroInfoFonts[ 1 ], "ui_art\\font16s.pcx", HeroInfoBright );
-	HeroInfo_BuildFont( HeroInfoFonts[ 2 ], "ui_art\\font16g.pcx", 100 );
+	HeroInfo_BuildFont( HeroInfoFonts[ 0 ], "ui_art\\font16.bin", "ui_art\\font16s.pcx", HeroInfoFontH, 100 );
+	HeroInfo_BuildFont( HeroInfoFonts[ 1 ], "ui_art\\font16.bin", "ui_art\\font16s.pcx", HeroInfoFontH, HeroInfoBright );
+	HeroInfo_BuildFont( HeroInfoFonts[ 2 ], "ui_art\\font16.bin", "ui_art\\font16g.pcx", HeroInfoFontH, 100 );
+	HeroInfo_BuildFont( HeroListFonts[ 0 ], "ui_art\\font24.bin", "ui_art\\font24s.pcx", HeroListFontH, 100 );
+	HeroInfo_BuildFont( HeroListFonts[ 1 ], "ui_art\\font24.bin", "ui_art\\font24s.pcx", HeroListFontH, HeroListBright );
+	HeroInfo_BuildFont( HeroListFonts[ 2 ], "ui_art\\font24.bin", "ui_art\\font24g.pcx", HeroListFontH, 100 );
 }
 static void HeroInfo_FreeFonts()
 {
 	for( DiabloFont& f: HeroInfoFonts ) HeroInfo_FreeFont( f );
+	for( DiabloFont& f: HeroListFonts ) HeroInfo_FreeFont( f );
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -13708,38 +13725,35 @@ static void HeroInfo_Set( CharSaveInfo* saveInfo )
 		HeroInfoShownName[ sizeof(HeroInfoShownName) - 1 ] = 0;
 		HeroInfoTop = 0;
 	}
-	HeroInfo_Add( HI_VALUE, getGameModeName( GAME_MODE( saveInfo->GameMode ), GAME_CHANGER( saveInfo->GameChanger ) ) );
-	HeroInfo_NewLine();
-
+	// (the game mode and the level are in the hero list on the right, see HeroList_DrawButtons)
 	const char* className = saveInfo->ClassName;
 	if( ! className[ 0 ] ){ // a hero not from the hero list: the plain class name
 		const PLAYER_FULL_CLASS fc = GetPlayerFullClass( PLAYER_CLASS( saveInfo->Class ), PLAYER_SUBLASS( saveInfo->SubClass ), PLAYER_SPECIALIZATION( saveInfo->Specialization ) );
 		className = fc < PFC_COUNT ? FullPlayerClasses[ fc ].name : "";
 	}
 	HeroInfo_Add( HI_VALUE, className );
-	sprintf( buf, ", %s ", LMenu( "level" ) );
-	HeroInfo_Add( HI_LABEL, buf );
-	sprintf( buf, "%d", saveInfo->Level );
-	HeroInfo_Add( HI_VALUE, buf );
 	HeroInfo_NewLine();
 
 	const i64 minutes = saveInfo->PlaytimeUs / 60'000'000;
-	sprintf( buf, "%s ", LMenu( "Playtime:" ) );
+	sprintf( buf, "%s ", LMenu( "playtime:" ) );
 	HeroInfo_Add( HI_LABEL, buf );
 	sprintf( buf, "%lldh %02lldm", minutes / 60, minutes % 60 );
 	HeroInfo_Add( HI_VALUE, buf );
 	HeroInfo_NewLine();
 
-	sprintf( buf, "%s ", LMenu( "Sessions/Deaths:" ) );
+	sprintf( buf, "%s ", LMenu( "sessions:" ) );
 	HeroInfo_Add( HI_LABEL, buf );
 	sprintf( buf, "%u", saveInfo->Sessions );
 	HeroInfo_Add( HI_VALUE, buf );
-	HeroInfo_Add( HI_LABEL, "/" );
+	HeroInfo_NewLine();
+
+	sprintf( buf, "%s ", LMenu( "deaths:" ) );
+	HeroInfo_Add( HI_LABEL, buf );
 	sprintf( buf, "%u", saveInfo->Deaths );
 	HeroInfo_Add( HI_VALUE, buf );
 	HeroInfo_NewLine();
 
-	HeroInfo_Add( HI_LABEL, LMenu( "str/mag/dex/vit:" ) );
+	HeroInfo_Add( HI_LABEL, LMenu( "str/mag/dex/vit :" ) );
 	HeroInfo_NewLine();
 	const int stats[ 4 ] = { saveInfo->Stats.Strength, saveInfo->Stats.Magic, saveInfo->Stats.Dexterity, saveInfo->Stats.Vitality };
 	for( int i = 0; i < 4; ++i ){
@@ -13932,6 +13946,81 @@ static void HeroInfo_Draw( HWND parent, HWND scrollDlg )
 }
 
 //----- (thmod) -----------------------------------------------------------
+// One line of style runs, no wrapping: its width, and drawing it at x, y
+static int HeroInfo_RunsWidth( const DiabloFont* fonts, const char* text )
+{
+	int w = 0;
+	char style = HI_LABEL;
+	for( const uchar* q = (const uchar*) text; *q; ++q ){
+		if( *q < ' ' ){ style = (char) *q; continue; }
+		w += HeroInfo_CharW( fonts[ style - 1 ], *q );
+	}
+	return w;
+}
+static void HeroInfo_DrawRuns( const DiabloFont* fonts, TextWin* tw, const char* text, int x, int y )
+{
+	char style = HI_LABEL;
+	for( const uchar* q = (const uchar*) text; *q; ++q ){
+		if( *q < ' ' ){ style = (char) *q; continue; }
+		const DiabloFont& f = fonts[ style - 1 ];
+		if( *q != ' ' && f.charWidth[ *q ] && f.trans[ *q ] ){
+			if( x >= 0 && x + f.charWidth[ *q ] <= tw->size.cx && y >= 0 && y + f.height <= tw->size.cy ){
+				STransBlt( tw->surface, x, y, tw->size.cx, f.trans[ *q ] );
+			}
+			x += f.charWidth[ *q ];
+		}else{
+			x += f.spaceWidth;
+		}
+	}
+}
+
+//----- (thmod) -----------------------------------------------------------
+// HERO LIST (SELLIST_DIALOG, right side), drawn by ResetSaveButtons, in HeroListFonts: the name
+// gold, the game mode silver, the level brightened:
+//     hydratest03, Easy, lvl 27
+// The empty "New Hero" slot is its name alone. The line stays between the selection pentagrams
+// (ClearSelectionPentagram repaints those strips from the background): when it does not fit, the
+// game mode goes first, then the name is cut. Without the panel fonts (HeroInfo_Rich: CJK /
+// Arabic / Cyrillic) the list is drawn as before, 24 px gold, the name only.
+static void HeroList_DrawButtons( HWND hdlg )
+{
+	if( ! HeroInfo_Rich() || ! HeroListFonts[ 0 ].fontLoaded || ! HeroListFonts[ 1 ].fontLoaded || ! HeroListFonts[ 2 ].fontLoaded ){
+		ResetButtonText( hdlg, SaveButtonList, 2, 1 );
+		return;
+	}
+	for( int i = 0; SaveButtonList[ i ]; ++i ){
+		const HWND button = GetDlgItem( hdlg, SaveButtonList[ i ] );
+		if( ! button ) continue;
+		HeroWin* heroWin = (HeroWin*) GetWindowLongA( button, GWL_USERDATA );
+		if( ! heroWin || ! heroWin->surface ) continue;
+		SetDialogBmpToElem( hdlg, button );
+		const int maxW = heroWin->size.cx - 2 * GetPentagramWidth();
+		char name[ 64 ];
+		strncpy( name, heroWin->text, sizeof(name) - 1 );
+		name[ sizeof(name) - 1 ] = 0;
+		const CharSaveInfo* info = IsWindowEnabled( button ) ? heroWin->saveInfo : nullptr;
+		char line[ 160 ];
+		for( ;; ){
+			if( info && info->Level ){
+				sprintf( line, "%c%s,%c %s,%c %s %d", HI_HEADER, name, HI_LABEL,
+					getGameModeName( GAME_MODE( info->GameMode ), GAME_CHANGER( info->GameChanger ) ), HI_VALUE, LMenu( "lvl" ), info->Level );
+				if( HeroInfo_RunsWidth( HeroListFonts, line ) > maxW ){
+					sprintf( line, "%c%s,%c %s %d", HI_HEADER, name, HI_VALUE, LMenu( "lvl" ), info->Level );
+				}
+			}else{
+				sprintf( line, "%c%s", HI_HEADER, name );
+			}
+			const size_t len = strlen( name );
+			if( HeroInfo_RunsWidth( HeroListFonts, line ) <= maxW || len <= 1 ) break;
+			name[ len - 1 ] = 0;	// still too wide: cut the name
+		}
+		const int w = HeroInfo_RunsWidth( HeroListFonts, line );
+		HeroInfo_DrawRuns( HeroListFonts, (TextWin*) heroWin, line, ( heroWin->size.cx - w - 1 ) / 2, ( heroWin->size.cy - HeroListFontH ) / 2 );
+		InvalidateRect( button, 0, 0 );
+	}
+}
+
+//----- (thmod) -----------------------------------------------------------
 // No hero (the empty "New Hero" slot): an empty panel, no scrollbar
 static void HeroInfo_Clear( HWND parent )
 {
@@ -14066,7 +14155,10 @@ void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELE
         g_MenuTextSkipLines = g_ClsDescTop;
         DrawTextToElemList( parent, ClassDescriptionList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
         g_MenuTextSkipLines = 0;
-        {
+        // (thmod) only for a description: for a hero scrollDlg is SELLIST_DIALOG, whose ID_DESC_SCROLL
+        // belongs to the hero panel (HeroInfo_Draw) -- sized from the hidden, empty description it
+        // was hidden again right after the panel had shown it
+        if( classSelectionMode != CSM_NONE ){
             const HWND descField = GetDlgItem( parent, ID_CLASS_DESCRIPTION );
             ClsDescUpdateScroll( scrollDlg, descField ? (TextWin*) GetWindowLongA( descField, GWL_USERDATA ) : nullptr, g_MenuTextLineCount );
         }
@@ -16611,7 +16703,7 @@ void __fastcall ResetSaveButtons( HWND hdlg, CharSaveInfo* topSavePointer )
             }
         }
     }
-    ResetButtonText( hdlg, SaveButtonList, 2, 1 );
+    HeroList_DrawButtons( hdlg ); // (thmod) was ResetButtonText( hdlg, SaveButtonList, 2, 1 ): name, game mode, level
 }
 
 //----- (20010970) --------------------------------------------------------
