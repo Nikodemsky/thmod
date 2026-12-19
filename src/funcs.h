@@ -2645,6 +2645,7 @@ void CharStats_AddDeath();
 void CharStats_ActionStart( int playerIndex, int action );
 void CharStats_ActionEnd( int playerIndex, int action );
 void CharStats_WriteToSave();
+void CharStats_SaveProgress();
 void CharStats_WriteEmptyToSave();
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected );
 void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info ); // (thmod) Select Hero panel
