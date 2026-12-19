@@ -62,20 +62,6 @@ enum STRING_TABLE
 	STR_76_No_modem = 76,
 	STR_77_Join_games = 77,
 	STR_78_Not_ehough_memory = 78,
-	STR_79_Coliseum_char = 79,
-	STR_80_New_hero_coliseum = 80,
-	STR_81_Murder_coliseum = 81,
-	STR_82_Coliseum_game = 82,
-	STR_83_New_hero_classic = 83,
-	STR_84_Classic_char = 84,
-	STR_85_Murder_classic = 85,
-	STR_86_New_hero_outbreak = 86,
-	STR_87_Outbreak_char = 87,
-	STR_88_Murder_outbreak = 88,
-	STR_89_New_hero_dark_campaign = 89,
-	STR_90_Dark_campaign_char = 90,		// (th4)
-	STR_91_Murder_dark_campaign = 91,	// (th4)
-	STR_92_New_villain = 92,
 
 	STR_1003_Horror_difficulty = 1003,
 	STR_1008_Enter_game_name = 1008,

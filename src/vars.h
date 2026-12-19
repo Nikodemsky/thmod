@@ -696,9 +696,6 @@ extern bool SharedStash; // (thmod) shared stash for single player Easy/Normal m
 extern bool CharPanelMorePage; // (thmod) the character panel shows the More page instead of the stats
 extern DisplayObject CharPanelTabsRect; // (thmod) the tabs above the character panel (both)
 extern bool LimitCpuCore;
-extern bool ClassicInMainMenu;
-extern bool ColiseumInMainMenu;
-extern bool ClassicSaveFolder;
 extern bool SelectGameModeLater;
 extern char* MusicName;
 extern char* AmbientName;
@@ -1596,7 +1593,7 @@ extern bool	SyncTH;
 extern bool SyncTimer;
 extern int	SingleLog;
 extern bool	SaveFolder;
-extern char* SaveFolders[6];
+extern char* SaveFolders[2];
 extern char SaveFile_Swap[];
 extern char SaveFile_Game[];
 extern char SaveFile_Transmute[];

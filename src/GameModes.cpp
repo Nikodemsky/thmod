@@ -20,11 +20,17 @@ Mode Modes[GM_count] = {
 	{ GM_SURVIVAL,	"Survival",  "Survival is a Normal mode variation, no town backtracking, saving is allowed once every level. Battle pause is allowed. +50% MF, +(50+CLVL)% XP." },
 	{ GM_HARD,		"Hard",      "Hard mode is the most difficult challenge of this mod. Monsters are aggressive and dangerous. Prepare to get brutalized. Level of difficulty is extreme." },
 	{ GM_SPEEDRUN,	"Speedrun",  "Nightmare variation. Saving allowed only after beating level 24, no Vise, no pause, 200% MF, increased experience, and a timer which stops with your death or His." },
-	{ GM_COLISEUM,	"Coliseum",  "Coliseum mode" },
-	{ GM_CLASSIC,	"Classic",   "Classic mode" },
-    { GM_OUTBREAK,	"Outbreak",   "Outbreak mode" },
-	{ GM_DARK_CAMPAIGN, "Dark Campaign", "The Dark Campaign: serve the Lord of Terror. Single player only." }, // (th4)
+	{ GM_REMOVED_8,  "", "" },	// (thmod) removed game modes, see enums.h
+	{ GM_REMOVED_9,  "", "" },
+	{ GM_REMOVED_10, "", "" },
+	{ GM_REMOVED_11, "", "" },
 };
+
+//----- (thmod) -----------------------------------------------------------
+bool IsRemovedGameMode( int gameMode )
+{
+	return gameMode >= GM_REMOVED_8 && gameMode <= GM_REMOVED_11;
+}
 
 int GameModeTitleList[ 2 ] = { ID_CAPTION, 0 };
 int GameModeOkCancelList[ 3 ] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };

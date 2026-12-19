@@ -330,7 +330,7 @@ int EnterNameList[ 2 ] = { ID_CAPTION, 0 };
 int NameOkCancelList[ 3 ] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };
 int EditNameList[ 2 ] = { ID_ENTER_NAME, 0 };
 int VersionList[ 2 ] = { ID_VERSION_TEXT, 0 };
-int MainMenuButtonList[ 10 ] = { ID_MAINMENU_SINGLEPLAYER, ID_MAINMENU_MULTIPLAYER, ID_MAINMENU_CLASSIC, ID_MAINMENU_COLISEUM, ID_MAINMENU_OUTBREAK, ID_MAINMENU_REPLAY_INTRO, ID_MAINMENU_SUPPORT, ID_MAINMENU_DARK_CAMPAIGN, ID_EXIT_CANCEL_BUTTON, 0 };
+int MainMenuButtonList[ 6 ] = { ID_MAINMENU_SINGLEPLAYER, ID_MAINMENU_MULTIPLAYER, ID_MAINMENU_REPLAY_INTRO, ID_MAINMENU_SUPPORT, ID_EXIT_CANCEL_BUTTON, 0 };
 int ModemConnectionTitleList[ 2 ] = { ID_CAPTION, 0 };
 int ParentText2List[ 2 ] = { ID_SUBCAPTION, 0 };
 int ParentEnteredTextList[ 2 ] = { ID_PARENT_TEXT, 0 };
@@ -4777,7 +4777,6 @@ int NewHeroTitle()
 	int titleId = STR_31_New_hero_single;
 	if( IsMultiplayer() ){
 		titleId = STR_32_New_hero_multi;
-	}else{
 	}
 	return titleId;
 }
@@ -4785,24 +4784,14 @@ int NewHeroTitle()
 //----- (th4) -------------------------------------------------------------
 // Localized text for whatever NewHeroTitle() currently is.
 //
-// Six ids can come back -- single, multi, coliseum, classic, outbreak, villain -- but
-// every call site open-coded an if/else that handled only single and multi (one also
-// handled villain). Everything else fell through to the English resource string, which
-const char* NewHeroTitleText()
-// is why Dark Campaign read "New Villain" and the Coliseum / Classic / Outbreak titles
-// were English in all 18 languages.
-//
-// One place, keyed off the id, so a site cannot handle a subset. LMenu returns its
+// One place, keyed off the id, so every call site gets the same text. LMenu returns its
 // input on a miss, so a language without the row still gets English -- no list to keep.
+const char* NewHeroTitleText()
 {
 	const char* en = "";
 	switch( NewHeroTitle() ){
 		case STR_31_New_hero_single:        en = "New Hero Single Player"; break;
 		case STR_32_New_hero_multi:         en = "New Hero Multi Player";  break;
-		case STR_80_New_hero_coliseum:      en = "New Hero Coliseum";      break;
-		case STR_83_New_hero_classic:       en = "New Hero Classic";       break;
-		case STR_86_New_hero_outbreak:      en = "New Hero Outbreak";      break;
-		case STR_89_New_hero_dark_campaign: en = "New Villain";            break;
 		default: return 0;                  // unknown id: caller keeps the resource text
 	}
 	return LMenu( en );
@@ -4811,20 +4800,13 @@ const char* NewHeroTitleText()
 //----- (th4) -------------------------------------------------------------
 // Localized text for whatever CharSelectTitle() currently is.
 //
+// Same shape and same reasoning as NewHeroTitleText above.
 const char* CharSelectTitleText()
-// Six ids again -- single, multi, coliseum, classic, outbreak, dark campaign -- and the
-// call sites handled different subsets of them: one covered five, the other only
-// single-player, so "Classic Characters" and friends stayed English on the Game File
-// Exists dialog. Same shape and same reasoning as NewHeroTitleText above.
 {
 	const char* en = "";
 	switch( CharSelectTitle() ){
 		case STR_29_Single_char:        en = "Single Player Characters"; break;
 		case STR_28_Multi_char:         en = "Multi Player Characters";  break;
-		case STR_79_Coliseum_char:      en = "Coliseum Characters";      break;
-		case STR_84_Classic_char:       en = "Classic Characters";       break;
-		case STR_87_Outbreak_char:      en = "Outbreak Characters";      break;
-		case STR_90_Dark_campaign_char: en = "Dark Campaign Characters"; break;
 		default: return 0;              // unknown id: caller keeps the resource text
 	}
 	return LMenu( en );
@@ -4842,7 +4824,6 @@ int CharSelectTitle()
 	int titleId = STR_29_Single_char;
 	if( IsMultiplayer() ){
 		titleId = STR_28_Multi_char;
-	}else{
 	}
 	return titleId;
 }
@@ -6114,9 +6095,6 @@ int __stdcall UiMainMenuDialog( char *gameVersion, int *dialogResult, char flag,
 	}
 	globalHwnd = SDrawGetFrameWindow( 0 );
 	const char* dialogName = "MAINMENU_DIALOG";
-	if(   ClassicInMainMenu && ! ColiseumInMainMenu ) dialogName = "MAINMENU_DIALOG_CLASSIC"; else
-	if( ! ClassicInMainMenu &&   ColiseumInMainMenu ) dialogName = "MAINMENU_DIALOG_COLISEUM"; else
-	if(   ClassicInMainMenu &&   ColiseumInMainMenu ) dialogName = "MAINMENU_DIALOG_CLASSIC_COLISEUM";
 	dlgResult = SDlgDialogBoxParam( HInstance, dialogName, globalHwnd, DialogMainMenu, 0 );
 	if( dlgResult == MM_6_EXIT ){
 		DeleteFonts();
@@ -6195,12 +6173,8 @@ int __stdcall DialogMainMenu( HWND hdlg, unsigned int Msg, WPARAM wParam, LPARAM
 		if( GameLanguage == LANG_RU ){
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "\x8E\x84\x88\x8D \x88\x83\x90\x8E\x8A" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "\x91\x85\x92\x85\x82\x80\x9F \x88\x83\x90\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "\x8A\x8B\x80\x91\x91\x88\x97\x85\x91\x8A\x88\x89 DIABLO" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "\x8A\x8E\x8B\x88\x87\x85\x89 (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "\x82\x91\x8F\x9B\x98\x8A\x80" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "\x87\x80\x91\x92\x80\x82\x8A\x80" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "\x8F\x8E\x84\x84\x85\x90\x86\x8A\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\x92\x85\x8C\x8D\x80\x9F \x8A\x80\x8C\x8F\x80\x8D\x88\x9F" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "\x82\x9B\x95\x8E\x84" );
 		}
 // (th4) Bulgarian, cloned from the Russian block above. These menu strings are
@@ -6210,78 +6184,50 @@ int __stdcall DialogMainMenu( HWND hdlg, unsigned int Msg, WPARAM wParam, LPARAM
 if( GameLanguage == LANG_BG ){
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "\x85\x84\x88\x8d \x88\x83\x90\x80\x97" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "\x8c\x90\x85\x86\x8e\x82\x80 \x88\x83\x90\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "\x8a\x8b\x80\x91\x88\x97\x85\x91\x8a\x88 DIABLO" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "\x8a\x8e\x8b\x88\x87\x85\x93\x8c (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "\x88\x87\x81\x93\x95\x82\x80\x8d\x85" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "\x87\x80\x91\x92\x80\x82\x8a\x80" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "\x8f\x8e\x84\x8a\x90\x85\x8f\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\x92\x9a\x8c\x8d\x80 \x8a\x80\x8c\x8f\x80\x8d\x88\x9f" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "\x88\x87\x95\x8e\x84" );
 		}
 		else if( GameLanguage == LANG_UK ){ // (th4) Ukrainian: META atlas (CP1251-0x40), caps only
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "\x8E\x84\x88\x8D \x83\x90\x80\x82\x85\x96\x9C" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "\x8C\x85\x90\x85\x86\x85\x82\x80 \x83\x90\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "\x8A\x8B\x80\x91\x88\x97\x8D\x88\x89 DIABLO" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "\x8A\x8E\x8BI\x87\x85\x89 (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "\x91\x8F\x80\x8B\x80\x95" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "\x87\x80\x91\x92\x80\x82\x8A\x80" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "\x8FI\x84\x92\x90\x88\x8C\x8A\x80" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\x92\x85\x8C\x8D\x80 \x8A\x80\x8C\x8F\x80\x8DI\x9F" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "\x82\x88\x95I\x84" );
 		}
 		else if( GameLanguage == LANG_ID ){ // (th4) Indonesian: ASCII, DiabloFont renders directly
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Pemain Tunggal" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multipemain" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klasik" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Koloseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Wabah" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Putar Intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Dukungan" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Kampanye Kegelapan" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Keluar" );
 		}
 		else if( GameLanguage == LANG_PT ){ // (th4) Portuguese: ASCII-folded (no PT meta font), DiabloFont renders directly
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Um Jogador" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multijogador" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Classico" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Coliseu (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Surto" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Rever Introducao" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Apoiar" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Campanha Sombria" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Sair" );
 		}
 		else if( GameLanguage == LANG_ES ){ // (th4) Spanish: real accents -- the stock meta atlas has every Spanish cell
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Un Jugador" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multijugador" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Cl\xE1sico" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Coliseo (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Brote" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Ver Intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Apoyo" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Campa\xF1""a Oscura" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Salir" );
 		}
 		else if( GameLanguage == LANG_IT ){ // (th4) Italian: ASCII-folded (meta DiabloFont has no accents)
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Giocatore Singolo" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multigiocatore" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Classico" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Colosseo (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Epidemia" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Rivedi Intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Supporto" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Campagna Oscura" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Esci" );
 		}
 		else if( GameLanguage == LANG_FR ){ // (th4) French: ASCII-folded (meta DiabloFont has no accents)
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Un Joueur" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multijoueur" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Classique" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Colisee (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Epidemie" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Revoir l'Intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Soutien" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Campagne Noire" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Quitter" );
 		}
 		else if( GameLanguage == LANG_PL ){ // (th4) Polish: REAL CP1250 diacritics -- unlike PT/ES/IT/FR,
@@ -6292,36 +6238,24 @@ if( GameLanguage == LANG_BG ){
 			// same list, so the buttons take it.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Jeden Gracz" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Wielu Graczy" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klasyczne" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Koloseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Epidemia" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Powt\xF3rz Intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Wsparcie" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Mroczna Kampania" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Wyj\x9C""cie" );
 		}
 		else if( GameLanguage == LANG_HR ){ // (th4) Croatian: full diacritics -- TH4loc_hrv.mor carries the meta atlas
 			// (ui_art font16/24/30/42) with the Croatian cells. Same wording as HR_Menu.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Jedan igra\xE8" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Vi\x9A""e igra\xE8""a" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klasi\xE8no" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Koloseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Epidemija" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Ponovi uvod" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Podr\x9Aka" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Mra\xE8na kampanja" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Izlaz" );
 		}
 		else if( GameLanguage == LANG_CS ){ // (th4) Czech: full CP1250 diacritics -- TH4loc_cze.mor ships the
 			// meta atlas (ui_art font16/24/30/42) with Czech cells. Same wording as CS_Menu.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Jeden hr\xE1\xE8" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "V\xED""ce hr\xE1\xE8\xF9" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klasick\xFD" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Koloseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Epidemie" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "P\xF8""ehr\xE1t intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Podpora" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Temn\xE1 kampa\xF2" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Konec" );
 		}
 		else if( GameLanguage == LANG_CHI ){ // (th4) Chinese: these 9 items are hardcoded here
@@ -6333,16 +6267,12 @@ if( GameLanguage == LANG_BG ){
 			// Widest item is "\x87\x88\x89 (PVP)" at 177px; PL already ships 286px here.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "\x80\x81\x82\x83" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "\x84\x81\x82\x83" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "\x85\x86 DIABLO" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "\x87\x88\x89 (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "\x8A\x8B" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "\x8C\x8D\x8E\x89" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "\x8F\x90" );
 			// (th4) Private atlas codes, same as every other item here: the main menu is
 			// Font42g, the one font with no LoadChiSheet, so it draws only cells painted into
 			// the meta atlas. 0x8C..0x8F carry straight on from 0x8B, freed when Replay Intro,
 			// Support and Credits were dropped -- repaint those four cells in font42g.pcx.
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\x8C\x8D\x8E\x8F" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "\x94\x95" );
 		}
 		else if( GameLanguage == LANG_DA ){ // (th4) Danish: ASCII-folded (ae/oe/aa), like PT/ES/IT/FR/DE.
@@ -6352,12 +6282,8 @@ if( GameLanguage == LANG_BG ){
 			// this list, so the buttons take it unchanged.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Enkeltspiller" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Flerspiller" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klassisk" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Colosseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Udbrud" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Gense intro" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Stoette" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Moerk kampagne" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Afslut" );
 		}
 		else if( GameLanguage == LANG_SW ){
@@ -6367,12 +6293,8 @@ if( GameLanguage == LANG_BG ){
 			// later ("Mchezaji Mmoja", "Wachezaji Wengi", "Kampeni ya Giza").
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Mchezaji Mmoja" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Wachezaji Wengi" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO ya Kiasili" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Koloseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Mlipuko" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Rudia Utangulizi" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Msaada" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Kampeni ya Giza" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Ondoka" );
 		}
 		else if( GameLanguage == LANG_NL ){ // (th4) Dutch: ASCII-folded, like PT/ES/IT/FR/DE/DA.
@@ -6381,23 +6303,15 @@ if( GameLanguage == LANG_BG ){
 			// nl/fold.py raises if a folded string still holds a non-ASCII byte.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Enkele Speler" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Multiplayer" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klassiek" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Colosseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Uitbraak" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Intro Herhalen" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Ondersteuning" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Duistere Veldtocht" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Afsluiten" );
 		}
 		else if( GameLanguage == LANG_DE ){ // (th4) German: ASCII-folded (meta DiabloFont has no accents; ue/ss for umlauts)
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Ein Spieler" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Mehrspieler" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klassisch" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Kolosseum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Ausbruch" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Intro erneut" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Unterstuetzung" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Dunkler Feldzug" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Verlassen" );
 		}
 		else if( GameLanguage == LANG_TR ){ // (th4) Turkish: ASCII-folded (meta DiabloFont has no
@@ -6406,12 +6320,8 @@ if( GameLanguage == LANG_BG ){
 			// "DIABLO Klasik"; Italian already ships 287px in this list, so the buttons take it.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Tek Oyuncu" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Cok Oyunculu" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ), "DIABLO Klasik" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ), "Kolezyum (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ), "Salgin" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ), "Girisi Tekrarla" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Destek" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "Karanlik Sefer" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Cikis" );
 		}
 		else if( GameLanguage == LANG_KO ){ // (th4) Korean: private atlas codes, same trick as CHI.
@@ -6431,12 +6341,8 @@ if( GameLanguage == LANG_BG ){
 			// so the buttons take it with room to spare.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ),  "\x80\x81 \x82\x83\x84" );        // Singeul Peullei
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ),   "\x85\x86 \x82\x83\x84" );        // Meolti Peullei
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC ),       "\x87\x88\x89 DIABLO" );          // Keullaesik DIABLO
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM ),      "\x8A\x8B\x8C\x8D (PVP)" );       // Kollosseum
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK ),      "\x8E\x8F" );                     // Changgweol
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO ),  "\x90\x91\x8B \x92\x93" );        // Inteuro Jaesaeng
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ),       "\x94\x95" );                     // Huwon
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\x96\x97\x98 \x99\x9A" );        // Eodumui Jeonyeok
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ),     "\x9B\x9C" );                     // Jongryo
 		}
 		else if( GameLanguage == LANG_JA ){ // (th4) Japanese: REAL EUC-JP, not private codes.
@@ -6448,12 +6354,8 @@ if( GameLanguage == LANG_BG ){
 			// list, so every item here fits the buttons.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER   ), "\xA5\xBD\xA5\xED\xA5\xD7\xA5\xEC\xA5\xA4" );  // Soro Purei
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER    ), "\xA5\xDE\xA5\xEB\xA5\xC1\xA5\xD7\xA5\xEC\xA5\xA4" );  // Maruchi Purei
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC        ), "\xA5\xAF\xA5\xE9\xA5\xB7\xA5\xC3\xA5\xAF" );  // Kurashikku
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM       ), "\xC6\xAE\xB5\xBB\xBE\xEC (PVP)" );  // Tougijou (PVP)
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK       ), "\xC2\xE7\xC8\xAF\xC0\xB8" );  // Daihassei
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO   ), "\xC6\xB3\xC6\xFE\xBA\xC6\xC0\xB8" );  // Dounyuu Saisei
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT        ), "\xBB\xD9\xB1\xE7" );  // Shien
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN  ), "\xB0\xC7\xA4\xCE\xC0\xEF\xCC\xF2" );  // Yami no Sen-eki
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON      ), "\xBD\xAA\xCE\xBB" );  // Shuuryou
 		}
 		else if( GameLanguage == LANG_AR ){
@@ -6464,12 +6366,8 @@ if( GameLanguage == LANG_BG ){
 			// big-font sheet is font42a.pcx, loaded by the LANG_AR arm above.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER  ), "\xA1\xBE\xA1\xA7\xA1\xB9\xA1\xA8 \xA1\xC2\xA1\xA7\xA1\xAD\xA1\xAF" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER   ), "\xA1\xBE\xA1\xB9\xA1\xA8 \xA1\xAC\xA1\xBF\xA1\xA7\xA1\xB9\xA1\xC4" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC       ), "\xA1\xBD\xA1\xBE\xA1\xA7\xA1\xB3\xA1\xC4\xA1\xBD\xA1\xC4" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM      ), "\xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBE\xA1\xA8\xA1\xA9 (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK      ), "\xA1\xAA\xA1\xBB\xA1\xB4" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO  ), "\xA1\xA5\xA1\xB9\xA1\xA7\xA1\xAF\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xBC\xA1\xAF\xA1\xBF\xA1\xA9" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT       ), "\xA1\xA7\xA1\xBE\xA1\xAF\xA1\xB9\xA1\xBF" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBF\xA1\xBE\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB8\xA1\xBE\xA1\xBF\xA1\xA9" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON     ), "\xA1\xAE\xA1\xB1\xA1\xC2\xA1\xAC" );
 		}
 		else if( GameLanguage == LANG_HIN ){
@@ -6483,12 +6381,8 @@ if( GameLanguage == LANG_BG ){
 			// here will index a cell the pack does not have and draw nothing.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER  ), "\xA1\xAB\xA1\xB1\xAB\xC2 \xA1\xD8\xAB\xC5\xAE\xBC" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER   ), "\xA9\xB8\xAD\xF9 \xA1\xD8\xAB\xC5\xAE\xBC" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_CLASSIC       ), "\xAE\xBD\xAB\xC5\xAD\xD2\xA1\xB1 \xA5\xCB\xAA\xC0\xAE\xBE\xAB\xDD" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_COLISEUM      ), "\xA1\xCC\xAB\xDD\xAD\xD2\xAA\xBD\xA9\xFA (PVP)" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_OUTBREAK      ), "\xAE\xBF\xA1\xCC\xA8\xD4" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_REPLAY_INTRO  ), "\xA8\xD4\xAA\xE4\xA2\xF8\xAA\xBD \xA7\xC9\xA9\xBB\xAA\xE1" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT       ), "\xAD\xCC\xAD\xF0\xAA\xBD\xA6\xCD" );
-			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_DARK_CAMPAIGN ), "\xAE\xC0\xA7\xCF\xA1\xB4\xAA\xDE \xA1\xA1\xA9\xDF\xAA\xC0\xA7\xF0" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON     ), "\xA9\xBB\xAD\xED\xAA\xDE \xA7\xF6\xA1\xB1\xAB\xD8" );
 		}
 		InitButtonListText( hdlg, MainMenuButtonList, 6, 1 );
@@ -6554,57 +6448,14 @@ if( GameLanguage == LANG_BG ){
 			return SDlgDefDialogProc_( hdlg, Msg, wParam, lParam );
 		}
 		switch( (unsigned __int16) wParam ){
-		case ID_MAINMENU_COLISEUM:
-			GameMode = GM_COLISEUM;
-			GameModeFilter = B(GM_COLISEUM);
-			CheckRequirementsAndEndDialog( hdlg, (HANDLE) MM_2_MULTI_PLAYER, 1 );
-			return SDlgDefDialogProc_( hdlg, WM_COMMAND, wParam, lParam );
 		case ID_MAINMENU_MULTIPLAYER:
 			GameMode = GM_NORMAL;
 			GameModeFilter = -1;
-			if( ClassicInMainMenu ) GameModeFilter &= ~B(GM_COLISEUM);
 			CheckRequirementsAndEndDialog( hdlg, (HANDLE) MM_2_MULTI_PLAYER, 1 );
 			return SDlgDefDialogProc_( hdlg, WM_COMMAND, wParam, lParam );
-		case ID_MAINMENU_CLASSIC:
-			GameMode = GM_CLASSIC;
-			GameModeFilter = B(GM_CLASSIC);
-			GetIsShareware();
-			CheckFadeTimer();
-			PlaySoundTitleSelect();
-			SDlgKillTimer( hdlg, 1 );
-			SDlgKillTimer( hdlg, 2 );
-			FadePalette( 10 );
-			SDlgEndDialog( hdlg,  MM_1_SINGLE_PLAYER);
-			result = SDlgDefDialogProc_( hdlg, WM_COMMAND, wParam, lParam );
-			break;
-		case ID_MAINMENU_OUTBREAK:
-			GameMode = GM_OUTBREAK;
-			GameModeFilter = B(GM_OUTBREAK);
-			GetIsShareware();
-			CheckFadeTimer();
-			PlaySoundTitleSelect();
-			SDlgKillTimer(hdlg, 1);
-			SDlgKillTimer(hdlg, 2);
-			FadePalette(10);
-			SDlgEndDialog(hdlg, MM_1_SINGLE_PLAYER);
-			result = SDlgDefDialogProc_(hdlg, WM_COMMAND, wParam, lParam);
-			break;
-		case ID_MAINMENU_DARK_CAMPAIGN:
-			GameMode = GM_DARK_CAMPAIGN;
-			GameModeFilter = B(GM_DARK_CAMPAIGN);
-			GetIsShareware();
-			CheckFadeTimer();
-			PlaySoundTitleSelect();
-			SDlgKillTimer(hdlg, 1);
-			SDlgKillTimer(hdlg, 2);
-			FadePalette(10);
-			SDlgEndDialog(hdlg, MM_1_SINGLE_PLAYER);
-			result = SDlgDefDialogProc_(hdlg, WM_COMMAND, wParam, lParam);
-			break;
 		case ID_MAINMENU_SINGLEPLAYER:
 			GameMode = GM_NORMAL;
 			GameModeFilter = -1;
-			if( ClassicInMainMenu ) GameModeFilter &= ~B(GM_CLASSIC);
 			GetIsShareware();
 			CheckFadeTimer();
 			PlaySoundTitleSelect();
@@ -13957,7 +13808,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			if( selectSaveResult == 1 ){
 				if (strlen(SelectedHeroName) == 0) {
 					memset(&NewSaveInfo, 0, sizeof(NewSaveInfo)); // clear stale GameChanger (e.g. Terminator) before starting a new hero
-					if (SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu) {
+					if (SelectGameModeLater) {
 						PostMessageA(hdlg, MSG_SELECT_CLASS, 0, 0);
 					}
 					else {
@@ -13997,13 +13848,13 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 		
 		case MSG_SELECT_GAME_MODE:
 		{
-			if( !(SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu) ){
+			if( !(SelectGameModeLater) ){
 				memset( &NewSaveInfo, 0, sizeof( NewSaveInfo ) );
 			}
 			//NewSaveInfo.GameChanger = GC_0_CONTINUE;
 			int selGameModeResult = SDlgDialogBoxParam( HInstance, "SELGAMEMODE_LIST_DIALOG", hdlg, DialogSelectGameMode, lParam );
 			if( selGameModeResult == -1 || selGameModeResult == ID_EXIT_CANCEL_BUTTON ){
-				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater ){
 					PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 1 );
 				}else{
 					char nameBuf[ 32 ];
@@ -14016,7 +13867,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 				}
 			}else{
 				NewSaveInfo.GameMode = GameMode;
-				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater ){
 					PostMessageA( hdlg, MSG_GAME_CHANGERS, 0, 0 );
 				}else{
 					PostMessageA( hdlg, MSG_SELECT_CLASS, 0, 0 );
@@ -14027,7 +13878,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 
 		case MSG_SELECT_CLASS:
 		{   
-			if( !(SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu) ){
+			if( !(SelectGameModeLater) ){
 				memset( &NewSaveInfo, 0, sizeof( NewSaveInfo ) );
 			}
 			ClassSelectionMode = CSM_CLASS;
@@ -14035,7 +13886,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			int selClassResult = SDlgDialogBoxParam(HInstance, classDialogId, hdlg, DialogSelectClass, 0);
 			if( selClassResult == -1 || selClassResult == ID_EXIT_CANCEL_BUTTON ){
 				if( GameModeFilter > 0 && GameModeFilter & B(GameMode)
-				 || SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				 || SelectGameModeLater ){
 					char nameBuf[ 32 ];
 					LoadStringA( HInstance, NewHeroStringId(), nameBuf, 31 );
 					if( !strcmp( nameBuf, HeroSaveHead->Name ) ){
@@ -14145,7 +13996,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 0 );
                 }
             }else if( selTraitsResult == ID_TRAITS_CONTINUE ){
-				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater ){
 					PostMessageA( hdlg, MSG_SELECT_GAME_MODE, 0, 0 );
 				}else{
 					PostMessageA( hdlg, MSG_GAME_CHANGERS, 0, 0 );
@@ -14174,7 +14025,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 		{
 			int selGameChangerResult = SDlgDialogBoxParam(HInstance, "SELGAMECHANGER_LIST_DIALOG", hdlg, DialogSelectGameChangers, lParam);
 			if (selGameChangerResult == -1 || selGameChangerResult == ID_EXIT_CANCEL_BUTTON) {
-				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater ){
 					PostMessageA(hdlg, MSG_SELECT_GAME_MODE, 0, 1);
 				}else{
 					PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 1 );
@@ -14283,7 +14134,7 @@ void __fastcall MenuLoadCharSlots( HWND hdlg )
 			SelectOk( hdlg_1, msgText, 1 );
 		}
 		if( charSlot_1 == HeroSaveHead ){
-			if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+			if( SelectGameModeLater ){
 				PostMessageA( hdlg_1, MSG_SELECT_CLASS, 0, 0 );
 			}else{
 				PostMessageA( hdlg_1, MSG_SELECT_GAME_MODE, 0, 0 );
@@ -14434,13 +14285,8 @@ void __fastcall MurderHeroMenu( HWND hdlg )
 	int titleId = STR_34_Murder_single;
 	if( IsMultiplayer() ){
 		titleId = STR_35_Murder_multi;
-	}else{
 	}
 	LoadStringA( HInstance, titleId, title, 31 );
-	if( GameLanguage != LANG_EN && titleId == STR_91_Murder_dark_campaign ){
-		strncpy( title, LMenu("Murder Villain"), 31 );
-		title[31] = 0;
-	}
 	LoadStringA( HInstance, STR_7_Sure_murder, errorString, 63 );
 	sprintf( errorTitle, errorString, SelectedHeroName );
 	if( SelectYesNo( hdlg, errorTitle, title, 1 ) == 2 ){
@@ -14497,7 +14343,7 @@ LABEL_17:
 	--CharSaveCount;
 	LoadStringA( HInstance, NewHeroStringId(), errorString, 15 );
 	if( !strcmp( errorString, HeroSaveHead->Name ) ){
-		if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+		if( SelectGameModeLater ){
 			PostMessageA( hdlg, MSG_SELECT_CLASS, 0, 0 );
 		}else{
 			PostMessageA( hdlg, MSG_SELECT_GAME_MODE, 0, 0 );
@@ -16254,7 +16100,7 @@ static const char* SlotDisplayName( const char* name )
     LoadStringA( HInstance, NewHeroStringId(), en, sizeof(en) - 1 );
     if( strcmp( name, en ) != 0 ) return name;      // a real character: never touched
     // LMenu returns its input on a miss, so a language without the row keeps English.
-    return LMenu( NewHeroStringId() == STR_92_New_villain ? "New Villain" : "New Hero" );
+    return LMenu( "New Hero" );
 }
 
 void __fastcall ResetSaveButtons( HWND hdlg, CharSaveInfo* topSavePointer )
@@ -17743,7 +17589,7 @@ LRESULT __stdcall ModemButtonProc( HWND button, unsigned int msg, WPARAM wParam,
 				} while( nextButtonId );
 				button_1 = button;
 			}
-// (th4) The empty-slot row ("New Hero", or "New Villain" in Dark Campaign) is a
+// (th4) The empty-slot row ("New Hero") is a
 // RESOURCE string, so it stayed English in every localization. It cannot simply be
 // translated at the source: CharSaveInfo::Name is char[16] and THREE sites compare a
 // loaded name against the resource text to detect the empty slot (see NewHeroStringId).

@@ -332,56 +332,9 @@ BEGIN
     PUSHBUTTON      "Multi Player", ID_MAINMENU_MULTIPLAYER, 26, 99-18, 204, 18, BS_NOTIFY
     PUSHBUTTON      "Replay Intro", ID_MAINMENU_REPLAY_INTRO,26,    99, 204, 18, BS_NOTIFY
     PUSHBUTTON      "Support",      ID_MAINMENU_SUPPORT,     26,   116, 204, 18, BS_NOTIFY
-    PUSHBUTTON      "Dark Campaign",ID_MAINMENU_DARK_CAMPAIGN,     26,   133, 204, 18, BS_NOTIFY
-    PUSHBUTTON      "Exit",         ID_EXIT_CANCEL_BUTTON,   26,   151, 204, 18, BS_NOTIFY
+    PUSHBUTTON      "Exit",         ID_EXIT_CANCEL_BUTTON,   26,   133, 204, 18, BS_NOTIFY
     LTEXT           "",ID_VERSION_TEXT,7,187,242,9,WS_DISABLED
     CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
-END
-
-MAINMENU_DIALOG_CLASSIC DIALOGEX 0, 0, 256, 203
-STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
-FONT 13, "Times New Roman", 700, 0, 0x1
-BEGIN
-PUSHBUTTON      "Single Player",ID_MAINMENU_SINGLEPLAYER,26, 81-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Multi Player", ID_MAINMENU_MULTIPLAYER, 26, 99-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Classic Diablo",      ID_MAINMENU_CLASSIC,     26,    99, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Replay Intro", ID_MAINMENU_REPLAY_INTRO,26,   116, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Support",      ID_MAINMENU_SUPPORT,     26,   133, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Dark Campaign",ID_MAINMENU_DARK_CAMPAIGN,     26,   151, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Exit",         ID_EXIT_CANCEL_BUTTON,   26,151+18, 204, 18, BS_NOTIFY
-LTEXT           "",ID_VERSION_TEXT,7,187,242,9,WS_DISABLED
-CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
-END
-
-MAINMENU_DIALOG_COLISEUM DIALOGEX 0, 0, 256, 203
-STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
-FONT 13, "Times New Roman", 700, 0, 0x1
-BEGIN
-PUSHBUTTON      "Single Player",ID_MAINMENU_SINGLEPLAYER,26, 81-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Multi Player", ID_MAINMENU_MULTIPLAYER, 26, 99-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Coliseum (PvP)",     ID_MAINMENU_COLISEUM,    26,    99, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Replay Intro", ID_MAINMENU_REPLAY_INTRO,26,   116, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Support",      ID_MAINMENU_SUPPORT,     26,   133, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Dark Campaign",ID_MAINMENU_DARK_CAMPAIGN,     26,   151, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Exit",         ID_EXIT_CANCEL_BUTTON,   26,151+18, 204, 18, BS_NOTIFY
-LTEXT           "",ID_VERSION_TEXT,7,187,242,9,WS_DISABLED
-CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
-END
-
-MAINMENU_DIALOG_CLASSIC_COLISEUM DIALOGEX 0, 0, 256, 203
-STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
-FONT 13, "Times New Roman", 700, 0, 0x1
-BEGIN
-PUSHBUTTON      "Single Player",ID_MAINMENU_SINGLEPLAYER,26, 81-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Multi Player", ID_MAINMENU_MULTIPLAYER, 26, 99-18, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Classic Diablo",      ID_MAINMENU_CLASSIC,     26,    99, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Coliseum (PvP)",     ID_MAINMENU_COLISEUM,    26,   116, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Outbreak", ID_MAINMENU_OUTBREAK, 26, 133, 204, 18, BS_NOTIFY
-//PUSHBUTTON      "Support",      ID_MAINMENU_SUPPORT,     26,   133, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Dark Campaign",ID_MAINMENU_DARK_CAMPAIGN,     26,   151, 204, 18, BS_NOTIFY
-PUSHBUTTON      "Exit",         ID_EXIT_CANCEL_BUTTON,   26,151+18, 204, 18, BS_NOTIFY
-LTEXT           "",ID_VERSION_TEXT,7,187,242,9,WS_DISABLED
-CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
 END
 
 MODEM_DIALOG DIALOGEX 0, 0, 256, 203
@@ -4437,20 +4390,6 @@ BEGIN
     76                      "Modem not detected. Please ensure that your modem is turned on and connected correctly."
     77                      "Join Games"
     78                      "Not enough memory. Hellfire requires that your system have a minimum of 16 MB of RAM to play multiplayer games."
-    79                      "Coliseum Characters"
-    80                      "New Hero Coliseum"
-    81                      "Murder Coliseum Hero"
-    82                      "Coliseum Game"
-	83                      "New Hero Classic"
-	84                      "Classic Characters"
-	85                      "Murder Classic Hero"
-    86                      "New Hero Outbreak"
-    87                      "Outbreak Characters"
-    88                      "Murder Outbreak Hero"
-    89                      "New Villain"
-    90                      "Dark Campaign Characters"
-    91                      "Murder Villain"
-    92                      "New Villain"
 END
 
 STRINGTABLE

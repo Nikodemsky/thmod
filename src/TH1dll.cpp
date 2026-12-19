@@ -324,7 +324,6 @@ void InitTH2( void* arg )
 	#endif
 	if( SaveFolder ){
 		for( int i = 0; i < 2; ++i ) create_directory( SaveFolders[i] );
-		if( ClassicSaveFolder  ) create_directory( SaveFolders[3] );
 	}
 	InitPerks();
 	if( XinputEnabled && ! LoadLibraryA("xinput9_1_0.dll") ){ XinputEnabled = false; }

@@ -2506,6 +2506,7 @@ int GetNumberOfObjectsInDungeon();
 bool IsIronmanObject(Object& obj);
 void IronmanLevelCleared();
 int GetSuperGameMode(char* name = 0);
+bool IsRemovedGameMode( int gameMode );// GameModes	(thmod) slots 8..11 of GAME_MODE
 const char* getGameModeName( GAME_MODE gameMode, GAME_CHANGER GameChanger = GC_0_CONTINUE);
 const char* getGameModeNameEnglish( GAME_MODE gameMode, GAME_CHANGER GameChanger = GC_0_CONTINUE);// (th4) untranslated, tilde status line
 const char* getGameModeNameInGame( GAME_MODE gameMode, GAME_CHANGER GameChanger = GC_0_CONTINUE );// GameModes (th4) CEL-font text

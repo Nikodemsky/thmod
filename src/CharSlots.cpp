@@ -9,7 +9,7 @@ int gbSaveFileExists;
 const int SaveSignature         = 'HEL4'; // HELF - th1, HEL2 - th2, HEL3 - th3, HEL4 - th4
 const int SaveSignatureReverse  = '4LEH';
 
-char* SaveFolders[6] = { "th4_save_sp\\", "th4_save_mp\\", "th4_save_col\\", "th4_save_cls\\", "th4_save_ob\\", "th4_save_drk\\" };
+char* SaveFolders[2] = { "th4_save_sp\\", "th4_save_mp\\" };
 char SaveFile_Hero[]       = "hero";
 char SaveFile_Stash[]      = "stash";
 char SaveFile_DunTemp[]    = "templ%03d";
@@ -355,7 +355,7 @@ int __stdcall LoadCharSlots(void( __stdcall *allocFunc )( CharSaveInfo* ))
 					InstantMurderHero = false;
 					continue;
 				}
-				if( GameModeFilter != -1 ){
+				{
 					char gameMode;
 					uint version = ((PlayerInfo*)pi)->version;
 					if(version >= 26) gameMode = ((PlayerInfo_v26*)pi)->gameMode; else
@@ -365,7 +365,8 @@ int __stdcall LoadCharSlots(void( __stdcall *allocFunc )( CharSaveInfo* ))
 					if(version >= 17) gameMode = ((PlayerInfo_v17*)pi)->gameMode; else
 					if(version >=  1) gameMode = ((OldPlayerInfo5*)pi)->gameMode; else
 					                  gameMode = 0;						
-					if( !(B(gameMode) & GameModeFilter) ){
+					// (thmod) heroes of a removed game mode are never listed: their mode no longer exists
+					if( IsRemovedGameMode(gameMode) || GameModeFilter != -1 && !(B(gameMode) & GameModeFilter) ){
 						FreeMemZero(pi);
 						CloseArchiveRead(archiveHandle);
 						continue;

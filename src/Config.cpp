@@ -216,9 +216,6 @@ bool TransmuteShowRecipeList = true;
 bool DuplicateSounds = true;
 bool SharedStash = false; // (thmod)
 bool LimitCpuCore = false;
-bool ClassicInMainMenu = true;
-bool ColiseumInMainMenu = true;
-bool ClassicSaveFolder = true;
 bool SelectGameModeLater = true;
 
 // (rt) cfg<ParamName> is now used instead of manually creating a variable for each parameter's string buffer
@@ -404,9 +401,6 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "DuplicateSounds", 0, &cfg<DuplicateSounds>, ON },
 	{ cfgString, MO_BOOL, "SharedStash", "Shared stash for single player heroes of the Easy and Normal game modes (Gillian: Open safe deposit box)", &cfg<SharedStash>, OFF }, // (thmod)
 	{ cfgString, MO_BOOL, "LimitCpuCore", 0, &cfg<LimitCpuCore>, OFF },
-	{ cfgString, MO_BOOL, "ClassicInMainMenu", 0, &cfg<ClassicInMainMenu>, ON },
-	{ cfgString, MO_BOOL, "ColiseumInMainMenu", 0, &cfg<ColiseumInMainMenu>, ON },
-	{ cfgString, MO_BOOL, "ClassicSaveFolder", 0, &cfg<ClassicSaveFolder>, ON },
 	{ cfgString, MO_BOOL, "SelectGameModeLater", 0, &cfg<SelectGameModeLater>, ON },
 
 	{ cfgEnd }
