@@ -45,8 +45,22 @@ POINT MenuDialogOrigin();          // screen position of the menu's 640x480 dial
 
 // diagnostics hooks (no-ops unless MenuDiag is on)
 void MenuDiag_OnClip( const RECT& wanted );
+// temporary: counts calls to AnimateDialogTitle and the longest gap between two calls, to
+// find out whether the parent dialog's own WM_TIMER (id 2, drives the title flame) is being
+// starved while a modal child dialog (e.g. the hero list, its own WM_TIMER id 1 drives the
+// pentagram) is open and busy with wheel-driven input.
+void MenuDiag_OnTitleAnim();
 struct MenuDiagDrawScope {
 	long long t0;
 	MenuDiagDrawScope();
 	~MenuDiagDrawScope();
+};
+// temporary: times SelectButton/AnimateSelectionPentagram/SaveRefreshCurrentSaveInfo/
+// SaveRefreshScrollState in DialogSelectSave's BN_SETFOCUS arm, to find out whether the
+// per-step cost of loading/drawing the hero portrait and stat text is what stutters when
+// wheel-scrolling the hero list quickly (one BN_SETFOCUS per wheel notch).
+struct MenuDiagFocusScope {
+	long long t0;
+	MenuDiagFocusScope();
+	~MenuDiagFocusScope();
 };

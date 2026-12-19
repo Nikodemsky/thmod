@@ -102,6 +102,8 @@ static struct DiagCounters {
 	DWORD lastIdle, maxIdleGap;
 	long long dispMax; UINT dispMaxMsg; long long dispTotal;
 	int draws; long long drawTotal, drawMax;
+	int focusHits; long long focusTotal, focusMax; // temporary: see MenuDiagFocusScope
+	int titleCalls; DWORD titleLast, titleGapMax; // temporary: see MenuDiag_OnTitleAnim
 	int clips, clipMismatch;
 	int sdlgPaint, forced;
 	int refocus, raised, moved;
@@ -171,11 +173,13 @@ static void DiagTick()
 		strcat_s( top, one );
 	}
 	DiagPrint( "[%7.1fs] %s peek=%d got=%d idle=%d maxIdleGap=%ums timer=%d paint=%d mouse=%d key=%d other=%d guard=%d |%s"
-		" | disp max=%.1fms(%04X) sum=%.0fms | draw=%d avg=%.1fms max=%.1fms sum=%.0fms | sdlgpaint=%d forced=%d refocus=%d raised=%d moved=%d | clip=%d lost=%d | fg=%s focus=%s | ptr=%d,%d over=%s\n",
+		" | disp max=%.1fms(%04X) sum=%.0fms | draw=%d avg=%.1fms max=%.1fms sum=%.0fms | focus=%d avg=%.1fms max=%.1fms sum=%.0fms | title=%d gapMax=%ums | sdlgpaint=%d forced=%d refocus=%d raised=%d moved=%d | clip=%d lost=%d | fg=%s focus=%s | ptr=%d,%d over=%s\n",
 		( now - DiagStart ) / 1000.0, MainMainMenu ? "main" : "menu",
 		D.peek, D.got, D.idle, D.maxIdleGap, D.timer, D.paint, D.mouse, D.key, D.other, D.guard, top,
 		QpcMs( D.dispMax ), D.dispMaxMsg, QpcMs( D.dispTotal ),
 		D.draws, D.draws ? QpcMs( D.drawTotal ) / D.draws : 0.0, QpcMs( D.drawMax ), QpcMs( D.drawTotal ),
+		D.focusHits, D.focusHits ? QpcMs( D.focusTotal ) / D.focusHits : 0.0, QpcMs( D.focusMax ), QpcMs( D.focusTotal ),
+		D.titleCalls, D.titleGapMax,
 		D.sdlgPaint, D.forced, D.refocus, D.raised, D.moved,
 		D.clips, D.clipMismatch,
 		WhichWindow( GetForegroundWindow() ), WhichWindow( GetFocus() ),
@@ -191,6 +195,28 @@ MenuDiagDrawScope::~MenuDiagDrawScope()
 	++D.draws;
 	D.drawTotal += dt;
 	if( dt > D.drawMax ) D.drawMax = dt;
+}
+
+MenuDiagFocusScope::MenuDiagFocusScope(): t0( DiagLog && !gbRunGame ? QpcNow() : 0 ) {}
+MenuDiagFocusScope::~MenuDiagFocusScope()
+{
+	if( !t0 ) return;
+	const long long dt = QpcNow() - t0;
+	++D.focusHits;
+	D.focusTotal += dt;
+	if( dt > D.focusMax ) D.focusMax = dt;
+}
+
+void MenuDiag_OnTitleAnim()
+{
+	if( !DiagLog || gbRunGame ) return;
+	const DWORD now = GetTickCount();
+	if( D.titleLast ){
+		const DWORD gap = now - D.titleLast;
+		if( gap > D.titleGapMax ) D.titleGapMax = gap;
+	}
+	D.titleLast = now;
+	++D.titleCalls;
 }
 
 void MenuDiag_OnClip( const RECT& wanted )

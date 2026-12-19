@@ -1188,8 +1188,12 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
             LeaveButton(hdlg, (HWND)lParam);
         }
         else if (HIWORD_IDA(wParam) == BN_SETFOCUS) {
-            InvalidateRect(GetParent(hdlg), NULL, NULL); //removes menu freezes // character selection menu
-            UpdateWindow(GetParent(hdlg)); //removes menu freezes // character selection menu
+            // removes menu freezes // character selection menu (copy-pasted from
+            // DialogSelectSave) -- the forced SYNCHRONOUS UpdateWindow on every single focus
+            // change is redundant now that MenuForceRepaint guarantees the invalidated region
+            // gets drawn on the next paint without blocking this handler -- see Hell.cpp's
+            // DialogSelectSave for the full reasoning.
+            InvalidateRect(GetParent(hdlg), NULL, NULL);
             SelectButton((HWND)lParam);
             AnimateSelectionPentagram(hdlg, (HWND)lParam);
             GameChangerRefreshCurrentGameChangerInfo(hdlg, (unsigned __int16)wParam);
