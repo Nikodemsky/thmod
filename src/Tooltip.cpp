@@ -628,7 +628,7 @@ void __fastcall Tooltip_ShowItemInfo_2(int slot)
     }
 
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_1;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {
@@ -1470,7 +1470,7 @@ void __fastcall Tooltip_ShowItemInfo_3(int slot)
     }
 
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_2;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {
@@ -2467,7 +2467,7 @@ void __fastcall Tooltip_ShowItemInfo( int slot )
     }
     
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_3;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {

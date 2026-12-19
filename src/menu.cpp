@@ -49,7 +49,7 @@ void SPMainMenuHandler()
 	// left to the "!Dungeon->isQuest" fallback: the Hideout and every campaign mission are
 	// QUEST floors, so without this the Save Game item would be greyed out everywhere.
 	if( Players[CurrentPlayerIndex].CurAction != PCA_8_DEATH
-	 && (SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC) || !Dungeon->isQuest) && IsSaveAndLeavingEnabled() && !IsPlayerDead  && EnforceNoSave == false ){
+	 && (SaveAlwaysEnabled || is(GameMode, GM_EASY) || !Dungeon->isQuest) && IsSaveAndLeavingEnabled() && !IsPlayerDead  && EnforceNoSave == false ){
 		isSaveGameEnabled = 1;
 	}
 
@@ -401,15 +401,10 @@ void __fastcall SetupMenuHandler(int a1, int a2)
 	// gap and re-terminating: Previous Menu moves up into OP_JOG's slot. Rebuilt on every
 	// open (this handler runs each time the menu is entered), so switching game mode
 	// without restarting still gets the right list.
-	if( GameMode == GM_CLASSIC ){
-		OptionsMenu[OP_JOG]     = { (uint)(MENU_ENABLED), (char*)L( "Previous Menu" ), GoBackMenuHandler };
-		OptionsMenu[OP_JOG + 1] = { (uint)(MENU_ENABLED), 0, 0 }; // terminator
-	}else{
-		OptionsMenu[OP_JOG]     = { (uint)(MENU_ENABLED | MENU_SLIDER), 0, WalkMenuHandler };
-		SetWalkMenu(); // re-apply: the line above clobbers the slider ticks/pos and name
-		OptionsMenu[OP_JOG + 1] = { (uint)(MENU_ENABLED), (char*)L( "Previous Menu" ), GoBackMenuHandler };
-		OptionsMenu[OP_JOG + 2] = { (uint)(MENU_ENABLED), 0, 0 }; // terminator
-	}
+	OptionsMenu[OP_JOG]     = { (uint)(MENU_ENABLED | MENU_SLIDER), 0, WalkMenuHandler };
+	SetWalkMenu(); // re-apply: the line above clobbers the slider ticks/pos and name
+	OptionsMenu[OP_JOG + 1] = { (uint)(MENU_ENABLED), (char*)L( "Previous Menu" ), GoBackMenuHandler };
+	OptionsMenu[OP_JOG + 2] = { (uint)(MENU_ENABLED), 0, 0 }; // terminator
 
 	if (!tempHeight) tempHeight = ScreenHeight;
 	if (!tempWidth) tempWidth = ScreenWidth;
@@ -1204,9 +1199,6 @@ void SetSoundMenu()
 //----- (0041B528) -------------------------------------------------------- menu
 void SetWalkMenu()
 {
-	// (th4): in Classic the Jog row does not exist -- OP_JOG's slot holds Previous Menu
-	// (see SetupMenuHandler). Writing slider ticks/name into it would corrupt that row.
-	if( GameMode == GM_CLASSIC ) return;
 	Menu_SetSliderTicks(&OptionsMenu[OP_JOG], 2);
 	Menu_SetSlider(&OptionsMenu[OP_JOG], 0, 1, IsFastWalkEnabled);
 	OptionsMenu[OP_JOG].NamePtr = (char*)L( WalkMenu[IsFastWalkEnabled == 0] );

@@ -439,7 +439,7 @@ int __fastcall IsBaseValidForSaleToPlayer( int baseIndex, int townerIndex )
 		}
 	}
 
-	if ((player.fullClassId == PFC_WARRIOR) && GameMode != GM_CLASSIC && (baseItem.ItemCode == IC_3_BOW) && (baseItem.AnimationDelay != 1) && (!(HasTrait(CurrentPlayerIndex, TraitId::Ranger)))) {
+	if ((player.fullClassId == PFC_WARRIOR) && (baseItem.ItemCode == IC_3_BOW) && (baseItem.AnimationDelay != 1) && (!(HasTrait(CurrentPlayerIndex, TraitId::Ranger)))) {
 		return 0;
 	}
 	if (baseItem.ItemCode == IC_3_BOW && baseItem.AnimationDelay > 0 && HasTrait(CurrentPlayerIndex, TraitId::Ranger)) {
@@ -480,7 +480,6 @@ int __fastcall IsBaseValidForSaleToPlayer( int baseIndex, int townerIndex )
 //----- (0071E800) --------------------------------------------------------
 void DrawXpBar()
 {
-	if( GameMode == GM_CLASSIC ) return;
 	const Player& player = Players[CurrentPlayerIndex];
 	const short& charLevel = player.CharLevel;
 	const i64& nextLvlUp = LevelUp(charLevel);
@@ -712,7 +711,6 @@ int GetStatSumLimit( int playerIndex, int clvl )
 		statSumLimit += PerkValue(PERK_RAISE_THE_BAR, playerIndex); 
 	}
 	statSumLimit += 4 * PerkValue(SYNERGY_OSTENTATION, playerIndex); 
-	if (GameMode == GM_CLASSIC) { statSumLimit = 460; }
 	if (Players[playerIndex].gameChanger & BIT(GC_27_TERMINATOR)) { statSumLimit = 2'810; }
 	return statSumLimit;
 }
@@ -1202,7 +1200,6 @@ void __fastcall GoBackMenuHandler(int a1, int a2)
 std::pair<COOLDOWN_TYPE, int> GetSpellCooldownValue( int playerIndex, int spellIndex )
 {
 	if( DevelopMode && FreeSpell ) return { CD_NONE, 0 };
-	if (GameMode == GM_CLASSIC) return { CD_NONE, 0 };
 	const Player& player = Players[playerIndex];
 	switch (spellIndex) {
 	case PS_16_REFLECT:
@@ -2023,7 +2020,7 @@ void __fastcall MonsterGreetings(int monsterIndex)// #monster greetings
 			} break;
 		}
 	}
-	if (sound != S_M1_NO_SOUND && GameMode != GM_CLASSIC) {
+	if (sound != S_M1_NO_SOUND) {
 		//int base_monster = Monsters[monsterIndex].newBossId;
 		PlayLocalSound(sound, Monsters[monsterIndex].Row, Monsters[monsterIndex].Col);
 	}
@@ -2774,10 +2771,7 @@ void DrawInfoRight()
 	}
 
 	// monsters left counter display 
-	if (is(GameMode, GM_CLASSIC)) {
-		// draw nothing
-	}
-	else if (GameModeType() == GAME_MODE_TYPE::IRON) { // IM/SU logic
+	if (GameModeType() == GAME_MODE_TYPE::IRON) { // IM/SU logic
 		if (Dungeon != DUN_0_TOWN) {
 			int monstersLeft = GetNumberOfMonstersInDungeon();
 			int objLeft = GetNumberOfObjectsInDungeon();
@@ -3148,7 +3142,6 @@ int GetPlayerKnockbackResistChance( uint playerIndex )
 	if (HasTrait(playerIndex, TraitId::Juggernaut)) {
 		safeChance = 100;
 	}
-	if (GameMode == GM_CLASSIC) safeChance = 0;
 	LimitToMin( safeChance,   0 );
 	LimitToMax( safeChance, 100 );
 	return safeChance;

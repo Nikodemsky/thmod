@@ -537,7 +537,7 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 		}
 		break;
 	case WM_1030_TOWN_PORTAL:
-		if (GameMode == GM_CLASSIC || BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) {
+		if (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) {
 			SetLoadingScreenImage("Gendata\\Cutportl.CEL", "gendata\\cutportl.pal", 1);
 		}
 		else{

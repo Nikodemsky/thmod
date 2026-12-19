@@ -568,7 +568,7 @@ void GriswoldMainMenu()
     if( CanGrind() ){
         SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Craft, true, "Crafting / Socketing", C_0_White, true);
     }
-	if( (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM))) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN))) && GameMode != GM_CLASSIC){
+	if( (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM))) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))){
 		SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Quench, true, "Quench Items", C_0_White, true); 
 	}
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Leave, true, "Leave the shop", C_0_White, true);
@@ -1050,7 +1050,7 @@ void __fastcall AddItemToRepairList( Item* linkOfItemSlot, int inventoryItemInde
 void WitchAdriaMenu()
 {
     Player& player = Players[CurrentPlayerIndex];
-    if (GameMode != GM_CLASSIC && !(player.gameChanger & BIT(GC_27_TERMINATOR))) {
+    if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
         if (player.CurMana != player.MaxCurMana) {
             PlayGlobalSound(S_88_CAST9);
         }
@@ -1063,7 +1063,7 @@ void WitchAdriaMenu()
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_ActionLabel, true, "Would you like to:", C_3_Gold, false);
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Talk, true, "Talk to Adria", C_1_Blue, true);
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Trade, true, "Trade / Recharge", C_0_White, true);
-    if( GameMode != GM_CLASSIC && !HasTrait(CurrentPlayerIndex, TraitId::Barbarian) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))
+    if( !HasTrait(CurrentPlayerIndex, TraitId::Barbarian) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))
         && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM)))){
         SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Enchant, true, "Enchant Items", C_0_White, true); 
     }
@@ -1423,7 +1423,7 @@ void WirtMainMenu()
     Player& player = Players[CurrentPlayerIndex];
     bool allowPowerups = true;
 
-    if (GameMode == GM_CLASSIC || player.gameChanger & BIT(GC_27_TERMINATOR)) { 
+    if (player.gameChanger & BIT(GC_27_TERMINATOR)) { 
         allowPowerups = false; 
     }
    // if (player.gameChanger & BIT(GC_5_LOTL)) allowPowerups = false;

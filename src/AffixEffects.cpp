@@ -439,22 +439,6 @@ BaseCrit GetBaseCrits(int critType, int playerIndex)
 			}
 		}
 	}
-	if (GameMode == GM_CLASSIC) {
-		if (critType == CR_MELEE) {
-			if (player.fullClassId == PFC_WARRIOR) {
-				bc.chance = player.CharLevel;
-				bc.percent = 100;
-			}
-			else {
-				bc.chance = 0;
-				bc.percent = 0;
-			}
-		}
-		else {
-			bc.chance = 0;
-			bc.percent = 0;
-		}
-	}
 	return bc;
 }
 
@@ -547,9 +531,5 @@ void OnTakeMeleeTrigger( int monsterIndex, int playerIndex )
 //----- (th3) -------------------------------------------------------------
 Affix* CurAffixesMagic()
 {
-	// Then normal game mode logic
-	switch (GameMode) {
-	case GM_CLASSIC: return AffixesClassic;
-	default: return Affixes;
-	}
+	return Affixes;
 }

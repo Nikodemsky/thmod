@@ -1316,8 +1316,7 @@ bool CanTransmute()// transmute deactivated
 	#if CHEATS
 	return true;
 	#endif
-	return GameMode != GM_CLASSIC
-		&& !HasTrait(CurrentPlayerIndex, TraitId::Barbarian)
+	return !HasTrait(CurrentPlayerIndex, TraitId::Barbarian)
 		//&& (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)))
 		//&& (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)))
 		&& (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))

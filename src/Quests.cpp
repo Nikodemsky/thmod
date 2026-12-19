@@ -283,8 +283,7 @@ void InitQuests()
 		Quest& quest = Quests[questIndex];
 		BaseQuest& baseQuest = BaseQuests[questIndex];
 		quest.baseId = baseQuest.id;
-		if( GameMode == GM_CLASSIC       && !(baseQuest.flag & QF_CLASSIC)
-		 || MaxCountOfPlayersInGame == 1 && !(baseQuest.flag & QF_SINGLE )
+		if( MaxCountOfPlayersInGame == 1 && !(baseQuest.flag & QF_SINGLE )
 		 || MaxCountOfPlayersInGame >  1 && !(baseQuest.flag & QF_MULTI  ) ){ 
 			quest.status = QS_0_NO;
 			continue;
@@ -314,9 +313,6 @@ void InitQuests()
 					quest.status5 = 0;
 				}
 				//multiPlayerCounter++;
-			}
-			if( GameMode == GM_CLASSIC ){
-				quest.dungeonStart = baseQuest.classicStart;
 			}
 		}
 		quest.row = 0;
@@ -695,7 +691,7 @@ void QuestsActions()
 				nextLocIndex = DUN_30_HALLS_OF_ANGUISH;
 			}
 			if( nextLocIndex ){
-				if( MonstersCount <= SummonMonsters_Count || is(GameMode, GM_EASY, GM_CLASSIC)){
+				if( MonstersCount <= SummonMonsters_Count || is(GameMode, GM_EASY)){
 					StartNewLvl(CurrentPlayerIndex, WM_1029_GOTO_QUEST_DUNGEON, nextLocIndex);
 				}else{
 					AddOnScreenMessage(OM_2_area_not_cleared);
@@ -753,7 +749,7 @@ void QuestsActions()
 ONSCREEN_MESSAGE BlockMessageToQuestDungeon()
 {	
 	ONSCREEN_MESSAGE msg = OM_0_NO_MESSAGE;
-	if( is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || SaveAlwaysEnabled
+	if( is(GameMode, GM_EASY, GM_SPEEDRUN) || SaveAlwaysEnabled
 		|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) ){
 		// can go
 	}
@@ -1298,8 +1294,7 @@ void __fastcall ApplyBlindAltDun(int row, int col)
 //----- (00460201) --------------------------------------------------------
 void __fastcall ApplyValorDun(int questIndex, int row, int col)
 {
-	ushort* dunFilePtr = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood2_cls.DUN" : 
-		MaxCountOfPlayersInGame == 1 ? "Levels\\L2Data\\Blood2.DUN" : 
+	ushort* dunFilePtr = (ushort*)LoadFile(MaxCountOfPlayersInGame == 1 ? "Levels\\L2Data\\Blood2.DUN" : 
 		"Levels\\L2Data\\blood_MP_Ntree.dun");// MP
 	CurPattern.row = row;
 	CurPattern.col = col;
@@ -1318,15 +1313,13 @@ void __fastcall ApplyValorDun(int questIndex, int row, int col)
 	}
 	FreeMem(dunFilePtr);
 	//addon
-	if (GameMode != GM_CLASSIC) {
-		int x = 9, y = 2;
-		if (MaxCountOfPlayersInGame != 1) {
-			x -= 3; y += 3;
-		}
-		Quest& quest = Quests[questIndex];
-		quest.row = Convert40to112(row) + x;
-		quest.col = Convert40to112(col) + y;
+	int x = 9, y = 2;
+	if (MaxCountOfPlayersInGame != 1) {
+		x -= 3; y += 3;
 	}
+	Quest& quest = Quests[questIndex];
+	quest.row = Convert40to112(row) + x;
+	quest.col = Convert40to112(col) + y;
 	
 }
 

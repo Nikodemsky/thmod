@@ -178,7 +178,7 @@ bool RollSunnyDay( int day )
 
 bool WeatherHere()
 {
-	return GameMode != GM_CLASSIC && InNormalTown() && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
+	return InNormalTown() && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
 }
 
 // (th4) WET GROUND timing: the town gets wet while it rains and dries over the next day.

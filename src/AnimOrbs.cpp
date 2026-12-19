@@ -917,18 +917,6 @@ int AnimOrbs_GetFps() { return gFps; }
 // double fill level. Mirrors the gates in AnimOrbs_DrawD3D.
 bool AnimOrbs_Active()
 {
-    // (th4) Outside Classic, UserPanelB is NOT a gate -- it selects the mana COLOUR
-    // (menu "Mana: blue" / "Mana: dark"), and both colours now have an animated set:
-    // Mana_orb1 for blue, Mana_orb2_black for dark. Gating on it used to mean the
-    // dark-mana panel, which is the DEFAULT (see the art choice in Panel.cpp), never
-    // got animated globes at all.
-    // CLASSIC IS DELIBERATELY LEFT AS IT WAS: it has its own panel art ("panel8") and
-    // its own look, so it keeps the original UserPanelB gate and is unaffected by the
-    // change above.
-    // CLASSIC NEVER USES THE ANIMATED ORBS, whatever "panel" is set to in config.ini.
-    // Classic mode is meant to look like vanilla Diablo -- it has its own panel art
-    // ("panel8") and its own globes, and an RGBA overlay would break that on purpose.
-    if (GameMode == GM_CLASSIC) return false;
     if (!gbRunGame || !IsInterface) return false;
     if (LoadingScreenCEL) return false;
     if (!gLife.frames && !gMana.frames) return false;
@@ -1043,9 +1031,6 @@ void AnimOrbs_DrawD3D(IDirect3DDevice9* dev, int targetW, int targetH)
 {
     // Gates: feature flags, in actual gameplay, bottom panel visible.
     if (!dev) return;
-    // (th4) see AnimOrbs_Active(): Classic keeps its vanilla globes unconditionally;
-    // elsewhere UserPanelB selects the mana colour rather than gating.
-    if (GameMode == GM_CLASSIC) return;
     if (!gbRunGame || !IsInterface) return;
     if (LoadingScreenCEL) return;   // skip while a loading screen is up
     if (!gLife.frames && !gMana.frames) return;

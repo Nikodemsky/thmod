@@ -527,19 +527,15 @@ static int CalcMvP_RangedHitChance_Display( int monsterIndex, int playerIndex, i
 			playerAC += (playerAC * player.spiciesAcPercent[mc]) / 100;
 			playerAC += player.spiciesAc[mc];
 			int enemyToHit = monster.ToHit + 2 * (monster.MonsterLevel - player.CharLevel);
-			if( GameMode == GM_CLASSIC ){
-				enemyToHit += 20 + RNG(21);
-			}else{
-				enemyToHit += by( Difficulty, 30 - 10 + RNG(21),
-											-  55 + RNG(116),
-											- 155 + RNG(221),
-											- 255 + RNG(326),
-											- 355 + RNG(431),
-											- 455 + RNG(536),
-											- 555 + RNG(641),
-											- 655 + RNG(746),
-											- 755 + RNG(851) );
-			}
+			enemyToHit += by( Difficulty, 30 - 10 + RNG(21),
+										-  55 + RNG(116),
+										- 155 + RNG(221),
+										- 255 + RNG(326),
+										- 355 + RNG(431),
+										- 455 + RNG(536),
+										- 555 + RNG(641),
+										- 655 + RNG(746),
+										- 755 + RNG(851) );
 			enemyToHit -= 2 * distance;
 			realToHit = enemyToHit - playerAC;
 			int Autohit = 14, Automiss = 95;
@@ -7332,7 +7328,7 @@ void MainDrawFunc() // DrawAndBlit
 				DrawCombatTextAbovePlayer();
 				if( CurMon != -1 && ShowMonsterHealthBar ){
 					// DrawMonsterHealthBar(CurMon);
-					if (GameMode != GM_CLASSIC) DrawMonsterStatusBar(CurMon);
+					DrawMonsterStatusBar(CurMon);
 				}
 				DrawCursorHitChanceInfo();
 			}

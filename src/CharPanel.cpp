@@ -154,8 +154,7 @@ const char* GetFullClassName( int playerIndex )
 	}
 		break;
 	case PFC_EXECUTIONER: if( player.gameChanger & BIT(GC_9_NIGHT_KIN)   )	name = "Night Kin";		break;
-	case PFC_MAGE:        if (HasTrait(playerIndex, TraitId::Psion))		name = "Psion";
-						  else if (GameMode == GM_CLASSIC)					name = "Sorcerer";		break;
+	case PFC_MAGE:        if (HasTrait(playerIndex, TraitId::Psion))		name = "Psion";		break;
 	case PFC_INQUISITOR:
 	{
 		if (HasTrait(playerIndex, TraitId::Devastator))	name = "Devastator";
@@ -168,7 +167,7 @@ const char* GetFullClassName( int playerIndex )
 	case PFC_ELEMENTALIST:if (HasTrait(playerIndex, TraitId::Mamluk))		name = "Mamluk";		break;
 	case PFC_WARRIOR:	  if (HasTrait(playerIndex, TraitId::Fechtmeister)){name = "Fechtmeister"; }
 						  else if (HasTrait(playerIndex, TraitId::Ranger)) {name = "Ranger"; }		break;
-	case PFC_ARCHER:	  if (GameMode == GM_CLASSIC)						name = "Rogue";			break;
+	case PFC_ARCHER:	  			break;
 	case PFC_SHARPSHOOTER:if (HasTrait(playerIndex, TraitId::Thief))		name = "Thief";			break; // (th4)
 	case PFC_SECUTOR:	  if (HasTrait(playerIndex, TraitId::Scissor))		name = "Scissor";		break;
 	}
@@ -228,12 +227,7 @@ void CharPanel_Draw()
 	if (player.fullClassId == PFC_EXECUTIONER) {
 		tohit_bonus += player.CharLevel;
 	}
-	if (GameMode == GM_CLASSIC) {
-		sprintf(stringBuffer, "%i", player.CharLevel + player.CurDexterity / 2 + player.ItemsAddToHitPercents + 50 + tohit_bonus);
-	}
-	else {
-		sprintf(stringBuffer, "%i", player.CharLevel + player.CurDexterity + player.ItemsAddToHitPercents + 30 + tohit_bonus);
-	}
+	sprintf(stringBuffer, "%i", player.CharLevel + player.CurDexterity + player.ItemsAddToHitPercents + 30 + tohit_bonus);
 	DrawText(258 + xoffset, 187 + yoffset, 301 + xoffset, stringBuffer, GetColorNumber(player.ItemsAddToHitPercents));// To Hit
 
 	// (rt) Damage

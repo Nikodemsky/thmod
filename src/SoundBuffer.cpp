@@ -352,7 +352,6 @@ int Music_GraphType(){ return MusicGraphType; }
 //----- (0046BE0E) --------------------------------------------------------
 void StopMusic( bool fade /* = false */ )
 {
-    if( GameMode == GM_CLASSIC ) fade = false;	// (th4) Classic music never crossfades (Mordor's call)
     if( OggStream_Active( OGGCH_MUSIC ) ){ // (th4) ogg-streamed track
         if( fade ) OggStream_FadeOut( OGGCH_MUSIC, MUSIC_FADE_MS );	// (th4) fades out on its own, see MUSIC_FADE_MS
         else       OggStream_Stop( OGGCH_MUSIC );
@@ -446,7 +445,6 @@ char* ambient_ice_age[DT_COUNT] = {
 //----- (0046BE3A) --------------------------------------------------------
 void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
 {
-	if( GameMode == GM_CLASSIC ) fade = false;	// (th4) Classic music never crossfades (Mordor's call)
     if( ! DirectSoundPtr || ! IsMusicEnabled ) return;
 	bool iceage = Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE);
     bool terminator = Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR);
@@ -456,9 +454,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
 		// TOWN = 0, CHURCH = 1, CATACOMB = 2, CAVE = 3, HELL = 4, CRYPT = 5, ABYSS = 6
         int dungeonType = Dungeon->graphType;
         MusicGraphType = dungeonType;	// (th4) see Music_GraphType
-        if (GameMode == GM_CLASSIC) {
-            goto ORMUZ;
-        }
         if (Doom_Music) {
             if (Dungeon->isQuest) {
                 switch ((DUNGEON)Dungeon) {

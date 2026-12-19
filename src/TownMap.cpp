@@ -1225,18 +1225,6 @@ void SpawnAnvilOfFuryReward( int playerIndex, int row, int col )
 {
 	Player& player = Players[playerIndex];
 	PLAYER_FULL_CLASS fullClassId = player.fullClassId;
-	if (GameMode == GM_CLASSIC) {
-		if (player.ClassID == PC_0_WARRIOR) {
-			SpawnUnique(4683 + Difficulty, row + 1, col + 1);
-		}
-		else if (player.ClassID == PC_1_ARCHER) {
-			SpawnUnique(4851 + Difficulty, row + 1, col + 1);
-		}
-		else {
-			SpawnUnique(4848 + Difficulty, row + 1, col + 1);
-		}
-		return;	// (th4) was: goto SKIPPO -- Classic path is done here
-	}
 	if (player.fullClassId == PFC_ROGUE && HasTrait(playerIndex, TraitId::Axepertise)) {
 		fullClassId = PFC_SHUGOKI;
 	}
@@ -1317,21 +1305,16 @@ bool GriswoldGreeting (int playerIndex, int townerIndex, bool needAction = true)
 				magicRockQuest.status3 = 2;
 				ClearInventorySlot(playerIndex, questItemInventoryIndex);
 				int uniqIndex;
-				if (GameMode == GM_CLASSIC) { 
-					uniqIndex = 4677 + Difficulty; 
-				}
-				else {
-					switch (Difficulty) {
-					case DL_0_HORROR:		uniqIndex = 152;	break;// Empyrean Bands, by difficulty
-					case DL_1_PURGATORY:	uniqIndex = 153;	break;
-					case DL_2_DOOM:			uniqIndex = 154;	break;
-					case DL_3_CRUCIBLE:		uniqIndex = 2383;	break;
-					case DL_4_TORMENT:		uniqIndex = 2384;	break;
-					case DL_5_AGONY:		uniqIndex = 2385;	break;
-					case DL_6_TERROR:		uniqIndex = 2386;	break;
-					case DL_7_DESTRUCTION:	uniqIndex = 2387;	break;
-					case DL_8_INFERNO:		uniqIndex = 2388;	break;
-					}
+				switch (Difficulty) {
+				case DL_0_HORROR:		uniqIndex = 152;	break;// Empyrean Bands, by difficulty
+				case DL_1_PURGATORY:	uniqIndex = 153;	break;
+				case DL_2_DOOM:			uniqIndex = 154;	break;
+				case DL_3_CRUCIBLE:		uniqIndex = 2383;	break;
+				case DL_4_TORMENT:		uniqIndex = 2384;	break;
+				case DL_5_AGONY:		uniqIndex = 2385;	break;
+				case DL_6_TERROR:		uniqIndex = 2386;	break;
+				case DL_7_DESTRUCTION:	uniqIndex = 2387;	break;
+				case DL_8_INFERNO:		uniqIndex = 2388;	break;
 				}
 				SpawnUnique(uniqIndex, towner.Row, towner.Col + 1);
 				towner.isThisTownerSpeakingNow = 150;
@@ -1663,21 +1646,16 @@ bool PepinGreeting (int playerIndex, int townerIndex, bool needAction = true)
 				towner.indexOfPlayerWhichSpeaksTownsman = playerIndex;
 				StartSpeech(SP_41);
 				int uniqIndex;
-				if (GameMode == GM_CLASSIC) {
-					uniqIndex = 4689 + Difficulty;
-				}
-				else{
-					switch (Difficulty) {
-					case DL_0_HORROR:		uniqIndex = 149;	break;
-					case DL_1_PURGATORY:	uniqIndex = 150;	break;
-					case DL_2_DOOM:			uniqIndex = 151;	break;
-					case DL_3_CRUCIBLE:		uniqIndex = 2377;	break;
-					case DL_4_TORMENT:		uniqIndex = 2378;	break;
-					case DL_5_AGONY:		uniqIndex = 2379;	break;
-					case DL_6_TERROR:		uniqIndex = 2380;	break;
-					case DL_7_DESTRUCTION:	uniqIndex = 2381;	break;
-					case DL_8_INFERNO:		uniqIndex = 2382;	break;
-					}
+				switch (Difficulty) {
+				case DL_0_HORROR:		uniqIndex = 149;	break;
+				case DL_1_PURGATORY:	uniqIndex = 150;	break;
+				case DL_2_DOOM:			uniqIndex = 151;	break;
+				case DL_3_CRUCIBLE:		uniqIndex = 2377;	break;
+				case DL_4_TORMENT:		uniqIndex = 2378;	break;
+				case DL_5_AGONY:		uniqIndex = 2379;	break;
+				case DL_6_TERROR:		uniqIndex = 2380;	break;
+				case DL_7_DESTRUCTION:	uniqIndex = 2381;	break;
+				case DL_8_INFERNO:		uniqIndex = 2382;	break;
 				}
 				SpawnUnique(uniqIndex, towner.Row, towner.Col + 1);
 				towner.IsTownerActionSelected = true;
@@ -1835,21 +1813,16 @@ bool OgdenGreeting (int playerIndex, int townerIndex, bool needAction = true)
 			ogdens_Sign_Quest.status2 = 3;
 			ClearInventorySlot(playerIndex, questItemInventoryIndex);
 			int uniqIndex;
-			if (GameMode == GM_CLASSIC) {
-				uniqIndex = Difficulty + 4719;
-			}
-			else {
-				switch (Difficulty) {
-				case DL_0_HORROR:		uniqIndex = 160;	break;
-				case DL_1_PURGATORY:	uniqIndex = 161;	break;
-				case DL_2_DOOM:			uniqIndex = 162;	break;
-				case DL_3_CRUCIBLE:		uniqIndex = 2365;	break;
-				case DL_4_TORMENT:		uniqIndex = 2366;	break;
-				case DL_5_AGONY:		uniqIndex = 2367;	break;
-				case DL_6_TERROR:		uniqIndex = 2368;	break;
-				case DL_7_DESTRUCTION:	uniqIndex = 2369;	break;
-				case DL_8_INFERNO:		uniqIndex = 2370;	break;
-				}
+			switch (Difficulty) {
+			case DL_0_HORROR:		uniqIndex = 160;	break;
+			case DL_1_PURGATORY:	uniqIndex = 161;	break;
+			case DL_2_DOOM:			uniqIndex = 162;	break;
+			case DL_3_CRUCIBLE:		uniqIndex = 2365;	break;
+			case DL_4_TORMENT:		uniqIndex = 2366;	break;
+			case DL_5_AGONY:		uniqIndex = 2367;	break;
+			case DL_6_TERROR:		uniqIndex = 2368;	break;
+			case DL_7_DESTRUCTION:	uniqIndex = 2369;	break;
+			case DL_8_INFERNO:		uniqIndex = 2370;	break;
 			}
 			SpawnUnique(uniqIndex, towner.Row, towner.Col);
 			towner.isThisTownerSpeakingNow = 150;

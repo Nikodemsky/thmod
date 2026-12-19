@@ -1475,11 +1475,9 @@ void __fastcall TalkWithMonster( uint monsterIndex	);//	Monster
 void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spellIndex	);//	Monster
 void __fastcall AwakeSummon( uint summonIndex, int row, int col, int currentLife, const DSummonStr& params, bool restoring );
 bool CarriedSummonsEnabled();//	Monster		(th4) summons follow the player between levels: SP, not Classic
-bool CarriedManaShieldEnabled();//	Missile		(th4) same rule for the mana shield
 void ClearCarriedManaShield();//	Missile		(th4)
 void CaptureCarriedManaShield( int playerIndex );//	Missile	(th4) before RemovePlayerMissiles wipes it
 void RestoreCarriedManaShield();//	Missile		(th4) after the destination level has settled
-bool CarriedReflectEnabled();//	Missile		(th4) reflect survives a level change too
 void ClearCarriedReflect();//	Missile		(th4)
 void CaptureCarriedReflect( int playerIndex );//	Missile	(th4) InitMissiles zeroes the charges; grab them first
 void RestoreCarriedReflect();//	Missile		(th4) put the charges and the missile back

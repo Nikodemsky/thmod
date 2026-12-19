@@ -487,7 +487,7 @@ bool InTown() { return Dungeon == DUN_0_TOWN && !Dungeon->isQuest; }
 // (th4) Never in Classic, whatever the config says (Mordor's call): the Classic river is left exactly
 // as drawn -- no mask, no darkening, no reflections (and no ripple, TownWater_RiverRipples).
 // (th4) ICE RIVER (dx_utility.cpp, Ice Age town by day): needs the river mask too, whatever the two options say
-bool FeatureOn() { return GameMode != GM_CLASSIC && ( WaterShimmer > 0 || WaterReflection || IceRiver_Shows() ); }
+bool FeatureOn() { return ( WaterShimmer > 0 || WaterReflection || IceRiver_Shows() ); }
 // (th4) RAVENHOLM'S RIVER: Ravenholm (DUN_44, a quest map built from the town's tiles -- its river is made of the
 // same kRiverTiles, checked against Ravenholm.dun) gets the hero REFLECTIONS (under Ice Age too) and the old
 // RIPPLE of the cave water maps (PostFx.hlsl; not under Ice Age, where it is frozen -- TownWater_RiverRipples):
@@ -4579,7 +4579,7 @@ void TownWater_Render( int z )
 // Never in Classic (FeatureOn): no ripple pass there at all.
 bool TownWater_RiverRipples()
 {
-	return WaterShimmer > 0 && GameMode != GM_CLASSIC && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
+	return WaterShimmer > 0 && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
 }
 
 // (th4) Draw.cpp Perspective_WarpWorld: the whole buffer (pitch WorkingWidth), or 0.

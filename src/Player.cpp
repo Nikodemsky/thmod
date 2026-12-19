@@ -70,13 +70,6 @@ PlayerStat GetStartStat( PLAYER_FULL_CLASS fullClassId, decltype(Player::traits)
 		result.Dexterity += 5;
 		result.Vitality -= 5;
 	}
-	if (GameMode == GM_CLASSIC) {
-		switch (player.ClassID) {
-		case PC_0_WARRIOR:		result.Strength = 30; result.Magic = 10; result.Dexterity = 20; result.Vitality = 25;	break;
-		case PC_1_ARCHER:		result.Strength = 20; result.Magic = 15; result.Dexterity = 30; result.Vitality = 20;	break;
-		case PC_2_MAGE:			result.Strength = 15; result.Magic = 35; result.Dexterity = 15; result.Vitality = 20;	break;
-		}
-	}
     return result;
 };
 
@@ -107,13 +100,6 @@ PlayerStat GetPlayerMaxStat( int playerIndex )
 	if (player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)){ result.Strength -= 50;  result.Dexterity += 50; }
 	if( PerkValue(SYNERGY_OSTENTATION, playerIndex) > 0){ result += PerkValue(SYNERGY_OSTENTATION, playerIndex); }
 
-	if (GameMode == GM_CLASSIC) {
-		switch (player.ClassID) {
-		case PC_0_WARRIOR:		result.Strength = 250; result.Magic =  50; result.Dexterity =  60; result.Vitality = 100;	break;
-		case PC_1_ARCHER:		result.Strength =  55; result.Magic =  70; result.Dexterity = 250; result.Vitality =  80;	break;
-		case PC_2_MAGE:			result.Strength =  45; result.Magic = 250; result.Dexterity =  85; result.Vitality =  80;	break;
-		}
-	}
 	return result;
 };
 
@@ -553,7 +539,7 @@ extern bool g_ReflectIconDrawn, g_CurPlayerDrawn;
 // is a counter on a spell icon, not floating text.
 static bool CombatTextOn()
 {
-	return showCombatText && GameMode != GM_CLASSIC;
+	return showCombatText;
 }
 
 // (th4) Reflect charge count, on the icon rather than near the player.
@@ -1525,10 +1511,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 				}
 			}
 			else if( player.fullClassId == PFC_WARRIOR ){
-				if (GameMode == GM_CLASSIC) {
-					// nothing
-				}
-				else if (HasTrait(playerIndex, TraitId::Ranger)) {
+				if (HasTrait(playerIndex, TraitId::Ranger)) {
 					SetPlayerTrn(dirAnimPtr, &RangerTrn, "X\\plrtrn\\Warrior07_silverish_01.TRN");
 				}
 				else {
@@ -3392,11 +3375,6 @@ void __fastcall PM_ChangeLightOff(int playerIndex)
 //----- (th2) -------------------------------------------------------------
 bool Running()
 {
-	// (th4): Classic never runs -- always walk. This is checked FIRST and unconditionally,
-	// because BattleTrance below is OR'd in and would otherwise force a run even with
-	// IsFastWalkEnabled == 0. The Jog row is also hidden from the options menu in Classic
-	// (SetupMenuHandler in menu.cpp).
-	if( GameMode == GM_CLASSIC ) return false;
 
 	return /*MaxCountOfPlayersInGame == 1 && */(IsFastWalkEnabled 
 		&& ( !(Dungeon->genType || Dungeon->isQuest) 
@@ -4085,7 +4063,7 @@ void __fastcall StartPlayerHit( int playerIndex, int damage, int needStun )
 	// ------------ end of Enclave Soldier hit sfx -------------------
 
 	// --------------- Default (non-Classic) hit sfx ---------------
-	else if (GameMode != GM_CLASSIC) {
+	else {
 		bool enemyHitDetected = false;
 
 		for (int spellIndexIndex = 0; spellIndexIndex < MissileAmount; spellIndexIndex++) {
@@ -4251,10 +4229,6 @@ std::tuple<int, int> GetPlayerStunThreshold(const Player& player) {
 	if (HasTrait(player, TraitId::Crupellarius)){
 		stunResist_min += 1;
 		stunResist_max += 2;
-	}
-	if (GameMode == GM_CLASSIC) {
-		stunResist_min = player.CharLevel;
-		stunResist_max = stunResist_min;
 	}
 	
 	return std::make_tuple(stunResist_min, stunResist_max);
@@ -4731,14 +4705,8 @@ void __fastcall RestartInTown(uint playerIndex)
 	player.CurMana = 0;
 	player.BaseMana = player.MaxBaseMana + player.CurMana - player.MaxCurMana;
 	RecalcPlayer(playerIndex, 0);
-	if (is(GameMode, GM_CLASSIC)) {
-		player.CurLife = 64;
-		player.CurMana = 64;
-	}
-	else {
-		player.CurLife = player.MaxCurLife;
-		player.CurMana = player.MaxCurMana;
-	}
+	player.CurLife = player.MaxCurLife;
+	player.CurMana = player.MaxCurMana;
 	if( playerIndex == CurrentPlayerIndex ){
 		TakeCurrentPlayerDeathToll ();
 		player.CurAction = PCA_10_NEW_LEVEL;
@@ -5070,7 +5038,7 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 	|| ((baseMonsterIndex == BM_257_SHROUDED) && monster.goal == MG_2_RETREAT && GameMode == GM_HARD)
 	|| monsterIndex < SummonMonsters_Count
 	 || monster.CurAction == A_14_CHARGE
-	 || monster.CurAction == A_15_STONE && (!HasTrait(playerIndex, TraitId::Petrifier)) && !(GameMode == GM_CLASSIC) 
+	 || monster.CurAction == A_15_STONE && (!HasTrait(playerIndex, TraitId::Petrifier)) 
 		){
 		return IMMUNE_TO_MELEE_ATTACK;
 	}
@@ -5084,7 +5052,6 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 		monsterArmorClass += RNG(21);
 	}
 	int toHitChance = player.CurDexterity + player.CharLevel - monsterArmorClass;
-	if (GameMode == GM_CLASSIC) { toHitChance -= player.CurDexterity / 2; }
 	if( isSweepAttack ){
 		int levelDiff = monster.MonsterLevel - player.CharLevel;
 		LimitToMin(levelDiff, 0);
@@ -5095,7 +5062,7 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 		default:
 		case PC_1_ARCHER:
 		case PC_2_MAGE:		toHitChance += 30;	break;
-		case PC_0_WARRIOR:	toHitChance += GameMode == GM_CLASSIC ? 50 : 40;	break;
+		case PC_0_WARRIOR:	toHitChance += 40;	break;
 		case PC_5_SAVAGE:	toHitChance += 45;	break;
 		case PC_3_MONK:		toHitChance += 50;	break;
 		case PC_4_ROGUE:	toHitChance += 55;	break;
@@ -5356,8 +5323,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 	if (canCrit_melee) { // ability to score crits in melee
 		ActCriticalHit(damage, playerIndex, monster.Row, monster.Col, true, 0, -1);// -1 melee damage (?)
 	} 
-	// if( baseMonsterIndex == BM_137_UBER_DIABLO ){ damage /= MaxCountOfPlayersInGame != 1 && Difficulty == DL_2_DOOM ? 8 : 4; // Mor: not deleting the old variant of the condition.
-	if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP; }
 	if( baseMonsterIndex == BM_137_UBER_DIABLO ) {
 		//(rt) damage /= MaxCountOfPlayersInGame != 1 ? by (Difficulty, 4, 6, 8) : 4; // the new variant adds a /6 resistance on purgatory, for a smoother progression of Uber's resistance (in single player /4)				
 		if (GameMode == GM_HARD) {
@@ -5772,7 +5737,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 			damage = damage * 67 / 100;
 		}
 	}
-	CLASSIC_DAMAGE_MODIFY_SKIP:
 	// damage modification according to number of players in game
 	if( MaxCountOfPlayersInGame != 1 ){
 		if(       NetPlayerCount == 2 ){ damage -= damage/4; // -25% damage // 150%
@@ -7605,10 +7569,6 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 			life = (2 * vitality + 2 * clvl + 18) << 6; // 2*bVit +2*clvl + 18
 			mana = ((3 * magic / 2) + 2 * clvl + 8) << 6; // 1,5*bMAG + 2*clv + 8
 		}
-		else if (GameMode == GM_CLASSIC){
-			life = (2 * vitality + 2 * clvl + 18) << 6; // 2*bVit +2*clvl + 18
-			mana = (magic + clvl - 1) << 6; // 1*bMAG + 2*clv + 8
-		}
 		else {
 			life = (3 * vitality + 2 * clvl + 18) << 6; // 3*bVit +2*clvl + 18
 			mana = (magic + clvl - 1) << 6; // bMAG + clv - 1
@@ -7619,14 +7579,8 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 		mana = (magic + (magic / 2) + clvl - 1) << 6; // (bMAG / 2) + clvl -1
 	}
 	else if (player.fullClassId == PFC_ARCHER || player.fullClassId == PFC_SCOUT || player.fullClassId == PFC_SHARPSHOOTER) {
-		if (GameMode == GM_CLASSIC) {
-			life = (vitality + 2 * clvl + 23) << 6; // 2*bVit +2*clvl + 18
-			mana = (magic + 2 * clvl + 5) << 6; // 1*bMAG + 2*clv + 8
-		}
-		else {
-			life = (2 * vitality + 2 * clvl + 8) << 6; // 2*bVIT + 2*clvl + 8
-			mana = (magic + 2 * clvl + 3) << 6; // bMAG + 2 * clvl + 3
-		}
+		life = (2 * vitality + 2 * clvl + 8) << 6; // 2*bVIT + 2*clvl + 8
+		mana = (magic + 2 * clvl + 3) << 6; // bMAG + 2 * clvl + 3
 	}
 	else if (player.fullClassId == PFC_BOMBARDIER) {
 		life = (vitality * 3 / 2 + clvl + 22) << 6; // 1,5 * bVIT + clvl + 22
@@ -7637,11 +7591,7 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 		mana = ((magic * 7 / 4) + (HasTrait(playerIndex, TraitId::Engineer) ? 0 : (clvl * 3 / 2)) - 11) << 6; // (bMAG * 1,75) + (1,5 * clvl) + 4
 	}
 	else if (player.fullClassId == PFC_MAGE || player.fullClassId == PFC_ELEMENTALIST || player.fullClassId == PFC_WARLOCK) {
-		if (GameMode == GM_CLASSIC) {
-			life = (vitality + clvl + 9) << 6; // 2*bVit +2*clvl + 18
-			mana = (2 * magic + 2 * clvl - 2) << 6; // 1*bMAG + 2*clv + 8
-		}
-		else if (HasTrait(playerIndex, TraitId::Mamluk)) {
+		if (HasTrait(playerIndex, TraitId::Mamluk)) {
 			life = (7 * vitality / 2 + clvl + 14) << 6;	// bVIT*3,5 + clv + 19 (85 on start by default)
 			mana = (magic + clvl + 4) << 6; // bMAG + clvl + 4
 		}
@@ -7802,7 +7752,6 @@ void __fastcall LimitPlayerParams(int playerIndex)
 			statSumLimit += PerkValue(PERK_RAISE_THE_BAR, playerIndex);
 		}
 		statSumLimit += 4 * PerkValue(SYNERGY_OSTENTATION, playerIndex);
-		if (GameMode == GM_CLASSIC) { statSumLimit = 460; }
 		if (player.gameChanger & BIT(GC_27_TERMINATOR)) { statSumLimit = 2'810; }
 		// below is the stat decrease loop!
 		if( statSum <= statSumLimit ) break;

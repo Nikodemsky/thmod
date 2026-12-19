@@ -97,7 +97,7 @@ const uchar INK_RGB[ 3 ]  = { 33, 23, 3 };		// NpcMark.hlsl INK x 255
 
 bool UseGpu()
 {
-	return !DDraw && DrawMode == 1 && GameMode != GM_CLASSIC && !GpuFailed;
+	return !DDraw && DrawMode == 1 && !GpuFailed;
 }
 
 int CeilPos( float v ){ const int i = (int)v; return (float)i < v ? i + 1 : i; }	// v >= 0

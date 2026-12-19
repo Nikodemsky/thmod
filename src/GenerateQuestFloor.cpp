@@ -237,18 +237,8 @@ void __fastcall LoadQuestHallMap( char* dunFileName )
 		case 7:  dunName = "Levels\\L1Data\\SklKng9.DUN";	break;
 		default: dunName = "Levels\\L1Data\\SklKng6.DUN";	break;
 		}
-	//}
-	//else { // variation received negative feedback and is thus turned off
-	//	dunName = "Levels\\L1Data\\SklKng10.DUN";
-	//}
-	if (GameMode == GM_CLASSIC) { dunName = "Levels\\L1Data\\SklKng_base.DUN"; }
 	LoadQuestDungeonMainMapChurch(dunName, 83, 45);
-	if (GameMode == GM_CLASSIC) {
-		LoadPalette("Levels\\L1Data\\L1_2.pal");
-	}
-	else {
-		LoadPalette("Levels\\L1Data\\Leo_v02.pal");
-	}
+	LoadPalette("Levels\\L1Data\\Leo_v02.pal");
 	FillAreasSomeOnMap112x112u(2, MapAreas);
 	FillAreasDiffOnMap112x112u(2, MapAreas6);
 	FillAreasSomeOnMap112x112u(5, MapAreas2);
@@ -262,7 +252,7 @@ void GenerateQuestFloor_109_Hall_of_Heroes()
 {
 	LoadQuestDungeonMapAltCatacomb("Levels\\L2Data\\Bonecha2.DUN");
 	char* dunName;	
-	dunName = GameMode == GM_CLASSIC ? "Levels\\L2Data\\HoH_v01_cls.DUN" : "Levels\\L2Data\\HoH_v01.DUN";
+	dunName = "Levels\\L2Data\\HoH_v01.DUN";
 	int x = 69, y = 39;
 	if (Dungeon.prev == DUN_26_BONE_CHAMBER) {
 		x = 21; y = 41;
@@ -274,7 +264,6 @@ void GenerateQuestFloor_109_Hall_of_Heroes()
 	case DL_1_PURGATORY:	palletteName = "Levels\\L2Data\\Chamber4.pal";	break;
 	default:				palletteName = "Levels\\L2Data\\Chamber5.pal";	break;
 	}
-	if (GameMode == GM_CLASSIC) { palletteName = "Levels\\L2Data\\l2_2.pal"; }
 	LoadPalette(palletteName);
 	AddDoorsObjectInCatacomb(0, 0, 112, 112);
 	AddWarp(70, 39, WM_1028_RETURN_FROM_QUEST_DUNGEON, DUN_6_CATACOMB_2);
@@ -338,7 +327,6 @@ void GenerateQuestFloor_109_Hall_of_Heroes()
 			break;
 		}
 	}
-	if (GameMode == GM_CLASSIC) { dunName = "Levels\\L2Data\\bonecha1_orig.DUN"; }
 	LoadQuestDungeonMapMainCatacomb(dunName, 69, 39);
 	char* palletteName;
 	switch (Difficulty ){
@@ -352,7 +340,6 @@ void GenerateQuestFloor_109_Hall_of_Heroes()
 	case DL_7_DESTRUCTION:
 	case DL_8_INFERNO:			palletteName = "Levels\\L2Data\\Chamber5.pal";	break;
 	}
-	if (GameMode == GM_CLASSIC) { palletteName = "Levels\\L2Data\\l2_2.pal"; }
 	LoadPalette(palletteName);
 	if (MaxCountOfPlayersInGame == 1) {
 		FillAreasDiffOnMap112x112u(5, MapAreas7);
@@ -577,7 +564,6 @@ void GenerateQuestFloor_49_Sick_Villagers_Basement()
 			break;
 		}
 	}
-	if (GameMode == GM_CLASSIC) { dunName = "Levels\\L3Data\\Foulwatr_orig.DUN"; }
 	LoadQuestDungeonAltMapCave(dunName, 19, 50);
 	LoadQuestDungeonMainMapCave(dunName, 20, 50);
 	LoadPalette("Levels\\L3Data\\L3pfoul_th3.pal");
@@ -2200,7 +2186,6 @@ void GenerateQuestFloor_52_Mossy_Grotto()
 		case DL_1_PURGATORY:	dunName = "Levels\\L1Data\\Vile2.DUN";	break;
 		case DL_2_DOOM or 3 or 4 or 5 or 6 or 7 or 8:	dunName = "Levels\\L1Data\\Viled.DUN";	break;
 	}
-	if (GameMode == GM_CLASSIC) dunName = "Levels\\L1Data\\Vile2_CLS.DUN";
 	LoadQuestDungeonMainMapChurch(dunName, 35, 36);
 	LoadPalette("Levels\\L1Data\\Laz1.pal");
 	AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);

@@ -801,7 +801,6 @@ void LimitPlayerPerks( int playerIndex )
 //----- (th2) ------------------------------------------------------------
 int getPlayerPerksPointsLeft(PERK_TYPE perkType /*= PERK_TYPE_COMMON*/)
 {
-	if( GameMode == GM_CLASSIC ) return 0;
 	int clvl = Players[CurrentPlayerIndex].CharLevel;
 
 	Player& player = Players[CurrentPlayerIndex];
@@ -877,7 +876,7 @@ const char* getSpellName_en( int spell )
 	auto& fc = Players[CurrentPlayerIndex].fullClassId;
 	if( spell >= PS_52_LESSER_SUMMON && spell <= PS_54_GREATER_SUMMON && fc >= PFC_DEMONOLOGIST && fc <= PFC_BEASTMASTER ){
 		return SummonerSpellsNames[fc - PFC_DEMONOLOGIST][spell - PS_52_LESSER_SUMMON];
-	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex ) || GameMode == GM_CLASSIC) ){
+	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex )) ){
 		return "Chain Lightning";
 	}else if (spell == PS_13_HYDRA && fc == PFC_ELEMENTALIST) {
 		return "Guardian of Ice";
@@ -886,18 +885,7 @@ const char* getSpellName_en( int spell )
 	}
 	else if (spell == PS_22_FURY && is(fc, PFC_KENSEI) && MaxCountOfPlayersInGame == 1) {
 		return "Battle Trance";
-	}else if (spell == PS_12_FIREBLAST && GameMode == GM_CLASSIC){
-		return "Fire Ball";
-	}
-	else if (spell == PS_13_HYDRA && GameMode == GM_CLASSIC) {
-		return "Guardian";
-	}
-	else if (spell == PS_20_INCINERATE && GameMode == GM_CLASSIC) {
-		return "Inferno";
-	}
-	else if (spell == PS_35_ARCANE_STAR && GameMode == GM_CLASSIC) {
-		return "Blood Star";
-	}else{
+	}else {
 		return Spells[spell].Name;
 	}
 }
@@ -911,7 +899,7 @@ int getSpellIcon( int spell )
 	}
 	else if( spell >= PS_52_LESSER_SUMMON && spell <= PS_54_GREATER_SUMMON && fc >= PFC_DEMONOLOGIST && fc <= PFC_BEASTMASTER ){
 		return SummonerSpellIconIndexes[fc - PFC_DEMONOLOGIST][spell - PS_52_LESSER_SUMMON];
-	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex ) || GameMode == GM_CLASSIC) ){
+	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex )) ){
 		return 16;
 	}else if (spell == PS_22_FURY && is(fc, PFC_ELEMENTALIST, PFC_MAGE, PFC_DEMONOLOGIST, PFC_NECROMANCER, PFC_BEASTMASTER, PFC_WARLOCK)) {
 		return 100;

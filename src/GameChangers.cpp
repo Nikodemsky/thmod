@@ -1109,11 +1109,6 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
     switch (Msg) {
     case WM_INITDIALOG:
     {
-		if( GameMode == GM_CLASSIC ){
-            SelectedGameChanger = GAME_CHANGER::GC_0_CONTINUE;
-            SDlgEndDialog(hdlg, lParam == 1 ? -1 : 0);
-            return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
-        }
         SelectedGameChanger = GAME_CHANGER::GC_0_CONTINUE;
 
         for (int i = 0; GameChangerButtonList[i] != 0; ++i) {

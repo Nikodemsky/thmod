@@ -36,7 +36,6 @@ uchar SaveBuffer_Dungeon       [CalcEncodeDstBytes(sizeof(DungeonInfo))];
 char* SaveFolderName()
 {
 	char* folder = SaveFolders[MaxCountOfPlayersInGame > 1];
-	if( ClassicSaveFolder  && GameMode == GM_CLASSIC  ) folder = SaveFolders[3];
 	return folder;
 }
 
@@ -44,7 +43,6 @@ char* SaveFolderName()
 char* SaveArchiveName() // TODO: change to scan and parse by file extentions (not name mask) in new savefile engine (naming/parsing/safe saving)
 {
 	char* name = MaxCountOfPlayersInGame == 1 ? "%s%sth4sp_%d.ssv" : "%s%sth4mp_%d.msv";
-	if( GameMode == GM_CLASSIC  ) name = "%s%sth4cls_%d.ksv";
 	return name;
 }
 
@@ -53,7 +51,6 @@ char* SaveFileHero()
 {
 	char* hero = SaveFile_Hero; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
     hero = MaxCountOfPlayersInGame == 1 ? "sphero" : "mphero";
-	if( GameMode == GM_CLASSIC  ) hero = "cphero";
 	return hero;
 }
 
@@ -62,7 +59,6 @@ char* SaveFileStash()
 {
 	char* stash = SaveFile_Stash; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
 	stash = MaxCountOfPlayersInGame == 1 ? "spstash" : "mpstash";
-	if( GameMode == GM_CLASSIC  ) stash = "cpstash";
 	return stash;
 }
 

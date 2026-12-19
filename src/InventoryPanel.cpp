@@ -56,20 +56,6 @@ void SetupInvPanel(int playerIndex)
 	ItemCells.clear();
 
 	for( BaseSlot base: BaseSlots ){
-		if( GameMode == GM_CLASSIC ){
-			switch(base.id){
-			case IS_Head       : base.x = 133; base.y =   2; base.c = 2; base.r = 2; break;
-			case IS_LeftRing   : base.x =  48; base.y = 178; base.c = 1; base.r = 1; break;
-			case IS_RightRing  : base.x = 249; base.y = 178; base.c = 1; base.r = 1; break;
-			case IS_Neck       : base.x = 205; base.y =  32; base.c = 1; base.r = 1; break;
-			case IS_LeftHand   : base.x =  18; base.y =  78; base.c = 2; base.r = 3; break;
-			case IS_RightHand  : base.x = 249; base.y =  78; base.c = 2; base.r = 3; break;
-			case IS_Torso      : base.x = 132; base.y =  76; base.c = 2; base.r = 3; break;
-			case IS_Waist:
-			case IS_Hands:
-			case IS_Feet:		continue; break;
-			}
-		}
 		
 		//---------------------------------
 		if (Players && playerIndex >= 0 && playerIndex < PlayersMax_4) {// was just "Players" check up to v0.387
@@ -160,8 +146,7 @@ void Inventory_LButtonClick()
 	if (SigilButtonCEL)
 	{
 		// Disable for Classic mode
-		if (GameMode == GM_CLASSIC 
-			|| Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)
+		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)
 			|| Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)
 			) {
 			//return; // Just ignore clicks in these modes
@@ -1190,7 +1175,7 @@ void DrawINVPanel()
     sprintf(dest, L("gold: %i"), gold); // (th4) localizable
     DrawLevelInfoText(InventoryPanelRect.Right - 300, InventoryPanelRect.Top + 448, dest, 3);
 	// (rt) --- Sigil button ---
-	if (SigilButtonCEL && GameMode != GM_CLASSIC 
+	if (SigilButtonCEL 
 		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
 		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
 		)

@@ -116,14 +116,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 	switch( spellIndex ){
 	case PS_1_FIREBOLT:
 	{
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CurMagic / 8 + spellLevel + 1;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = player.CurMagic / 5 + spellLevel;
-			maxDamage = minDamage + 5 + (player.CharLevel / 5);
-		}
+		minDamage = player.CurMagic / 5 + spellLevel;
+		maxDamage = minDamage + 5 + (player.CharLevel / 5);
 	}
 		break;
 	case PS_13_HYDRA:
@@ -132,14 +126,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		// maxDamage = minDamage + 15;
 
 		// same as firebolt, now using for hydramancer charge bolts also
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CurMagic / 8 + spellLevel + 1;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = player.CurMagic / 5 + spellLevel;
-			maxDamage = minDamage + 5 + (player.CharLevel / 5);
-		}
+		minDamage = player.CurMagic / 5 + spellLevel;
+		maxDamage = minDamage + 5 + (player.CharLevel / 5);
 		
 		// element adjusting example, uncomment if need:
 		//switch(element){
@@ -173,25 +161,13 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		break;
 	case PS_3_LIGHTNING:
 	case PS_48_RUNE_OF_LIGHT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 4;
-			maxDamage = 4 + 2 * player.CharLevel;
-		}
-		else {
-			minDamage = 2 + (player.CharLevel / 4) + (player.CurMagic / 10);
-			maxDamage = 2 + (player.CharLevel / 2) + (player.CharLevel / 4) + (player.CurMagic / 10);
-		}
+		minDamage = 2 + (player.CharLevel / 4) + (player.CurMagic / 10);
+		maxDamage = 2 + (player.CharLevel / 2) + (player.CharLevel / 4) + (player.CurMagic / 10);
 		break;
 	case PS_4_FLASH:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = (3 * player.CharLevel / 2) * ((9 / 8) * spellLevel);
-			maxDamage = minDamage;
-		}
-		else {
-			minDamage = ((((player.CurMagic + ((player.CharLevel * 5) * spellLevel) / 2) * 3) * 19) / 64);
-			minDamage = minDamage + minDamage / 2;
-			maxDamage = minDamage;
-		}
+		minDamage = ((((player.CurMagic + ((player.CharLevel * 5) * spellLevel) / 2) * 3) * 19) / 64);
+		minDamage = minDamage + minDamage / 2;
+		maxDamage = minDamage;
 		break;
 	case PS_5_IDENTIFY:
 	case PS_7_TOWN_PORTAL:
@@ -204,7 +180,7 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 
 	case PS_11_MANA_SHIELD:
 	{
-		if (HasTrait(playerIndex, TraitId::Paladin) || GameMode == GM_CLASSIC) {
+		if (HasTrait(playerIndex, TraitId::Paladin)) {
 			minDamage = 100 - PerkValue(PERK_FORTIFIED_SHIELD, playerIndex);
 		}
 		else {
@@ -243,14 +219,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		//maxDamage = minDamage = 20 * (1 + player.CharLevel / 5);
 		break;
 	case PS_12_FIREBLAST:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = ( 4 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-			maxDamage = (40 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-		}
-		else {
-			minDamage = player.CharLevel * 2 + spellLevel * 12;
-			maxDamage = minDamage + player.CurMagic;
-		}
+		minDamage = player.CharLevel * 2 + spellLevel * 12;
+		maxDamage = minDamage + player.CurMagic;
 		break;
 	case PS_14_BALL_LIGHTNING:
 	case PS_47_NO_SPELL:
@@ -274,60 +244,30 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		maxDamage = minDamage + player.CharLevel;
 		break;
 	case PS_20_INCINERATE:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 6 + 4 * player.CharLevel / 3;
-			maxDamage = minDamage;
-		}
-		else {
-			minDamage = (0 + (player.CharLevel * player.CurMagic) / 3) / 12;
-			maxDamage = ((player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic) / 3) / 12;
-		}
+		minDamage = (0 + (player.CharLevel * player.CurMagic) / 3) / 12;
+		maxDamage = ((player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic) / 3) / 12;
 		break;
 	case PS_21_GOLEM:
 		minDamage = 2 * (spellLevel + 1);
 		maxDamage = 4 * (spellLevel + 10);
 		break;
 	case PS_24_APOCALYPSE:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CharLevel;
-			maxDamage = player.CharLevel * 6;
-		}
-		else {
-			minDamage = (player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic / 15);
-			// minDamage = player.CharLevel * player.CurMagic / 4;
-			maxDamage = minDamage;
-		}
+		minDamage = (player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic / 15);
+		// minDamage = player.CharLevel * player.CurMagic / 4;
+		maxDamage = minDamage;
 		break;
 	case PS_29_ELEMENTAL:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = (4 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-			maxDamage = (40 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-		}
-		else {
-			minDamage = ((4 * player.CharLevel / 5) + (spellLevel * 7));
-			maxDamage = minDamage + 2 * player.CurMagic / 5;
-		}
+		minDamage = ((4 * player.CharLevel / 5) + (spellLevel * 7));
+		maxDamage = minDamage + 2 * player.CurMagic / 5;
 		break;
 	case PS_30_CHARGED_BOLT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 1;
-			maxDamage = minDamage + player.CurMagic / 4;
-		}
-		else {
-			minDamage = 1 + spellLevel;
-			maxDamage = 7 * player.CurMagic / 5 + minDamage;
-		}
+		minDamage = 1 + spellLevel;
+		maxDamage = 7 * player.CurMagic / 5 + minDamage;
 		break;
 	case PS_31_HOLY_BOLT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CharLevel + 9;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = 5 + player.CharLevel * 2 + 8 * spellLevel;
-			maxDamage = 5 + minDamage + 8 * player.CurMagic / 11;
-			if (player.fullClassId == PFC_TEMPLAR) { minDamage *= 2; maxDamage *= 2; }
-		}
+		minDamage = 5 + player.CharLevel * 2 + 8 * spellLevel;
+		maxDamage = 5 + minDamage + 8 * player.CurMagic / 11;
+		if (player.fullClassId == PFC_TEMPLAR) { minDamage *= 2; maxDamage *= 2; }
 		break;
 	case PS_39_HOLY_NOVA:
 		minDamage = player.CurMagic + spellLevel * 15;
@@ -349,14 +289,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		}
 		break;
 	case PS_35_ARCANE_STAR or PS_44_BERSERK:// berserk is not used
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 3 * player.CurMagic / 8 + 3 * spellLevel;
-			maxDamage = minDamage + player.CharLevel / 5;
-		}
-		else {
-			minDamage = player.CharLevel + spellLevel * 9;
-			maxDamage = minDamage + 4 * player.CurMagic / 5;
-		}
+		minDamage = player.CharLevel + spellLevel * 9;
+		maxDamage = minDamage + 4 * player.CurMagic / 5;
 		break;
 	case PS_43_ARCANE_NOVA:
 		minDamage = player.CurMagic + spellLevel * 20;
@@ -566,7 +500,7 @@ int SpellLevelMax()
 //----- (th4) ------------------------------------------------------------
 int SpellLevelBookMax()
 {
-	return GameMode == GM_CLASSIC ? 15 : SpellLevelBookMax_100;
+	return SpellLevelBookMax_100;
 }
 
 //----- (0042F055) --------------------------------------------------------
@@ -627,7 +561,7 @@ bool IsMonsterImmuneToMissile( int monsterIndex, int damageType, int playerIndex
 	}
 	
 	// Stone cursed or charging monsters
-	if( monster.CurAction == A_15_STONE && GameMode != GM_CLASSIC && ( !HasTrait(playerIndex, TraitId::Petrifier, TraitId::BreakerOfStones) || damageType != ET_0_PHYSICAL )
+	if( monster.CurAction == A_15_STONE && ( !HasTrait(playerIndex, TraitId::Petrifier, TraitId::BreakerOfStones) || damageType != ET_0_PHYSICAL )
 	 || monster.CurAction == A_14_CHARGE ){
 		return true;
 	}
@@ -637,10 +571,6 @@ bool IsMonsterImmuneToMissile( int monsterIndex, int damageType, int playerIndex
 		return true;
 	}
 
-	// Classic mode Illusion Weavers are immune to player attacks when retreating
-	if (GameMode == GM_CLASSIC && monsterSprite.baseMonsterIndex == BM_C_344_ILLUSION_WEAVER && monster.goal == MG_2_RETREAT) {
-		return true;
-	}
 	
 	MONSTER_RESIST immunityFlag = MR_0_NO;
 	switch( damageType ){
@@ -834,10 +764,7 @@ int __fastcall DoesMissileKnockback(int playerIndex, int effectIndex)
 {
 	BaseMissile& baseMissile = BaseMissiles[effectIndex];
 	Player& player = Players[playerIndex];
-	if (GameMode == GM_CLASSIC) {
-		return 0;
-	}
-	else if( baseMissile.EffectType == MT_0_ARROW ){
+	if( baseMissile.EffectType == MT_0_ARROW ){
 		if( is(effectIndex, MI_121_TRAPPER_GUN_ARROW) || baseMissile.DamageType != ET_0_PHYSICAL ){ // not elemental weapon explosion
 			return 0;
 		}else if( player.effectFlag[EA_KNOCK_BACK] ){
@@ -1085,7 +1012,6 @@ void ModifyElementalWeaponDamage( int& minDamage, int& maxDamage, int damageType
 		classCoef += 0.2;
 	}//---------------------------------
 
-	if (GameMode == GM_CLASSIC) classCoef = 0.5;
 
 	double baseDamageCoef = 0.06 * player.BaseDamage;
 	// if( baseDamageCoef < 1.0 ){ baseDamageCoef = 1.0; } // this is making it worse, wont let balance low level values
@@ -1245,8 +1171,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 			ActCriticalHit(damage, playerIndex, monster.Row, monster.Col, true, damageType, baseMissileIndex);
 		}
 	  } // end !isBlessedHammer player buildup; hammer falls through to monster mitigation below
-		//------------
-		if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP_R; }
         if( baseMonsterIndex == BM_137_UBER_DIABLO ){ 
 			int damageReducePercents;
 			if (is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON )) {
@@ -1709,8 +1633,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				}
 			}
 		}
-		// -----  MODIFICATION OF PvM MAGIC DAMAGE AGAINST MONSTERS  ------
-		if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP_R; }
 		if (baseMonsterIndex == BM_137_UBER_DIABLO) {
 			// (rt) damage /= MaxCountOfPlayersInGame != 1 ? by (Difficulty, 4, 6, 8) : 4; // same as with melee. <- old code, changed to the one below in v1.0036
 			int damageReducePercents;
@@ -2000,7 +1922,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 			damage += PerkValue(PERK_TAKE_DOWN, playerIndex) * (monster.BaseLife / 64) / 100;			
 		}
 	}
-CLASSIC_DAMAGE_MODIFY_SKIP_R:
 	// another SMD patch: Uber Bosses of MP won't be exploitable with Bone Spirit now. damage against them is divided by (number of players in game + 3)
 	if (bs) {
 		if ((baseMonsterIndex == BM_205_PINKY
@@ -2253,7 +2174,6 @@ int GetChainActivationRadius()
 		activateRadius -= 1; // (th4) THIEF: quieter kills -- Sharpshooter's 3 becomes 2 (LimitToMin below keeps the floor)
 	}
 	if (player.gameChanger & BIT(GC_28_SUPERMUTANT)) { activateRadius += 1; }
-	if (GameMode == GM_CLASSIC) activateRadius = 2; // maybe should be just 1 ?
 	LimitToMin(activateRadius, 2);
 	return activateRadius;
 }
@@ -2339,13 +2259,6 @@ void __fastcall Limit_MvP_Ranged_Arrow_ToHit_Chance (int playerIndex, int& realT
 	LimitToMin(Autohit, 5);
 
 	LimitToMin(Automiss, 25);
-	if (GameMode == GM_CLASSIC) {
-		Automiss = 100;
-		Autohit = 10;
-		if (Dungeon->level == 14) Autohit = 20;
-		if (Dungeon->level == 15) Autohit = 25;
-		if (Dungeon->level == 16) Autohit = 30;
-	}
 	LimitToRange(realToHitChance, Autohit, Automiss);
 }
 
@@ -2509,10 +2422,6 @@ int __fastcall MvP_Ranged( int playerIndex, int monsterIndex, int distance, int 
 			playerAC += (playerAC * player.spiciesAcPercent[mc]) / 100; // AE_SPICIES_AC_PERCENT
 			playerAC += player.spiciesAc[mc];// AE_SPICIES_AC
 			enemyToHit = monster.ToHit + 2 * (monster.MonsterLevel - player.CharLevel);
-			if (GameMode == GM_CLASSIC) {
-				enemyToHit += 20 + RNG(21);
-				goto SKIPPY;
-			}
 			enemyToHit += by( Difficulty, 30 - 10 + RNG(21), // variate from -10 to +10 on difficulty 0
 										-  55 + RNG(116), // from -55 to + 61
 										- 155 + RNG(221), // -155 to + 66
@@ -2624,11 +2533,10 @@ int __fastcall MvP_Ranged( int playerIndex, int monsterIndex, int distance, int 
 				damage = (minDamage << 6) + RNG((maxDamage - minDamage + 1) << 6);
 			}
 			rebound_dmg = damage;
-			if (GameMode != GM_CLASSIC) { // ARD skipped in classic
-				damage = AddDamageReduction(playerIndex, damage);
-				if (bm.EffectType == MT_0_ARROW) {
-					damage += damage / 2; // if arrow, ARD reduction is not 50%, but 25% (make arrow damage resistance great again!)
-				}
+			// ARD skipped in classic
+			damage = AddDamageReduction(playerIndex, damage);
+			if (bm.EffectType == MT_0_ARROW) {
+				damage += damage / 2; // if arrow, ARD reduction is not 50%, but 25% (make arrow damage resistance great again!)
 			}
 			if (HasTrait(playerIndex, TraitId::Doomwhorl)) {
 				damage -= damage / 5;
@@ -2824,7 +2732,7 @@ void __fastcall SetMissileDirection( int missileIndex, int direction )
 void __fastcall SetMissileSprite( int missileIndex, uint spriteIndex )
 {
 
-	if( spriteIndex == MIS_6_PORTAL && (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) || GameMode == GM_CLASSIC) ){
+	if( spriteIndex == MIS_6_PORTAL && (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) ){
 		spriteIndex = MIS_15_EMPTY;
 	}
 	Missile& missile = Missiles[missileIndex];
@@ -4825,7 +4733,7 @@ void __fastcall CastTownPortal(int missileIndex, int casterRow, int casterCol, i
 	if( casterIndex == CurrentPlayerIndex && !missile.IsDeleted && Dungeon != DUN_0_TOWN ){
 		int destLvl = (DUNGEON)Dungeon;
 		if( Dungeon->isQuest
-		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC) && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
+		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY) && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
 			missile.IsDeleted = true;
 			return;
 		}
@@ -5279,21 +5187,7 @@ void __fastcall CastArcaneStar( int missileIndex, int casterRow, int casterCol, 
 		missile.Damage = damage;
 		// 00433838 - arcane star colors, by witch type
 		int baseMonsterIndex = Monsters[casterIndex].SpritePtr->baseMonsterIndex;
-		if (GameMode == GM_CLASSIC) {
-			if (baseMonsterIndex == BM_C_322_SNOW_WITCH) {
-				SetMissileSprite(missileIndex, MIS_78_SCUBMISBLU);
-			}
-			else if (baseMonsterIndex == BM_C_323_HELL_SPAWN) {
-				SetMissileSprite(missileIndex, MIS_44_SCUBMISD);
-			}
-			else if (baseMonsterIndex == BM_C_324_SOUL_BURNER) {
-				SetMissileSprite(missileIndex, MIS_42_SCUBMISC);
-			}
-			else {
-				SetMissileSprite(missileIndex, MIS_22_FLARE);
-			}
-		}
-		else if( baseMonsterIndex == BM_101_DARK_MISTRESS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
+		if( baseMonsterIndex == BM_101_DARK_MISTRESS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
 			SetMissileSprite(missileIndex, MIS_22_FLARE);
 		}
 		else if( baseMonsterIndex == BM_102_SUCCUBUS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
@@ -8759,14 +8653,38 @@ void __fastcall ActReflect(int missileIndex)
 	PutMissile(missileIndex);
 }
 
+
 // (th4) CARRIED REFLECT ---------------------------------------------------------------
 //
 // Same policy as the carried mana shield below: survives a level change, but not a trip
-bool CarriedReflectEnabled()
-{
-	return GameMode != GM_CLASSIC;	// same rule as the carried mana shield
-}
-
+// to town and not the Dark Campaign hub.
+//
+// TWO things are lost on a level change, not one:
+//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
+//     (it is what draws the icon and what runs ActReflect);
+//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
+//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
+//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
+//     earlier version of this read the charges at restore time and always found zero,
+//     so nothing ever carried. They have to be snapshot on the way out like everything
+//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
+//
+// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
+// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
+// would hand out free charges and bill the player for them. It cannot be dodged with a
+// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
+// before it tests anything.
+//
+// So two things are neutralised around the call:
+//   - the charge count is snapshot and put straight back, which is exact and does not
+//     depend on knowing that formula;
+//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
+//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
+//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
+//     enough, because with a relic or a staff selected it would have eaten a relic out
+//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
+// The cooldown that function sets before its switch is snapshot and restored too -- a
+// carry-over must not put Reflect on cooldown.
 static int CarriedReflectCharges = 0;
 
 void ClearCarriedReflect()
@@ -8778,7 +8696,6 @@ void ClearCarriedReflect()
 void CaptureCarriedReflect( int playerIndex )
 {
 	ClearCarriedReflect();
-	if( ! CarriedReflectEnabled() ) return;
 	if( playerIndex != CurrentPlayerIndex ) return;
 	CarriedReflectCharges = Players[playerIndex].CountOfReflectCharges;
 }
@@ -8787,7 +8704,7 @@ void RestoreCarriedReflect()
 {
 	const int carried = CarriedReflectCharges;
 	ClearCarriedReflect();
-	if( carried <= 0 || ! CarriedReflectEnabled() ) return;
+	if( carried <= 0 ) return;
 	if( Dungeon == DUN_0_TOWN ) return;
 	Player& player = Players[CurrentPlayerIndex];
 	if( ! player.IsExists ) return;
@@ -8850,68 +8767,6 @@ static CarriedManaShield CarriedShield;
 // tells them to rebuild it when he arrives on a new one, so they may not DRAW his
 // shield until he casts again. His damage absorption is unaffected. Fixing the visual
 // would need a new "shield is up" command alongside the existing CMD_97_ENDSHIELD.
-// to town and not the Dark Campaign hub.
-//
-// TWO things are lost on a level change, not one:
-//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
-//     (it is what draws the icon and what runs ActReflect);
-//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
-//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
-//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
-//     earlier version of this read the charges at restore time and always found zero,
-//     so nothing ever carried. They have to be snapshot on the way out like everything
-//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
-//
-// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
-// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
-// would hand out free charges and bill the player for them. It cannot be dodged with a
-// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
-// before it tests anything.
-//
-// So two things are neutralised around the call:
-//   - the charge count is snapshot and put straight back, which is exact and does not
-//     depend on knowing that formula;
-//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
-//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
-//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
-//     enough, because with a relic or a staff selected it would have eaten a relic out
-//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
-// The cooldown that function sets before its switch is snapshot and restored too -- a
-// carry-over must not put Reflect on cooldown.
-//
-// Classic stays excluded: it must behave like vanilla Diablo.
-bool CarriedManaShieldEnabled()
-{
-	return GameMode != GM_CLASSIC;
-// to town and not the Dark Campaign hub.
-//
-// TWO things are lost on a level change, not one:
-//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
-//     (it is what draws the icon and what runs ActReflect);
-//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
-//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
-//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
-//     earlier version of this read the charges at restore time and always found zero,
-//     so nothing ever carried. They have to be snapshot on the way out like everything
-//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
-//
-// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
-// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
-// would hand out free charges and bill the player for them. It cannot be dodged with a
-// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
-// before it tests anything.
-//
-// So two things are neutralised around the call:
-//   - the charge count is snapshot and put straight back, which is exact and does not
-//     depend on knowing that formula;
-//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
-//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
-//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
-//     enough, because with a relic or a staff selected it would have eaten a relic out
-//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
-// The cooldown that function sets before its switch is snapshot and restored too -- a
-// carry-over must not put Reflect on cooldown.
-}
 
 void ClearCarriedManaShield()
 {
@@ -8922,7 +8777,6 @@ void ClearCarriedManaShield()
 void CaptureCarriedManaShield( int playerIndex )
 {
 	ClearCarriedManaShield();
-	if( ! CarriedManaShieldEnabled() ) return;
 	if( playerIndex != CurrentPlayerIndex ) return;
 	for( int i = 0; i < MissileAmount; ++i ){
 		const Missile& m = Missiles[ MissileIndexes[i] ];
@@ -8941,7 +8795,7 @@ void CaptureCarriedManaShield( int playerIndex )
 // Called once the destination level is built and the player is standing on it.
 void RestoreCarriedManaShield()
 {
-	if( ! CarriedShield.used || ! CarriedManaShieldEnabled() ){
+	if( ! CarriedShield.used ){
 		ClearCarriedManaShield();
 		return;
 	}
@@ -9039,7 +8893,7 @@ void __fastcall ManaShieldAction(int missileIndex)
 		LimitToMax(clvlModifier, 50);
 		int momModifier = PerkValue(PERK_MIND_OVER_MATTER, playerIndex);
 		int efModifier = PerkValue(SYNERGY_ENERGY_FIELD, playerIndex);
-		if (HasTrait(playerIndex, TraitId::Paladin) || GameMode == GM_CLASSIC) {
+		if (HasTrait(playerIndex, TraitId::Paladin)) {
 			modified_damage -= modified_damage * PerkValue(PERK_FORTIFIED_SHIELD, playerIndex) / 100;
 		}
 		else{
@@ -9229,9 +9083,6 @@ void __fastcall ActChainLightning(int missileIndex)
 	//CastMissile(missile.Row, missile.Col, targetRow, targetCol, dir, MI_7_LIGHTNING, CT_0_PLAYER, missile.CasterIndex, 1, missile.SpellLevel, missile.spellIndex);
 
 	int extraChains = PerkValue(PERK_CHAIN_LIGHTNING, missile.CasterIndex);
-	if (GameMode == GM_CLASSIC) {
-		extraChains = missile.SpellLevel - 1;
-	}
 	int rad = 10; // max radius + 1, 10 == from 0 to 9
 	//rad = missile.SpellLevel + 3;
 	if( rad > 20 ){ rad = 20; } // can be up to 20
@@ -10717,7 +10568,7 @@ static LightTint GetMissileLightTint(const Missile& missile)
 			// every case where the bit matters and the two can never disagree.
 			// BlueTownPortal/GameMode are global client config and stay global.
 			LightTint t;
-			if (BlueTownPortal || ownerIceAge || GameMode == GM_CLASSIC) {
+			if (BlueTownPortal || ownerIceAge) {
 				t.r = 0; t.g = 0; t.b = 255; // blue light pool (blue CEL)
 			} else {
 				t.r = 255; t.g = 128; t.b = 0; // orange light pool (classic CEL)
@@ -10744,22 +10595,6 @@ static LightTint GetMissileLightTint(const Missile& missile)
 			}
 			const Monster& caster = Monsters[missile.CasterIndex];
 			const int baseMonsterIndex = caster.SpritePtr->baseMonsterIndex;
-			if (GameMode == GM_CLASSIC) {
-				switch (baseMonsterIndex) {
-					case BM_C_322_SNOW_WITCH:
-						t.r = 200; t.g = 220; t.b = 250; // Scubmisblu, cold blue
-						break;
-					case BM_C_323_HELL_SPAWN:
-						t.r = 150; t.g = 40;  t.b = 40;  // Scubmisd, dark red
-						break;
-					case BM_C_324_SOUL_BURNER:
-						t.r = 255; t.g = 255; t.b = 25;  // Scubmisc, yellow
-						break;
-					default:
-						break; // Flare, pink (already the default)
-				}
-				return t;
-			}
 			// Non-classic: the ordered chain from CastArcaneStar — species
 			// checks first, then the two Ice-Age boss recolors, then the last
 			// two species checks. A switch on baseMonsterIndex plus a decided

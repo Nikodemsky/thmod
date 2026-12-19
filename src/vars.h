@@ -409,7 +409,6 @@ extern uchar* FontWidthBigPtr;// (th4)
 extern char HelpText[2268];//	
 extern uchar ProgressBarColor[3];//	
 extern Affix Affixes[4000];//	187
-extern Affix AffixesClassic[2000];//	187
 extern Affix AffixesSigil[2000];
 extern uchar FontIndexMid[128];//	
 extern uchar FontWidthMid[56];//	

@@ -1571,10 +1571,6 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 	switch( Msg ){
 		case WM_INITDIALOG:
 		{
-            if( is(GameMode, GM_CLASSIC) ){
-                SDlgEndDialog(hdlg, lParam == 1 ? -1 : ID_TRAITS_CONTINUE);
-                return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
-            }
 		    char tempBuf[32];
 			LoadStringA( HInstance, NewHeroTitle(), tempBuf, 31 );
 			// title/caption/buttons via LMenu (English build returns input unchanged).

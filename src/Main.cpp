@@ -217,7 +217,7 @@ void ShowTownPortalDescription()
 			|| cursorRow == row && cursorCol == col ){// (rt) the triangle above the cursor is checked
 			IswarpUnderCursor = true;
 			InfoPanel_ClearBody();
-			if (Dungeon == DUN_0_TOWN && MaxCountOfPlayersInGame == 1 && GameMode != GM_CLASSIC) {
+			if (Dungeon == DUN_0_TOWN && MaxCountOfPlayersInGame == 1) {
 				// Single-player (non-classic) town portal: show where it leads instead of who cast it.
 				strcpy(InfoPanelHeader, (char*)L("Town Portal"));
 				sprintf(InfoPanelBuffer, L("To %s"), LocalizedWarpNameAccusative(Dungeons[Portals[spell.CasterIndex].dungeon].warpName));
@@ -626,7 +626,7 @@ LABEL_44:
 						Tooltip_AddLine(L("damage in melee and ranged combat"), C_0_White);
 					}
 				}
-				if ((is(player.ClassID, PC_0_WARRIOR, PC_3_MONK, PC_4_ROGUE, PC_5_SAVAGE) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) && GameMode != GM_CLASSIC) {
+				if ((is(player.ClassID, PC_0_WARRIOR, PC_3_MONK, PC_4_ROGUE, PC_5_SAVAGE) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk))) {
 					Tooltip_AddLine(L("knockback resistance"), C_0_White);
 				}
 				if(is(player.fullClassId, PFC_WARRIOR, PFC_TEMPLAR, PFC_INQUISITOR, PFC_MONK, PFC_SHINOBI, PFC_ASSASSIN, PFC_IRON_MAIDEN, PFC_THRAEX, PFC_MURMILLO, PFC_SECUTOR)
@@ -643,14 +643,12 @@ LABEL_44:
 					Tooltip_AddLine(L("maximum mana points"), C_0_White);
 					Tooltip_AddLine(L("spell accuracy"), C_0_White);
 					Tooltip_AddLine(L("spell damage"), C_0_White);
-					if (GameMode != GM_CLASSIC) {
-						Tooltip_AddLine(L("mana regeneration speed"), C_0_White);
-					}
+					Tooltip_AddLine(L("mana regeneration speed"), C_0_White);
 					if (is(player.fullClassId, PFC_DEMONOLOGIST, PFC_NECROMANCER, PFC_BEASTMASTER)) {
 						Tooltip_AddLine(L("summoned minion stats"), C_0_White);
 					}
 				}
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(L("ability to equip items"), C_0_White); }
+				Tooltip_AddLine(L("ability to equip items"), C_0_White);
 			}
 			else if (CursorIntoDisplayObject(CharPanelBaseDexRect)) {
 				Tooltip_Clear();
@@ -693,28 +691,22 @@ LABEL_44:
 				Tooltip_AddLine(L("vitality affects:"), C_1_Blue);
 				if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
 					Tooltip_AddLine(L("maximum hit points"), C_0_White);
-					if (GameMode != GM_CLASSIC) {
-						Tooltip_AddLine(L("life regeneration speed"), C_0_White);
-					}
+					Tooltip_AddLine(L("life regeneration speed"), C_0_White);
 				}
-				if (GameMode != GM_CLASSIC) {
-					Tooltip_AddLine(L("stun threshold"), C_0_White);
-				}
+				Tooltip_AddLine(L("stun threshold"), C_0_White);
 				//Tooltip_AddLine(L("DFE limit"), C_0_White);
 				if (!HasTrait(CurrentPlayerIndex, TraitId::Stoneform)) {
-					if ((!HasTrait(CurrentPlayerIndex, TraitId::Barbarian)) && GameMode != GM_CLASSIC) {
+					if ((!HasTrait(CurrentPlayerIndex, TraitId::Barbarian))) {
 						Tooltip_AddLine(L("melee damage resistance"), C_0_White);
 						Tooltip_AddLine(L("arrow damage resistance"), C_0_White);
 					}
-					if (GameMode != GM_CLASSIC){
 						Tooltip_AddLine(L("fire damage resistance"), C_0_White);
 					Tooltip_AddLine(L("lightning damage resistance"), C_0_White);
 					Tooltip_AddLine(L("magic damage resistance"), C_0_White);
 					Tooltip_AddLine(L("cold damage resistance"), C_0_White);
 					Tooltip_AddLine(L("acid damage resistance"), C_0_White);
-					}
 				}
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(L("ability to equip items"), C_0_White); }
+				Tooltip_AddLine(L("ability to equip items"), C_0_White);
 			}
 
 			// --------------------------------------------------------- TOTAL KILLS (th4) -----------------------------------------
@@ -1440,17 +1432,15 @@ LABEL_44:
 				spell_deflect_chance = 100 - spell_deflect_chance;
 				sprintf(InfoPanelBuffer, L("Spell deflect chance: %c%i%%"), c, spell_deflect_chance);
 				
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(InfoPanelBuffer, C_0_White); }
+				Tooltip_AddLine(InfoPanelBuffer, C_0_White);
 
 					// ------- IDR -----------
-				if (GameMode != GM_CLASSIC) {
-					int damage = 100;
-					damage = AddDamageReduction(CurrentPlayerIndex, damage);
-					int damage_spell = 100 - damage;
-					int damage_arr = 100 - 3 * damage / 2;
-					sprintf(InfoPanelBuffer, L("IDR: Spell %c%i%%%c, Arrow: %c%i%%%c"), c, damage_spell, c, c, damage_arr, c);
-					Tooltip_AddLine(InfoPanelBuffer, C_0_White);
-				}
+				int damage = 100;
+				damage = AddDamageReduction(CurrentPlayerIndex, damage);
+				int damage_spell = 100 - damage;
+				int damage_arr = 100 - 3 * damage / 2;
+				sprintf(InfoPanelBuffer, L("IDR: Spell %c%i%%%c, Arrow: %c%i%%%c"), c, damage_spell, c, c, damage_arr, c);
+				Tooltip_AddLine(InfoPanelBuffer, C_0_White);
 
 					// ------- paladin's mana shield efficiency -------
 
@@ -2226,7 +2216,7 @@ void SetBossLightActive()
 					}
 				}
 			}
-			int bossie = GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor;
+			int bossie = UM_677_Guardian_of_Valor;
 			if (monster.newBossId - 1 == bossie) {
 				if (pedestalActivated) {
 					ChangeLightPos(monster.LightIndex, monster.Row, monster.Col);
@@ -2457,8 +2447,7 @@ GAME_MODE_TYPE GameModeType()
     {
     case GM_EASY
       or GM_NORMAL
-      or GM_HARD
-	  or GM_CLASSIC:   return GAME_MODE_TYPE::NORMAL;
+      or GM_HARD:   return GAME_MODE_TYPE::NORMAL;
     case GM_IRONMAN
       or GM_SURVIVAL:  return GAME_MODE_TYPE::IRON;
     case GM_HARDCORE:  return GAME_MODE_TYPE::HARDCORE;
@@ -3031,9 +3020,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 		lifeAdd += player.MaxCurLife / (2000 / PerkValue(PERK_PATH_OF_BLOOD, playerIndex));
 	}
 
-	if (GameMode == GM_CLASSIC) {
-		lifeAdd = 0 + player.lifeRegen;
-	}
 	// terminator: no regen
 	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
 		lifeAdd = 0;
@@ -3168,9 +3154,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 		}
 	}
 
-	if (GameMode == GM_CLASSIC) {
-		manaAdd = 0 + player.manaRegen;
-	}
 
 	if( player.CurMana <= 0 && manaAdd <= 0 ){
 		manaAdd = 0;
@@ -5938,7 +5921,7 @@ void __fastcall LoadGameLevel(int startNewGame, int lvlDir)
 	if( Dungeon == DUN_15_HELL_3 && MaxCountOfPlayersInGame != 1 ){
 		for (int monsterIndex = SummonMonsters_Count; monsterIndex < Monsters_Max_Count; monsterIndex++) {
 			Monster& monster = Monsters[monsterIndex];
-			if (monster.Name == UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus].NamePtr && monster.CurrentLife <= 0) {//Need to check for bugged invincible state (HP < 0), so players can proceed to Dlvl 16.
+			if (monster.Name == UniqueMonsters[UM_4_ArchBishop_Lazarus].NamePtr && monster.CurrentLife <= 0) {//Need to check for bugged invincible state (HP < 0), so players can proceed to Dlvl 16.
 				for( int row = 0; row < 112; ++row ) for( int col = 0; col < 112; ++col ){
 					if (FineMap[row][col] == 370) AddWarp(row, col, WM_1026_NEXT_DUNGEON);
 				}
@@ -6122,7 +6105,7 @@ void AnimateLevelPalette()
 			// (th4) day/night cycle -- real town only. Ravenholm has its own perpetual
 			// palette, and Classic mode has no cycle at all (stays full day). Skipping
 			// the call leaves the town palette as loaded, which is the daytime look.
-			if( Dungeon != DUN_44_RAVENHOLM && GameMode != GM_CLASSIC ){
+			if( Dungeon != DUN_44_RAVENHOLM ){
 				AnimateTownPalette();
 			}
 			PlayAmbient(); // (th4) re-eval town-tileset ambience each palette frame (town day/night swap; Ravenholm always-night). No-op unless it changed.

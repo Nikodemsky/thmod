@@ -474,9 +474,6 @@
     <ClCompile Include="src\Transmute.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AffixesClassic.cpp">
-      <Filter>Resource Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Powerups.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -709,9 +709,9 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
     switch( saveInfo->Class )
     {
 	case PC_0_WARRIOR:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[129]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[129]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_WARRIOR_WARRIOR:					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[260/*105*/]; break;
+		case PSC_WARRIOR_WARRIOR:					portrait = PcxHero_pix[260/*105*/]; break;
 		case PSC_WARRIOR_INQUISITOR:				portrait = PcxHero_pix[124]; break;
 		case PSC_WARRIOR_GUARDIAN:					portrait = PcxHero_pix[314/*130*/]; break;
 		case PSC_WARRIOR_TEMPLAR:					portrait = PcxHero_pix[311/*125*/]; break;
@@ -719,9 +719,9 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		break;
 
 	case PC_1_ARCHER:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[ 14]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[ 14]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_ARCHER_ARCHER:						portrait = GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[292/*108*/]; break;
+		case PSC_ARCHER_ARCHER:						portrait = PcxHero_pix[292/*108*/]; break;
 		case PSC_ARCHER_SCOUT:						portrait = PcxHero_pix[310/* 82*/]; break;
 		case PSC_ARCHER_SHARPSHOOTER:				portrait = PcxHero_pix[322/* 92*/]; break;
 		case PSC_ARCHER_TRAPPER:					portrait = PcxHero_pix[254/* 70*/]; break;
@@ -729,9 +729,9 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		break;
 
 	case PC_2_MAGE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[119]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[119]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_MAGE_MAGE:							portrait = GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[251/*232*/]; break;
+		case PSC_MAGE_MAGE:							portrait = PcxHero_pix[251/*232*/]; break;
 		case PSC_MAGE_ELEMENTALIST:					portrait = PcxHero_pix[354]; break;
 		case PSC_MAGE_SUMMONER:
 			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[122]; break; }
@@ -4778,7 +4778,6 @@ int NewHeroTitle()
 	if( IsMultiplayer() ){
 		titleId = STR_32_New_hero_multi;
 	}else{
-		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_83_New_hero_classic;
 	}
 	return titleId;
 }
@@ -4844,7 +4843,6 @@ int CharSelectTitle()
 	if( IsMultiplayer() ){
 		titleId = STR_28_Multi_char;
 	}else{
-		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_84_Classic_char;
 	}
 	return titleId;
 }
@@ -7974,7 +7972,6 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
     
     static int ClassElemList[] = { ID_CAPTION, 0 };
 	static int ClassButtonList[] = { ID_CLASS_WARRIOR, ID_CLASS_ARCHER, ID_CLASS_MAGE, ID_CLASS_MONK, ID_CLASS_ROGUE, ID_CLASS_SAVAGE, 0 };
-	static int ClassButtonListClassic[] = { ID_CLASS_WARRIOR, ID_CLASS_ARCHER, ID_CLASS_MAGE, 0 };
     static int SubclassButtonList[] = 
     { 
         ID_SUBCLASS_WARRIOR,
@@ -8022,7 +8019,7 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
     int* buttons = nullptr;
     switch( ClassSelectionMode )
     {
-	default:/*SELECT_CLASS*/     buttons = (GameMode == GM_CLASSIC)? ClassButtonListClassic : ClassButtonList;          break;
+	default:/*SELECT_CLASS*/     buttons = ClassButtonList;          break;
     case CSM_SUBCLASS:           buttons = SubclassButtonList;       break;
     case CSM_SPECIALIZATION:     buttons = SpecializationButtonList; break;
     }
@@ -11744,7 +11741,7 @@ void __fastcall ClearHeroInfoText( HWND parent )
     struct tagRECT rect;
 	InvalidateRect( portraitWin, 0, 0 );
 	GetClientRect( portraitWin, &rect );
-	Portrait portrait = PcxTraits[GameMode == GM_CLASSIC ? 2 : 5];
+	Portrait portrait = PcxTraits[5];
 	AdjustScrollRect( &rect, 0, portrait.id * rect.bottom );
 	SDlgSetBitmap( portraitWin, 0, "Static", -1, 1, portrait.pcx->data, &rect, portrait.pcx->size.cx, portrait.pcx->size.cy, -1 );
 	// (th4) Every paint of ID_PLAYER_PORTRAIT must report, including the sheets that
@@ -14034,8 +14031,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 				memset( &NewSaveInfo, 0, sizeof( NewSaveInfo ) );
 			}
 			ClassSelectionMode = CSM_CLASS;
-			const char* classDialogId = GameMode == GM_CLASSIC       ? "SELCLASS_CLASSIC_DIALOG"
-			                          : "SELCLASS_DIALOG3";
+			const char* classDialogId = "SELCLASS_DIALOG3";
 			int selClassResult = SDlgDialogBoxParam(HInstance, classDialogId, hdlg, DialogSelectClass, 0);
 			if( selClassResult == -1 || selClassResult == ID_EXIT_CANCEL_BUTTON ){
 				if( GameModeFilter > 0 && GameModeFilter & B(GameMode)
@@ -14074,28 +14070,16 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             NewSaveInfo.SubClass = 0u;
             NewSaveInfo.Specialization = 0u;
 
-			if (GameMode == GM_CLASSIC) 
+			switch (NewSaveInfo.Class)
 			{
-				switch (NewSaveInfo.Class)
-				{
-					default:				selSubclassResult = ID_SUBCLASS_WARRIOR; break;
-					case PC_1_ARCHER:		selSubclassResult = ID_SUBCLASS_ARCHER; break;
-					case PC_2_MAGE:			selSubclassResult = ID_SUBCLASS_MAGE; break;
-				}
+				default:				dialogId = "SELSUBCLASS_DIALOG_WARRIOR"; break;
+				case PC_1_ARCHER:		dialogId = "SELSUBCLASS_DIALOG_ARCHER";  break;
+				case PC_2_MAGE:			dialogId = "SELSUBCLASS_DIALOG_MAGE";	   break;
+				case PC_3_MONK:			dialogId = "SELSUBCLASS_DIALOG_MONK";   break;
+				case PC_4_ROGUE:		dialogId = "SELSUBCLASS_DIALOG_ROGUE";   break;
+				case PC_5_SAVAGE:	    dialogId = "SELSUBCLASS_DIALOG_SAVAGE";	break;
 			}
-			else 
-			{
-				switch (NewSaveInfo.Class)
-				{
-					default:				dialogId = "SELSUBCLASS_DIALOG_WARRIOR"; break;
-					case PC_1_ARCHER:		dialogId = "SELSUBCLASS_DIALOG_ARCHER";  break;
-					case PC_2_MAGE:			dialogId = "SELSUBCLASS_DIALOG_MAGE";	   break;
-					case PC_3_MONK:			dialogId = "SELSUBCLASS_DIALOG_MONK";   break;
-					case PC_4_ROGUE:		dialogId = "SELSUBCLASS_DIALOG_ROGUE";   break;
-					case PC_5_SAVAGE:	    dialogId = "SELSUBCLASS_DIALOG_SAVAGE";	break;
-				}
-				selSubclassResult = SDlgDialogBoxParam( HInstance, dialogId, hdlg, DialogSelectClass, 0 );
-			}
+			selSubclassResult = SDlgDialogBoxParam( HInstance, dialogId, hdlg, DialogSelectClass, 0 );
 
             if( selSubclassResult == -1 || selSubclassResult == ID_EXIT_CANCEL_BUTTON ){
 				std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
@@ -14228,7 +14212,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			}
 			else
 			{
-				PostMessageA(hdlg, GameMode == GM_CLASSIC ? MSG_SELECT_CLASS : MSG_GAME_CHANGERS, 0, 1);
+				PostMessageA(hdlg, MSG_GAME_CHANGERS, 0, 1);
 			}
 			return 0;
 		}
@@ -14451,7 +14435,6 @@ void __fastcall MurderHeroMenu( HWND hdlg )
 	if( IsMultiplayer() ){
 		titleId = STR_35_Murder_multi;
 	}else{
-		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_85_Murder_classic;
 	}
 	LoadStringA( HInstance, titleId, title, 31 );
 	if( GameLanguage != LANG_EN && titleId == STR_91_Murder_dark_campaign ){

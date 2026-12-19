@@ -115,9 +115,7 @@ void __fastcall CastMonsterCritSplash( int monsterIndex, int deadlyStrike, int p
 					variation = CritAnimationsIndexTable[ critSplashIndex + 3 ];
 				}
 			}
-			if (GameMode != GM_CLASSIC) {
-				CastMissile(Monsters[monsterIndex].Row, Monsters[monsterIndex].Col, variation, 0, 0, critSplashIndex + MI_17_BLOOD, 1, monsterIndex, 0, 0, 0);
-			}
+			CastMissile(Monsters[monsterIndex].Row, Monsters[monsterIndex].Col, variation, 0, 0, critSplashIndex + MI_17_BLOOD, 1, monsterIndex, 0, 0, 0);
 		}
 	}
 }
@@ -251,9 +249,6 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 		AddMonsterTypeToDungeon(BM_162_CORRUPT_PALADIN, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_188_HELL_CLAN, MPF_2_DONT);
 		{
-			if (GameMode == GM_CLASSIC) {
-				AddMonsterTypeToDungeon(BM_C_389_DIABLO, MPF_4_UNIQ);
-			}
 		}
 		break;
 	case DUN_17_ABYSS_1:
@@ -312,7 +307,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	if( Dungeon->isQuest ){
 
 		if( Dungeon == DUN_25_KING_LEORICS_TOMB ){
-			AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_391_LEORIC : BM_50_SKELETON_LORD, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon(BM_50_SKELETON_LORD, MPF_4_UNIQ);
 		}
 		else if (Dungeon == DUN_26_BONE_CHAMBER) {
 			AddMonsterTypeToDungeon(BM_242_REANIMATED_HORROR, MPF_2_DONT); // mor: i add undead summoners to Chamber and they should revive this monster type
@@ -356,30 +351,30 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	}
 
 	if( IsQuestOnLevel(Q_6_THE_BUTCHER) ){
-		AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_390_BUTCHER : BM_51_THE_BUTCHER, MPF_2_DONT);
+		AddMonsterTypeToDungeon(BM_51_THE_BUTCHER, MPF_2_DONT);
 	}
 	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_0_Gharbad_the_Weak].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_3_ZHAR_THE_MAD) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_870_ZHAR_THE_MAD : UM_2_Zhar_the_Mad].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_2_Zhar_the_Mad].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_7_OGDENS_SIGN) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_829_SNOTSPILL : UM_3_Snotspill].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_3_Snotspill].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_4_LACHDANAN) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_865_LACHDANAN : UM_7_Lachdanan].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_7_Lachdanan].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_11_WARLORD_OF_BLOOD) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_862_WARLORD : UM_8_Warlord_of_Blood].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_8_Warlord_of_Blood].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	//if (IsQuestOnLevel(Q_8_HALLS_OF_THE_BLIND)) { // looks like this was not needed, turned off for now
 	//	AddMonsterTypeToDungeon(UniqueMonsters[UM_676_HOTB_Boss].BaseMonsterIndexMPF_,_ 4);
 	//}
 
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	if( MaxCountOfPlayersInGame != 1 && Dungeon == Quests[Q_12_THE_CURSE_OF_KING_LEORIC].dungeonStart ){
-		AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_391_LEORIC : BM_50_SKELETON_LORD, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(BM_50_SKELETON_LORD, MPF_4_UNIQ);
 		int countOfSkeletons = 0;
 		int skeletonsIndexes[50];
 		for( int baseMonsterIndex = BM_8_BONE_CREEPER; baseMonsterIndex <= BM_27_HORROR; baseMonsterIndex++ ){
@@ -500,8 +495,7 @@ void __fastcall LoadMonsterAnimation(int monsterSpriteIndex)
 		FreeMemZero(monsterSprite.colorTable);
 	// (th4) Classic must look like vanilla Diablo, and there the golem wears no TRN at all --
 	// the red one is a TH addition.
-	} else if( baseMonster.HasColorTranslationFile
-	        && !(GameMode == GM_CLASSIC && baseMonsterIndex == BM_109_GOLEM) ){
+	} else if( baseMonster.HasColorTranslationFile){
 		monsterSprite.colorTable = (uchar*)LoadFile(baseMonster.ColorTranslationFilePtr);
 		ColorMonsterSprite(monsterSpriteIndex, baseMonster.HasSecondAttack);
 		FreeMemZero(monsterSprite.colorTable);
@@ -658,152 +652,119 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 		monster[i].mArmorClass += 80;
 		monster[i].mMagicRes = monst->MData->mMagicRes2;
 	}*/
-	if (GameMode == GM_CLASSIC) {
-		if (Difficulty == 1) {
-			int life = (monster.BaseLife * 3) + (((MaxCountOfPlayersInGame != 1) ? 100 : 50) << 6); //2 * (((MaxCountOfPlayersInGame != 1 ? 100 : 50) * 128) + monster.BaseLife) + 16'000;
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15;
-			monster.Xp = 2 * monster.Xp + 2'000;
-			monster.ToHit += 85;
-			monster.MinDamage += monster.MinDamage + 4;
-			monster.MaxDamage += monster.MaxDamage + 4;
-			monster.SecondToHit += 85;
-			monster.SecondMinDamage += monster.SecondMinDamage + 4;
-			monster.SecondMaxDamage += monster.SecondMaxDamage + 4;
-			monster.ArmorClass += 50;
+	if (Difficulty == DL_1_PURGATORY) {
+		int life = 2 * (((MaxCountOfPlayersInGame != 1 ? 250 : 125) * 128) + monster.BaseLife) + 16'000;
+		switch (baseMonster) {
+			case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
+				or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
+				or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT or BM_181_ADVOCATE or BM_199_HELL_CLAN or BM_202_SUCCUBUS
+				or BM_200_CABALIST or BM_201_ADEPT or BM_212_CACODEMON or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
+				or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST or BM_124_GLOOM_CLAN
+				or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_143_DOOM_TAIL or BM_147_FIEND or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+				or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
+				life /= 2;
+				break;
+				case BM_4_GREMLIN or BM_219_FROST_BONE or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER
+					or BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_29_HIDDEN or BM_30_SHADOW
+					or BM_31_UNSEEN or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM or BM_92_ILLUSION_WEAVER
+					or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER or BM_150_FELLTWIN or BM_151_HYBRID
+					or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY or BM_237_CONTAMINATOR
+				or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
+					life -= life / 4;
+					break;
+				case BM_208_WARPED_ONE or BM_253_EXPLODER:
+					life /= 4;
+					break;
 		}
-		if (Difficulty == 2) {
-			int life = (monster.BaseLife * 4) + (((MaxCountOfPlayersInGame != 1) ? 200 : 100) << 6); //2 * (((MaxCountOfPlayersInGame != 1 ? 100 : 50) * 128) + monster.BaseLife) + 16'000;
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 30;
-			monster.Xp = 4 * monster.Xp + 4'000;
-			monster.ToHit += 120;
-			monster.MinDamage += monster.MinDamage * 3 + 6;
-			monster.MaxDamage += monster.MaxDamage * 3 + 6;
-			monster.SecondToHit += 120;
-			monster.SecondMinDamage += monster.SecondMinDamage * 3 + 6;
-			monster.SecondMaxDamage += monster.SecondMaxDamage * 3 + 6;
-			monster.ArmorClass += 80;
-			monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
+		monster.BaseLife = life;
+		monster.CurrentLife = life;
+		monster.MonsterLevel += 15;
+		monster.Xp = 3 * (monster.Xp + 700) + RNG(101);
+		monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		int minDmg = 65 * Difficulty, maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty);
+		if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
+			minDmg -= 2 * minDmg / 5;
+			maxDmg -= 2 * maxDmg / 5;
+			LimitToMin(maxDmg, minDmg);
 		}
+		monster.MinDamage += minDmg;
+		monster.MaxDamage += maxDmg;
+		monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		monster.SecondMinDamage += 70 * Difficulty;
+		monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty);
 	}
-	else {
-		if (Difficulty == DL_1_PURGATORY) {
-			int life = 2 * (((MaxCountOfPlayersInGame != 1 ? 250 : 125) * 128) + monster.BaseLife) + 16'000;
-			switch (baseMonster) {
-				case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
-					or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
-					or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT or BM_181_ADVOCATE or BM_199_HELL_CLAN or BM_202_SUCCUBUS
-					or BM_200_CABALIST or BM_201_ADEPT or BM_212_CACODEMON or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
-					or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST or BM_124_GLOOM_CLAN
-					or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_143_DOOM_TAIL or BM_147_FIEND or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-					or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
-					life /= 2;
-					break;
-					case BM_4_GREMLIN or BM_219_FROST_BONE or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER
-						or BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_29_HIDDEN or BM_30_SHADOW
-						or BM_31_UNSEEN or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM or BM_92_ILLUSION_WEAVER
-						or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER or BM_150_FELLTWIN or BM_151_HYBRID
-						or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY or BM_237_CONTAMINATOR
-					or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
-						life -= life / 4;
-						break;
-					case BM_208_WARPED_ONE or BM_253_EXPLODER:
-						life /= 4;
-						break;
-			}
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15;
-			monster.Xp = 3 * (monster.Xp + 700) + RNG(101);
-			monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			int minDmg = 65 * Difficulty, maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty);
-			if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
-				minDmg -= 2 * minDmg / 5;
-				maxDmg -= 2 * maxDmg / 5;
-				LimitToMin(maxDmg, minDmg);
-			}
-			monster.MinDamage += minDmg;
-			monster.MaxDamage += maxDmg;
-			monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			monster.SecondMinDamage += 70 * Difficulty;
-			monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty);
+	else if (Difficulty >= DL_2_DOOM) {
+		int diff_modifier = Difficulty * 2;
+		int flat_addons = by(Difficulty, 0, 0, 4'000, 12'000, 24'000, 36'000, 48'000, 60'000, 72'000);
+		if (MaxCountOfPlayersInGame == 1) {
+			flat_addons /= 2;
 		}
-		else if (Difficulty >= DL_2_DOOM) {
-			int diff_modifier = Difficulty * 2;
-			int flat_addons = by(Difficulty, 0, 0, 4'000, 12'000, 24'000, 36'000, 48'000, 60'000, 72'000);
-			if (MaxCountOfPlayersInGame == 1) {
-				flat_addons /= 2;
-			}
-			int life = (monster.BaseLife * diff_modifier) + (flat_addons * 64);
+		int life = (monster.BaseLife * diff_modifier) + (flat_addons * 64);
 
-			switch (baseMonster) {
-				case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
-					or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
-					or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_101_DARK_MISTRESS or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
-					or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST
-					or BM_124_GLOOM_CLAN or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT
-					or BM_181_ADVOCATE or BM_198_HORN_CLAN or BM_199_HELL_CLAN or BM_202_SUCCUBUS or BM_200_CABALIST or BM_206_ACID_SPITTER or BM_143_DOOM_TAIL
-					or BM_147_FIEND or BM_201_ADEPT or BM_212_CACODEMON or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-					or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
-					life /= 2;
+		switch (baseMonster) {
+			case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
+				or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
+				or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_101_DARK_MISTRESS or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
+				or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST
+				or BM_124_GLOOM_CLAN or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT
+				or BM_181_ADVOCATE or BM_198_HORN_CLAN or BM_199_HELL_CLAN or BM_202_SUCCUBUS or BM_200_CABALIST or BM_206_ACID_SPITTER or BM_143_DOOM_TAIL
+				or BM_147_FIEND or BM_201_ADEPT or BM_212_CACODEMON or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+				or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
+				life /= 2;
+				break;
+				case BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_4_GREMLIN or BM_219_FROST_BONE
+					or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER or BM_29_HIDDEN or BM_30_SHADOW or BM_31_UNSEEN
+					or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM
+					or BM_92_ILLUSION_WEAVER or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER
+					or BM_150_FELLTWIN or BM_151_HYBRID or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY
+				or BM_237_CONTAMINATOR or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
+					life -= life / 4;
 					break;
-					case BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_4_GREMLIN or BM_219_FROST_BONE
-						or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER or BM_29_HIDDEN or BM_30_SHADOW or BM_31_UNSEEN
-						or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM
-						or BM_92_ILLUSION_WEAVER or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER
-						or BM_150_FELLTWIN or BM_151_HYBRID or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY
-					or BM_237_CONTAMINATOR or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
-						life -= life / 4;
-						break;
-					case BM_208_WARPED_ONE or BM_253_EXPLODER:
-						life /= 4;
-						break;
-			}
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15 * Difficulty;
-			// old XP formula (for TH3 v0.469), leaving it here in case it needs to be restored
-			//monster.Xp = (2 * Difficulty) * (monster.Xp * Difficulty + ( (90 * Difficulty) * (Difficulty * 5) ) );
-
-			// new XP formula (TH4 v0.125+)
-			int xp_multiplier = by(Difficulty, 1, 1, 30, 300, 1'200, 1'500, 2'000, 2'400, 2'800);
-			int xp_flat_addon = by(Difficulty, 0, 0, 6'000, 65'000, 600'000, 2'410'000, 5'290'000, 9'140'000, 13'900'000);
-			monster.Xp = monster.Xp * xp_multiplier + xp_flat_addon;
-
-			int addups = 0;
-			//if (Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;
-			switch (Difficulty) {
-			case DL_1_PURGATORY:	addups = Dungeon->level / 6; break;// +(0 - 4)
-			case DL_2_DOOM:			addups = 4 + Dungeon->level / 3; break;// +(4 - 12)
-			case DL_3_CRUCIBLE:		addups = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
-			case DL_4_TORMENT:		addups = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
-			case DL_5_AGONY:		addups = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
-			case DL_6_TERROR:		addups = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
-			case DL_7_DESTRUCTION:	addups = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
-			case DL_8_INFERNO:		addups = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
-			}
-			// temporarily cancelled addups, until sigils and powerups are added
-			//addups = 0;
-			monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			int minDmg = 65 * Difficulty + addups;
-			int maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
-				minDmg -= 2 * minDmg / 5;
-				maxDmg -= 2 * maxDmg / 5;
-				LimitToMin(maxDmg, minDmg);
-			}
-			monster.MinDamage += minDmg;
-			monster.MaxDamage += maxDmg;
-			monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.SecondMinDamage += 70 * Difficulty + addups;
-			monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
+				case BM_208_WARPED_ONE or BM_253_EXPLODER:
+					life /= 4;
+					break;
 		}
+		monster.BaseLife = life;
+		monster.CurrentLife = life;
+		monster.MonsterLevel += 15 * Difficulty;
+		// old XP formula (for TH3 v0.469), leaving it here in case it needs to be restored
+		//monster.Xp = (2 * Difficulty) * (monster.Xp * Difficulty + ( (90 * Difficulty) * (Difficulty * 5) ) );
+
+		// new XP formula (TH4 v0.125+)
+		int xp_multiplier = by(Difficulty, 1, 1, 30, 300, 1'200, 1'500, 2'000, 2'400, 2'800);
+		int xp_flat_addon = by(Difficulty, 0, 0, 6'000, 65'000, 600'000, 2'410'000, 5'290'000, 9'140'000, 13'900'000);
+		monster.Xp = monster.Xp * xp_multiplier + xp_flat_addon;
+
+		int addups = 0;
+		//if (Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;
+		switch (Difficulty) {
+		case DL_1_PURGATORY:	addups = Dungeon->level / 6; break;// +(0 - 4)
+		case DL_2_DOOM:			addups = 4 + Dungeon->level / 3; break;// +(4 - 12)
+		case DL_3_CRUCIBLE:		addups = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
+		case DL_4_TORMENT:		addups = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
+		case DL_5_AGONY:		addups = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
+		case DL_6_TERROR:		addups = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
+		case DL_7_DESTRUCTION:	addups = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
+		case DL_8_INFERNO:		addups = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+		}
+		// temporarily cancelled addups, until sigils and powerups are added
+		//addups = 0;
+		monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		int minDmg = 65 * Difficulty + addups;
+		int maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
+			minDmg -= 2 * minDmg / 5;
+			maxDmg -= 2 * maxDmg / 5;
+			LimitToMin(maxDmg, minDmg);
+		}
+		monster.MinDamage += minDmg;
+		monster.MaxDamage += maxDmg;
+		monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.SecondMinDamage += 70 * Difficulty + addups;
+		monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
 	}
 	if (Dungeon == DUN_108_ARCANE_PRISON) {
 		switch (baseMonster) {
@@ -845,34 +806,32 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 		monster.BaseLife *= 3;
 		monster.CurrentLife = monster.BaseLife;
 	}
-	if (GameMode != GM_CLASSIC) {
-		monster.canFly = (baseMonster == BM_82_GARGOYLE && Dungeon == DUN_112_STILL_SPRINGS)
-			|| (is(baseMonster,
-				BM_3_FAMILIAR,
-				BM_40_QUASIT,
-				BM_41_DARK_SERAPH,
-				BM_48_ACID_BAT,
-				BM_54_BEHOLDER,
-				BM_98_IMMORTAL,
-				BM_100_TORTURED_SPIRIT,
-				BM_119_DARK_GHOST,
-				BM_121_SPECTRE,
-				BM_129_LICH,
-				BM_131_FIRE_BAT,
-				BM_147_FIEND,
-				BM_168_HELL_BAT,
-				BM_170_LICH,
-				BM_192_UNRAVELLER,
-				BM_212_CACODEMON,
-				BM_235_STYGIAN_FURY,
-				BM_237_CONTAMINATOR,
-				BM_273_FLAME_FIEND,
-				BM_223_DEMONOLOG_SUMMON_1,
-				BM_279_FLOATER,
-				BM_280_FLOATER_X2
-			))
-			|| (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE));
-	}
+	monster.canFly = (baseMonster == BM_82_GARGOYLE && Dungeon == DUN_112_STILL_SPRINGS)
+		|| (is(baseMonster,
+			BM_3_FAMILIAR,
+			BM_40_QUASIT,
+			BM_41_DARK_SERAPH,
+			BM_48_ACID_BAT,
+			BM_54_BEHOLDER,
+			BM_98_IMMORTAL,
+			BM_100_TORTURED_SPIRIT,
+			BM_119_DARK_GHOST,
+			BM_121_SPECTRE,
+			BM_129_LICH,
+			BM_131_FIRE_BAT,
+			BM_147_FIEND,
+			BM_168_HELL_BAT,
+			BM_170_LICH,
+			BM_192_UNRAVELLER,
+			BM_212_CACODEMON,
+			BM_235_STYGIAN_FURY,
+			BM_237_CONTAMINATOR,
+			BM_273_FLAME_FIEND,
+			BM_223_DEMONOLOG_SUMMON_1,
+			BM_279_FLOATER,
+			BM_280_FLOATER_X2
+		))
+		|| (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE));
 }
 
 //----- (0043B554) --------------------------------------------------------
@@ -962,16 +921,16 @@ void OpenWeakUber()
 //----- (0043B6E5) --------------------------------------------------------
 void AddMonstersToPandemonium() // LoadDiabMonsts
 {
-	ushort* d1 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab1_cl.DUN" : "Levels\\L4Data\\diab1.DUN" );
+	ushort* d1 = (ushort*)LoadFile("Levels\\L4Data\\diab1.DUN" );
 	AddQuestMonsters(d1, 2 * DiabloQuad1row, 2 * DiabloQuad1col);
 	FreeMem(d1);
-	ushort* d2 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab2a_cl.DUN" : "Levels\\L4Data\\diab2a.DUN");
+	ushort* d2 = (ushort*)LoadFile("Levels\\L4Data\\diab2a.DUN");
 	AddQuestMonsters(d2, 2 * DiabloQuad2row, 2 * DiabloQuad2col);
 	FreeMem(d2);
-	ushort* d3 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab3a_cl.DUN" : "Levels\\L4Data\\diab3a.DUN");
+	ushort* d3 = (ushort*)LoadFile("Levels\\L4Data\\diab3a.DUN");
 	AddQuestMonsters(d3, 2 * DiabloQuad3row, 2 * DiabloQuad3col);
 	FreeMem(d3);
-	ushort* d4 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab4a_cl.DUN" : "Levels\\L4Data\\diab4a.DUN");
+	ushort* d4 = (ushort*)LoadFile("Levels\\L4Data\\diab4a.DUN");
 	AddQuestMonsters(d4, 2 * DiabloQuad4row, 2 * DiabloQuad4col);
 	FreeMem(d4);
 }
@@ -1084,7 +1043,7 @@ void InitMonsters()
 //----- (0043B9B0) --------------------------------------------------------
 void LoadBossesOnLevel()
 {
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( UniqueMonster& boss: UniqueMonsters ){
 		if( !(boss.avail & mode) || boss.DungeonLevel != Dungeon->level ) continue; // TODO: check for DUNGEON id needing instead of level
 		bool isNeedCreateBoss = false;
@@ -1095,29 +1054,15 @@ void LoadBossesOnLevel()
 				break;
 			}
 		}
-		if (GameMode == GM_CLASSIC) {
-			switch (boss.id) {
-			case UM_C_849_GHARBAD: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
-			case UM_C_870_ZHAR_THE_MAD: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
-			case UM_C_829_SNOTSPILL: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
-			case UM_C_902_RAGEHORN: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
-			//case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
-			case UM_C_865_LACHDANAN: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
-			case UM_C_871_HAZEWEAVER: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
-			case UM_C_862_WARLORD: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
-			}
-		}
-		else {
-			switch (boss.id) {
-			case UM_0_Gharbad_the_Weak: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
-			case UM_2_Zhar_the_Mad: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
-			case UM_3_Snotspill: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
-			case UM_677_Guardian_of_Valor: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
-			case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
-			case UM_7_Lachdanan: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
-			case UM_676_Hazeweaver: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
-			case UM_8_Warlord_of_Blood: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
-			}
+		switch (boss.id) {
+		case UM_0_Gharbad_the_Weak: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
+		case UM_2_Zhar_the_Mad: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
+		case UM_3_Snotspill: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
+		case UM_677_Guardian_of_Valor: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
+		case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
+		case UM_7_Lachdanan: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
+		case UM_676_Hazeweaver: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
+		case UM_8_Warlord_of_Blood: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
 		}
 		if( isNeedCreateBoss ){
 			int packCount;
@@ -1373,8 +1318,8 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_587_Hephasto_the_Armorer:	row = 22;	col = 83;	break;
 		case UM_583_Lich_King:				{ row = 60;	col = 53; }
 									break;
-		case UM_674_Guardian_of_Bones:		if (GameMode != GM_CLASSIC)					   { row = 24;	col = 38; }	break;
-		case UM_675_PWS_Boss:				if (Difficulty >= DL_1_PURGATORY && GameMode != GM_CLASSIC) { 
+		case UM_674_Guardian_of_Bones:		{ row = 24;	col = 38; }	break;
+		case UM_675_PWS_Boss:				if (Difficulty >= DL_1_PURGATORY) { 
 												row = 19;	col = 19; 
 											} break;
 		case UM_584_Mordessa:				row = 30;	col = 30;	break;
@@ -1637,9 +1582,9 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_586_Wielder_of_Shadowfang:	row = 22;	col = 83;	break;
 		case UM_587_Hephasto_the_Armorer:	row = 22;	col = 83;	break;
 		case UM_583_Lich_King:				row = 60;	col = 53;	break;
-		case UM_674_Guardian_of_Bones:		if (GameMode != GM_CLASSIC)					   { row = 24;	col = 38; }	break;
+		case UM_674_Guardian_of_Bones:		{ row = 24;	col = 38; }	break;
 		case UM_584_Mordessa:				row = 30;	col = 30;	break;
-		case UM_675_PWS_Boss:				if (Difficulty >= 1 && GameMode != GM_CLASSIC) { row = 19;	col = 19; }	break;
+		case UM_675_PWS_Boss:				if (Difficulty >= 1) { row = 19;	col = 19; }	break;
 		case UM_702_Grimjaw:				row = 23;	col = 90;	break;
 		case UM_703_Hive_Mother:			row = 18;	col = 18;	break;
 		case UM_704_Borje_the_Ogre:			row = 71;	col = 31;	break;
@@ -1686,6 +1631,16 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		// The decompiled loops that used to be here ran to completion on a miss and left row and col
 		// at 112, which their trailing ++ turned into 113 -- two past the end of the 112x112
 		// MonsterMap that CreateBossBaseMonster then writes. The Butcher already hit exactly
+		// this on Dark Campaign maps; see the comment on his case above. Hissabal and
+		// Lothamaarg can still hit it any time a .dun stops carrying tile 317 or 319.
+		//
+		// On a miss the boss now simply keeps whatever position it already had, which is the
+		// random one the placement loop picked and validated.
+		//
+		// Scan order and result are unchanged: first column that contains the marker, first row
+		// within it, then +2 on each axis. The +2 is not arbitrary -- the old inner loop left
+		// row one past the hit, the outer left col one past, and then both were incremented
+		// again after the loops.
 		int foundRow = -1, foundCol = -1;
 		for( int c = 0; c < FineMap_112 && foundRow < 0; ++c ){
 			for( int r = 0; r < FineMap_112; ++r ){
@@ -1845,398 +1800,374 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	}
 	*/
 
-	if (GameMode == GM_CLASSIC) {
-		if (Difficulty == 1) {
-			boss->Xp *= 2; boss->Xp += 2'000;
-			life = (MaxCountOfPlayersInGame == 1 ? 50 : 100) << 6;
-			boss->BaseLife = boss->BaseLife * 3 + life;
-			boss->CurrentLife = boss->CurrentLife * 3 + life;
-			boss->MinDamage = boss->MinDamage * 2 + 4;
-			boss->MaxDamage = boss->MaxDamage * 2 + 4;
-			boss->SecondMinDamage = boss->SecondMinDamage * 2 + 4;
-			boss->SecondMaxDamage = boss->SecondMaxDamage * 2 + 4;
+	switch (Difficulty) {
+	case DL_0_HORROR:
+		boss->Xp *= 2;
+		switch (bossId) {
+		case UM_9_The_Butcher:
+			life = (MaxCountOfPlayersInGame == 1 ? 200 : 400) << 6;
+			boss->BaseLife = life;
+			boss->CurrentLife = life;
+			boss->MinDamage = 8;
+			boss->MaxDamage = 14;
+			boss->ArmorClass = 17;
+			boss->Xp = RngFromRange(700, 900);
+			boss->MonsterLevel = 15;
+			boss->ToHit = 2;
+			break;
+		case UM_674_Guardian_of_Bones:
+			if (MaxCountOfPlayersInGame != 1) {
+				boss->ToHit += 20;
+				boss->ArmorClass += 10;
+				boss->MonsterLevel += 5;
+				boss->MinDamage += 6;
+				boss->MaxDamage += 12;
+				boss->SecondMinDamage += 6;
+				boss->SecondMaxDamage += 12;
+			}
+			break;
+		case UM_678_Warden_of_Anger:
+			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN)) {
+				//life = (MaxCountOfPlayersInGame == 1 ? 2000 : 4000) << 6;
+				//boss->BaseLife = life;
+				//boss->CurrentLife = life;
+				boss->MinDamage = 33;
+				boss->MaxDamage = 35;
+			}
+			break;
+		case UM_1_Skeleton_King:
+			if (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS) {
+				boss->BaseLife = 500 * 64;
+				boss->CurrentLife = 500 * 64;
+				boss->MinDamage = 16;
+				boss->MaxDamage = 23;
+				boss->ArmorClass = 36;
+				boss->Xp = RngFromRange(1800, 2200);
+				boss->MonsterLevel = 25;
+				boss->ToHit = 5;
+			}
+			break;
+		case UM_8_Warlord_of_Blood:
+			boss->BaseLife = 4400 * 64;
+			boss->CurrentLife = 4400 * 64;
+			boss->MonsterLevel = 50;
+			boss->ToHit = 45;
+			boss->MinDamage = 60;
+			boss->MaxDamage = 62;
+			boss->ArmorClass = 75;
+			break;
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (1) did
+			boss->MonsterLevel = 59;		boss->ToHit = 75;	boss->ArmorClass = 70;	break;
+		case UM_3_Snotspill:				boss->ToHit = 38;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit = 38;							break;
+		case UM_65_Malantor:				boss->ToHit = 57;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit = 59;							break;
+		case UM_97_Baal:					boss->ToHit = 54;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit = 49;							break;
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit = 45;	boss->ArmorClass = 44;	break;
+		case UM_157_Warlord_of_Blood:		boss->ToHit = 30;	boss->ArmorClass = 73;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit = 32;	boss->ArmorClass = 22;	break;
+		case UM_256_Thundercharge:			boss->ToHit = 68;							break;
+		case UM_321_Magnate:					boss->ToHit = 53;							break;
+		case UM_384_Lionsteel_the_Bent:						boss->ArmorClass = 71;	break;
+		case UM_403_Black_Marquis:			boss->ToHit = 45;	boss->ArmorClass = 66;	break;
+		case UM_418_Arcturus:				boss->ToHit = 50;	boss->ArmorClass = 34;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_585_Fleshdoom:				boss->ToHit += 15;	boss->ArmorClass += 10;	break;
+		case UM_703_Hive_Mother:
+		case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_708_Grimwing:				boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 30;
+			boss->ArmorClass += 20;
+			boss->MinDamage += 10;
+			boss->MaxDamage += 15;
+			break;
+		case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 5;	boss->ArmorClass += 10; boss->MaxDamage += 10;	break;
 		}
-		else if (Difficulty == 2) {
-			boss->Xp *= 4; boss->Xp += 4'000;
-			life = (MaxCountOfPlayersInGame == 1 ? 100 : 200) << 6;
-			boss->BaseLife = boss->BaseLife * 4 + life;
-			boss->CurrentLife = boss->CurrentLife * 4 + life;
-			boss->MinDamage = boss->MinDamage * 4 + 6;
-			boss->MaxDamage = boss->MaxDamage * 4 + 6;
-			boss->SecondMinDamage = boss->SecondMinDamage * 4 + 6;
-			boss->SecondMaxDamage = boss->SecondMaxDamage * 4 + 6;
+		break;
+	case DL_1_PURGATORY:
+		netLife = MaxCountOfPlayersInGame == 1 ? 0 : 125;
+		baseMonsterIndex = uniqMonster->BaseMonsterIndex;
+		if (is(baseMonsterIndex, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_391_LEORIC, BM_C_390_BUTCHER)) {
+			boss->MonsterLevel += 15;
 		}
-	}
-	else {
-		switch (Difficulty) {
-		case DL_0_HORROR:
-			boss->Xp *= 2;
-			switch (bossId) {
-			case UM_9_The_Butcher:
-				life = (MaxCountOfPlayersInGame == 1 ? 200 : 400) << 6;
+		else if (is(baseMonsterIndex, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE)) {
+			boss->MonsterLevel += 10;
+		}
+		baseLife = 2 * (boss->BaseLife + 500 * 64) + ((netLife + 125) << 10);
+		boss->BaseLife = baseLife;
+		boss->CurrentLife = baseLife;
+		boss->Xp *= 3;// 3 * (boss->Xp + 1400);
+		boss->MinDamage += 75;
+		boss->MaxDamage += 90;
+		boss->SecondMinDamage += 80;
+		boss->SecondMaxDamage += 100;
+		switch (bossId) {
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (2) did
+			boss->MonsterLevel = 90;		boss->ToHit = 170; boss->ArmorClass = 170;	break;
+		case UM_3_Snotspill:				boss->ToHit += 20;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_8_Warlord_of_Blood:			boss->ToHit += 40; boss->ArmorClass += 20;	break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
+		case UM_65_Malantor:				boss->ToHit += 40;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
+		case UM_97_Baal:					boss->ToHit += 20;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
+		case UM_675_PWS_Boss:
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25; boss->ArmorClass += 20;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_157_Warlord_of_Blood:		boss->ToHit += 15; boss->ArmorClass += 15;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15; boss->ArmorClass += 5;	break;
+		case UM_256_Thundercharge:			boss->ToHit += 40;							break;
+		case UM_321_Magnate:					boss->ToHit += 15;							break;
+		case UM_384_Lionsteel_the_Bent:					   boss->ArmorClass += 25;	break;
+		case UM_403_Black_Marquis:			boss->ToHit += 30; boss->ArmorClass += 20;	break;
+		case UM_418_Arcturus:				boss->ToHit += 25; boss->ArmorClass += 15;	break;
+		case UM_585_Fleshdoom:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_703_Hive_Mother:
+		case UM_708_Grimwing:
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 40;
+			boss->ArmorClass += 30;
+			boss->MinDamage += 20;
+			boss->MaxDamage += 30;
+			break;
+		case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 10;	boss->ArmorClass += 15; boss->MaxDamage += 20;	break;
+		case UM_674_Guardian_of_Bones:
+			if (MaxCountOfPlayersInGame != 1) {
+				boss->ToHit += 25;
+				boss->ArmorClass += 15;
+				boss->MonsterLevel += 7;
+				boss->MinDamage += 8;
+				boss->MaxDamage += 16;
+				boss->SecondMinDamage += 8;
+				boss->SecondMaxDamage += 16;
+			}
+			break;
+		case UM_9_The_Butcher:
+			if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
+				life = (MaxCountOfPlayersInGame == 1 ? 4500 : 9000) << 6;
 				boss->BaseLife = life;
 				boss->CurrentLife = life;
-				boss->MinDamage = 8;
-				boss->MaxDamage = 14;
-				boss->ArmorClass = 17;
-				boss->Xp = RngFromRange(700, 900);
-				boss->MonsterLevel = 15;
-				boss->ToHit = 2;
-				break;
-			case UM_674_Guardian_of_Bones:
-				if (MaxCountOfPlayersInGame != 1) {
-					boss->ToHit += 20;
-					boss->ArmorClass += 10;
-					boss->MonsterLevel += 5;
-					boss->MinDamage += 6;
-					boss->MaxDamage += 12;
-					boss->SecondMinDamage += 6;
-					boss->SecondMaxDamage += 12;
-				}
-				break;
-			case UM_678_Warden_of_Anger:
-				if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN)) {
-					//life = (MaxCountOfPlayersInGame == 1 ? 2000 : 4000) << 6;
-					//boss->BaseLife = life;
-					//boss->CurrentLife = life;
-					boss->MinDamage = 33;
-					boss->MaxDamage = 35;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS) {
-					boss->BaseLife = 500 * 64;
-					boss->CurrentLife = 500 * 64;
-					boss->MinDamage = 16;
-					boss->MaxDamage = 23;
-					boss->ArmorClass = 36;
-					boss->Xp = RngFromRange(1800, 2200);
-					boss->MonsterLevel = 25;
-					boss->ToHit = 5;
-				}
-				break;
-			case UM_8_Warlord_of_Blood:
-				boss->BaseLife = 4400 * 64;
-				boss->CurrentLife = 4400 * 64;
-				boss->MonsterLevel = 50;
-				boss->ToHit = 45;
-				boss->MinDamage = 60;
-				boss->MaxDamage = 62;
-				boss->ArmorClass = 75;
-				break;
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (1) did
-				boss->MonsterLevel = 59;		boss->ToHit = 75;	boss->ArmorClass = 70;	break;
-			case UM_3_Snotspill:				boss->ToHit = 38;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit = 38;							break;
-			case UM_65_Malantor:				boss->ToHit = 57;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit = 59;							break;
-			case UM_97_Baal:					boss->ToHit = 54;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit = 49;							break;
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit = 45;	boss->ArmorClass = 44;	break;
-			case UM_157_Warlord_of_Blood:		boss->ToHit = 30;	boss->ArmorClass = 73;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit = 32;	boss->ArmorClass = 22;	break;
-			case UM_256_Thundercharge:			boss->ToHit = 68;							break;
-			case UM_321_Magnate:					boss->ToHit = 53;							break;
-			case UM_384_Lionsteel_the_Bent:						boss->ArmorClass = 71;	break;
-			case UM_403_Black_Marquis:			boss->ToHit = 45;	boss->ArmorClass = 66;	break;
-			case UM_418_Arcturus:				boss->ToHit = 50;	boss->ArmorClass = 34;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_585_Fleshdoom:				boss->ToHit += 15;	boss->ArmorClass += 10;	break;
-			case UM_703_Hive_Mother:
-			case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_708_Grimwing:				boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 30;
-				boss->ArmorClass += 20;
-				boss->MinDamage += 10;
-				boss->MaxDamage += 15;
-				break;
-			case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 5;	boss->ArmorClass += 10; boss->MaxDamage += 10;	break;
+				boss->MinDamage = 69;
+				boss->MaxDamage = 86;
+				boss->ArmorClass = 100;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 37;
+				boss->ToHit = 101;
 			}
 			break;
-		case DL_1_PURGATORY:
-			netLife = MaxCountOfPlayersInGame == 1 ? 0 : 125;
-			baseMonsterIndex = uniqMonster->BaseMonsterIndex;
-			if (is(baseMonsterIndex, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_391_LEORIC, BM_C_390_BUTCHER)) {
-				boss->MonsterLevel += 15;
+		case UM_1_Skeleton_King:
+			if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
+				&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
+				life = 6000 << 6;
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 80;
+				boss->MaxDamage = 104;
+				boss->ArmorClass = 113;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 43;
+				boss->ToHit = 125;
 			}
-			else if (is(baseMonsterIndex, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE)) {
-				boss->MonsterLevel += 10;
-			}
-			baseLife = 2 * (boss->BaseLife + 500 * 64) + ((netLife + 125) << 10);
-			boss->BaseLife = baseLife;
-			boss->CurrentLife = baseLife;
-			boss->Xp *= 3;// 3 * (boss->Xp + 1400);
-			boss->MinDamage += 75;
-			boss->MaxDamage += 90;
-			boss->SecondMinDamage += 80;
-			boss->SecondMaxDamage += 100;
-			switch (bossId) {
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (2) did
-				boss->MonsterLevel = 90;		boss->ToHit = 170; boss->ArmorClass = 170;	break;
-			case UM_3_Snotspill:				boss->ToHit += 20;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_8_Warlord_of_Blood:			boss->ToHit += 40; boss->ArmorClass += 20;	break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
-			case UM_65_Malantor:				boss->ToHit += 40;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
-			case UM_97_Baal:					boss->ToHit += 20;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
-			case UM_675_PWS_Boss:
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25; boss->ArmorClass += 20;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_157_Warlord_of_Blood:		boss->ToHit += 15; boss->ArmorClass += 15;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15; boss->ArmorClass += 5;	break;
-			case UM_256_Thundercharge:			boss->ToHit += 40;							break;
-			case UM_321_Magnate:					boss->ToHit += 15;							break;
-			case UM_384_Lionsteel_the_Bent:					   boss->ArmorClass += 25;	break;
-			case UM_403_Black_Marquis:			boss->ToHit += 30; boss->ArmorClass += 20;	break;
-			case UM_418_Arcturus:				boss->ToHit += 25; boss->ArmorClass += 15;	break;
-			case UM_585_Fleshdoom:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_703_Hive_Mother:
-			case UM_708_Grimwing:
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 40;
-				boss->ArmorClass += 30;
-				boss->MinDamage += 20;
-				boss->MaxDamage += 30;
-				break;
-			case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 10;	boss->ArmorClass += 15; boss->MaxDamage += 20;	break;
-			case UM_674_Guardian_of_Bones:
-				if (MaxCountOfPlayersInGame != 1) {
-					boss->ToHit += 25;
-					boss->ArmorClass += 15;
-					boss->MonsterLevel += 7;
-					boss->MinDamage += 8;
-					boss->MaxDamage += 16;
-					boss->SecondMinDamage += 8;
-					boss->SecondMaxDamage += 16;
-				}
-				break;
-			case UM_9_The_Butcher:
-				if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
-					life = (MaxCountOfPlayersInGame == 1 ? 4500 : 9000) << 6;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 69;
-					boss->MaxDamage = 86;
-					boss->ArmorClass = 100;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 37;
-					boss->ToHit = 101;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
-					&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
-					life = 6000 << 6;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 80;
-					boss->MaxDamage = 104;
-					boss->ArmorClass = 113;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 43;
-					boss->ToHit = 125;
-				}
-				break;
-			}
-			break;// case DL_1_PURGATORY
-		case DL_2_DOOM:
-		case DL_3_CRUCIBLE:
-		case DL_4_TORMENT:
-		case DL_5_AGONY:
-		case DL_6_TERROR:
-		case DL_7_DESTRUCTION:
-		case DL_8_INFERNO:
+			break;
+		}
+		break;// case DL_1_PURGATORY
+	case DL_2_DOOM:
+	case DL_3_CRUCIBLE:
+	case DL_4_TORMENT:
+	case DL_5_AGONY:
+	case DL_6_TERROR:
+	case DL_7_DESTRUCTION:
+	case DL_8_INFERNO:
 
-			// ------------- special extra monster level boosts -------------
-			bm = uniqMonster->BaseMonsterIndex;
-			if (is(bm, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_390_BUTCHER, BM_C_391_LEORIC)) {
-				boss->MonsterLevel += (15 * Difficulty);
-			}
-			else if (is(bm, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE, BM_193_ABATAN, BM_195_UBER_BUTCHER, BM_197_CEROMORTH)) {
-				boss->MonsterLevel += (10 * Difficulty);
-			}
-			else if (bm == BM_205_PINKY) {
-				boss->MonsterLevel += (12 * Difficulty);
-			}
+		// ------------- special extra monster level boosts -------------
+		bm = uniqMonster->BaseMonsterIndex;
+		if (is(bm, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_390_BUTCHER, BM_C_391_LEORIC)) {
+			boss->MonsterLevel += (15 * Difficulty);
+		}
+		else if (is(bm, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE, BM_193_ABATAN, BM_195_UBER_BUTCHER, BM_197_CEROMORTH)) {
+			boss->MonsterLevel += (10 * Difficulty);
+		}
+		else if (bm == BM_205_PINKY) {
+			boss->MonsterLevel += (12 * Difficulty);
+		}
 
-			//----------------------------- boss HP ----------------------------
-			int internal_hp_multiplier = 64 * (2 * Difficulty - 1);
-			baseLife = (5 * Difficulty / 2) // was * 3 before. *2 gave not enough difference in HP as compared to minions (not alway above 200%), 250% is okayish
-				* (boss->BaseLife + ((MaxCountOfPlayersInGame != 1 ? 1000 : 500) * internal_hp_multiplier))
-				+ (250 * 64 * Difficulty);
-			boss->BaseLife = baseLife;
-			boss->CurrentLife = baseLife;
+		//----------------------------- boss HP ----------------------------
+		int internal_hp_multiplier = 64 * (2 * Difficulty - 1);
+		baseLife = (5 * Difficulty / 2) // was * 3 before. *2 gave not enough difference in HP as compared to minions (not alway above 200%), 250% is okayish
+			* (boss->BaseLife + ((MaxCountOfPlayersInGame != 1 ? 1000 : 500) * internal_hp_multiplier))
+			+ (250 * 64 * Difficulty);
+		boss->BaseLife = baseLife;
+		boss->CurrentLife = baseLife;
 
-			// ------------------- boss XP formula (TH3 v0.662+) --------------------------
-			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
-				switch (Difficulty) {
-				case 0:
-				case 1:
-				case 2: boss->Xp += boss->Xp * 4;		break;// 5x
-				case 3: boss->Xp += boss->Xp * 3;		break;// 4x
-				case 4: boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
-				case 5: boss->Xp += boss->Xp * 2;		break;// 3x
-				case 6: boss->Xp += 3 * boss->Xp / 2;	break;// 2,5x
-				case 7: boss->Xp += boss->Xp;			break;// 2x
-				case 8: boss->Xp += boss->Xp / 2;		break;// 1,5x: max XP = 15'000 (Uber). turns into 80M on Inferno. x15 (1,5-2B) on boosted XP in these modes. Near the limit
-				}
-			}
-			else {
-				switch (Difficulty) {
-				case 0:
-				case 1:
-				case 2:	boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
-				case 3:	boss->Xp += 3 * boss->Xp;		break;// 4x
-				case 4:	boss->Xp += 7 * boss->Xp / 2;	break;// 4,5x
-				case 5:	boss->Xp += 4 * boss->Xp;		break;// 5x
-				case 6:	boss->Xp += 9 * boss->Xp / 2;	break;// 5,5x
-				case 7:	boss->Xp += 5 * boss->Xp;		break;// 6x
-				case 8:	boss->Xp += 11 * boss->Xp / 2;	break;// 6,5x
-				}
-			}
-
-			//int addups_boss = Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;// old addon
-			// ADDUPS
-			int addups_boss = 0;			
+		// ------------------- boss XP formula (TH3 v0.662+) --------------------------
+		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 			switch (Difficulty) {
-			case DL_1_PURGATORY:	addups_boss = Dungeon->level / 6; break;// +(0 - 4)
-			case DL_2_DOOM:			addups_boss = 4 + Dungeon->level / 3; break;// +(4 - 12)
-			case DL_3_CRUCIBLE:		addups_boss = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
-			case DL_4_TORMENT:		addups_boss = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
-			case DL_5_AGONY:		addups_boss = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
-			case DL_6_TERROR:		addups_boss = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
-			case DL_7_DESTRUCTION:	addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
-			case DL_8_INFERNO:		addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+			case 0:
+			case 1:
+			case 2: boss->Xp += boss->Xp * 4;		break;// 5x
+			case 3: boss->Xp += boss->Xp * 3;		break;// 4x
+			case 4: boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
+			case 5: boss->Xp += boss->Xp * 2;		break;// 3x
+			case 6: boss->Xp += 3 * boss->Xp / 2;	break;// 2,5x
+			case 7: boss->Xp += boss->Xp;			break;// 2x
+			case 8: boss->Xp += boss->Xp / 2;		break;// 1,5x: max XP = 15'000 (Uber). turns into 80M on Inferno. x15 (1,5-2B) on boosted XP in these modes. Near the limit
 			}
-			// cancelling addups until sigils and powerups are added
-			//addups_boss = 0;
+		}
+		else {
+			switch (Difficulty) {
+			case 0:
+			case 1:
+			case 2:	boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
+			case 3:	boss->Xp += 3 * boss->Xp;		break;// 4x
+			case 4:	boss->Xp += 7 * boss->Xp / 2;	break;// 4,5x
+			case 5:	boss->Xp += 4 * boss->Xp;		break;// 5x
+			case 6:	boss->Xp += 9 * boss->Xp / 2;	break;// 5,5x
+			case 7:	boss->Xp += 5 * boss->Xp;		break;// 6x
+			case 8:	boss->Xp += 11 * boss->Xp / 2;	break;// 6,5x
+			}
+		}
 
-			boss->MinDamage += 75 * Difficulty + addups_boss;
-			boss->MaxDamage += 90 * Difficulty + addups_boss;
-			boss->SecondMinDamage += 80 * Difficulty + addups_boss;
-			boss->SecondMaxDamage += 100 * Difficulty + addups_boss;
-			switch (bossId) {
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (3) did
-				boss->MonsterLevel = 60 + (30 * Difficulty);
-				boss->ToHit = 100 + (80 * Difficulty);
-				boss->ArmorClass = 100 + (80 * Difficulty); break;
-			case UM_3_Snotspill:				boss->ToHit += 20;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_8_Warlord_of_Blood:			boss->ToHit += 45;	boss->ArmorClass += 20;	break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
-			case UM_65_Malantor:				boss->ToHit += 40;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
-			case UM_97_Baal:					boss->ToHit += 20;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
-			case UM_675_PWS_Boss:
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25;	boss->ArmorClass += 20;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_157_Warlord_of_Blood:		boss->ToHit += 15;	boss->ArmorClass += 15;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15;	boss->ArmorClass += 5;	break;
-			case UM_256_Thundercharge:			boss->ToHit += 40;							break;
-			case UM_321_Magnate:					boss->ToHit += 15;							break;
-			case UM_384_Lionsteel_the_Bent:						boss->ArmorClass += 25;	break;
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_403_Black_Marquis:			boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_418_Arcturus:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_585_Fleshdoom:				boss->ToHit += 35;	boss->ArmorClass += 25;	break;
-			case UM_707_Lichen_Axe_the_Fungal:
-				boss->ToHit += 5 + Difficulty * 5;
-				boss->ArmorClass += 10 + Difficulty * 5;
-				boss->MaxDamage += 10 + Difficulty * 10;
-				break;
-			case UM_703_Hive_Mother:
-			case UM_708_Grimwing:
-			case UM_586_Wielder_of_Shadowfang:
-				boss->ToHit += 40;
-				boss->ArmorClass += 30;
-				boss->MinDamage += 15;
-				boss->MaxDamage += 30;
-				break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 30 + 10 * Difficulty;
-				boss->ArmorClass += 20 + 10 * Difficulty;
-				boss->MinDamage += 10 + 10 * Difficulty;
-				boss->MaxDamage += 15 + 15 * Difficulty;
-				break;
-			case UM_674_Guardian_of_Bones:
-				boss->ToHit += 30;
-				boss->ArmorClass += 20;
-				boss->MonsterLevel += 10;
-				boss->MinDamage += 10;
-				boss->MaxDamage += 20;
-				boss->SecondMinDamage += 10;
-				boss->SecondMaxDamage += 20;
-				break;
-			case UM_9_The_Butcher:
-				if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
-					int butch_hp = (by(Difficulty, 200, 7'000, 17'000, 38'000, 67'000, 95'000, 130'000, 170'000, 220'000)) << 6;
-					life = MaxCountOfPlayersInGame == 1 ? butch_hp : (butch_hp * 2);
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 131 + ((Difficulty - 2) * 75) + addups_boss;
-					boss->MaxDamage = 164 + ((Difficulty - 2) * 90) + addups_boss;
-					boss->ArmorClass = 200 + ((Difficulty - 2) * 80) + addups_boss;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 49 + ((Difficulty - 2) * 25);
-					boss->ToHit = 208 + ((Difficulty - 2) * 85) + addups_boss;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
-					&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
-					life = (by(Difficulty, 300, 8'000, 20'000, 41'000, 72'000, 105'000, 145'000, 180'000, 230'000)) << 6;;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 152 + ((Difficulty - 2) * 75) + addups_boss;
-					boss->MaxDamage = 194 + ((Difficulty - 2) * 90) + addups_boss;
-					boss->ArmorClass = 217 + ((Difficulty - 2) * 80) + addups_boss;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 56 + ((Difficulty - 2) * 25);
-					boss->ToHit = 237 + ((Difficulty - 2) * 85) + addups_boss;
-				}
-				break;
-			case UM_12_Uber_Diablo:
-			case UM_773_The_Dark_Lord:
-				boss->Xp *= 2;
-				break;
+		//int addups_boss = Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;// old addon
+		// ADDUPS
+		int addups_boss = 0;			
+		switch (Difficulty) {
+		case DL_1_PURGATORY:	addups_boss = Dungeon->level / 6; break;// +(0 - 4)
+		case DL_2_DOOM:			addups_boss = 4 + Dungeon->level / 3; break;// +(4 - 12)
+		case DL_3_CRUCIBLE:		addups_boss = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
+		case DL_4_TORMENT:		addups_boss = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
+		case DL_5_AGONY:		addups_boss = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
+		case DL_6_TERROR:		addups_boss = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
+		case DL_7_DESTRUCTION:	addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
+		case DL_8_INFERNO:		addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+		}
+		// cancelling addups until sigils and powerups are added
+		//addups_boss = 0;
+
+		boss->MinDamage += 75 * Difficulty + addups_boss;
+		boss->MaxDamage += 90 * Difficulty + addups_boss;
+		boss->SecondMinDamage += 80 * Difficulty + addups_boss;
+		boss->SecondMaxDamage += 100 * Difficulty + addups_boss;
+		switch (bossId) {
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (3) did
+			boss->MonsterLevel = 60 + (30 * Difficulty);
+			boss->ToHit = 100 + (80 * Difficulty);
+			boss->ArmorClass = 100 + (80 * Difficulty); break;
+		case UM_3_Snotspill:				boss->ToHit += 20;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_8_Warlord_of_Blood:			boss->ToHit += 45;	boss->ArmorClass += 20;	break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
+		case UM_65_Malantor:				boss->ToHit += 40;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
+		case UM_97_Baal:					boss->ToHit += 20;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
+		case UM_675_PWS_Boss:
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25;	boss->ArmorClass += 20;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_157_Warlord_of_Blood:		boss->ToHit += 15;	boss->ArmorClass += 15;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15;	boss->ArmorClass += 5;	break;
+		case UM_256_Thundercharge:			boss->ToHit += 40;							break;
+		case UM_321_Magnate:					boss->ToHit += 15;							break;
+		case UM_384_Lionsteel_the_Bent:						boss->ArmorClass += 25;	break;
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_403_Black_Marquis:			boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_418_Arcturus:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_585_Fleshdoom:				boss->ToHit += 35;	boss->ArmorClass += 25;	break;
+		case UM_707_Lichen_Axe_the_Fungal:
+			boss->ToHit += 5 + Difficulty * 5;
+			boss->ArmorClass += 10 + Difficulty * 5;
+			boss->MaxDamage += 10 + Difficulty * 10;
+			break;
+		case UM_703_Hive_Mother:
+		case UM_708_Grimwing:
+		case UM_586_Wielder_of_Shadowfang:
+			boss->ToHit += 40;
+			boss->ArmorClass += 30;
+			boss->MinDamage += 15;
+			boss->MaxDamage += 30;
+			break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 30 + 10 * Difficulty;
+			boss->ArmorClass += 20 + 10 * Difficulty;
+			boss->MinDamage += 10 + 10 * Difficulty;
+			boss->MaxDamage += 15 + 15 * Difficulty;
+			break;
+		case UM_674_Guardian_of_Bones:
+			boss->ToHit += 30;
+			boss->ArmorClass += 20;
+			boss->MonsterLevel += 10;
+			boss->MinDamage += 10;
+			boss->MaxDamage += 20;
+			boss->SecondMinDamage += 10;
+			boss->SecondMaxDamage += 20;
+			break;
+		case UM_9_The_Butcher:
+			if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
+				int butch_hp = (by(Difficulty, 200, 7'000, 17'000, 38'000, 67'000, 95'000, 130'000, 170'000, 220'000)) << 6;
+				life = MaxCountOfPlayersInGame == 1 ? butch_hp : (butch_hp * 2);
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 131 + ((Difficulty - 2) * 75) + addups_boss;
+				boss->MaxDamage = 164 + ((Difficulty - 2) * 90) + addups_boss;
+				boss->ArmorClass = 200 + ((Difficulty - 2) * 80) + addups_boss;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 49 + ((Difficulty - 2) * 25);
+				boss->ToHit = 208 + ((Difficulty - 2) * 85) + addups_boss;
 			}
 			break;
-		}
-
-		// other (universal, not per-difficulty) boosts
-		switch (bossId) {
+		case UM_1_Skeleton_King:
+			if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
+				&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
+				life = (by(Difficulty, 300, 8'000, 20'000, 41'000, 72'000, 105'000, 145'000, 180'000, 230'000)) << 6;;
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 152 + ((Difficulty - 2) * 75) + addups_boss;
+				boss->MaxDamage = 194 + ((Difficulty - 2) * 90) + addups_boss;
+				boss->ArmorClass = 217 + ((Difficulty - 2) * 80) + addups_boss;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 56 + ((Difficulty - 2) * 25);
+				boss->ToHit = 237 + ((Difficulty - 2) * 85) + addups_boss;
+			}
+			break;
 		case UM_12_Uber_Diablo:
-			boss->ToHit += 10 + Difficulty * 10;
-			boss->ArmorClass += 15 + Difficulty * 10;
-			boss->MinDamage += 10 + Difficulty * 10;
-			boss->MaxDamage += 15 + Difficulty * 15;
+		case UM_773_The_Dark_Lord:
+			boss->Xp *= 2;
+			break;
 		}
+		break;
+	}
+
+	// other (universal, not per-difficulty) boosts
+	switch (bossId) {
+	case UM_12_Uber_Diablo:
+		boss->ToHit += 10 + Difficulty * 10;
+		boss->ArmorClass += 15 + Difficulty * 10;
+		boss->MinDamage += 10 + Difficulty * 10;
+		boss->MaxDamage += 15 + Difficulty * 15;
 	}
 	//--------------------------------------------------------------------------------------------------------------------
 
@@ -2341,16 +2272,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 					boss->BaseLife += boss->BaseLife / 2;
 					boss->CurrentLife = boss->BaseLife;
 					break;
-		// this on Dark Campaign maps; see the comment on his case above. Hissabal and
-		// Lothamaarg can still hit it any time a .dun stops carrying tile 317 or 319.
-		//
-		// On a miss the boss now simply keeps whatever position it already had, which is the
-		// random one the placement loop picked and validated.
-		//
-		// Scan order and result are unchanged: first column that contains the marker, first row
-		// within it, then +2 on each axis. The +2 is not arbitrary -- the old inner loop left
-		// row one past the hit, the outer left col one past, and then both were incremented
-		// again after the loops.
 				case MAF_DODGING:
 					boss->ArmorClass = boss->ArmorClass * 110 / 100 + 10;
 					break;
@@ -2358,16 +2279,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 			}
 		}
 	}
-		// this on Dark Campaign maps; see the comment on his case above. Hissabal and
-		// Lothamaarg can still hit it any time a .dun stops carrying tile 317 or 319.
-		//
-		// On a miss the boss now simply keeps whatever position it already had, which is the
-		// random one the placement loop picked and validated.
-		//
-		// Scan order and result are unchanged: first column that contains the marker, first row
-		// within it, then +2 on each axis. The +2 is not arbitrary -- the old inner loop left
-		// row one past the hit, the outer left col one past, and then both were incremented
-		// again after the loops.
 	const char* trn = MaxCountOfPlayersInGame == 1
 		? (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) ? "CF\\ICEAGE\\%s.TRN" : by(Difficulty, "CF\\SH\\%s.TRN", "CF\\SP\\%s.TRN", "CF\\SD\\%s.TRN"))
 		: by( Difficulty, "Monsters\\Monsters\\%s.TRN", "CF\\MP\\%s.TRN", "CF\\MD\\%s.TRN" );
@@ -2743,7 +2654,7 @@ void PlaceQuestMonsters()
 		if( Dungeon != DUN_25_KING_LEORICS_TOMB ){ // TODO: clean up by original
 			return;
 		}
-		boss_id = GameMode == GM_CLASSIC ? UM_C_872_SKING : UM_1_Skeleton_King;
+		boss_id = UM_1_Skeleton_King;
 		goto LABEL_47;
 	}
 	if( IsPinkyOnLevel() ){
@@ -2782,7 +2693,7 @@ void PlaceQuestMonsters()
 		RestoreCurPattern();
 	}
 	if( IsQuestOnLevel(Q_6_THE_BUTCHER) && SetCurPattern(Q_6_THE_BUTCHER) ){
-		CreateBoss( GameMode == GM_CLASSIC ? UM_C_822_The_Butcher : UM_9_The_Butcher, 0, 0 );
+		CreateBoss( UM_9_The_Butcher, 0, 0 );
 		RestoreCurPattern();
 	}
 	if( Dungeon == Quests[ Q_12_THE_CURSE_OF_KING_LEORIC ].dungeonStart && MaxCountOfPlayersInGame != 1 ){
@@ -2820,12 +2731,11 @@ void PlaceQuestMonsters()
 			"Levels\\L1Data\\Bannerdm.DUN", 
 			"Levels\\L1Data\\Bannerdm.DUN", 
 			"Levels\\L1Data\\Bannerdm.DUN") );
-		if (GameMode == GM_CLASSIC) ogdens_sign_dun = LoadFile("Levels\\L1Data\\Banner_classique.DUN");
 		AddQuestMonsters( (ushort*) ogdens_sign_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( ogdens_sign_dun );
 	}
 	if( IsQuestOnLevel( Q_9_VALOR ) ){
-		valor_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood2_cls.DUN" : "Levels\\L2Data\\Blood2.DUN" );
+		valor_dun = LoadFile("Levels\\L2Data\\Blood2.DUN" );
 		AddQuestMonsters( (ushort*) valor_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( valor_dun );
 	}
@@ -2835,26 +2745,21 @@ void PlaceQuestMonsters()
 		FreeMem(valorMP_dun);
 	}
 	if( IsQuestOnLevel( Q_8_HALLS_OF_THE_BLIND ) ){
-		hotb_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blind2_cl.DUN" : "Levels\\L2Data\\Blind2.DUN" );
+		hotb_dun = LoadFile("Levels\\L2Data\\Blind2.DUN" );
 		AddQuestMonsters( (ushort*) hotb_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( hotb_dun );
 	}
 	if( IsQuestOnLevel( Q_10_ANVIL_OF_FURY ) ){
-		if (GameMode == GM_CLASSIC) {
-			anvil_dun = LoadFile("Levels\\L3Data\\Anvil_cl.DUN");
-		}
-		else {
-			anvil_dun = LoadFile(by(Difficulty,
-				"Levels\\L3Data\\Anvil.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN"));
-		}
+		anvil_dun = LoadFile(by(Difficulty,
+			"Levels\\L3Data\\Anvil.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN"));
 		AddQuestMonsters( (ushort*) anvil_dun, 2 * CurPattern.row + 2, 2 * CurPattern.col + 2 );
 		FreeMem( anvil_dun );
 	}else if( IsQuestOnLevel( Q_20_SUNLESS_SEA ) ){
@@ -2882,24 +2787,24 @@ void PlaceQuestMonsters()
 	}
 
 	if( IsQuestOnLevel( Q_11_WARLORD_OF_BLOOD ) ){
-		wob_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\Warlord_CL.DUN" : "Levels\\L4Data\\Warlord.DUN");
+		wob_dun = LoadFile("Levels\\L4Data\\Warlord.DUN");
 		AddQuestMonsters( (ushort*) wob_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( wob_dun );
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_862_WARLORD : UM_8_Warlord_of_Blood ].BaseMonsterIndex, MPF_1_SCATTER );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_8_Warlord_of_Blood ].BaseMonsterIndex, MPF_1_SCATTER );
 	}
 	if( IsQuestOnLevel( Q_4_LACHDANAN ) ){
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_865_LACHDANAN : UM_7_Lachdanan ].BaseMonsterIndex, MPF_1_SCATTER );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_7_Lachdanan ].BaseMonsterIndex, MPF_1_SCATTER );
 		Quests[Q_4_LACHDANAN].status4 = 0;
 	}
 	if( IsQuestOnLevel( Q_3_ZHAR_THE_MAD ) && ZharTheMadRoomIndex == -1 ){
 		Quests[ Q_3_ZHAR_THE_MAD ].status = QS_0_NO;
 	}
 	if( Dungeon == Quests[ Q_15_ARCHBISHOP_LAZARUS ].dungeonStart && MaxCountOfPlayersInGame != 1 ){
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus ].BaseMonsterIndex, MPF_4_UNIQ );
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex ].BaseMonsterIndex, MPF_4_UNIQ );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus, 0, 0 );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex, 0, 0 );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_869_BLACKJADE : UM_6_Dark_Jade, 0, 0 );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_4_ArchBishop_Lazarus ].BaseMonsterIndex, MPF_4_UNIQ );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_5_Red_Vex ].BaseMonsterIndex, MPF_4_UNIQ );
+		CreateBoss(UM_4_ArchBishop_Lazarus, 0, 0 );
+		CreateBoss(UM_5_Red_Vex, 0, 0 );
+		CreateBoss(UM_6_Dark_Jade, 0, 0 );
 		lazarus_entry_dun = LoadFile( "Levels\\L4Data\\Vile1.DUN" );
 		AddQuestMonsters( (ushort*) lazarus_entry_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( lazarus_entry_dun );
@@ -3082,30 +2987,28 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
     }
 
 	if (Dungeon == DUN_5_CATACOMB_1 && !Dungeon->isQuest) {
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor].BaseMonsterIndex, MPF_4_UNIQ);
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor, 0, 0);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_677_Guardian_of_Valor].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_677_Guardian_of_Valor, 0, 0);
 	}
 	if (Dungeon == DUN_7_CATACOMB_3 && !Dungeon->isQuest) {
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_871_HAZEWEAVER : UM_676_Hazeweaver].BaseMonsterIndex, MPF_4_UNIQ);
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_871_HAZEWEAVER : UM_676_Hazeweaver, 0, 0);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_676_Hazeweaver].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_676_Hazeweaver, 0, 0);
 	}
 	if (Dungeon == DUN_10_CAVE_2 && !Dungeon->isQuest) {
-		if (GameMode != GM_CLASSIC) {
-			AddMonsterTypeToDungeon(UniqueMonsters[UM_678_Warden_of_Anger].BaseMonsterIndex, MPF_4_UNIQ);
-			CreateBoss(UM_678_Warden_of_Anger, 0, 0);
-		}
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_678_Warden_of_Anger].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_678_Warden_of_Anger, 0, 0);
 	}
 
 
 	// quest dungeons
 	if( Dungeon->isQuest ){
 		if( Dungeon == DUN_29_ARCHBISHOP_LAZARUS_LAIR ){
-			AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus].BaseMonsterIndex, MPF_4_UNIQ);
-			AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex].BaseMonsterIndex, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon( UniqueMonsters[UM_4_ArchBishop_Lazarus].BaseMonsterIndex, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon( UniqueMonsters[UM_5_Red_Vex].BaseMonsterIndex, MPF_4_UNIQ);
 			//AddMonsterTypeToDungeon( UniqueMonsters[UM_6_Dark_Jade].BaseMonsterIndex, MPF_4_UNIQ);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus, 0, 0);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex, 0, 0);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_869_BLACKJADE : UM_6_Dark_Jade, 0, 0);
+			CreateBoss(UM_4_ArchBishop_Lazarus, 0, 0);
+			CreateBoss(UM_5_Red_Vex, 0, 0);
+			CreateBoss(UM_6_Dark_Jade, 0, 0);
 		}
 		else if( Dungeon == DUN_31_ANDARIELS_THRONE ){
 			AddMonsterTypeToDungeon( UniqueMonsters[ UM_579_Andariel ].BaseMonsterIndex, MPF_4_UNIQ );
@@ -3574,7 +3477,7 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 
-		else if (Dungeon == DUN_109_HALL_OF_HEROES && GameMode != GM_CLASSIC) {
+		else if (Dungeon == DUN_109_HALL_OF_HEROES) {
 			BossPack dun_109_Bosses[] = {
 				{ UM_788_Grimgar_the_Fallen, BM_27_HORROR, 7, 1 },
 				{ UM_789_Bonecrunch_the_Risen, BM_27_HORROR, 7, 1 }
@@ -3658,13 +3561,11 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			switch( (DUNGEON)Dungeon ){
 			case DUN_26_BONE_CHAMBER:
 			{
-				if (GameMode != GM_CLASSIC) {
-					boss = UM_674_Guardian_of_Bones;
-				}
+				boss = UM_674_Guardian_of_Bones;
 			} break;
 			case DUN_28_POISONED_WATER_SUPPLY: 
 			{
-				if (Difficulty >= DL_1_PURGATORY && GameMode != GM_CLASSIC) {
+				if (Difficulty >= DL_1_PURGATORY) {
 					boss = UM_675_PWS_Boss;
 				}
 			} break;
@@ -4135,7 +4036,7 @@ void __fastcall MonsterLookAround(int monsterIndex)
 		 bool canHitStoneCursed = false;
 		 if (monsterIndex < SummonMonsters_Count) {
 			 const int ownerIndex = monsterIndex / SummonMonstersPerPlayer_Count;
-			 if (HasTrait(ownerIndex, TraitId::BreakerOfStones) || GameMode == GM_CLASSIC) {
+			 if (HasTrait(ownerIndex, TraitId::BreakerOfStones)) {
 				 canHitStoneCursed = true;
 			 }
 		 }
@@ -4312,7 +4213,6 @@ void __fastcall KnockbackMonster(int monsterIndex, int orientation, int range ) 
 	auto _1  = [&](int range){ return RNG(range) == 1; }; // more range = less knockback
 	auto _n2 = [&](int range){ return RNG(range) != 2; }; // more range = more knockback
 	bool kb = true; // monster can be knockbacked
-	if (GameMode == GM_CLASSIC) goto SKIPPE; // skip all kb rez in Classic
 	if( MaxCountOfPlayersInGame == 1 ){ // single
 		switch( bm ){
 		case BM_0_BURNED_CORPSE or BM_2_ROTTING_CARCASS or BM_6_GRAVE_DIGGER or BM_15_TOMB_SLAVE or BM_57_HELL_CLAN or BM_113_ASH_GOLEM 
@@ -4584,8 +4484,7 @@ void __fastcall MonsterKilledByPlayer(int monsterIndex, int playerIndex, bool se
 		MonsterKillEffect(monsterIndex, sendMsg);
 	}
 	if( (MaxCountOfPlayersInGame == 1 && sprite.baseMonsterIndex == BM_137_UBER_DIABLO && (uint)Difficulty < 1
-	 && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON )) 
-		|| GameMode == GM_CLASSIC && sprite.baseMonsterIndex == BM_C_389_DIABLO){
+	 && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))){
 		KillDiabloEffect(monsterIndex, 1);
 	}else if( !(SummonCleanupSilent && monsterIndex < SummonMonsters_Count) ){
 		// (th4) silent during the level-transition summon cleanup -- that is not a real death
@@ -4707,13 +4606,6 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 	
 	int uniqIndex = -1;
 
-	if (GameMode == GM_CLASSIC && monster.newBossId) {
-		int bossIndex = monster.newBossId - 1;
-		if (bossIndex == UM_C_822_The_Butcher)	 { uniqIndex = 4674 + Difficulty; }
-		else if (bossIndex == UM_C_872_SKING)	 { uniqIndex = 4686 + Difficulty; }
-		else if (bossIndex == UM_C_902_RAGEHORN) { uniqIndex = 4773 + Difficulty; }
-			goto SKIP_CL;
-	}
 
 	if (monster.newBossId) {
 		int bossIndex = monster.newBossId - 1;
@@ -5051,7 +4943,6 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			// <<<  insert next boss block here
 		}
 	}
-	SKIP_CL:
 	SpawnUnique( uniqIndex, monster.Row, monster.Col, sendMsg );
 }
 
@@ -5072,7 +4963,6 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
             }
         }
     }
-	if (GameMode == GM_CLASSIC && monster.SpritePtr->baseMonsterIndex == BM_C_389_DIABLO) return;// skip drops if Diablo is killed in Classic mode
     
     // No drop from summons
     if( monsterIndex < SummonMonsters_Count ){
@@ -5163,7 +5053,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
         
         // Additional gold drop
         // Leper makes you unable to talk to NPCs, gold is of no use to you...
-		if (player.gameChanger & BIT(GC_9_NIGHT_KIN) || GameMode == GM_CLASSIC) {
+		if (player.gameChanger & BIT(GC_9_NIGHT_KIN)) {
 			goto SKIP_BOSS_GOLD_DROP;
 		}
 		if( !HasTrait(CurrentPlayerIndex, TraitId::Leper) ){
@@ -5179,7 +5069,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
         if (HasTrait(CurrentPlayerIndex, TraitId::Rabid)) {
             drop_potions_allowed = false;
         }
-		if (is(GameMode, GM_HARD, GM_CLASSIC)) {
+		if (is(GameMode, GM_HARD)) {
 			drop_potions_allowed = false;
 		}
 		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) || Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
@@ -5218,8 +5108,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		//for( int i = 0; i < 20; ++i) SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg); // boss drop testing
     }else{ // !monster.newBossId
         TryToDropGem( monster.Row, monster.Col );
-		if (GameMode != GM_CLASSIC 
-			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
+		if (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
 			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
 			) {
 			TryToDropSigil(monster.Row, monster.Col);
@@ -5227,7 +5116,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
     }
     
 	// Gharbad drop (random boss item)
-	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) && bossIndex == (GameMode == GM_CLASSIC) ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak ){
+	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) && bossIndex == false ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak ){
 		SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg);
 		return;
 	}
@@ -6172,7 +6061,7 @@ void __fastcall MvM_Melee( int attackerIndex, int defenderIndex, int hitChance, 
 		bool canHitStoneCursed = false;
 		if (attackerIndex < SummonMonsters_Count) {
 			const int ownerIndex = attackerIndex / SummonMonstersPerPlayer_Count;
-			if (HasTrait(ownerIndex, TraitId::BreakerOfStones) || GameMode == GM_CLASSIC) {
+			if (HasTrait(ownerIndex, TraitId::BreakerOfStones)) {
 				canHitStoneCursed = true;
 			}
 		}
@@ -6382,8 +6271,7 @@ void __fastcall KillMonsterByMonster(int attackerIndex, int targetIndex)
 		MonsterKillEffect(targetIndex, 1);
 	}
     if( (MaxCountOfPlayersInGame == 1 && target.SpritePtr->baseMonsterIndex == BM_137_UBER_DIABLO && (unsigned int) Difficulty < 1
-     && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))
-		|| GameMode == GM_CLASSIC && target.SpritePtr->baseMonsterIndex == BM_C_389_DIABLO){
+     && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))){
         KillDiabloEffect( targetIndex, 1 );
     }else{
         PlayMonsterSound( targetIndex, MST_2_DEATH );
@@ -6595,8 +6483,7 @@ void AmplifyByNearAttackers(int playerIndex, int& autoHit)
 		if		(GameMode == GM_HARD)	{ fca_adjuster_1 = 1500; fca_adjuster_2 = 375; }// Hard:		+150% for 1,	+27.5% for 2
 		else if (GameMode == GM_EASY)	{ fca_adjuster_1 =  500; fca_adjuster_2 = 125; }// Easy:		+50% for 1,		+22.5% for 2
 		else if (GameMode == GM_NORMAL)	{ fca_adjuster_1 = 1000; fca_adjuster_2 = 250; }// Normal:		+100% for 1,	+25% for 2
-		else if (GameMode == GM_CLASSIC){ fca_adjuster_1 =	  0; fca_adjuster_2 =   0; }// Classic:		+0% for 1,		+0% for 2
-		else							{ fca_adjuster_1 =  250; fca_adjuster_2 =  62; }// other:		+25% for 1,		+6% for 2
+		else { fca_adjuster_1 =  250; fca_adjuster_2 =  62; }// other:		+25% for 1,		+6% for 2
 		
 		switch( nearbyAttackersCount ){
 		case 1: autoHit += fca_adjuster_1 * autoHit / 1000; break; // +?%
@@ -6631,7 +6518,7 @@ void MvP_Melee_Max_Block_Chance(int playerIndex, int& maxBlockChance) {
 
 	case PFC_ARCHER:		
 	case PFC_SCOUT:			
-	case PFC_SHARPSHOOTER:	maxBlockChance =  GameMode == GM_CLASSIC ? 80 : 0; break;
+	case PFC_SHARPSHOOTER:	maxBlockChance =  0; break;
 	case PFC_TRAPPER:		maxBlockChance = 65; break;
 
 	case PFC_MAGE:	
@@ -6639,7 +6526,7 @@ void MvP_Melee_Max_Block_Chance(int playerIndex, int& maxBlockChance) {
 	case PFC_WARLOCK:		
 	case PFC_DEMONOLOGIST:
 	case PFC_NECROMANCER:		
-	case PFC_BEASTMASTER:	maxBlockChance = GameMode == GM_CLASSIC ? 70 : 0; break;
+	case PFC_BEASTMASTER:	maxBlockChance = 0; break;
 
 	case PFC_MONK:			maxBlockChance = 70; break;
 	case PFC_KENSEI:		maxBlockChance = 40; break;
@@ -6749,13 +6636,6 @@ void MvP_Melee_Autohit_chance(int playerIndex, int& autoHit, int& automiss) {
 	LimitToMin(automiss, autoHit + 10);
 	LimitToMin(autoHit, 8);
 	LimitToMin(automiss, 40);
-	if (GameMode == GM_CLASSIC) {
-		automiss = 100;
-		autoHit = 15;
-		if (Dungeon->level == 14) autoHit = 20;
-		if (Dungeon->level == 15) autoHit = 25;
-		if (Dungeon->level == 16) autoHit = 30;
-	}
 }
 
 void MvP_Melee_Block_Chance(int monsterIndex, int playerIndex, int& playerBlockChance)
@@ -6837,7 +6717,7 @@ void __fastcall MvP_Melee(int monsterIndex, int playerIndex, int toHit, int minD
 	int lvlsDiffToHitbonus = 2 * (monster.MonsterLevel - player.CharLevel) + 20;// 128 clvl vs 178 mlvl= 70 (below- inferno case is continued in comments)
 	int realToHitChance = toHit + lvlsDiffToHitbonus - playerACsumm;// 753 + 70 - 700 = 823 - 700 = 123
 	int range;
-	if (Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC) {
+	if (Difficulty == DL_0_HORROR) {
 		range = 21;	}
 	/*else if (Difficulty == 1) {// th2 code (left for reference)
 		realToHitChance -= 65;
@@ -6932,7 +6812,7 @@ void __fastcall MvP_Melee(int monsterIndex, int playerIndex, int toHit, int minD
 		if (HasTrait(playerIndex, TraitId::BloodAndSand)) {
 			LimitToMin(realDamageToPlayer, damage / 4);
 		}
-		else if (GameMode == GM_CLASSIC || ( player.gameChanger & BIT (GC_29_ENCLAVE_SOLDIER ))) {
+		else if (( player.gameChanger & BIT (GC_29_ENCLAVE_SOLDIER ))) {
 			LimitToMin(realDamageToPlayer, 64);
 		}
 		else {
@@ -7178,7 +7058,7 @@ int __fastcall CalcMvP_MeleeHitChance( int monsterIndex, int playerIndex )
 	int lvlsDiffToHitbonus = 2 * (monster.MonsterLevel - player.CharLevel) + 20;
 	int realToHitChance = toHit + lvlsDiffToHitbonus - playerACsumm;
 	int range;
-	if( Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC ){
+	if( Difficulty == DL_0_HORROR ){
 		range = 21;
 	}else{
 		realToHitChance -= Difficulty * 85 - 20;
@@ -7451,7 +7331,6 @@ int __fastcall MonsterTalk( int monsterIndex )
 					uniqIndex = by(Difficulty, 184, 185, 186, 2389, 2390, 2391, 2392, 2393, 2394); break; // str line
 				}
 			}
-			if (GameMode == GM_CLASSIC) uniqIndex = Difficulty + 4722;
 			SpawnUnique( uniqIndex, monster.Row + 1, monster.Col + 1 );
 			monster.flag |= MF_7_DROP;
 		}
@@ -8080,7 +7959,7 @@ void __fastcall InterruptStoneState(int monsterIndex/*monsterOffset<eax>*/)
 int __fastcall MonsterWalksTowardsTarget( int monsterIndex, int orientation )
 {
 	//#ifdef NEW_ORIENT
-	if (not(GameMode, GM_EASY, GM_CLASSIC)) {
+	if (not(GameMode, GM_EASY)) {
 		return MoveInOrientOrAboveNew(monsterIndex, orientation, 3); // anti-cornering behavior
 	}
 	//#endif
@@ -9631,10 +9510,7 @@ void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSe
 							+ 70
 							+ (Difficulty * 3) // 70-76, 73-79, 76-82, 79-85, 82-88, 85-91, 88-94, 91-97, 94-100
 							- (MaxCountOfPlayersInGame == 1 ? 5 : 0);
-		if (GameMode == GM_CLASSIC) {
-			retreat_chances = monster.intel * 10 + 70;// original Diablo retreat settings restored
-		}
-		else if (GameMode == GM_EASY) {
+		if (GameMode == GM_EASY) {
 			retreat_chances -= 15;
 		}
 		else if (GameMode == GM_IRONMAN || GameMode == GM_SPEEDRUN || GameMode == GM_SURVIVAL) {
@@ -9683,7 +9559,7 @@ void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSe
 			}
 			// monsters who don't circle around target >>>
 			if (monster.SpritePtr->baseMonsterIndex == BM_259_WATER_WYRM || monster.SpritePtr->baseMonsterIndex == BM_263_RED_WYRM || monster.SpritePtr->baseMonsterIndex == BM_289_FUNGAL_ROOT
-				|| monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE || GameMode == GM_CLASSIC) {
+				|| monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
 				circling_chance = 0;
 			}
 			// Stay if we don't want to circle, or if we want, but can't circle
@@ -9877,9 +9753,6 @@ void __fastcall Ai_14_Succubus(uint monsterIndex)
 	else  {
 		missile = MI_24_ARCANE_STAR;
 		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest) {
-			missile = MI_131_ARCANE_STAR_BLUE;
-		}
-		else if (GameMode == GM_CLASSIC && monster.SpritePtr->baseMonsterIndex == BM_C_322_SNOW_WITCH) {
 			missile = MI_131_ARCANE_STAR_BLUE;
 		}
 	}
@@ -10126,8 +9999,7 @@ void __fastcall Ai_12_Gargoyle(uint monsterIndex)
 	if( monster.CurrentLife < monster.BaseLife / 2 ){
 		int garg_retreat_chance = 75;
 		switch (GameMode) {
-		case GM_EASY:
-		case GM_CLASSIC:	garg_retreat_chance = 25; break;
+		case GM_EASY:		garg_retreat_chance = 25; break;
 		case GM_NORMAL:		garg_retreat_chance = 35; break;
 		case GM_HARD:		garg_retreat_chance = 20; break;
 		case GM_IRONMAN:
@@ -10340,7 +10212,7 @@ void __fastcall Ai_57_Hybrid_ArcaneStar(uint monsterIndex)
 	if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest) {
 		missile = MI_131_ARCANE_STAR_BLUE;
 	}
-	if (not(GameMode, GM_EASY, GM_CLASSIC, GM_IRONMAN) && monster.CurrentLife < monster.BaseLife / 5) {
+	if (not(GameMode, GM_EASY, GM_IRONMAN) && monster.CurrentLife < monster.BaseLife / 5) {
 		Ai_14_Succubus(monsterIndex);
 	}
 	else {
@@ -10362,7 +10234,7 @@ void __fastcall Ai_19_Acid_Beast(uint monsterIndex)
 	if (monster.SpritePtr->baseMonsterIndex == BM_230_BEASTMASTER_SUMMON_2) {
 		goto REGULAR;
 	}
-	else if (not(GameMode, GM_EASY, GM_CLASSIC, GM_IRONMAN ) && monster.CurrentLife < monster.BaseLife / 5) {
+	else if (not(GameMode, GM_EASY, GM_IRONMAN ) && monster.CurrentLife < monster.BaseLife / 5) {
 		RangerRetreatsOften(monsterIndex, MI_57_ACID_MISSILE, 1);
 	}
 	else {
@@ -10405,7 +10277,6 @@ void __fastcall Ai_27_Diablo(uint monsterIndex)
 			}
 		} break; 
 	}	
-	if (GameMode == GM_CLASSIC) { damage = Difficulty * 20 + 40; }
 	Universal_RangeSecondAttack( monsterIndex, missileIndex, interact, damage, 0 );
 }
 
@@ -11028,9 +10899,6 @@ void __fastcall Ai_5_Charger(uint monsterIndex)
 	if (GameMode == GM_EASY) { charge_chance /= 2; }
 	else if (GameMode == GM_HARD) { charge_chance = 100; }
 	bool runAttackAllow  = randFactor < charge_chance;
-	if (GameMode == GM_CLASSIC) { 
-		runAttackAllow = randFactor < 2 * intel + 43; 
-	}
 	bool meleeAttackAllow = randFactor < by(Difficulty, 2 * intel + (GameMode == GM_HARD ? 50 :  4), 4 * intel + (GameMode == GM_HARD ? 60 : 26), 2 * intel + 70);
 
 	if( Distance_To_Target_Is_Less_Than(monsterIndex, 2) ){
@@ -11215,10 +11083,7 @@ void __fastcall Ai_25_Mage(uint monsterIndex)
 			 && CheckCastInSight(monster.Row, monster.Col, monster.TargetRow, monster.TargetCol) ){
 				int damage = RngFromRange( monster.MinDamage, monster.MaxDamage);
 				int missile;
-				if (GameMode == GM_CLASSIC) {
-					missile = by(monster.intel, MI_1_FIREBOLT, MI_52_CHARGED_BOLT, MI_7_LIGHTNING, MI_6_FIREBLAST);
-				}
-				else if (monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
+				if (monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
 					missile = RngFrom(MI_6_FIREBLAST, MI_57_ACID_MISSILE, MI_129_SNOW_BOLT);
 				}
 				else if( Dungeon->level != 13 && Dungeon->level != 14 && ! IsThisBoss(monsterIndex, UM_578_Uber_Xorene) ){// mor: TH1 legacy, i have to rewrite this properly!
@@ -12284,9 +12149,7 @@ void ProcessMonsters() // ProcessMonsters
 								LimitToMin(valueToAdd, Auras[au].minval);
 								auraTargetPlayer.AurasValues[auraPlayerIndex] = valueToAdd;
 								if (AuraSoundStates[auraPlayerIndex] == false && AuraCooldown[auraPlayerIndex] == 0 ) {
-									if (GameMode != GM_CLASSIC) {
-										PlayGlobalSound(Auras[au].sound);
-									}
+									PlayGlobalSound(Auras[au].sound);
 									AuraSoundStates[auraPlayerIndex] = true;
 									AuraCooldown[auraPlayerIndex] = 29 * ENGINE_FPS;
 								}
@@ -12917,7 +12780,7 @@ void __fastcall BewareNearMonsters( const int row, const int col )
         }
         
         if( monster.ai == AI_8_Fallen_One
-            && ( Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC)
+            && ( Difficulty == DL_0_HORROR)
 			&& GameMode != GM_HARD // hard mode fallen are fearless ^_^
             && rundist
             && abs( row - monster.Row ) < 5
@@ -12947,13 +12810,13 @@ void __fastcall ShowMonsterInfo(int monsterIndex)
 	sprintf(InfoPanelBuffer, L("Total slain : %i"), totalSlain);
 	#endif
 	InfoPanel_AddLine(InfoPanelBuffer, true);
-	int hpShow = GameMode == GM_CLASSIC ? 0 : 5;
+	int hpShow = 5;
 	if( totalSlain >= hpShow ){
 		sprintf(InfoPanelBuffer, L("Hit Points : %i of %i"), Monsters[CurMon].CurrentLife >> 6, Monsters[CurMon].BaseLife >> 6); // (rt) 1 displayed hit point equals 64 real ones
 		InfoPanel_AddLine(InfoPanelBuffer, true);
 	}
 	// (rt) Better to use exact values for all 3 resistances rather than a mask...
-	int rezShow = GameMode == GM_CLASSIC ? 0 : 3;
+	int rezShow = 3;
 	if( totalSlain >= rezShow ){
 		BaseMonster& baseMonster = BaseMonsters[baseMonsterIndex];
 		if( Difficulty >= DL_2_DOOM ){
@@ -13368,22 +13231,13 @@ int __fastcall IsMonsterSummonable(int baseMonsterIndex)// (rt) monsters in ambu
 int __fastcall IsMonsterClan(int baseMonsterIndex)
 {
 	int result = 0;
-	if (GameMode == GM_CLASSIC) {
-		switch (baseMonsterIndex) {
-			case BM_C_353_FLESH_CLAN or BM_C_354_STONE_CLAN or BM_C_355_FIRE_CLAN or BM_C_356_NIGHT_CLAN
-			or BM_C_357_FLESH_CLAN_ARCHER or BM_C_358_STONE_CLAN_ARCHER or BM_C_359_FIRE_CLAN_ARCHER or BM_C_360_NIGHT_CLAN_ARCHER:	result = 1;	break;
-				break;
-		}
-	}
-	else {
-		switch (baseMonsterIndex) {
-			case BM_33_MOON_CLAN or BM_34_FLESH_CLAN or BM_35_FIRE_CLAN or BM_36_DARKNESS_CLAN or BM_37_STONE_CLAN
-				or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_124_GLOOM_CLAN
-				or BM_165_APOCALYPSE_CLAN or BM_199_HELL_CLAN or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-				or BM_57_HELL_CLAN
-			or BM_175_TERROR_CLAN or BM_186_DEATH_CLAN or BM_187_BLOOD_CLAN or BM_204_SHADOW_CLAN or BM_209_HATRED_CLAN:	result = 1;	break;
-				break;
-		}
+	switch (baseMonsterIndex) {
+		case BM_33_MOON_CLAN or BM_34_FLESH_CLAN or BM_35_FIRE_CLAN or BM_36_DARKNESS_CLAN or BM_37_STONE_CLAN
+			or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_124_GLOOM_CLAN
+			or BM_165_APOCALYPSE_CLAN or BM_199_HELL_CLAN or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+			or BM_57_HELL_CLAN
+		or BM_175_TERROR_CLAN or BM_186_DEATH_CLAN or BM_187_BLOOD_CLAN or BM_204_SHADOW_CLAN or BM_209_HATRED_CLAN:	result = 1;	break;
+			break;
 	}
 	return result;
 }
@@ -13717,7 +13571,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				owner.CurMagic * clvl / 400 /* 50 */
 				+ (GameMode == GM_HARD ? (clvl / 8) : (clvl / 4))
 				+ slvl / 2
-				+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 7 : 6)
+				+ (is(GameMode, GM_EASY) ? 7 : 6)
 					+ RNG(((clvl / 4) + 4 )) ; // starts with: [6-9], ends with: 50 + 12 + 25 + 6 + [0-28] = [93-108]
 			toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156...  they don't really use it....
             minDamageSecond = owner.CurMagic * clvl / 337 /* 37 */ + clvl / 2 + slvl + RNG(( ( clvl / 5) + 2 ) ); // starts with: [1-2], ends with: 37 + 25 + 55 + [0-11] = [117-128]
@@ -13737,7 +13591,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
                 maxDamage = owner.CurMagic * clvl / 400 /* 50 */ 
 					+ (GameMode == GM_HARD ? (clvl / 4) : (clvl / 2))
 					+ slvl / 3
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 15 : 13)
+					+ (is(GameMode, GM_EASY) ? 15 : 13)
 					+ RNG(( ( clvl / 8) + 5 ) ) ; // starts with: [14-18], ends with: 50 + 50 + 16 + 13 + [0-10] = [104-114]
 				toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156
 				minDamageSecond = owner.CurMagic * clvl / 260 /* 48 */ + clvl / 2 + slvl + RNG((( clvl / 5) + 2 )); // starts with: [1-2], ends with: 48 + 25 + 55 + [0-11] = [128-139]
@@ -13772,7 +13626,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				minDamage = owner.CurMagic * clvl / 500 /* 40 */
 					+ (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3))
 					+ (slvl / 2) 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 6 : 5)
+					+ (is(GameMode, GM_EASY) ? 6 : 5)
 					+ RNG(((clvl / 10) + 2 )); // starts with: [5-6], ends with: 40 + 16 + 25 + 4 + [0-6] = [85-91]
                 maxDamage = owner.CurMagic * clvl / 400 /* 50 */ 
 					+ (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3))
@@ -13792,12 +13646,12 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				minDamage = owner.CurMagic * clvl / 666 /* 30 */ 
 					+ (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2))
 					+ slvl / 2 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 8 : 7)
+					+ (is(GameMode, GM_EASY) ? 8 : 7)
 					+ RNG(((clvl / 5) + 6)); // starts with: [6-11], ends with: 30 + 25 + 25 + 7 + [0-15] = [87-102]
 				maxDamage = owner.CurMagic * clvl / 500 /* 40 */ 
 					+ (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2))
 					+ slvl / 2 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 16 : 14)
+					+ (is(GameMode, GM_EASY) ? 16 : 14)
 					+ RNG(((clvl / 8) + 5)); // starts with: [15-19], ends with: 40 + 25 + 25 + 14 + [0-10] = [104-114]
 				toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156
 				minDamageSecond = owner.CurMagic * clvl / 260 /* 48 */ + clvl / 2 + slvl + RNG(( ( clvl / 5) + 2 ) ); // starts with: [1-2], ends with: 48 + 25 + 55 + [0-11] = [128-139]
@@ -13906,49 +13760,28 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 		case BM_109_GOLEM:
 		default:
 		{
-			if (GameMode == GM_CLASSIC) {
-				/*
-				JG:
-				HP: 2·maxmana/3 + 10·slvl
-				AC: 25
-				To Hit: 40 + 2·clvl + 5·slvl
-				Min. Damage: 8 + 2·slvl
-				Max. Damage: 16 + 2·slvl
-				*/
-				summonLife = 2 * owner.MaxCurMana / 3 + ((10 * slvl) << 6);
-				armorClass = 25;
-				toHit = 40 + 2 * clvl + 5 * slvl;
-				minDamage = 8 + 2 * slvl;
-				maxDamage = 16 + 2 * slvl; 
-				// the rest is not used but i'll leave it here just because
-				toHitSecond = slvl + 2 * clvl;
-				minDamageSecond = 2 * (slvl + 1);
-				maxDamageSecond = 4 * (slvl + 10);
-			}
-			else {
-				summonLife = (((owner.CurMagic * clvl) / 10) << 6) // 400 * 50 / 10 = 2000
-					+ ((clvl * clvl) << 6) // from 1 on clvl 1 to 2500 on clvl 50
-					+ 6400 // + 100
-					+ owner.MaxCurMana // 1000
-					+ RNG(((10 * clvl) << 6)); // start with: 100 + 100 + 50 = 250, end with: 4000 + 1000 + [0-500] = [5000-5500]
-				//summonLife = (((slvl + DungeonLevel) * 20) << 6) + ( owner.MaxCurMana / 2 );
-				toHit = slvl + 2 * clvl;
-				minDamage = owner.CurMagic * clvl / 1000 /* 20 */
-					+ clvl / 2
-					+ 1
-					+ slvl
-					+ RNG(((clvl / 5) + 2)); // starts: [1-2], ends: 20 + 25 + 51 + [0-11] = [96-107]
-				maxDamage = owner.CurMagic * clvl / 500 /* 40 */
-					+ 3
-					+ clvl / 2
-					+ slvl
-					+ RNG(((clvl / 3) + 2)); // starts: [3-4], ends: 40 + 3 + 25 + 50 + [0-17]= [118-135]
-				toHitSecond = slvl + 2 * clvl;
-				minDamageSecond = 2 * (slvl + 1);
-				maxDamageSecond = 4 * (slvl + 10);
-				armorClass = owner.CurMagic * clvl / 500 /* 40 */ + (clvl / 2) + slvl + RNG(((clvl / 10) + 2)); // from [1-2]  to 40 + 25 + 50 +[0-6] = [115-121]
-				break;
-			}
+			summonLife = (((owner.CurMagic * clvl) / 10) << 6) // 400 * 50 / 10 = 2000
+				+ ((clvl * clvl) << 6) // from 1 on clvl 1 to 2500 on clvl 50
+				+ 6400 // + 100
+				+ owner.MaxCurMana // 1000
+				+ RNG(((10 * clvl) << 6)); // start with: 100 + 100 + 50 = 250, end with: 4000 + 1000 + [0-500] = [5000-5500]
+			//summonLife = (((slvl + DungeonLevel) * 20) << 6) + ( owner.MaxCurMana / 2 );
+			toHit = slvl + 2 * clvl;
+			minDamage = owner.CurMagic * clvl / 1000 /* 20 */
+				+ clvl / 2
+				+ 1
+				+ slvl
+				+ RNG(((clvl / 5) + 2)); // starts: [1-2], ends: 20 + 25 + 51 + [0-11] = [96-107]
+			maxDamage = owner.CurMagic * clvl / 500 /* 40 */
+				+ 3
+				+ clvl / 2
+				+ slvl
+				+ RNG(((clvl / 3) + 2)); // starts: [3-4], ends: 40 + 3 + 25 + 50 + [0-17]= [118-135]
+			toHitSecond = slvl + 2 * clvl;
+			minDamageSecond = 2 * (slvl + 1);
+			maxDamageSecond = 4 * (slvl + 10);
+			armorClass = owner.CurMagic * clvl / 500 /* 40 */ + (clvl / 2) + slvl + RNG(((clvl / 10) + 2)); // from [1-2]  to 40 + 25 + 50 +[0-6] = [115-121]
+			break;
 		}
     }
     
@@ -14050,7 +13883,7 @@ static int SummonTypeOfSlot( int slotOffset, int playerIndex )
 // never in Classic, which must behave like vanilla Diablo: the golem stays behind.
 bool CarriedSummonsEnabled()
 {
-	return MaxCountOfPlayersInGame == 1 && GameMode != GM_CLASSIC;
+	return MaxCountOfPlayersInGame == 1;
 }
 
 // A tile next to the owner that a summon may be built on: on the map, empty in both maps,
@@ -14285,7 +14118,7 @@ int __fastcall CheckMonsterPhaseOrBlock(uint monsterIndex, int* isMonsterHit, in
 		}
 		int monBlockRate = 70; // Normal & Survival
 		switch(GameMode){
-		case GM_IRONMAN or GM_EASY or GM_CLASSIC:			monBlockRate = 60; break;
+		case GM_IRONMAN or GM_EASY:			monBlockRate = 60; break;
 		case GM_HARD:										monBlockRate = 75; break;
 		case GM_SPEEDRUN or GM_NIGHTMARE or GM_HARDCORE:	monBlockRate = 65; break;
 			break;

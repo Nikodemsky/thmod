@@ -86,7 +86,6 @@ void AddWarpsToTown()
 		{36, 24, WM_1031_GOTO_DUNGEON, DUN_21_CRYPT_1  }, // DD_5_CRYPT
 	};
 	int ddCount = DD_COUNT;
-	if (GameMode == GM_CLASSIC) { ddCount -= 2; }
 
 	for( int door = 0; door < ddCount; ++door ){
 		TownDoorOpen[door] = false;
@@ -355,11 +354,9 @@ bool ShowDungeonEntryDescriptionsInTown()
 			int row = Cur.Row;
 			int col = Cur.Col;
 			if( abs(row - 36) < 4 && abs(col - 24) < 4 ){
-				if( GameMode != GM_CLASSIC ){
-					strcpy(InfoPanelHeader, L("Down to Crypt"));
-					Cur.Row = 36;
-					Cur.Col = 24;
-				}
+				strcpy(InfoPanelHeader, L("Down to Crypt"));
+				Cur.Row = 36;
+				Cur.Col = 24;
 				return true;
 			}else{
 				strcpy(InfoPanelHeader, L("to Disused Reliquary"));
@@ -370,14 +367,12 @@ bool ShowDungeonEntryDescriptionsInTown()
 			}
 		}
 	}
-	if( GameMode != GM_CLASSIC ){
-		for( int enterisMapIndex = DEI_36_ABYSS_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
-			if( cursorFineMapTile == EntrisMapXxN[enterisMapIndex] ){
-				strcpy(InfoPanelHeader, L("Down to Abyss"));
-				Cur.Row = 80;
-				Cur.Col = 62;
-				return true;
-			}
+	for( int enterisMapIndex = DEI_36_ABYSS_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
+		if( cursorFineMapTile == EntrisMapXxN[enterisMapIndex] ){
+			strcpy(InfoPanelHeader, L("Down to Abyss"));
+			Cur.Row = 80;
+			Cur.Col = 62;
+			return true;
 		}
 	}
 	for( int enterisMapIndex = DEI_0_CHURCH_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
@@ -1526,7 +1521,7 @@ int IsSomeMonstersActivated()
 bool IsSaveAndLeavingEnabled()
 {
 	// (th4) GM_DARK_CAMPAIGN saves like Easy: always allowed, never blocked by an active battle.
-	return is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
+	return is(GameMode, GM_EASY, GM_SPEEDRUN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
 }
 
 //----- (0047935E) --------------------------------------------------------
@@ -1597,7 +1592,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 				return;
 			}
 		}else if( warp.GameMessage == WM_1028_RETURN_FROM_QUEST_DUNGEON ){
-			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) 
+			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_SPEEDRUN) 
 				|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE) ) ){ // Players can leave quest area (back to non-quest area) via stairs anytime in MP
 			//if( true || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || MaxCountOfPlayersInGame != 1 ){ // For faster testing quest area
 				if (!StartNewLvl(CurrentPlayerIndex, warp.GameMessage, Dungeon.returnLvl)) {
@@ -1722,7 +1717,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 			AddOnScreenMessage(messageIndex);
 
 		}else if( warp.GameMessage == WM_1032_RETURN_TO_TOWN ){
-			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) ){
+			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_SPEEDRUN) ){
 				CannotEnterBeforeClearing(2, OM_2_area_not_cleared);
 				return;
 			}
