@@ -30,7 +30,6 @@ int Lava_Pits_OneSecondTimer = 0;
 int Lava_Pits_MonsterSpawnTimer = 0;
 
 
-bool CastColiseumPortal = false;
 
 int QuestGroup1[4] = {// 00A33E70
 	Q_12_THE_CURSE_OF_KING_LEORIC, 
@@ -789,11 +788,6 @@ void QuestsActions()
 			}
 			break;
 		}
-	}
-
-	if (CastColiseumPortal) {
-		CastMissile(60, 60, 60, 60, 0, MI_65_RED_PORTAL, CT_0_PLAYER, CurrentPlayerIndex, 0, 0, 0);
-		CastColiseumPortal = false;
 	}
 
 	if( IsQuestOnLevel(Q_19_LOST_TREASURE)
@@ -1727,11 +1721,6 @@ void SetReturnDungeonPos(DUNGEON dungeon) // TODO: fix double call on change lev
 		#endif
 		row = 54; // Need to match red portal position, with a small shift.
 		col = 64;
-		break;
-	case DUN_46_COLISEUM:
-		// May have return coords bug as well if allowed in SP, but keep it unchanged for now...
-		row = Towners[TI_3_OGDEN].Row + 1;
-		col = Towners[TI_3_OGDEN].Col;
 		break;
 	}
 

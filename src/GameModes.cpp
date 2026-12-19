@@ -103,7 +103,6 @@ Portrait getGameModePortrait( GAME_MODE gameMode )
         case GM_SURVIVAL:	portrait = PcxTraits[54]; break;
         case GM_HARD:	    portrait = PcxTraits[55]; break;
 		case GM_SPEEDRUN:   portrait = PcxTraits[53]; break;
-		case GM_COLISEUM:   portrait = PcxTraits[56]; break;
 		case GM_CLASSIC:    portrait = PcxTraits[ 2]; break;
     }
     return portrait;
@@ -174,7 +173,6 @@ vector<GAME_MODE> GetAvailableGameModes()
 	modes.push_back(GM_EASY);
 	modes.push_back(GM_NORMAL);
 	if( IsMultiplayer() ){ // multi
-		if( ! ColiseumInMainMenu ) modes.push_back(GM_COLISEUM);
 	}else{ // single
 		if( ! ClassicInMainMenu ) modes.push_back(GM_CLASSIC);
 	}

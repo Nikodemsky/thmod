@@ -15,7 +15,7 @@
 //  - playtime, total for the hero and for the current session (real time, the pause and the
 //    single player game menu excluded),
 //  - kills by type (bosses / champions / grunts); the total is the TH4 Player::totalKills,
-//    counted under the same rules (single player, not Coliseum, see CreditMonsterKill),
+//    counted under the same rules (single player, see CreditMonsterKill),
 //  - the length of the last finished attack and spell cast, in animation frames (see ActionEnd).
 // Playtime and kill counters are stored as their own entry in the hero archive, so the TH4 save
 // format itself is unchanged and a TH4 build without this code just ignores the entry.

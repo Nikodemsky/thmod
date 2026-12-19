@@ -549,7 +549,6 @@ Affix* CurAffixesMagic()
 {
 	// Then normal game mode logic
 	switch (GameMode) {
-	case GM_COLISEUM: return AffixesColiseum;
 	case GM_CLASSIC: return AffixesClassic;
 	default: return Affixes;
 	}

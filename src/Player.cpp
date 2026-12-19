@@ -2608,17 +2608,10 @@ void __fastcall CreatePlayer( int playerIndex, char classId, char subclassId, ch
 	BattleTrance = false;
 	InitBerserk = true;
 	if( player.fullClassId == PFC_MAGE || player.fullClassId == PFC_DRUID){
-		if (GameMode == GM_COLISEUM) {
-			player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT); // 0x60000001;
-			player.SpellLevels[PS_1_FIREBOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-		}
-		else {
-			player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
-			player.SpellLevels[PS_1_FIREBOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-			player.SpellLevels[PS_31_HOLY_BOLT] = 1;
-		}
+		player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
+		player.SpellLevels[PS_1_FIREBOLT] = 1;
+		player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
+		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}	
 	else if (player.fullClassId == PFC_TEMPLAR && HasTrait(playerIndex, TraitId::Paladin)) {
 		player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
@@ -2627,17 +2620,10 @@ void __fastcall CreatePlayer( int playerIndex, char classId, char subclassId, ch
 		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}
 	else if (player.fullClassId == PFC_ELEMENTALIST && !HasTrait(playerIndex, TraitId::Mamluk) ) {
-		if (GameMode == GM_COLISEUM) {// traits don't exist in Coliseum...
-			player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT); // 0x60000001;
-			player.SpellLevels[PS_56_ICE_BOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-		}
-		else {
-			player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
-			player.SpellLevels[PS_56_ICE_BOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-			player.SpellLevels[PS_31_HOLY_BOLT] = 1;
-		}
+		player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
+		player.SpellLevels[PS_56_ICE_BOLT] = 1;
+		player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
+		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}
 	else if (player.fullClassId == PFC_WARLOCK) {
 		player.AvailableSpellMask = BIT(PS_59_RANCID_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_1_FIREBOLT); // 0x60000001;
@@ -2839,7 +2825,7 @@ void __fastcall AddPlayerExperience(int playerIndex, i64 monsterXp, int row, int
 			if( MaxCountOfPlayersInGame > 1 ){ // multiplayer
 				int level = clvl;
 				LimitToRange(level, 0, PlayerMaxLevel());
-				if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_EASY/*, GM_CLASSIC*/, GM_COLISEUM)) {
+				if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_EASY/*, GM_CLASSIC*/)) {
 				}
 				else if( xpGain >= LevelUp(level) / 20 ){ // XP unsigned patch (2)
 					xpGain = LevelUp(level) / 20; //no more than 5% of level progress per kill ?
@@ -3105,7 +3091,7 @@ void __fastcall InitPlayer( uint playerIndex, int loadFromIngameMenu )
 	player.NextLevelUp = LevelUp( player.CharLevel );
 	player.notHittableInTransition = 0;
 	player.notHittableFramesAfterTransition = 0;
-	if(/* MaxCountOfPlayersInGame == 1 &&*/ is(GameMode, GM_IRONMAN, GM_HARDCORE, GM_NIGHTMARE, GM_SPEEDRUN, GM_COLISEUM) ){
+	if(/* MaxCountOfPlayersInGame == 1 &&*/ is(GameMode, GM_IRONMAN, GM_HARDCORE, GM_NIGHTMARE, GM_SPEEDRUN) ){
 		player.notHittableFramesAfterTransition = ENGINE_FPS * 4; // 3 seconds invincible after transition
 	}
 	if( playerIndex == CurrentPlayerIndex ){
@@ -4437,9 +4423,6 @@ void __fastcall StartPlayerKill(int playerIndex, int earFlag)
 	player.notHittableInTransition = true;
 	SetPlayerHitPoints(playerIndex, 0);
 	player.currentActionFrame = 1;
-	if( player.lastAttacker > 0 && player.lastAttacker <= PlayersMax_4 ){
-		KillPlayerByPlayerEffect(playerIndex, player.lastAttacker - 1);
-	}
 	if( playerIndex != CurrentPlayerIndex && !earFlag && (MaxCountOfPlayersInGame <= 1) ){
 		for( int itemIndex = 0; itemIndex < IS_Inventory; itemIndex++ ){
 			Item& item = player.OnBodySlots[itemIndex];
@@ -4786,7 +4769,7 @@ void __fastcall RestartInTown(uint playerIndex)
 	player.CurMana = 0;
 	player.BaseMana = player.MaxBaseMana + player.CurMana - player.MaxCurMana;
 	RecalcPlayer(playerIndex, 0);
-	if (is(GameMode, GM_COLISEUM, GM_CLASSIC)) {
+	if (is(GameMode, GM_CLASSIC)) {
 		player.CurLife = 64;
 		player.CurMana = 64;
 	}
@@ -5317,7 +5300,7 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 		}
 
 		// Hack & Slash GC skips damage modifiers...
-		if (!(player.gameChanger & BIT(GC_10_HACKNSLASH)) && GameMode != GM_COLISEUM) {
+		if (!(player.gameChanger & BIT(GC_10_HACKNSLASH))) {
 			if (!(HasTrait(playerIndex, TraitId::Mamluk))) {
 				// total damage modifier against undead (inquisitors skip dmg modification)
 				if (monsterClass == MON_0_UNDEAD && player.fullClassId != PFC_INQUISITOR && player.fullClassId != PFC_DRUID) {
@@ -6033,12 +6016,7 @@ int __fastcall PvP_Melee( uint attackerPlayerIndex, int targetPlayerIndex )
 	}
 	// was: realDamage = (realDamage / 16) * 64;
 	realDamage <<= 6;// conversion to subpoints
-	if (GameMode == GM_COLISEUM) {
-		//realDamage /= 2;// lets try full damage for now!
-	}
-	else { 
-		realDamage /= 16; 
-	}
+	realDamage /= 16;
 	if( attackerPlayerIndex == CurrentPlayerIndex ){
         NetSendCmdDamage( 1, targetPlayerIndex, realDamage );
 	}
@@ -6046,40 +6024,6 @@ int __fastcall PvP_Melee( uint attackerPlayerIndex, int targetPlayerIndex )
 	defender.lastAttacker = 1 + attackerPlayerIndex;
 
 	return 1;
-}
-
-//----- (th3) -------------------------------------------------------------
-void __fastcall KillPlayerByPlayerEffect(int victimIndex, int killerIndex)
-{
-	if( GameMode != GM_COLISEUM ) return;
-	Player& victim = Players[victimIndex]; 
-	Player& killer = Players[killerIndex]; 
-
-	
-	if (killerIndex == CurrentPlayerIndex) { // check if the current player deserves the experience and gold as a reward
-	// calc xp
-		i64 xp = victim.CharLevel * victim.CharLevel * victim.CharLevel * victim.CharLevel * 1000;
-		i64 levelUpXp = LevelUp(killer.CharLevel) - LevelUp(killer.CharLevel - 1);
-		i64 limitXp = i64(levelUpXp / (1 + 2 * killer.CharLevel) + 1);
-		LimitToMax(xp, limitXp);
-
-		AddPlayerExperience(killerIndex, xp, victim.Row, victim.Col);
-	
-	// calc gold
-		int gold = victim.CharLevel * 50;
-		int levelDiff = victim.CharLevel - killer.CharLevel; // just level difference, no percentage yet
-		gold += levelDiff * gold / 10; // +10% of gold reward for every level of clvl difference (so the reward decreases if level difference is negative!)
-		LimitToMin(gold, 25); // reward cannot be less the 25 gold piece
-	
-		// dropping piles of gold
-		while( gold > 0 ){
-			int goldIndex = CreateTypeItem(victim.Row, victim.Col, 0, IC_11_GOLD, 0, 0, 1);
-			if( goldIndex == -1 ) break;
-			int goldInCell = std::min(gold, MaxGoldInCell);
-			Items[goldIndex].amount = goldInCell;
-			gold -= goldInCell;
-		}
-	}
 }
 
 //----- (0045C100) --------------------------------------------------------

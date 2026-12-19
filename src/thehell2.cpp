@@ -2789,7 +2789,7 @@ void DrawInfoRight()
 	}
 
 	// monsters left counter display 
-	if (is(GameMode, GM_COLISEUM, GM_CLASSIC)) {
+	if (is(GameMode, GM_CLASSIC)) {
 		// draw nothing
 	}
 	else if (GameModeType() == GAME_MODE_TYPE::IRON) { // IM/SU logic

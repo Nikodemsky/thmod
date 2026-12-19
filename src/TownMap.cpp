@@ -1072,22 +1072,6 @@ void LoadPriest()
 	TownersCount++;
 }
 
-void LoadColiseumGirl()
-{
-	Towner& towner = Towners[TownersCount];
-	InitTownerStruct(TownersCount, 96, 1, TI_14_COLISEUM, /*55*/ 53, /*72*/ 50, -1, 10);
-	towner.spritePtr = (char*)LoadFile("NPC\\lostnpc_town.cel");
-
-	for (int direction = 0; direction < 8; ++direction) {
-		towner.animationFrameArray[direction] = towner.spritePtr;
-	}
-
-	towner.animationFrameCount = 20;
-	InitTownerAnimation(TownersCount, towner.animationFrameArray[0], 20, 6);
-	strcpy(towner.Name, L("Sepia the Munerarius"));
-	TownersCount++;
-}
-
 //----- (004764F7) --------------------------------------------------------
 void InitTowners()
 {
@@ -1106,9 +1090,6 @@ void InitTowners()
 	LoadGilian();
 	LoadWirt();
 	LoadCows();
-	if (GameMode == GM_COLISEUM) {
-		LoadColiseumGirl();
-	}
 	if (CowQuestOn) {
 		LoadNut();
 		LoadPriest();
@@ -1787,7 +1768,7 @@ bool OgdenGreeting (int playerIndex, int townerIndex, bool needAction = true)
 {
 	Player& player = Players[playerIndex];
 	Towner& towner = Towners[townerIndex];
-	if( !player.dungeonVisited[DUN_0_TOWN] && !towner.IsTownerActionSelected && !player.hasGreetedByOgden && GameMode != GM_COLISEUM ){
+	if( !player.dungeonVisited[DUN_0_TOWN] && !towner.IsTownerActionSelected && !player.hasGreetedByOgden ){
 	    if( !needAction ) { return true; }
 		towner.isThisTownerSpeakingNow = 150;
 		towner.indexOfPlayerWhichSpeaksTownsman = playerIndex;
@@ -2789,23 +2770,6 @@ bool __fastcall TremainGreeting(int playerIndex, int townerIndex, bool needActio
 	return false;
 }
 
-bool ColiseumGreeting(int playerIndex, int townerIndex, bool needAction = true)
-{
-	Player& player = Players[playerIndex];
-	Towner& towner = Towners[townerIndex];
-
-	if (!needAction) { return false; }
-
-	if (!Speech_IsPanelVisible) {
-		NPCGreeting(SP_405 + (GetRndSeed() % 3));
-		if (NPCMenusEnabled) {
-			ChangeTownerDialog(PD_28_ColiseumMain);
-		}
-	}
-
-	return false;
-}
-
 //----- (004768DE) --------------------------------------------------------
 void __fastcall TalkToTowner(int playerIndex, int townerIndex)
 {      
@@ -2844,7 +2808,6 @@ void __fastcall TalkToTowner(int playerIndex, int townerIndex)
 	case TI_11_CELIA:					CeliaGreeting(playerIndex, townerIndex);		return;
 	case TI_12_NUT:						NutGreeting(playerIndex, townerIndex);			return;
 	case TI_13_TREMAIN:					TremainGreeting(playerIndex, townerIndex);		return;
-	case TI_14_COLISEUM:				ColiseumGreeting(playerIndex, townerIndex);		return;
 	}
 
 }

@@ -1350,7 +1350,6 @@ int __fastcall GetMonsterLifeStunThreshold(const Monster& monster);//	MonsterStu
 int __fastcall RollMonsterStunThreshold(const Monster& monster);//	MonsterStunThreshold		
 int __fastcall MonsterOrientationToTarget( int monsterIndex	);//	Monster		
 void __fastcall KillMonsterByPlayer( uint monsterIndex, int playerIndex	);//	Monster		
-void __fastcall KillPlayerByPlayerEffect(int victimIndex, int killerIndex);
 void __fastcall CreditMonsterKill(int playerIndex, int monsterIndex);//	Monster	(th4) lifetime kill count (thmod: + monsterIndex for the kill types)
 void __fastcall MonsterKilledByPlayer(int monsterIndex, int playerIndex, bool sendMsg);//	Monster		
 void __fastcall KillDiabloEffect( int monsterIndex, int a1	);//	Monster		
@@ -2381,7 +2380,6 @@ void  AddWarpFromFleshdoom1( );//	Warps
 void  AddWarpFromFleshdoom2( );//	Warps		
 void  AddWarpFromTheDen( );//	Warps
 void AddWarpFromRavenholm();
-void AddWarpFromTheColiseum();
 bool  ShowDungeonEntryDescriptions_Fleshdoom( );//	Warps		
 int __fastcall IsBaseValidForSaleToPlayer( int baseIndex, int townerIndex	);//	TownMap
 void __fastcall DropBossGold( int monsterIndex	);//	Monster		void __userpurge DropBossGold(int col@<edx>, int row@<ecx>, int a3@<ebp>, int bossId)
@@ -2418,7 +2416,6 @@ i64 GetTickCountTh();
 
 void GenerateQuestFloor_44_Ravenholm();// Quest
 void GenerateQuestFloor_45_TheDen();// Quest
-void GenerateQuestFloor_46_Coliseum();
 void __fastcall AdjustDDrawWindow( HWND hwnd );//   
 void __fastcall CalculatePerPixelLight( int Row, int Col );//   
 void __fastcall GoldAutoPickup( int playerIndex );//   

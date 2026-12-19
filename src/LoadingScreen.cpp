@@ -537,7 +537,6 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 			break;
 		case DUN_25_KING_LEORICS_TOMB:       SetLoadingScreenImage("Gendata\\KLT.CEL",      "Gendata\\KLT.pal",      1); 
 			break;
-		case DUN_46_COLISEUM:
 		case DUN_29_ARCHBISHOP_LAZARUS_LAIR: SetLoadingScreenImage("Gendata\\Cutportr.CEL", "Gendata\\Cutportr.pal", 1); 
 			break;
 		default:                             SetLoadingScreenImage("Gendata\\Cutl1d.CEL",   "Gendata\\Cutl1d.pal",   0); 

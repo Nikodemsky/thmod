@@ -346,12 +346,6 @@ void AddWarpFromRavenholm()
 	AddWarp(93, 89, WM_1032_RETURN_TO_TOWN, DUN_0_TOWN);
 } 
 
-//----- (th3) -------------------------------------------------------------
-void AddWarpFromTheColiseum()
-{
-	AddWarp(60, 60, WM_1028_RETURN_FROM_QUEST_DUNGEON, DUN_0_TOWN);
-}
-
 //----- (00478431) --------------------------------------------------------
 bool ShowDungeonEntryDescriptionsInTown()
 {
@@ -1332,22 +1326,6 @@ bool ShowDungeonEntryDescriptions_TheRampagingDemon()
 }
 
 //----- (th3) -------------------------------------------------------------
-bool ShowDungeonEntryDescriptions_Coliseum()
-{
-	for( auto& warp: Warps ){
-		if( IsCursorNearCoordinate(warp.Row, warp.Col) ){
-			//if (warp.GameMessage == GM_1028_GOING_FROM_QUEST_DUNGEON) {
-			//	sprintf(InfoPanelHeader, L("Back to town"));
-			//}
-			Cur.Row = warp.Row;
-			Cur.Col = warp.Col;
-			return true;
-		}
-	}
-	return false;
-}
-
-//----- (th3) -------------------------------------------------------------
 bool __fastcall IsCursorNearWarp(Warp& warp)
 {
 	static char ofsRow[8] = { 0,-1, 0,-1,-2,-1,-2 }; // TODO: save pattern coord list to Warp struct in AddWarp
@@ -1482,7 +1460,6 @@ void ShowDungeonEntryDescriptions()
         case DUN_43_HEPHASTO               : IswarpUnderCursor = ShowDungeonEntryDescriptions_Fleshdoom();           break;
         case DUN_44_RAVENHOLM              :
         case DUN_45_THE_DEN                : IswarpUnderCursor = ShowDungeonEntryDescriptions_TheRampagingDemon();   break;
-		case DUN_46_COLISEUM               : IswarpUnderCursor = ShowDungeonEntryDescriptions_Coliseum();            break;
 		case DUN_47_DARK_NEST              : IswarpUnderCursor = ShowDungeonEntryDescriptions_DarkNest();            break;
 		case DUN_55_DEEP_HOLLOW            : IswarpUnderCursor = ShowDungeonEntryDescriptions_Deep_Hollow();         break;
 		case DUN_48_BLOOD_HIVE             : IswarpUnderCursor = ShowDungeonEntryDescriptions_BloodHive();           break; 
@@ -1618,14 +1595,6 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 	for( auto& warp: Warps ){
 		if( player.Row != warp.Row || player.Col != warp.Col ) continue;
 
-		if( GameMode == GM_COLISEUM ){
-			if( is(warp.GameMessage, WM_1028_RETURN_FROM_QUEST_DUNGEON, WM_1032_RETURN_TO_TOWN) ){
-				StartNewLvl(CurrentPlayerIndex, warp.GameMessage, warp.destDungeon);
-			}else{
-				AddOnScreenMessage(OM_111_Only_Arena);
-			}
-			return;
-		}
 		if( warp.GameMessage == WM_1026_NEXT_DUNGEON ){
 			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() ){
 				int flags;

@@ -537,10 +537,6 @@ int __stdcall DialogSelectDifficulty( HWND hDlg, unsigned int msg, WPARAM wParam
 		if( DifCount() <= MaxScrollCount_6 ){
 			ShowWindow( GetDlgItem( hDlg, ID_SCROLL ), 0 );
 		}
-		if( GameMode == GM_COLISEUM ){
-			CreateNewGame_2( hDlg, DL_0_HORROR );
-			break;
-		}
 		return 0;
 	}
 	case WM_DESTROY:

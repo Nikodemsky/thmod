@@ -409,7 +409,6 @@ extern uchar* FontWidthBigPtr;// (th4)
 extern char HelpText[2268];//	
 extern uchar ProgressBarColor[3];//	
 extern Affix Affixes[4000];//	187
-extern Affix AffixesColiseum[4000];//	187
 extern Affix AffixesClassic[2000];//	187
 extern Affix AffixesSigil[2000];
 extern uchar FontIndexMid[128];//	
@@ -702,7 +701,6 @@ extern bool ClassicInMainMenu;
 extern bool ColiseumInMainMenu;
 extern bool ClassicSaveFolder;
 extern bool DarkCampaignSaveFolder;
-extern bool ColiseumSaveFolder;
 extern bool SelectGameModeLater;
 extern char* MusicName;
 extern char* AmbientName;
@@ -1930,7 +1928,6 @@ extern int MaxDmgFromChar;
 
 extern void VisualTrade_ForEachPlayerItem(std::function<void(Item* item)> cb);
 constexpr bool SpellAnimInTown = false;
-extern bool CastColiseumPortal;
 extern ITEM_SLOT LastInvSlotPicked;
 extern bool FastInventoryItemSwap;
 extern bool FastSwapRightOnAlt;

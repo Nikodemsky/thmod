@@ -36,7 +36,6 @@ uchar SaveBuffer_Dungeon       [CalcEncodeDstBytes(sizeof(DungeonInfo))];
 char* SaveFolderName()
 {
 	char* folder = SaveFolders[MaxCountOfPlayersInGame > 1];
-	if( ColiseumSaveFolder && GameMode == GM_COLISEUM ) folder = SaveFolders[2];
 	if( ClassicSaveFolder  && GameMode == GM_CLASSIC  ) folder = SaveFolders[3];
 	if( DarkCampaignSaveFolder && GameMode == GM_DARK_CAMPAIGN ) folder = SaveFolders[5]; // (th4)
 	return folder;
@@ -46,7 +45,6 @@ char* SaveFolderName()
 char* SaveArchiveName() // TODO: change to scan and parse by file extentions (not name mask) in new savefile engine (naming/parsing/safe saving)
 {
 	char* name = MaxCountOfPlayersInGame == 1 ? "%s%sth4sp_%d.ssv" : "%s%sth4mp_%d.msv";
-	if( GameMode == GM_COLISEUM ) name = "%s%sth4col_%d.csv";
 	if( GameMode == GM_CLASSIC  ) name = "%s%sth4cls_%d.ksv";
 	if( GameMode == GM_DARK_CAMPAIGN ) name = "%s%sth4drk_%d.dsv"; // (th4)
 	return name;
@@ -57,7 +55,6 @@ char* SaveFileHero()
 {
 	char* hero = SaveFile_Hero; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
     hero = MaxCountOfPlayersInGame == 1 ? "sphero" : "mphero";
-	if( GameMode == GM_COLISEUM ) hero = "clhero";
 	if( GameMode == GM_CLASSIC  ) hero = "cphero";
 	if( GameMode == GM_DARK_CAMPAIGN ) hero = "drkhero"; // (th4)
 	return hero;
@@ -68,7 +65,6 @@ char* SaveFileStash()
 {
 	char* stash = SaveFile_Stash; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
 	stash = MaxCountOfPlayersInGame == 1 ? "spstash" : "mpstash";
-	if( GameMode == GM_COLISEUM ) stash = "clstash";
 	if( GameMode == GM_CLASSIC  ) stash = "cpstash";
 	if( GameMode == GM_DARK_CAMPAIGN ) stash = "drkstash"; // (th4)
 	return stash;

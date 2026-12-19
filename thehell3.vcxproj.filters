@@ -468,9 +468,6 @@
     <ClCompile Include="src\difficulty.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AffixesColiseum.cpp">
-      <Filter>Resource Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Quenching.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

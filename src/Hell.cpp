@@ -709,76 +709,76 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
     switch( saveInfo->Class )
     {
 	case PC_0_WARRIOR:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[78] : GameMode == GM_COLISEUM ? PcxHero_pix[195] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[129]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[78] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[129]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_WARRIOR_WARRIOR:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[117] : GameMode == GM_COLISEUM ? PcxHero_pix[235] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[260/*105*/]; break;
-		case PSC_WARRIOR_INQUISITOR:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[36] : GameMode == GM_COLISEUM ? PcxHero_pix[198] : PcxHero_pix[124]; break;
-		case PSC_WARRIOR_GUARDIAN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[348] : GameMode == GM_COLISEUM ? PcxHero_pix[194] : PcxHero_pix[314/*130*/]; break;
-		case PSC_WARRIOR_TEMPLAR:					portrait = GameMode == GM_COLISEUM ? PcxHero_pix[196] : PcxHero_pix[311/*125*/]; break;
+		case PSC_WARRIOR_WARRIOR:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[117] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[260/*105*/]; break;
+		case PSC_WARRIOR_INQUISITOR:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[36] : PcxHero_pix[124]; break;
+		case PSC_WARRIOR_GUARDIAN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[348] : PcxHero_pix[314/*130*/]; break;
+		case PSC_WARRIOR_TEMPLAR:					portrait = PcxHero_pix[311/*125*/]; break;
 		}
 		break;
 
 	case PC_1_ARCHER:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[340] : GameMode == GM_COLISEUM ? PcxHero_pix[227] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[ 14]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[340] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[ 14]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_ARCHER_ARCHER:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[343] : GameMode == GM_COLISEUM ? PcxHero_pix[ 16] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[292/*108*/]; break;
-		case PSC_ARCHER_SCOUT:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[339] : GameMode == GM_COLISEUM ? PcxHero_pix[207] : PcxHero_pix[310/* 82*/]; break;
-		case PSC_ARCHER_SHARPSHOOTER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[60]  : GameMode == GM_COLISEUM ? PcxHero_pix[ 73] : PcxHero_pix[322/* 92*/]; break;
-		case PSC_ARCHER_TRAPPER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[342] : GameMode == GM_COLISEUM ? PcxHero_pix[214] : PcxHero_pix[254/* 70*/]; break;
+		case PSC_ARCHER_ARCHER:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[343] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[292/*108*/]; break;
+		case PSC_ARCHER_SCOUT:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[339] : PcxHero_pix[310/* 82*/]; break;
+		case PSC_ARCHER_SHARPSHOOTER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[60]  : PcxHero_pix[322/* 92*/]; break;
+		case PSC_ARCHER_TRAPPER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[342] : PcxHero_pix[254/* 70*/]; break;
 		}
 		break;
 
 	case PC_2_MAGE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[341] : GameMode == GM_COLISEUM ? PcxHero_pix[217] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[119]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[341] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[119]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_MAGE_MAGE:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[338] : GameMode == GM_COLISEUM ? PcxHero_pix[218] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[251/*232*/]; break;
-		case PSC_MAGE_ELEMENTALIST:					portrait = GameMode == GM_COLISEUM ? PcxHero_pix[219] : PcxHero_pix[354]; break;
+		case PSC_MAGE_MAGE:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[338] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[251/*232*/]; break;
+		case PSC_MAGE_ELEMENTALIST:					portrait = PcxHero_pix[354]; break;
 		case PSC_MAGE_SUMMONER:
-			if( mode == CSM_SUBCLASS ){				portrait = GameMode == GM_COLISEUM ? PcxHero_pix[221] : PcxHero_pix[122]; break; }
+			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[122]; break; }
 			switch( saveInfo->Specialization ){
-			case PSCL_MAGE_SUMMONER_DEMONOLOGIST:	portrait = GameMode == GM_COLISEUM ? PcxHero_pix[193] : PcxHero_pix[265/*106*/]; break;
-			case PSCL_MAGE_SUMMONER_NECROMANCER:	portrait = GameMode == GM_COLISEUM ? PcxHero_pix[201] : PcxHero_pix[267/*165*/]; break;
-			case PSCL_MAGE_SUMMONER_BEASTMASTER:	portrait = GameMode == GM_COLISEUM ? PcxHero_pix[200] : PcxHero_pix[257/* 38*/]; break;
+			case PSCL_MAGE_SUMMONER_DEMONOLOGIST:	portrait = PcxHero_pix[265/*106*/]; break;
+			case PSCL_MAGE_SUMMONER_NECROMANCER:	portrait = PcxHero_pix[267/*165*/]; break;
+			case PSCL_MAGE_SUMMONER_BEASTMASTER:	portrait = PcxHero_pix[257/* 38*/]; break;
 			}
 			break;
-		case PSC_MAGE_WARLOCK:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[123] : GameMode == GM_COLISEUM ? PcxHero_pix[220] : PcxHero_pix[297/*228*/]; break;
+		case PSC_MAGE_WARLOCK:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[123] : PcxHero_pix[297/*228*/]; break;
 		}
 		break;
 
 	case PC_3_MONK:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[350] : GameMode == GM_COLISEUM ? PcxHero_pix[226] : PcxHero_pix[ 93]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[350] : PcxHero_pix[ 93]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_MONK_MONK:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[221] : GameMode == GM_COLISEUM ? PcxHero_pix[222] : PcxHero_pix[318/*242*/]; break;
-		case PSC_MONK_KENSEI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[337] : GameMode == GM_COLISEUM ? PcxHero_pix[224] : PcxHero_pix[116]; break;
-		case PSC_MONK_SHUGOKI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[346] : GameMode == GM_COLISEUM ? PcxHero_pix[230] : PcxHero_pix[299/* 54*/]; break;
-		case PSC_MONK_SHINOBI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[94]  : GameMode == GM_COLISEUM ? PcxHero_pix[229] : PcxHero_pix[298/*183*/]; break;
+		case PSC_MONK_MONK:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[221] : PcxHero_pix[318/*242*/]; break;
+		case PSC_MONK_KENSEI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[337] : PcxHero_pix[116]; break;
+		case PSC_MONK_SHUGOKI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[346] : PcxHero_pix[299/* 54*/]; break;
+		case PSC_MONK_SHINOBI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[94]  : PcxHero_pix[298/*183*/]; break;
 		}
 		break;
 
 	case PC_4_ROGUE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[351] : GameMode == GM_COLISEUM ? PcxHero_pix[216] : PcxHero_pix[ 28]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[351] : PcxHero_pix[ 28]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_ROGUE_ROGUE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[347] : GameMode == GM_COLISEUM ? PcxHero_pix[212] : PcxHero_pix[109]; break;
-		case PSC_ROGUE_ASSASSIN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[166] : GameMode == GM_COLISEUM ? PcxHero_pix[215] : PcxHero_pix[ 91]; break;
-		case PSC_ROGUE_IRON_MAIDEN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[1] : GameMode == GM_COLISEUM ? PcxHero_pix[211] : PcxHero_pix[317/*252*//*182*/]; break;
-		case PSC_ROGUE_BOMBARDIER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[349] : GameMode == GM_COLISEUM ? PcxHero_pix[213] : PcxHero_pix[255/*248*/]; break;
-		case PSC_ROGUE_GLADIATRIX:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[355/*76*/] : GameMode == GM_COLISEUM ? PcxHero_pix[328] : PcxHero_pix[328/*248*/]; break;
+		case PSC_ROGUE_ROGUE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[347] : PcxHero_pix[109]; break;
+		case PSC_ROGUE_ASSASSIN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[166] : PcxHero_pix[ 91]; break;
+		case PSC_ROGUE_IRON_MAIDEN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[1] : PcxHero_pix[317/*252*//*182*/]; break;
+		case PSC_ROGUE_BOMBARDIER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[349] : PcxHero_pix[255/*248*/]; break;
+		case PSC_ROGUE_GLADIATRIX:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[355/*76*/] : PcxHero_pix[328/*248*/]; break;
 		}
 		break;
 
 	case PC_5_SAVAGE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[352] : GameMode == GM_COLISEUM ? PcxHero_pix[209] : PcxHero_pix[ 29]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[352] : PcxHero_pix[ 29]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_SAVAGE_SAVAGE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[30] : GameMode == GM_COLISEUM ? PcxHero_pix[210] : PcxHero_pix[334]; break;
-		case PSC_SAVAGE_BERSERKER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[336] : GameMode == GM_COLISEUM ? PcxHero_pix[247] : PcxHero_pix[316/*266*//* 50*/]; break;
-		case PSC_SAVAGE_EXECUTIONER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[59] : GameMode == GM_COLISEUM ? PcxHero_pix[208] : PcxHero_pix[ 75]; break;
+		case PSC_SAVAGE_SAVAGE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[30] : PcxHero_pix[334]; break;
+		case PSC_SAVAGE_BERSERKER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[336] : PcxHero_pix[316/*266*//* 50*/]; break;
+		case PSC_SAVAGE_EXECUTIONER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[59] : PcxHero_pix[ 75]; break;
 		case PSC_SAVAGE_GLADIATOR:
-			if( mode == CSM_SUBCLASS ){				portrait = GameMode == GM_COLISEUM ? PcxHero_pix[ 68] : PcxHero_pix[101]; break; }
+			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[101]; break; }
 			switch( saveInfo->Specialization ){
-			case PSCL_SAVAGE_GLADIATOR_THRAEX:		portrait = GameMode == GM_COLISEUM ? PcxHero_pix[205] : PcxHero_pix[326]; break;
-			case PSCL_SAVAGE_GLADIATOR_MURMILLO:	portrait = GameMode == GM_COLISEUM ? PcxHero_pix[202] : PcxHero_pix[294/* 96*/]; break;
-			case PSCL_SAVAGE_GLADIATOR_DIMACHAERUS:	portrait = GameMode == GM_COLISEUM ? PcxHero_pix[204] : PcxHero_pix[335/*272*//* 95*/]; break;
-			case PSCL_SAVAGE_GLADIATOR_SECUTOR:		portrait = GameMode == GM_COLISEUM ? PcxHero_pix[203] : PcxHero_pix[323/*136*/]; break;
+			case PSCL_SAVAGE_GLADIATOR_THRAEX:		portrait = PcxHero_pix[326]; break;
+			case PSCL_SAVAGE_GLADIATOR_MURMILLO:	portrait = PcxHero_pix[294/* 96*/]; break;
+			case PSCL_SAVAGE_GLADIATOR_DIMACHAERUS:	portrait = PcxHero_pix[335/*272*//* 95*/]; break;
+			case PSCL_SAVAGE_GLADIATOR_SECUTOR:		portrait = PcxHero_pix[323/*136*/]; break;
             }
             break;
 		case PSC_SAVAGE_DRUID:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[345] : /*GameMode == GM_COLISEUM ? PcxHero_pix[208] : */PcxHero_pix[111]; break;
@@ -4777,7 +4777,6 @@ int NewHeroTitle()
 	int titleId = STR_31_New_hero_single;
 	if( IsMultiplayer() ){
 		titleId = STR_32_New_hero_multi;
-		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_80_New_hero_coliseum;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_83_New_hero_classic;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_89_New_hero_dark_campaign; // (th4)
@@ -4848,7 +4847,6 @@ int CharSelectTitle()
 	int titleId = STR_29_Single_char;
 	if( IsMultiplayer() ){
 		titleId = STR_28_Multi_char;
-		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_79_Coliseum_char;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_84_Classic_char;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_90_Dark_campaign_char; // (th4)
@@ -10904,11 +10902,6 @@ void __fastcall InitSelectConnection( HWND hdlg )
 		scroll = GetDlgItem( hdlg, ID_SCROLL );
 		ShowWindow( scroll, 0 );
 	}
-	if( GameMode == GM_COLISEUM ){
-		char tempBuf[32];
-		LoadStringL( STR_82_Coliseum_game, tempBuf, 31, "", "Coliseum Game" );
-		WriteAndDrawDialogTitle( hdlg, tempBuf );
-	}
 }
 
 //----- (2000BC00) --------------------------------------------------------
@@ -15548,11 +15541,11 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 				}else
 				switch (NewSaveInfo.Class)
 				{
-					default:				dialogId = GameMode == GM_COLISEUM ? "SELSUBCLASS_DIALOG_WARRIOR_COLISEUM" : "SELSUBCLASS_DIALOG_WARRIOR"; break;
-					case PC_1_ARCHER:		dialogId = GameMode == GM_COLISEUM ? "SELSUBCLASS_DIALOG_ARCHER_COLISEUM" : "SELSUBCLASS_DIALOG_ARCHER";  break;
-					case PC_2_MAGE:			dialogId = GameMode == GM_COLISEUM ? "SELSUBCLASS_DIALOG_MAGE_COLISEUM" : "SELSUBCLASS_DIALOG_MAGE";	   break;
+					default:				dialogId = "SELSUBCLASS_DIALOG_WARRIOR"; break;
+					case PC_1_ARCHER:		dialogId = "SELSUBCLASS_DIALOG_ARCHER";  break;
+					case PC_2_MAGE:			dialogId = "SELSUBCLASS_DIALOG_MAGE";	   break;
 					case PC_3_MONK:			dialogId = "SELSUBCLASS_DIALOG_MONK";   break;
-					case PC_4_ROGUE:		dialogId = GameMode == GM_COLISEUM ? "SELSUBCLASS_DIALOG_ROGUE_COLISEUM" : "SELSUBCLASS_DIALOG_ROGUE";   break;
+					case PC_4_ROGUE:		dialogId = "SELSUBCLASS_DIALOG_ROGUE";   break;
 					case PC_5_SAVAGE:	    dialogId = "SELSUBCLASS_DIALOG_SAVAGE";	break;
 				}
 				selSubclassResult = SDlgDialogBoxParam( HInstance, dialogId, hdlg, DialogSelectClass, 0 );
@@ -15924,7 +15917,6 @@ void __fastcall MurderHeroMenu( HWND hdlg )
 	int titleId = STR_34_Murder_single;
 	if( IsMultiplayer() ){
 		titleId = STR_35_Murder_multi;
-		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_81_Murder_coliseum;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_85_Murder_classic;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_91_Murder_dark_campaign; // (th4)

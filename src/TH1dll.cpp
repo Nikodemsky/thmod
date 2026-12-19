@@ -324,7 +324,6 @@ void InitTH2( void* arg )
 	#endif
 	if( SaveFolder ){
 		for( int i = 0; i < 2; ++i ) create_directory( SaveFolders[i] );
-		if( ColiseumSaveFolder ) create_directory( SaveFolders[2] );
 		if( ClassicSaveFolder  ) create_directory( SaveFolders[3] );
 		if( DarkCampaignSaveFolder ) create_directory( SaveFolders[5] ); // (th4)
 	}

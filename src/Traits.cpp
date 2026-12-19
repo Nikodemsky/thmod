@@ -1604,7 +1604,7 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 	switch( Msg ){
 		case WM_INITDIALOG:
 		{
-            if( is(GameMode, GM_COLISEUM, GM_CLASSIC) ){
+            if( is(GameMode, GM_CLASSIC) ){
                 SDlgEndDialog(hdlg, lParam == 1 ? -1 : ID_TRAITS_CONTINUE);
                 return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
             }

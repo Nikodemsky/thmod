@@ -1760,7 +1760,7 @@ void  TogglePvP()
 //----- (th3) -------------------------------------------------------------
 bool PlayerFriendly()
 {
-	return IsPlayerFriendly && GameMode != GM_COLISEUM;
+	return IsPlayerFriendly;
 }
 
 //----- (00405408) -------------------------------------------------------- interface

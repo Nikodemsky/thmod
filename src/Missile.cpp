@@ -4452,10 +4452,10 @@ bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int 
 			calculateDamage <<= 6;
 		}
 		if( BaseMissiles[spellIndex].EffectType ){ // spells
-			calculateDamage /= GameMode == GM_COLISEUM ? 2 : 32;// was col: 4
+			calculateDamage /= 32;// was col: 4
 		}
 		else{ // arrows
-			calculateDamage /= GameMode == GM_COLISEUM ? 1 : 16;// was col: 2
+			calculateDamage /= 16;// was col: 2
 		}
 	}
 	

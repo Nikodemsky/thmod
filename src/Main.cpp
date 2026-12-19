@@ -272,7 +272,7 @@ void ShowUnholyPortalDescription()
 			strcpy(InfoPanelHeader, (char*)L("Portal to"));
 			char* levelName;
 			if( Dungeon->isQuest ){
-				if( is (Dungeon, DUN_44_RAVENHOLM, DUN_46_COLISEUM) ){
+				if( Dungeon == DUN_44_RAVENHOLM ){
 					levelName = (char*)L("Tristram");
 				}else{
 					levelName = (char*)L("level 15");
@@ -649,7 +649,7 @@ LABEL_44:
 					Tooltip_AddLine(L("maximum mana points"), C_0_White);
 					Tooltip_AddLine(L("spell accuracy"), C_0_White);
 					Tooltip_AddLine(L("spell damage"), C_0_White);
-					if (GameMode != GM_COLISEUM && GameMode != GM_CLASSIC) {
+					if (GameMode != GM_CLASSIC) {
 						Tooltip_AddLine(L("mana regeneration speed"), C_0_White);
 					}
 					if (is(player.fullClassId, PFC_DEMONOLOGIST, PFC_NECROMANCER, PFC_BEASTMASTER)) {
@@ -699,7 +699,7 @@ LABEL_44:
 				Tooltip_AddLine(L("vitality affects:"), C_1_Blue);
 				if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
 					Tooltip_AddLine(L("maximum hit points"), C_0_White);
-					if (GameMode != GM_COLISEUM && GameMode != GM_CLASSIC) {
+					if (GameMode != GM_CLASSIC) {
 						Tooltip_AddLine(L("life regeneration speed"), C_0_White);
 					}
 				}
@@ -724,9 +724,8 @@ LABEL_44:
 			}
 
 			// --------------------------------------------------------- TOTAL KILLS (th4) -----------------------------------------
-			// Opt-in via the "total_kills" config option (off by default). Single player only,
-			// and not in Coliseum -- that's a PvP-only mode where the stat is meaningless.
-			else if (total_kills && MaxCountOfPlayersInGame == 1 && GameMode != GM_COLISEUM
+			// Opt-in via the "total_kills" config option (off by default). Single player only.
+			else if (total_kills && MaxCountOfPlayersInGame == 1
 			      && CursorIntoDisplayObject(CharPanelNameRect)) {
 				Tooltip_Clear();
 				sprintf(InfoPanelBuffer, L("total monsters killed : %u"), player.totalKills);
@@ -765,7 +764,7 @@ LABEL_44:
 					}
 					// (th4) species damage lines: Purge / Exorcism / Lethality (mapping per the
 					// perk tooltips: PURGE->undead, EXORCISM->demons, LETHALITY->beasts). Shown for
-					// Warriors, Archers except Scout, and Ranger-trait holders; never in Coliseum;
+					// Warriors, Archers except Scout, and Ranger-trait holders;
 					// only with a bow / crossbow (both IC_3_BOW) or trap equipped -- the same
 					// "arrows / bolts / traps" scope the perks themselves state.
 					// Per Mordor: if ANY of the three perks is taken, list ALL THREE species --
@@ -787,7 +786,7 @@ LABEL_44:
 						// Warrior qualifies ONLY as a Ranger (class + trait); Archers by class, minus Scout
 						bool speciesClasses = (player.ClassID == PC_0_WARRIOR && HasTrait(CurrentPlayerIndex, TraitId::Ranger))
 						                   || (player.ClassID == PC_1_ARCHER && player.fullClassId != PFC_SCOUT);
-						if (speciesClasses && speciesWeapon && GameMode != GM_COLISEUM && anySpeciesPerk) {
+						if (speciesClasses && speciesWeapon && anySpeciesPerk) {
 							for (int t = 0; t < 3; t++) {
 								int v = PerkValue((PERKS)speciesTip[t].perk, CurrentPlayerIndex);
 								sprintf(InfoPanelBuffer, L("%s: %c%i - %i"), L(speciesTip[t].label), c,
@@ -825,7 +824,7 @@ LABEL_44:
 					// ---------------------------------------------------------------- DISPLAY OF SPECIES MELEE DAMAGE -----------------------------------------------
 					if ((is(player.fullClassId, PFC_WARRIOR, PFC_GUARDIAN, PFC_TEMPLAR, PFC_MONK, PFC_SHINOBI, PFC_SHUGOKI, PFC_KENSEI, PFC_ROGUE, PFC_ASSASSIN, PFC_IRON_MAIDEN, PFC_GLADIATRIX,
 						PFC_SAVAGE, PFC_BERSERKER, PFC_EXECUTIONER, PFC_THRAEX, PFC_MURMILLO, PFC_DIMACHAERUS, PFC_SECUTOR, PFC_DRUID) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk))
-						&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))) && GameMode != GM_COLISEUM
+						&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 						) {
 						int common_dmg = player.ItemsAddDamage + player.BaseDamage;
 						int mdvu_min = common_dmg + player.spiciesDamageMin[MON_0_UNDEAD] + player.MinDamageFromItem
@@ -1450,7 +1449,7 @@ LABEL_44:
 				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(InfoPanelBuffer, C_0_White); }
 
 					// ------- IDR -----------
-				if (GameMode != GM_CLASSIC && GameMode != GM_COLISEUM) {
+				if (GameMode != GM_CLASSIC) {
 					int damage = 100;
 					damage = AddDamageReduction(CurrentPlayerIndex, damage);
 					int damage_spell = 100 - damage;
@@ -2465,7 +2464,6 @@ GAME_MODE_TYPE GameModeType()
     case GM_EASY
       or GM_NORMAL
       or GM_HARD
-	  or GM_COLISEUM
 	  or GM_CLASSIC:   return GAME_MODE_TYPE::NORMAL;
     case GM_IRONMAN
       or GM_SURVIVAL:  return GAME_MODE_TYPE::IRON;
@@ -3042,14 +3040,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 	if (GameMode == GM_CLASSIC) {
 		lifeAdd = 0 + player.lifeRegen;
 	}
-	else if (GameMode == GM_COLISEUM) {
-		if (Dungeon->genType == DT_0_TOWN) {
-			lifeAdd = 1;
-		}
-		else {
-			lifeAdd = 0;
-		}
-	}
 	// terminator: no regen
 	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
 		lifeAdd = 0;
@@ -3186,14 +3176,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 
 	if (GameMode == GM_CLASSIC) {
 		manaAdd = 0 + player.manaRegen;
-	}
-	else if (GameMode == GM_COLISEUM) {
-		if (Dungeon->genType == DT_0_TOWN) {
-			manaAdd = 1;
-		}
-		else {
-			manaAdd = 0;
-		}
 	}
 
 	if( player.CurMana <= 0 && manaAdd <= 0 ){
@@ -5476,10 +5458,7 @@ void __fastcall KeyPressHandler(WPARAM key)
 				// for the title-screen DiabloFont (CP1251 - 0x40), which that font maps to a
 				// blank glyph -- the mode and difficulty names showed as nothing. The *English
 				// accessors return the raw table entries. Do not swap these for L()/LMenu().
-				if( GameMode == GM_COLISEUM )
-					snprintf(buf, sizeof(buf), "%s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, getGameModeNameEnglish(player.gameMode));
-				else
-					snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
+				snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
 				NetSendString(1 << CurrentPlayerIndex, buf);
 				break;
 			}

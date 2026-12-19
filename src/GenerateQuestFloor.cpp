@@ -2285,16 +2285,6 @@ void GenerateQuestFloor_45_TheDen()
 	TheDenMonsterSpawnTimer = 0;
 }
 
-void GenerateQuestFloor_46_Coliseum()
-{
-	LoadQuestDungeonMapAltCatacomb("levels\\l2data\\ar_1_1.dun");
-	LoadQuestDungeonMapMainCatacomb("levels\\l2data\\ar_1_1.dun", 61, 61);
-	//LoadPalette("Levels\\L2Data\\cerb.pal");
-	SelectRandomLevelPalette(DT_2_CATACOMB);
-	AddWarpFromTheColiseum();
-	CastColiseumPortal = true;
-}
-
 // ---- (th4) -------------------------------------------------------------
 void GenerateQuestFloor_112_StillSprings()
 {
@@ -3352,7 +3342,6 @@ void LoadSetMap()
 	case DUN_43_HEPHASTO               : GenerateQuestFloor_43_Hellforge();					break;
 	case DUN_44_RAVENHOLM              : GenerateQuestFloor_44_Ravenholm();					break;
 	case DUN_45_THE_DEN                : GenerateQuestFloor_45_TheDen();					break;
-	case DUN_46_COLISEUM               : GenerateQuestFloor_46_Coliseum();					break;
 	case DUN_47_DARK_NEST			   : GenerateQuestFloor_47_Dark_Nest();					break;
 	case DUN_48_BLOOD_HIVE			   : GenerateQuestFloor_48_Blood_Hive();				break;
 	case DUN_49_SICK_VILLAGERS_BASEMENT: GenerateQuestFloor_49_Sick_Villagers_Basement();	break;

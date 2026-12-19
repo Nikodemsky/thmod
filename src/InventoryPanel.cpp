@@ -159,9 +159,8 @@ void Inventory_LButtonClick()
 	// --- Sigil button click check ---
 	if (SigilButtonCEL)
 	{
-		// Disable for Classic and Coliseum modes
+		// Disable for Classic mode
 		if (GameMode == GM_CLASSIC 
-			|| GameMode == GM_COLISEUM 
 			|| Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)
 			|| Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)
 			) {
@@ -1192,7 +1191,6 @@ void DrawINVPanel()
     DrawLevelInfoText(InventoryPanelRect.Right - 300, InventoryPanelRect.Top + 448, dest, 3);
 	// (rt) --- Sigil button ---
 	if (SigilButtonCEL && GameMode != GM_CLASSIC 
-		&& GameMode != GM_COLISEUM 
 		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
 		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
 		)

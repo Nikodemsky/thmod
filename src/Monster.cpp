@@ -1027,7 +1027,7 @@ void AddMonstersToPandemonium() // LoadDiabMonsts
 void InitMonsters()
 {
 	#if MULTI_PLAYER_DEBUG_CHECK
-	if( MaxCountOfPlayersInGame != 1 && GameMode != GM_COLISEUM){
+	if( MaxCountOfPlayersInGame != 1){
 		CheckMonsterAndPlayerMapsClearForMultiplayer(); // Disable this to enter MP quest area without crash.  This may create other issues...
 	}
 	#endif
@@ -6037,12 +6037,11 @@ void __fastcall KillMonsterByPlayer(uint monsterIndex, int playerIndex)
 }
 
 // (th4) Credit one kill to a player's lifetime counter.
-// SP only, and never in Coliseum (PvP-only mode -- those aren't "monsters killed").
+// SP only.
 // Callers must already have verified the monster wasn't dead, so each death counts once.
 void __fastcall CreditMonsterKill(int playerIndex, int monsterIndex)
 {
 	if( MaxCountOfPlayersInGame != 1 ) return;		// single player feature
-	if( GameMode == GM_COLISEUM ) return;			// excluded mode
 	if( playerIndex < 0 || playerIndex >= PlayersMax_4 ) return;
 	uint& kills = Players[playerIndex].totalKills;
 	if( kills < UINT_MAX ) ++kills;					// saturate rather than wrap
@@ -6736,7 +6735,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		//for( int i = 0; i < 20; ++i) SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg); // boss drop testing
     }else{ // !monster.newBossId
         TryToDropGem( monster.Row, monster.Col );
-		if (GameMode != GM_CLASSIC && GameMode != GM_COLISEUM 
+		if (GameMode != GM_CLASSIC 
 			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
 			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
 			) {

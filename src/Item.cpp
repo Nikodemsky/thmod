@@ -6139,21 +6139,6 @@ int __fastcall CheckItemReq(uint playerIndex, Item* item)
 		}
 	}
 
-	if (GameMode == GM_COLISEUM) {
-		if (is(item->MagicCode,
-			MC_3_POTION_OF_HEALING,
-			MC_6_POTION_OF_MANA,
-			MC_2_POTION_OF_FULL_HEALING,
-			MC_7_POTION_OF_FULL_MANA,
-			MC_18_POTION_OF_REJUVENATION,
-			MC_19_POTION_OF_FULL_REJUVENATION)
-
-			|| is(item->baseItemIndex, BI_214_RELICT_OF_HEALING, BI_215_RELICT_OF_MANA)
-			
-			) {
-			return false;
-		}
-	}
 
 	if (player.gameChanger & BIT(GC_27_TERMINATOR)) {
 		if (is(item->MagicCode,
@@ -6613,7 +6598,7 @@ void __fastcall CreateInitialItems(int playerIndex)
 	if( HasTrait(playerIndex, TraitId::Rabid, TraitId::WildSorcery, TraitId::Mamluk)/* || HasTrait(playerIndex, TraitId::Axepertise)*/ ){
 	    initialGold += 2 * 100; // gold compensation for potions
     }else{
-		if (GameMode != GM_COLISEUM && !(player.gameChanger & BIT(GC_27_TERMINATOR))){
+		if (!(player.gameChanger & BIT(GC_27_TERMINATOR))){
 			FullCreateAndPutItem(beltSlot1, startItems.BeltSlot1ItemIndex);
 			FullCreateAndPutItem(beltSlot2, startItems.BeltSlot2ItemIndex);
 		}
@@ -6808,9 +6793,6 @@ bool BookSpellSkip(int spellIndex, int playerIndex)// #book availability, #book 
 		|| spellIndex == PS_7_TOWN_PORTAL && isTownPortalForbidden()
 		|| is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_34_HEAL_OTHER) && MaxCountOfPlayersInGame == 1
 		|| player.fullClassId == PFC_WARLOCK && is(spellIndex, PS_31_HOLY_BOLT, PS_39_HOLY_NOVA)
-		|| (GameMode == GM_COLISEUM && (is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, 
-			PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY, PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, 
-			PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER)))
 		|| HasTrait(CurrentPlayerIndex, TraitId::Paladin) && is(spellIndex, PS_36_BONE_SPIRIT)
 		|| (GameMode == GM_CLASSIC && (is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_15_FORCE_WAVE, PS_14_BALL_LIGHTNING, PS_42_WARP, PS_39_HOLY_NOVA,
 			PS_16_REFLECT, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER, PS_17_LIGHTING_RING, PS_18_LIGHTNING_NOVA, PS_19_FLAME_RING, PS_22_FURY,
@@ -6998,21 +6980,6 @@ void __fastcall Item_AddSpellCastAbility(Item& item, int maxAffixQLVL, int isMag
 				&& (not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY, PS_17_LIGHTING_RING, PS_18_LIGHTNING_NOVA,
 					PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_16_REFLECT, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER, PS_14_BALL_LIGHTNING, PS_19_FLAME_RING,
 					PS_22_FURY, PS_41_FIERY_NOVA, PS_43_ARCANE_NOVA))
-				) {
-				spellIndex = curSpell_ID;
-				--spellRange;
-			}
-			if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
-		}
-
-	}
-	else if (GameMode == GM_COLISEUM) {// mor: a copy-paste of cycle below, made to exclude certain spells from wands in coliseum (couldn't find better solution)
-		while (spellRange > 0) {
-			int itemQLVL = Spells[curSpell_ID].ItemQuality;
-			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
-				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& (not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY,
-					PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER))
 				) {
 				spellIndex = curSpell_ID;
 				--spellRange;
@@ -10418,7 +10385,7 @@ void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int ql
 				uniqueItemIndex = SelectRandomUnique(itemIndex, itemQuality, uniqueChance, true); // unique chance
 				//if( uniqueItemIndex == -1 && ! rare && magicLevel == 0) __debugbreak();
 				//if( (uniqueItemIndex == -1 && DropRares && GameMode != GM_CLASSIC && magicLevel != ML_1_MAGIC) || rare ){ // rare flag is for existing items	
-				if ((uniqueItemIndex == -1 && DropRares && GameMode == GM_COLISEUM && magicLevel != ML_1_MAGIC) || rare) {// changed mode to **Coliseum** to ensure rares never drop, at all		
+				if (rare) {// rares never drop, only existing rare items are rebuilt here		
 					InitRare(itemIndex, itemQuality / 2, itemQuality, uniqueChance, IsGoodMagicItem);
 					rare = 1;
 				}
@@ -11676,7 +11643,7 @@ void __fastcall GenerateNewMagicItemForSale( int itemIndex, int qlvl, int player
 	if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)){ 
 		challenge_Mode_Bonus = 7; 
 	}
-	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS ) || GameMode == GM_COLISEUM ) {
+	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS ) ) {
 		challenge_Mode_Bonus = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 10 + (challenge_Mode_Bonus * player.CharLevel / 10) );// this is Griswold shop affix level limitation
@@ -11740,12 +11707,6 @@ int __fastcall IsValidBaseForAdriaItems(int baseItemIndex)
 			) { // (rt) mana potions, since there already are some
 			return false;
 		}
-		else if (GameMode == GM_COLISEUM &&
-			(	   magicCode == MC_7_POTION_OF_FULL_MANA
-				|| magicCode == MC_18_POTION_OF_REJUVENATION
-				|| magicCode == MC_19_POTION_OF_FULL_REJUVENATION)) {
-			return false;
-		}
 		else if (spellNumber == PS_7_TOWN_PORTAL) { // (rt) also already present
 			return false;
 		}
@@ -11759,17 +11720,6 @@ int __fastcall IsValidBaseForAdriaItems(int baseItemIndex)
 			return false;
 		}
 		else if (isTownPortalForbidden() && (spellNumber == PS_7_TOWN_PORTAL)) {
-			return false;
-		}
-		else if 
-			(GameMode == GM_COLISEUM &&
-				(
-				is(spellNumber,
-				PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY,
-				PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI)
-				|| is(item.baseId, BI_300_MORGANITE, BI_299_HELIODOR, BI_298_TOURMALINE, BI_297_CUPRITE, BI_296_QUARTZ, BI_301_AQUAMARINE)
-				)
-			) {
 			return false;
 		}
 		else if
@@ -11870,40 +11820,38 @@ void __fastcall WitchAdriaItemsGeneration(int qlvl)
 
 	Item& tempItem = Items[MaxItems_255];
 
-	if (GameMode != GM_COLISEUM) {
-		Item& adriaItem0 = WitchAdriaItems[0];
-		Item& adriaItem1 = WitchAdriaItems[1];
-		Item& adriaItem2 = WitchAdriaItems[2];
+	Item& adriaItem0 = WitchAdriaItems[0];
+	Item& adriaItem1 = WitchAdriaItems[1];
+	Item& adriaItem2 = WitchAdriaItems[2];
 
-		if (GameMode != GM_CLASSIC){
-			GetItemAttrs(MaxItems_255, BI_215_RELICT_OF_MANA, 1);
-			adriaItem0 = tempItem;
-			adriaItem0.MakeSeed();
-			adriaItem0.dropType = D_0_SIMPLE;
-			adriaItem0.quality = qlvl;
-			adriaItem0.IsReqMet = true;
-		}
-		GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2653_POTION_OF_MANA_CLS : BI_25_POTION_OF_MANA, 1);
-		adriaItem1 = tempItem;
-		adriaItem1.MakeSeed();
-		adriaItem1.dropType = D_0_SIMPLE;
-		adriaItem1.quality = qlvl;
-		adriaItem1.IsReqMet = true;
-
-		int adriaItem2Base = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL;
-		// (th4) This slot is a GUARANTEED stock item placed by base-item index, so it never
-		// passes through IsValidBaseForAdriaItems and the Dark Campaign ban list cannot catch
-		// it. Substitute Identify, exactly as the town-portal-forbidden modes already do.
-		if (isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL)) {
-			adriaItem2Base = BI_187_RELICT_OF_IDENTIFY;
-		}
-		GetItemAttrs(MaxItems_255, adriaItem2Base, BI_1_SHORT_KNIFE ); // what is this "1"? (same in th3)
-		adriaItem2 = tempItem;
-		adriaItem2.MakeSeed();
-		adriaItem2.dropType = D_0_SIMPLE;
-		adriaItem2.quality = qlvl;
-		adriaItem2.IsReqMet = true;
+	if (GameMode != GM_CLASSIC){
+		GetItemAttrs(MaxItems_255, BI_215_RELICT_OF_MANA, 1);
+		adriaItem0 = tempItem;
+		adriaItem0.MakeSeed();
+		adriaItem0.dropType = D_0_SIMPLE;
+		adriaItem0.quality = qlvl;
+		adriaItem0.IsReqMet = true;
 	}
+	GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2653_POTION_OF_MANA_CLS : BI_25_POTION_OF_MANA, 1);
+	adriaItem1 = tempItem;
+	adriaItem1.MakeSeed();
+	adriaItem1.dropType = D_0_SIMPLE;
+	adriaItem1.quality = qlvl;
+	adriaItem1.IsReqMet = true;
+
+	int adriaItem2Base = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL;
+	// (th4) This slot is a GUARANTEED stock item placed by base-item index, so it never
+	// passes through IsValidBaseForAdriaItems and the Dark Campaign ban list cannot catch
+	// it. Substitute Identify, exactly as the town-portal-forbidden modes already do.
+	if (isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL)) {
+		adriaItem2Base = BI_187_RELICT_OF_IDENTIFY;
+	}
+	GetItemAttrs(MaxItems_255, adriaItem2Base, BI_1_SHORT_KNIFE ); // what is this "1"? (same in th3)
+	adriaItem2 = tempItem;
+	adriaItem2.MakeSeed();
+	adriaItem2.dropType = D_0_SIMPLE;
+	adriaItem2.quality = qlvl;
+	adriaItem2.IsReqMet = true;
 	int bookStart = BI_114_BOOK_OF_, bookEnd = BI_117_BOOK_OF_;
 	if (GameMode == GM_CLASSIC) { bookStart = BI_2644_BOOK_OF_START_CLS; bookEnd = BI_2647_BOOK_OF_END_CLS; }
 	int currentAdriaItemIndex = 3;
@@ -12024,7 +11972,7 @@ void __fastcall WirtItemGeneration( int qlvl )
 	if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) {
 		challenge_Mode_Bonus2 = 8;
 	}
-	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
+	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) ) {
 		challenge_Mode_Bonus2 = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 15 + (challenge_Mode_Bonus2 * player.CharLevel / 10) ); // Wirt item level
@@ -12088,7 +12036,7 @@ bool __fastcall IsValidBaseForPepinItems( int baseItemIndex )
 	if( baseItem.ItemCode != IC_0_OTHER ){
 		return false;
 	}
-	if(GameMode != GM_COLISEUM && magicCode == MC_21_RELIC_NEED_NO_TARGET && baseItem.SpellNumber == PS_2_HEALING ){
+	if(magicCode == MC_21_RELIC_NEED_NO_TARGET && baseItem.SpellNumber == PS_2_HEALING ){
 		return true;
 	}
 	if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_32_BONE_SPIRIT_REAL_RESSURECT && MaxCountOfPlayersInGame != 1 ){
@@ -12101,7 +12049,7 @@ bool __fastcall IsValidBaseForPepinItems( int baseItemIndex )
      || IsSpellBannedInDarkCampaign(baseItem.SpellNumber) ){ // (th4) Dark Campaign ban list
         return false;
     }
-	if( MaxCountOfPlayersInGame == 1 || GameMode == GM_COLISEUM || GameMode == GM_CLASSIC){
+	if( MaxCountOfPlayersInGame == 1 || GameMode == GM_CLASSIC){
 		if( magicCode == MC_10_ELIXIR_OF_STRENGTH && player.BaseStrength < maxStat.Strength 
 			|| magicCode == MC_11_ELIXIR_OF_MAGIC && player.BaseMagic < maxStat.Magic 
 			|| magicCode == MC_12_ELIXIR_OF_DEXTERITY && player.BaseDexterity < maxStat.Dexterity 
@@ -12274,7 +12222,7 @@ void __fastcall RestoreGriswoldMagicalItem( int itemIndex, int baseItemIndex, in
 		challenge_Mode_Bonus = 7;
 	}
 //	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || currentPlayerGameMode == GM_COLISEUM) {
+	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) {
 		challenge_Mode_Bonus = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 10 + (challenge_Mode_Bonus * Players[CurrentPlayerIndex].CharLevel / 10));// this is Griswold shop affix level limitation
@@ -12302,7 +12250,7 @@ void __fastcall RestoreWirtItem( int itemIndex, int baseItemIndex, int qlvl, int
 		challenge_Mode_Bonus2 = 8;
 	}
 //	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || currentPlayerGameMode == GM_COLISEUM) {
+	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) {
 		challenge_Mode_Bonus2 = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 15 + (challenge_Mode_Bonus2 * Players[CurrentPlayerIndex].CharLevel / 10)); // Wirt item level

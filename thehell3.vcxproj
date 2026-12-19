@@ -128,7 +128,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\AffixesClassic.cpp" />
-    <ClCompile Include="src\AffixesColiseum.cpp" />
     <ClCompile Include="src\AffixesSigil.cpp" />
     <ClCompile Include="src\CXBOXController.cpp" />
     <ClCompile Include="src\difficulty.cpp" />

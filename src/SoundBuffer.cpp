@@ -474,8 +474,7 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
                 case DUN_29_ARCHBISHOP_LAZARUS_LAIR:        
                 case DUN_44_RAVENHOLM:
                 case DUN_25_KING_LEORICS_TOMB:
-                case DUN_37_DISUSED_RELIQUARY:
-                case DUN_46_COLISEUM:                       musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_SignDARv2.ogg");  break;
+                case DUN_37_DISUSED_RELIQUARY:              musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_SignDARv2.ogg");  break;
                 case DUN_43_HEPHASTO:
                 case DUN_54_ABANDONED_FANE:                 musicName = "Music\\doom\\quest_AtDoomsGate.ogg";                                                   break;
                 case DUN_33_SUMMONING_ROOMS:
@@ -591,7 +590,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
             case DUN_34_THE_PIT                : musicName = "music\\ambience_nex7.ogg";    break;
             case DUN_109_HALL_OF_HEROES:
             case DUN_26_BONE_CHAMBER           : musicName = "music\\Ghostly.ogg";          break;
-            case DUN_46_COLISEUM               : musicName = "music\\DlvlQ.ogg";            break;
             case DUN_47_DARK_NEST:
             case DUN_55_DEEP_HOLLOW:
             case DUN_48_BLOOD_HIVE             : musicName = "music\\hive.ogg";             break;
