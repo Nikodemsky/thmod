@@ -137,68 +137,12 @@ int ResistColor(float resistPercent)
 	}
 }
 
-//----- (th4) -------------------------------------------------------------
-// Dark Campaign class/subclass names. Plain English literals wrapped in L() -- the
-// translations live in the Localization*.cpp overlays like every other UI string.
-const char* DarkCampaignClassName( PLAYER_FULL_CLASS fullClass )
-{
-	switch( fullClass ){
-	case PFC_WARRIOR:		return L("Fallen Warrior");
-	case PFC_ARCHER:		return L("Poacher");
-	case PFC_MAGE:			return L("Occultist");
-	case PFC_MONK:			return L("Apostate");
-	case PFC_ROGUE:			return L("Brigand");
-	case PFC_SAVAGE:		return L("Ravager");
-	case PFC_INQUISITOR:	return L("Tormentor");
-	case PFC_GUARDIAN:		return L("Dark Knight");
-	case PFC_SCOUT:			return L("Stalker");
-	case PFC_SHARPSHOOTER:	return L("Headhunter");
-	case PFC_TRAPPER:		return L("Snarer");
-	case PFC_WARLOCK:		return L("Diabolist");
-	case PFC_KENSEI:		return L("Bloodblade");
-	case PFC_SHUGOKI:		return L("Oni");
-	case PFC_SHINOBI:		return L("Nukenin");
-	case PFC_ASSASSIN:		return L("Cutthroat");
-	case PFC_IRON_MAIDEN:	return L("Iron Widow");
-	case PFC_BOMBARDIER:	return L("Grenadier");
-	case PFC_GLADIATRIX:	return L("Gladiatrix");
-	case PFC_BERSERKER:		return L("Bloodrager");
-	case PFC_EXECUTIONER:	return L("Executioner");
-	case PFC_DRUID:			return L("Shapeshifter");
-	}
-	return nullptr;
-}
-
-//----- (th4) -------------------------------------------------------------
-// Dark Campaign names for the class GROUPS, used by the item tooltips. These are
-// the plurals of the six DC base-class names the character-creation dialog shows
-// (Warmonger / Hunter / Heretic / Zealot / Renegade / Brute). Summoners and
-// Gladiators are not part of the DC roster, so they keep their normal names --
-// nullptr means "no DC name here", and the caller falls back.
-const char* DarkCampaignClassGroupName( PLAYER_CLASS_GROUPS group )
-{
-	switch( group ){
-	case PCG_WARRIORS:	return L("Warmongers");
-	case PCG_ARCHERS:	return L("Hunters");
-	case PCG_MAGES:		return L("Heretics");
-	case PCG_MONKS:		return L("Zealots");
-	case PCG_ROGUES:	return L("Renegades");
-	case PCG_SAVAGES:	return L("Brutes");
-	}
-	return nullptr;
-}
-
 //----- (th2) -------------------------------------------------------------
 const char* GetFullClassName( int playerIndex )
 {
 	Player& player = Players[playerIndex];
 	PLAYER_FULL_CLASS fullClass = player.fullClassId;
 	const char* name = FullPlayerClasses[fullClass].name;
-	// (th4) Dark Campaign renames the whole roster; done here, before the switch, so the
-	// trait/GameChanger overrides below (Thief, Ranger, Psion...) can still take precedence.
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( const char* dcName = DarkCampaignClassName( fullClass ) ) name = dcName;
-	}
 	switch( fullClass ){
 	case PFC_SAVAGE:      if( HasTrait(playerIndex, TraitId::Barbarian)  )	name = "Barbarian";		break;
 	case PFC_GUARDIAN:

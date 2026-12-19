@@ -318,21 +318,15 @@ void DrawMonsterStatusBar(int monsterID)
 	else
 		MB_DrawImg(-177, 0, 354, 40, Monster_Bar_Border, 3);
 	
-	// (th4) DARK CAMPAIGN HUB: kin are NPCs, not enemies -- show only the name plate. No HP
-	// scale, no HP numbers, no type/immunity icons, no aura line. The border and name are
-	// still drawn so hovering a vendor still identifies him.
-	const bool hubKinBar = Dungeon == DUN_117_DARKLORD_HIDEOUT;
 
 	// Draw HP scale
 	constexpr int hpPosX = -128;
 	constexpr int hpPosY = 6;
-	if( !hubKinBar ){
-		MB_DrawHP(hpPosX, hpPosY, lifeScale, 31, 234); // draw LifeScale
-		MB_DrawHP(hpPosX + lifeScale - acidScale, hpPosY, acidScale, 31, 202); // draw AcidScale
-		DrawBoxTransparent(x - Screen_LeftBorder + hpPosX + lifeScale, y - Screen_TopBorder + hpPosY, 256 - lifeScale, 31); // draw BackGround
+	MB_DrawHP(hpPosX, hpPosY, lifeScale, 31, 234); // draw LifeScale
+	MB_DrawHP(hpPosX + lifeScale - acidScale, hpPosY, acidScale, 31, 202); // draw AcidScale
+	DrawBoxTransparent(x - Screen_LeftBorder + hpPosX + lifeScale, y - Screen_TopBorder + hpPosY, 256 - lifeScale, 31); // draw BackGround
 
-		MB_DrawImg(-25, 30, 50, 50, Monster_Bar_MonIcons, monster.BasePtr->MonsterClass); // draw monster type icon - undead, deamon, beast
-	}
+	MB_DrawImg(-25, 30, 50, 50, Monster_Bar_MonIcons, monster.BasePtr->MonsterClass); // draw monster type icon - undead, deamon, beast
 
 	// Immunes states (icons)
 	constexpr uint16_t immunes[] = { MR_5_IM_FIRE, MR_6_IM_LIGHT, MR_11_IM_COLD, MR_4_IM_ARCAN, MR_8_IM_ACID, MR_7_IM_CURSE,  };
@@ -340,7 +334,6 @@ void DrawMonsterStatusBar(int monsterID)
 	constexpr uint8_t regroup[countof(immunes)] = { 3, 1, 0, 5, 4, 2 };
 	uint8_t iconSlotsLeft = 0;
 	uint8_t iconSlotsRight = 3;
-	if( !hubKinBar ){
 	for (size_t i = 0; i < 3; ++i) {
 		if (!(monster.ResistImmune & immunes[regroup[i]])) {
 			MB_DrawIconViaTRN(immuIconSlotPosition[iconSlotsLeft], 38, 32, 32, Monster_Bar_ImIcons, regroup[i]); // draw icons
@@ -350,7 +343,6 @@ void DrawMonsterStatusBar(int monsterID)
 			MB_DrawIconViaTRN(immuIconSlotPosition[iconSlotsRight], 38, 32, 32, Monster_Bar_ImIcons, regroup[i+3]); // draw icons
 			++iconSlotsRight;
 		}
-	}
 	}
 
 	char textBuff[128];
@@ -363,15 +355,13 @@ void DrawMonsterStatusBar(int monsterID)
 	MB_DrawText(-GetTextWidth(textInfo) / 2, 23, textInfo, specialTable[specialMonster]);
 
 	// HP (text)
-	if( !hubKinBar ){
-		sprintf_s(textBuff, "%d", monster.CurrentLife >> 6);
-		int xShift = GetTextWidth(textBuff) + 3;
-		sprintf_s(textInfo, "%s/%d", textBuff, monster.BaseLife >> 6);
-		MB_DrawText(-xShift, 36, textInfo, monster.CurrentLife > monster.BaseLife ? C_2_Red : C_0_White);
-	}
+	sprintf_s(textBuff, "%d", monster.CurrentLife >> 6);
+	int xShift = GetTextWidth(textBuff) + 3;
+	sprintf_s(textInfo, "%s/%d", textBuff, monster.BaseLife >> 6);
+	MB_DrawText(-xShift, 36, textInfo, monster.CurrentLife > monster.BaseLife ? C_2_Red : C_0_White);
 
 	// Monster stun threshold
-	if (ShowMonsterStunThreshold && !hubKinBar) {
+	if (ShowMonsterStunThreshold) {
 		int thresholdRangeMin, thresholdRangeMax;
 		tie(thresholdRangeMin, thresholdRangeMax) = GetMonsterStunThresholdRange(monster);
 		ScaleMonsterStunThreshold(thresholdRangeMin);
@@ -407,7 +397,7 @@ void DrawMonsterStatusBar(int monsterID)
 			strcat(textInfo, textBuff);
 			++affixesAmount;
 		}
-	if (affixesAmount > 0 && !hubKinBar) {
+	if (affixesAmount > 0) {
 		int textWidth = GetTextWidth(textInfo) / 2;
 		DrawBoxTransparent(x - Screen_LeftBorder - textWidth, y - Screen_TopBorder + 76 + textRowHeight[additionalTextRows], textWidth * 2, 12); // draw BackGround
 		MB_DrawText(-textWidth, 90 + textRowHeight[additionalTextRows], textInfo, C_2_Red);
@@ -416,7 +406,7 @@ void DrawMonsterStatusBar(int monsterID)
 
 	// Monster auras
 	const int& currentMonsterBaseIndex = monster.SpritePtr->baseMonsterIndex;
-	bool breakflag = hubKinBar;	// (th4) hub kin show no aura line
+	bool breakflag = false;	// (th4) hub kin show no aura line
 	for (ushort auraIndex = AUI_1_; auraIndex < AUI_COUNT && !breakflag; ++auraIndex)
 		for (auto&& auraBaseMonsterIndex : Auras[auraIndex].baseMonsterIndex) {
 			if (currentMonsterBaseIndex == auraBaseMonsterIndex) {
@@ -737,7 +727,6 @@ void DrawCursorHitChanceInfo()
 	int monsterID = Cur.MonsterID;
 	if( monsterID < 0 || monsterID >= Monsters_Max_Count ) return;
 	if( !( Dungeon->genType || Dungeon->isQuest ) ) return; // dungeon only, not town
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ) return; // (th4) hub kin are NPCs -- nothing to fight, no hit chances
 	if( !(IsAltPressed || AltHighlight) ) return;
 
 	const Player& player = Players[ CurrentPlayerIndex ];
@@ -5306,7 +5295,6 @@ void __fastcall MonsterSpritePosAdjust(int baseMonsterIndex, int anim, int dir, 
 {
 	switch (baseMonsterIndex) {
 	case BM_232_ABYSSAL_SUCCUBUS: y += 26; break;
-	case BM_NPC_420_GRISWOLD: y += 24; break;
 	case BM_233_BLOOD_LORD: if (anim == ANIM_4_DIE) { y += 10; } break;
 	case BM_234_STEEL_LORD:
 		switch (anim) {
@@ -5625,28 +5613,7 @@ void __fastcall DrawMonsterInTile( int monsterIndex, uchar* surfaceDest, int row
 						// fliers hover above the snow; not on the frozen river's water or on bare ground (TownWater_FeetBare)
 						SnowDepth_Begin( x, y, monsterSprite->Pitch, !Snowfall_Active() || monster->canFly || TownWater_FeetBare( row, col, monster->DeltaX, monster->DeltaY ), SnowDepthSlope( monster->Orientation ), false );
 						if( monsterIndex == CurMon || ( AlwaysHighlightSummons && monsterIndex < SummonMonsters_Count ) ) {
-							// (th4) Dark Campaign hub: kin hover BLUE. 184 is mid-way along the blue
-							// row of the palette's LOWER half (indices 176-191), which is identical in
-							// every dungeon palette -- unlike 165, which lives in the upper half and so
-							// takes whatever colour the current level's .pal happens to assign it.
-							// The mission 10 escort fights for the player, so it hovers blue too --
-							// same as a summon, rather than the hostile red.
-							bool dcEscort = GameMode == GM_DARK_CAMPAIGN && (monster->flag & MF_6_FRIENDLY)
-										 && monster->newBossId && DarkCampaignIsEscortBoss( monster->newBossId - 1 );
-							// (th4) DC mission 13 only: Lazarus fights on the player's side in his own
-							// lair, so he hovers the same colour as the girls. Gated on GM_DARK_CAMPAIGN
-							// AND DUN_121 so the hostile Lazarus of the normal campaign is untouched.
-							bool dcLazarus = GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-										  && (monster->flag & MF_6_FRIENDLY)
-										  && monster->newBossId && monster->newBossId - 1 == UM_4_ArchBishop_Lazarus;
-							// (th4) DC mission 15: the armorer hovers the same colour, for the same
-							// reason -- he is on the player's side here. Gated on DUN_43 so the
-							// normal campaign's Hephasto keeps his hostile outline.
-							bool dcHephasto = GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-										   && (monster->flag & MF_6_FRIENDLY)
-										   && monster->newBossId && monster->newBossId - 1 == UM_587_Hephasto_the_Armorer;
-							borderColor = Dungeon == DUN_117_DARKLORD_HIDEOUT ? 184
-											  : ( monsterIndex < SummonMonsters_Count || dcEscort || dcLazarus || dcHephasto ) ? 165 : 233;
+							borderColor = ( monsterIndex < SummonMonsters_Count ) ? 165 : 233;
 							drawOutline = true;
 							CL2_DrawOutline(borderColor, x, y, monster->curAnimation->data, monster->CurFrame, monsterSprite->Pitch, submergeSkip, tilesInCell);
 						}
@@ -6012,42 +5979,6 @@ void __fastcall DrawDynamicObjects( uchar* surfaceDest, int row, int col, int sc
 		StandMask_BeginSprite( playerOffsetX - 160, playerOffsetY - 224, playerOffsetX + 160, playerOffsetY + 32 );	// (th4) STANDING-SPRITE MASK
 		DrawMonsterInTile(MonsterMap[0][cell] - 1, surfaceDest, row, col, screenCellRow, tileInCellIndex, playerOffsetX, playerOffsetY, firstDraw, placeFlag);
 		StandMask_EndSprite();
-//		g_SkipSpriteLightClear = false;
-		// (th4) DC mission 13: Lazarus wants a word once the lair is clear, so he wears the
-		// same exclamation mark a towner with something to say does. Same NPC mark at the same
-		// place as TownMap.cpp (NpcMark.cpp: noted here, drawn after the whole world), and it
-		// honours the NpcSign option exactly as towners do.
-		// Drawn here rather than inside DrawMonsterInTile, because that body only runs while
-		// the cursor is on him -- the mark has to be visible from across the room.
-		if( NpcSign && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-		 && !DarkCampaignLazarusThanked ){
-			int lazIdx = DarkCampaignLazarusIndex();
-			if( lazIdx >= 0 && MonsterMap[0][cell] - 1 == lazIdx && DarkCampaignLazarusLairClear() ){
-				NpcMark_Note( playerOffsetX + 32, playerOffsetY - 103 );
-			}
-		}
-		// (th4) DC mission 25: the Butcher wants out of his cell. The mark shows from the
-		// moment the player can see him -- unlike Lazarus and the armorer there is nothing
-		// to finish first, freeing him IS the mission.
-		if( NpcSign && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY
-		 && !DarkCampaignButcherIsFreed() ){
-			int butIdx = DarkCampaignButcherIndex();
-			if( butIdx >= 0 && MonsterMap[0][cell] - 1 == butIdx ){
-				NpcMark_Note( playerOffsetX + 32, playerOffsetY - 103 );
-			}
-		}
-		// (th4) DC mission 15: the armorer wants a word once the forge is safe.
-		if( NpcSign && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-		 && !DarkCampaignHephastoThanked ){
-			int hepIdx = DarkCampaignHephastoIndex();
-			// ...and only once he is actually back at his anvil -- no mark while he is
-			// still crossing the room. DarkCampaignHephastoAtForge() is the same test the
-			// talk uses, so the mark and the ability to speak appear together.
-			if( hepIdx >= 0 && MonsterMap[0][cell] - 1 == hepIdx
-			 && DarkCampaignHellforgeClear() && DarkCampaignHephastoAtForge() ){
-				NpcMark_Note( playerOffsetX + 32, playerOffsetY - 103 );
-			}
-		}
 	}
 	if( placeFlag & CF_1_SPELL_CAST ){ // (rt) ForbMap diverges from MisMap here, resulting in a crash on index -1
 		DrawMissileInTile(row, col, playerOffsetX, playerOffsetY, 0, tileInCellIndex, 0);
@@ -6161,7 +6092,6 @@ void __fastcall DrawMonster(int row, int col, int monsterX, int monsterY, unsign
 	// which draw path is taken below (normal, boss/lit, or stoned), so unique bosses
 	// (newBossId) get a bar too. Minions (summon range) are friendly/blue, others red.
 	auto drawOverheadBar = [&]() {
-		if (Dungeon == DUN_117_DARKLORD_HIDEOUT) return; // (th4) hub kin are NPCs -- no HP bar
 		const bool isMinion = monsterIndex < SummonMonsters_Count;
 		if (!isMinion && monster.SpritePtr && OverheadBar_IsSuppressed(monster.SpritePtr->baseMonsterIndex)) return; // no-bar list
 		if ((isMinion && Display_Player_HP_bars) || (!isMinion && Display_Monster_HP_bars)) {

@@ -177,7 +177,7 @@ bool RadialsCellFound(int& row, int& col, int playerIndex, int (__fastcall *cell
 void FixTPandStairEntryPoint(int lvlDir) // Handle player position collision upon taking stairs and TP.  TP has loadingMode = 5.
 {
 	// Player is no longer put inside stair when loading Crypt levels, which caused screen to shake after moving, and the fix to fail
-	if( Dungeon->graphType == DT_5_CRYPT && not(lvlDir, LVL_1_UP, LVL_5_WARP) && Dungeon != DUN_117_DARKLORD_HIDEOUT ){ // (th4) hub is crypt-typed but must not get the +2 shift on mission return
+	if( Dungeon->graphType == DT_5_CRYPT && not(lvlDir, LVL_1_UP, LVL_5_WARP) ){ // (th4) hub is crypt-typed but must not get the +2 shift on mission return
 		PlayerColPos += 2;
 	}
 

@@ -300,11 +300,6 @@ void UseItemWithMagicCode_44_spectralElixir(int playerIndex, int magicCode, int 
 	UseFullManaPotion(playerIndex);
 }
 
-//----- (th2) -------------------------------------------------------------
-void UseItemWithMagicCodeNull(int playerIndex, int magicCode, int spellID)
-{
-	return;
-}
 
 //----- (th2) -------------------------------------------------------------
 bool FullCreateAndPutItem(Item& item, int baseItemIndex)
@@ -383,25 +378,19 @@ bool findClassGroupsByMask( uint requiredClassMask, PLAYER_CLASS_GROUPS result[]
 
 //----- (th4) -------------------------------------------------------------
 // Class / class-group names as the item tooltips should show them.
+static const char* TooltipClassName( PLAYER_FULL_CLASS fullClass )
+{
+	return L( FullPlayerClasses[fullClass].name );
+}
+
 //   * Dark Campaign renames the whole roster, so prefer the DC name there. The
 //     nine classes DC does not offer (Templar, Elementalist, the three Summoners
 //     and the four Gladiators) have no DC name and fall through to the base one.
 //   * The base name now goes through L() as well. It never did before, so class
 //     names stayed English in every translated build while the "[%s only]" frame
 //     around them was localized.
-static const char* TooltipClassName( PLAYER_FULL_CLASS fullClass )
-{
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( const char* dcName = DarkCampaignClassName( fullClass ) ) return dcName;
-	}
-	return L( FullPlayerClasses[fullClass].name );
-}
-
 static const char* TooltipClassGroupName( PLAYER_CLASS_GROUPS group )
 {
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( const char* dcName = DarkCampaignClassGroupName( group ) ) return dcName;
-	}
 	return L( ClassGroupsNames[group] );
 }
 
@@ -2248,25 +2237,6 @@ bool __fastcall MinusRelictFromInventoryOrBelt(int playerIndex)
 	return false;
 }
 
-//----- (00717F50) --------------------------------------------------
-//----- (th4) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN banned spells. The player must never obtain or cast these: mobility
-// spells would trivialise the mission levels, and the holy/wall/ring spells do not fit a
-// servant of the Dark Lord. ONE list, consulted from every acquisition route -- book drops,
-// book sorting, Adria stock, staff/relic/scroll base-item selection, and the cast gate --
-// so the ban cannot be defeated by finding a route that was updated and another that was not.
-bool IsSpellBannedInDarkCampaign(int spellIndex)
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	// Holy Bolt and Holy Nova are NOT banned. Thematically they sit oddly on a servant of
-	// the Dark Lord, but several missions field undead, and without them the Occultist has
-	// no answer to that at all.
-	return is( spellIndex,
-		PS_7_TOWN_PORTAL, PS_42_WARP, PS_10_PHASING,      // mobility
-		PS_6_FIRE_WALL, PS_40_LIGHTING_WALL,              // walls
-		PS_19_FLAME_RING, PS_17_LIGHTING_RING,            // rings
-		PS_15_FORCE_WAVE );
-}
 
 int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spell restrictions
 {
@@ -2276,19 +2246,6 @@ int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spe
 			return 0;
 		}
 	}
-	// (th4) DARK CAMPAIGN HUB: only three spells work in the Hideout -- Identify, Item Repair
-	// and Healing. Everything else is refused. Checked BEFORE the Dungeon->isQuest block
-	// below, because that block returns early and the Hideout IS a quest floor, so a check
-	// placed after it would never run. This is the single gate every caster path goes
-	// through (casting, hotkeys, relics, spell-panel greying, the MP message handlers),
-	// so one condition here covers the whole surface.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		return is(spell, PS_5_IDENTIFY, PS_26_ITEM_REPAIR, PS_2_HEALING);
-	}
-	// (th4) Dark Campaign ban list. Placed here so it also catches spells the player
-	// already carries -- staff charges, affix-granted casts, anything acquired before
-	// a ban was added -- not just newly generated items.
-	if( IsSpellBannedInDarkCampaign(spell) ) return 0;
 	//if(GameMode == GM_CLASSIC && Dungeon == DUN_16_HELL_4 && is(spell, PS_10_PHASING, PS_23_TELEPORT)){ return 0; }
 	if( Dungeon->isQuest /*&& GameMode != GM_EASY*/ ){
 		if( MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC) && spell == PS_7_TOWN_PORTAL && MaxCountOfPlayersInGame == 1 //Allow quest area TP in MP
@@ -2300,7 +2257,7 @@ int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spe
 			|| is(Dungeon, DUN_75_RIVER_OF_FIRE, DUN_78_THE_BRIDGE, DUN_91_STYGIAN_PASSAGE, DUN_98_EBON_CHASM, DUN_97_GLOOMY_DEPTHS, DUN_103_ALTAR_OF_IMMOLATION, DUN_104_NETHERWORLD_GATES) 
 				&& is(spell, PS_10_PHASING, PS_23_TELEPORT, PS_7_TOWN_PORTAL, PS_42_WARP)
 
-			|| is(Dungeon, DUN_113_THE_MAZE, DUN_119_DEEPER_CAVES)	// (th4) DC mission 11: no skipping the caves
+			|| is(Dungeon, DUN_113_THE_MAZE)
 			&& is(spell, PS_10_PHASING, PS_23_TELEPORT, PS_42_WARP)
 
 			|| is( Dungeon, DUN_39_FROZEN_LOCH, DUN_38_GLACIAL_CAVERNS) && is( spell, PS_1_FIREBOLT, PS_6_FIRE_WALL, PS_9_INFRAVISION, PS_10_PHASING, PS_12_FIREBLAST,
@@ -6363,12 +6320,6 @@ void __fastcall SetPlayerHandItem(Item& item, int baseItemIndex)
 	item.GraphicValue = baseItem.GraphicValue;
 	strcpy(item.Name, LocalizedBaseItemName((const char*)baseItem.NamePtr)); // (th4) display-only
 	strcpy(item.FullMagicalItemName, LocalizedBaseItemName((const char*)baseItem.NamePtr)); // (th4)
-	// (th4) DC mission 15: the smith on the Anvil rewards is Hephasto in the Dark
-	// Campaign. Applied to BOTH buffers because 120 BASE items are named after him
-	// too -- Name is the unidentified view, FullMagicalItemName the identified one,
-	// and an unidentified reward would otherwise still read Griswold.
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
 	item.EquippedLocation = baseItem.EquippedLocation;
 	item.TypeID = baseItem.ItemType;
     item.throwing = (char)baseItem.throwing;
@@ -6789,8 +6740,7 @@ void __fastcall Item_RecalculatePrice(Item& item)
 bool BookSpellSkip(int spellIndex, int playerIndex)// #book availability, #book sorting, #adria books
 {
 	Player player = Players[playerIndex];
-	return IsSpellBannedInDarkCampaign(spellIndex)		// (th4) Dark Campaign ban list
-		|| spellIndex == PS_7_TOWN_PORTAL && isTownPortalForbidden()
+	return spellIndex == PS_7_TOWN_PORTAL && isTownPortalForbidden()
 		|| is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_34_HEAL_OTHER) && MaxCountOfPlayersInGame == 1
 		|| player.fullClassId == PFC_WARLOCK && is(spellIndex, PS_31_HOLY_BOLT, PS_39_HOLY_NOVA)
 		|| HasTrait(CurrentPlayerIndex, TraitId::Paladin) && is(spellIndex, PS_36_BONE_SPIRIT)
@@ -6993,8 +6943,7 @@ void __fastcall Item_AddSpellCastAbility(Item& item, int maxAffixQLVL, int isMag
 			int itemQLVL = Spells[curSpell_ID].ItemQuality;
 			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
 				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN) ? curSpell_ID != PS_7_TOWN_PORTAL : true) //removing townportal generation on certain game modes
-				&& !IsSpellBannedInDarkCampaign(curSpell_ID) // (th4) Dark Campaign ban list
+				&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN) ? curSpell_ID != PS_7_TOWN_PORTAL : true)
 				// (th4) Warlocks are barred from holy magic, as they already are for books (BookSpellSkip)
 				&& !(player.fullClassId == PFC_WARLOCK && is(curSpell_ID, PS_31_HOLY_BOLT, PS_39_HOLY_NOVA))
 				// (rt) the spell on the item can morph between SP and MP here, since the list of available spells differs
@@ -8581,12 +8530,6 @@ void __fastcall GetItemAttrs(int itemIndex, int baseItemIndex, int qlvl)
 	item.GraphicValue = baseItem.GraphicValue;
 	strcpy(item.Name, LocalizedBaseItemName(baseItem.NamePtr)); // (th4) display-only
 	strcpy(item.FullMagicalItemName, LocalizedBaseItemName(baseItem.NamePtr)); // (th4)
-	// (th4) DC mission 15: the smith on the Anvil rewards is Hephasto in the Dark
-	// Campaign. Applied to BOTH buffers because 120 BASE items are named after him
-	// too -- Name is the unidentified view, FullMagicalItemName the identified one,
-	// and an unidentified reward would otherwise still read Griswold.
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
 	item.EquippedLocation = baseItem.EquippedLocation;
 	item.TypeID = baseItem.ItemType;
 	item.throwing = (char)baseItem.throwing;
@@ -9044,7 +8987,7 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
                     if( MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER) ){
                         // Forbidden in mp
                     }
-					else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+					else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                         // Forbidden in NM & IM game modes
                     }
 					else{
@@ -9084,14 +9027,12 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 			// cut from above
 			int itemCode = baseItem.ItemCode;
 			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-			if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_1; }
 			if (maxReqParam < baseItem.RequiredStrengthMax
 				|| maxReqParam < baseItem.RequiredMagicMax
 				|| maxReqParam < baseItem.RequiredDexterityMax
 				|| maxReqParam < baseItem.RequiredVitalityMax) {
 				continue;
 			}
-			DC_OUTTAKE_1:
 			// no elixirs on Horror (or never - with Prohibition GC)
 			if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
 				int magicCode = baseItem.MagicCode;
@@ -9397,7 +9338,7 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 				if (MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER)) {
 					// Forbidden in mp
 				}
-				else if (isTownPortalForbidden() && (spell == PS_7_TOWN_PORTAL) || IsSpellBannedInDarkCampaign(spell)) { // (th4) DC ban list
+				else if (isTownPortalForbidden() && (spell == PS_7_TOWN_PORTAL)) {
 					// Forbidden in game modes
 				}
 				else if (is(fullClassId, PFC_ARCHER, PFC_SCOUT, PFC_SHARPSHOOTER, PFC_TRAPPER) && (spell == PS_9_INFRAVISION)) {
@@ -9516,14 +9457,12 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 		//------------------------------------------------- boss drop limits (from above and from below)---------------------------------
 		// cut from above
 		int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-		if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_2; }
 		if (maxReqParam < baseItem.RequiredStrengthMax
 			|| maxReqParam < baseItem.RequiredMagicMax
 			|| maxReqParam < baseItem.RequiredDexterityMax
 			|| maxReqParam < baseItem.RequiredVitalityMax) {
 			continue;
 		}
-		DC_OUTTAKE_2:
 		// cut from below
 		if ((is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
 			IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) && Difficulty >= DL_1_PURGATORY) {
@@ -9846,7 +9785,7 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
             if( MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER) ){
                 // Forbidden in mp
             }
-			else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+			else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                 // Forbidden in game modes
             }
 			else if ( HasTrait(CurrentPlayerIndex, TraitId::Paladin) && spell == PS_36_BONE_SPIRIT ) {
@@ -9890,14 +9829,12 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 		 && goodItemsCount < GOOD_ITEM_COUNT ){
 
 			if (GameMode == GM_CLASSIC) goto SKIP_CHECKS;
-			if (GameMode != GM_DARK_CAMPAIGN) {
-				int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-				if (maxReqParam < baseItem.RequiredStrengthMax
-					|| maxReqParam < baseItem.RequiredMagicMax
-					|| maxReqParam < baseItem.RequiredDexterityMax
-					|| maxReqParam < baseItem.RequiredVitalityMax) {
-					continue;
-				}
+			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+			if (maxReqParam < baseItem.RequiredStrengthMax
+				|| maxReqParam < baseItem.RequiredMagicMax
+				|| maxReqParam < baseItem.RequiredDexterityMax
+				|| maxReqParam < baseItem.RequiredVitalityMax) {
+				continue;
 			}
 			// base item level cut from below. doubtful. needs check
 			if ((is(baseItem.ItemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
@@ -10041,7 +9978,7 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 			SKIP_CHECKS:
             int spell = baseItem.SpellNumber;
 
-            if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+            if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                 continue;
             }
 
@@ -10248,10 +10185,6 @@ void __fastcall GetUniqueItem(int itemIndex, int uniqueItemIndex) // #unique ite
 		item.MagicLevel = ML_2_UNIQUE;
 	}
 	strcpy(item.FullMagicalItemName, LocalizedUniqueItemName(uniq.Name)); // (th4) localized
-	// (th4) DC mission 15: the Anvil rewards come from Hephasto in the Dark Campaign.
-	// Name as well as FullMagicalItemName -- see the base-item sites above.
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
 	item.Price = uniq.GoldValue;
 	if( item.MagicCode == MC_27_QUEST_UNIQUE || item.dropType & D_UNIQ ){ // (rt) Quest unique (0x1B - Quest Unique Item) 
 		// (rt) trying to remove the fixed parameters of quest uniques
@@ -10575,9 +10508,7 @@ void __fastcall SetupAllUseful( int itemIndex, int seed, int qlvl )
 	SetRndSeed(seed);
 	int randFactor = RNG(7);
 	int baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;
-    // (th4) Dark Campaign bans Town Portal, so this guaranteed-useful table hands out a
-    // healing potion instead of the TP relic, exactly as the TP-forbidden modes do.
-    bool isTPForbidden = isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL);
+    bool isTPForbidden = isTownPortalForbidden();
 	switch (randFactor ){
 	case 0:
 		if( qlvl > 1 && !isTPForbidden ){
@@ -11699,9 +11630,6 @@ int __fastcall IsValidBaseForAdriaItems(int baseItemIndex)
 	int itemCode = item.ItemCode;
 	int magicCode = item.MagicCode;
 	int spellNumber = item.SpellNumber;
-	if (IsSpellBannedInDarkCampaign(spellNumber)) { // (th4) Dark Campaign ban list -- covers
-		return false;                              // staves, relics, scrolls AND books
-	}
 	if (itemCode == IC_0_OTHER || itemCode == IC_10_STAFF) { // conditions for OTHER items and STAVES (NOT books)
 		if (magicCode == MC_6_POTION_OF_MANA
 			) { // (rt) mana potions, since there already are some
@@ -11841,9 +11769,7 @@ void __fastcall WitchAdriaItemsGeneration(int qlvl)
 
 	int adriaItem2Base = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL;
 	// (th4) This slot is a GUARANTEED stock item placed by base-item index, so it never
-	// passes through IsValidBaseForAdriaItems and the Dark Campaign ban list cannot catch
-	// it. Substitute Identify, exactly as the town-portal-forbidden modes already do.
-	if (isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL)) {
+	if (isTownPortalForbidden()) {
 		adriaItem2Base = BI_187_RELICT_OF_IDENTIFY;
 	}
 	GetItemAttrs(MaxItems_255, adriaItem2Base, BI_1_SHORT_KNIFE ); // what is this "1"? (same in th3)
@@ -12045,8 +11971,7 @@ bool __fastcall IsValidBaseForPepinItems( int baseItemIndex )
 	if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_34_HEAL_OTHER && MaxCountOfPlayersInGame != 1 )	{
 		return true;
 	}
-    if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_7_TOWN_PORTAL && isTownPortalForbidden()
-     || IsSpellBannedInDarkCampaign(baseItem.SpellNumber) ){ // (th4) Dark Campaign ban list
+    if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_7_TOWN_PORTAL && isTownPortalForbidden()){
         return false;
     }
 	if( MaxCountOfPlayersInGame == 1 || GameMode == GM_CLASSIC){

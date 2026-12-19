@@ -1132,7 +1132,6 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
         // translations here too. English returns the input unchanged.
         // tempBuf is char[32] and strcpy is unbounded, so copy with an explicit bound.
         if( GameLanguage != LANG_EN ){
-            // (th4) All six titles, Dark Campaign and the mode variants included.
             if( const char* t = NewHeroTitleText() ){
                 strncpy( tempBuf, t, sizeof(tempBuf) - 1 );
                 tempBuf[ sizeof(tempBuf) - 1 ] = 0;

@@ -738,23 +738,6 @@ int __fastcall MvM_Ranged( int defenderIndex, int attackerIndex, int minDamage, 
 		damage *= 64;
 	}
 
-	// (th4) DARK CAMPAIGN mission 10: the Dark Lord's two succubi hit five times as hard while
-	// escorting the player. Their arcane stars are tuned for Lazarus' lair, which leaves them
-	// harmless against a level stocked with hero veterans. Applied here in the monster-vs-monster
-	// spell path -- that is what they actually attack with -- and confined to DUN_118, so Red Vex
-	// and Dark Jade are unchanged everywhere else.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC
-	 && attackerIndex != M1_TRAP && (attacker.flag & MF_6_FRIENDLY) && attacker.newBossId
-	 && DarkCampaignIsEscortBoss( attacker.newBossId - 1 ) ){
-		damage *= 10;
-	}
-	// (th4) DC mission 13: the same problem in Lazarus' lair, and here it applies to all
-	// THREE friendlies -- both succubi and the Arch-Bishop -- so it is keyed on the friendly
-	// flag rather than on DarkCampaignIsEscortBoss, which does not know about him.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-	 && attackerIndex != M1_TRAP && (attacker.flag & MF_6_FRIENDLY) && attacker.newBossId ){
-		damage *= 5;
-	}
 	if( spellEffect == MI_140_EXPLODER && monsterSprite.baseMonsterIndex != BM_392_WARLORD_MERC){
 		damage *= 12;
 	}
@@ -820,9 +803,6 @@ int __fastcall MvM_Ranged( int defenderIndex, int attackerIndex, int minDamage, 
 	if( defender.newBossId - 1  == UM_12_Uber_Diablo || defender.newBossId - 1 == UM_773_The_Dark_Lord){
 		damage = 2 * damage / 5;
 	}	
-	if( DarkCampaignHephastoShielded( defenderIndex ) ){	// (th4) DC mission 15, Doom+: Hephasto takes 80 % less (Monster.cpp DarkCampaignHephastoShielded; same line in MvM_Melee)
-		damage /= 5;
-	}
 	
 	if( ! reflected && attackerIndex != M1_TRAP && Monsters[attackerIndex].flag & MF_6_FRIENDLY ){
 	    if( MaxCountOfPlayersInGame != 1 ){
@@ -1176,15 +1156,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 	}
 	bool monsterMayBlock = is( baseMonsterIndex, 
 		BM_162_CORRUPT_PALADIN, 
-		BM_208_WARPED_ONE, 
-		BM_H_399_WAR_L_SS, 
-		BM_H_401_MONK_M_MS, 
-		BM_H_404_WAR_M_MS, 
-		BM_H_408_WAR_M_SS,
-		BM_H_410_MONK_H_SS,
-		BM_H_414_WAR_H_MS,
-		BM_H_416_MON_H_MS,
-		BM_H_417_WAR_H_SS_WARRIOR_ELITE) ? (baseMissle.EffectType == MT_0_ARROW && damageType == ET_0_PHYSICAL) : true; // (th4) the sword+shield Warrior blocks on the Paladin's terms: ranged blocks only against physical arrows. (th4) DC mission 6: Sir Cabbot (BM_H_404) added on the same terms.
+		BM_208_WARPED_ONE) ? (baseMissle.EffectType == MT_0_ARROW && damageType == ET_0_PHYSICAL) : true;
 	if( int isMonsterHit = 0; monsterMayBlock && CheckMonsterPhaseOrBlock( monsterIndex, &isMonsterHit, playerIndex ) ){ return isMonsterHit; }
 	if( effectType == MT_0_ARROW && damageType != ET_0_PHYSICAL ){
 		if (!(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))) {
@@ -1614,36 +1586,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				damage -= 2 * damage / 5;
 			}
 		}
-		else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-			damage -= 1 + Difficulty;
-			damage -= damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= damage / 3;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-			damage -= 3 + Difficulty * 3;
-			damage -= damage / 2;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-			damage -= 4 + Difficulty * 4;
-			damage -= 3 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-			damage -= 5 + Difficulty * 5;
-			damage -= 4 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-			damage -= 6 + Difficulty * 6;
-			damage -= 5 * damage / 6;
-			LimitToMin(damage, 0);
-			}
 	}	
 	else { // spells and magic arrow/melee elemental explosion
 		// ---------------------------ENCLAVE SOLDIER ---------------------------------
@@ -2045,36 +1987,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 			else if (Dungeon == DUN_24_CRYPT_4) {
 				damage -= damage / 3;
 			}
-		}
-		else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-			damage -= 1 + Difficulty;
-			damage -= damage / 5; 
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= damage / 3;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-			damage -= 3 + Difficulty * 3;
-			damage -= damage / 2;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-			damage -= 2 + Difficulty * 2; // careful with dot damage !
-			damage -= 3 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= 4 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= 5 * damage / 6;
-			LimitToMin(damage, 0);
 		}
 	}
 	if (player.gameChanger & BIT(GC_20_2X_DAMAGE) && MaxCountOfPlayersInGame == 1) {
@@ -6980,11 +6892,6 @@ struct Hydra { int elem, missile, spell; } Hydras[] = {
 //----- (004358C1) --------------------------------------------------------
 // (th4) Is this monster a legitimate target for a PLAYER's auto-targeting effect?
 // Two things exclude it: living in a summon slot (the player's own golem / minions),
-// and carrying MF_6_FRIENDLY -- which is how the Dark Campaign escorts (Red Vex, Dark
-// Jade, Hephasto, the freed Butcher) and befriended monsters are marked. They live in
-// ORDINARY slots, so an index-range test alone reads them as enemies. That is why a
-// player's hydra sat firing at its own escort with nothing else in sight. The hit path
-// (MissileAttack) already skips friendlies, so the bolts did nothing but keep coming.
 static bool IsPlayerAutoTarget( int monsterIndex )
 {
 	if( monsterIndex < SummonMonsters_Count ) return false;
@@ -7073,6 +6980,11 @@ void __fastcall ActSpawnMeatBall(int missileIndex)
 			 && !ObjectsMap[ 0 ][ cell ] ){
 				// 00435A76
 				int monsterIndex = AddMonster(row, col, casterDirection, 1, 1);
+// and carrying MF_6_FRIENDLY -- which is how the Dark Campaign escorts (Red Vex, Dark
+// Jade, Hephasto, the freed Butcher) and befriended monsters are marked. They live in
+// ORDINARY slots, so an index-range test alone reads them as enemies. That is why a
+// player's hydra sat firing at its own escort with nothing else in sight. The hit path
+// (MissileAttack) already skips friendlies, so the bolts did nothing but keep coming.
 				FixMonsterPosition(monsterIndex, casterDirection);
 				goto BREAK_LABEL;
 			}
@@ -8850,34 +8762,6 @@ void __fastcall ActReflect(int missileIndex)
 // (th4) CARRIED REFLECT ---------------------------------------------------------------
 //
 // Same policy as the carried mana shield below: survives a level change, but not a trip
-// to town and not the Dark Campaign hub.
-//
-// TWO things are lost on a level change, not one:
-//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
-//     (it is what draws the icon and what runs ActReflect);
-//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
-//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
-//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
-//     earlier version of this read the charges at restore time and always found zero,
-//     so nothing ever carried. They have to be snapshot on the way out like everything
-//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
-//
-// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
-// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
-// would hand out free charges and bill the player for them. It cannot be dodged with a
-// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
-// before it tests anything.
-//
-// So two things are neutralised around the call:
-//   - the charge count is snapshot and put straight back, which is exact and does not
-//     depend on knowing that formula;
-//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
-//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
-//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
-//     enough, because with a relic or a staff selected it would have eaten a relic out
-//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
-// The cooldown that function sets before its switch is snapshot and restored too -- a
-// carry-over must not put Reflect on cooldown.
 bool CarriedReflectEnabled()
 {
 	return GameMode != GM_CLASSIC;	// same rule as the carried mana shield
@@ -8904,7 +8788,7 @@ void RestoreCarriedReflect()
 	const int carried = CarriedReflectCharges;
 	ClearCarriedReflect();
 	if( carried <= 0 || ! CarriedReflectEnabled() ) return;
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT ) return;
+	if( Dungeon == DUN_0_TOWN ) return;
 	Player& player = Players[CurrentPlayerIndex];
 	if( ! player.IsExists ) return;
 	player.CountOfReflectCharges = carried;	// InitMissiles() zeroed them on the way in
@@ -8966,11 +8850,67 @@ static CarriedManaShield CarriedShield;
 // tells them to rebuild it when he arrives on a new one, so they may not DRAW his
 // shield until he casts again. His damage absorption is unaffected. Fixing the visual
 // would need a new "shield is up" command alongside the existing CMD_97_ENDSHIELD.
+// to town and not the Dark Campaign hub.
+//
+// TWO things are lost on a level change, not one:
+//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
+//     (it is what draws the icon and what runs ActReflect);
+//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
+//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
+//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
+//     earlier version of this read the charges at restore time and always found zero,
+//     so nothing ever carried. They have to be snapshot on the way out like everything
+//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
+//
+// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
+// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
+// would hand out free charges and bill the player for them. It cannot be dodged with a
+// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
+// before it tests anything.
+//
+// So two things are neutralised around the call:
+//   - the charge count is snapshot and put straight back, which is exact and does not
+//     depend on knowing that formula;
+//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
+//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
+//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
+//     enough, because with a relic or a staff selected it would have eaten a relic out
+//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
+// The cooldown that function sets before its switch is snapshot and restored too -- a
+// carry-over must not put Reflect on cooldown.
 //
 // Classic stays excluded: it must behave like vanilla Diablo.
 bool CarriedManaShieldEnabled()
 {
 	return GameMode != GM_CLASSIC;
+// to town and not the Dark Campaign hub.
+//
+// TWO things are lost on a level change, not one:
+//   - the MISSILE, killed by RemovePlayerMissiles in the same switch case as the shield
+//     (it is what draws the icon and what runs ActReflect);
+//   - the CHARGES. player.CountOfReflectCharges looks like it should survive, since it
+//     is a Player field, but InitMissiles() ends with `player.CountOfReflectCharges = 0`
+//     and runs on every level entry -- BEFORE the restore point in LoadGameLevel. An
+//     earlier version of this read the charges at restore time and always found zero,
+//     so nothing ever carried. They have to be snapshot on the way out like everything
+//     else. (They do survive a save/load: Saving.cpp brackets them by hand.)
+//
+// THE TRAP: CastReflect ADDS charges (1 + BaseVitality/50 + Armadillo + Iron Bulwark)
+// and calls MinusManaOrChargeOrRelicByPriceOfSSpell. Re-casting it on every staircase
+// would hand out free charges and bill the player for them. It cannot be dodged with a
+// casterType or a negative casterIndex either -- CastReflect binds Players[casterIndex]
+// before it tests anything.
+//
+// So two things are neutralised around the call:
+//   - the charge count is snapshot and put straight back, which is exact and does not
+//     depend on knowing that formula;
+//   - readySpellType is forced to SO_0_SKILL for the duration. The spend function
+//     switches on it and handles only SO_1_SPELL / SO_2_RELIC / SO_3_EQUIPED_ITEM, so
+//     SO_0_SKILL makes it a no-op. This matters: restoring mana afterwards would NOT be
+//     enough, because with a relic or a staff selected it would have eaten a relic out
+//     of the inventory or a charge off the staff, and neither is undoable by snapshot.
+// The cooldown that function sets before its switch is snapshot and restored too -- a
+// carry-over must not put Reflect on cooldown.
 }
 
 void ClearCarriedManaShield()
@@ -9006,9 +8946,7 @@ void RestoreCarriedManaShield()
 		return;
 	}
 	// (th4) The two exclusions Ibragim asked for, and the same pair the carried summons
-	// use: the shield drops on a town trip and on a visit to the Dark Campaign hub, which
-	// is a peace zone where almost nothing may be cast.
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT ){
+	if( Dungeon == DUN_0_TOWN ){
 		ClearCarriedManaShield();
 		return;
 	}

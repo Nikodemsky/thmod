@@ -604,37 +604,36 @@ void __fastcall DropBossGold( int monsterIndex )// #boss gold drop, #gold from b
 		case UM_908_DC_LORD_KINDRETT:
 		case UM_909_DC_SCRIBE_VABIUS:	  gold = 3'000 + Difficulty * 1500;  break;
 		case UM_910_DC_AZDOG:			  gold = 6'000 + Difficulty * 1000;  break;
-		case UM_915_DC_SIR_CABBOT:		  gold = 5'000 + Difficulty * 1500;  break;	// (th4) DC mission 6
-		case UM_916_DC_PALADIN_LOXLEY:	  gold = 6'000 + Difficulty * 2000;  break;	// (th4) DC mission 7
+		case UM_915_DC_SIR_CABBOT:		  gold = 5'000 + Difficulty * 1500;  break;
+		case UM_916_DC_PALADIN_LOXLEY:	  gold = 6'000 + Difficulty * 2000;  break;
 		case UM_918_DC_MADAME_PERESIDE:
 		case UM_919_DC_Archimandrite_Bozu:
 		case UM_920_DC_Bishop_Lucian:
-		case UM_921_DC_Deacon_Raduel:	  gold = 2'000 + Difficulty * 500;   break;	// (th4) DC mission 8
+		case UM_921_DC_Deacon_Raduel:	  gold = 2'000 + Difficulty * 500;   break;
 		case UM_922_DC_Donna_Paloosa:
 		case UM_923_DC_Abbot_Hirosh:
-		case UM_924_DC_Commander_Latham:  gold = 3'000 + Difficulty * 1250;  break;	// (th4) DC mission 9
-		case UM_925_DC_Abbot_Balatt:	  gold = 8'000 + Difficulty * 2'000; break;	// (th4) DC mission 10
-		case UM_926_DC_Black_Hawk:		  gold = 9'000 + Difficulty * 1'500; break;	// (th4) DC mission 11
-		case UM_927_DC_General_Carnabus:														// (th4) DC mission 12
-		case UM_928_DC_Darkmoor:																// (th4) DC mission 12
-		case UM_929_DC_Moonrose:																// (th4) DC mission 12
-		case UM_930_DC_Commander_Degroe:  gold = 3'000 + Difficulty * 1'000; break;	// (th4) DC mission 12
-		case UM_931_DC_Madame_Sarbine:	  gold = 9'000 + Difficulty * 2'000; break;	// (th4) DC mission 13
-		case UM_932_DC_Malachar_the_Warden:													// (th4) DC mission 14
-		case UM_933_DC_Zerath_the_Sage:														// (th4) DC mission 14
-		case UM_934_DC_Faldir_the_Keeper: gold = 5'000 + Difficulty * 2'000; break;	// (th4) DC mission 14
-		case UM_935_DC_Captain_Nagvot:	  gold = 15'000 + Difficulty * 2'500; break;	// (th4) DC mission 15
-		case UM_936_DC_Ludwig_the_Paranoid: gold = 10'000 + Difficulty * 2'000; break;	// (th4) DC mission 16
-		case UM_938_DC_Lord_Tiberius:	  gold = 8'000 + Difficulty * 3'000; break;	// (th4) DC mission 17
-		case UM_940_DC_Darius_the_Ronin:  gold = 13'000 + Difficulty * 1'500; break;	// (th4) DC mission 18
-		case UM_942_DC_Venturius_the_Inquisitor: gold = 15'000 + Difficulty * 2'000; break;	// (th4) DC mission 21
-		case UM_945_DC_Prophetess_Lyssia: gold = 15'000 + Difficulty * 3'000; break;	// (th4) DC mission 22
-		case UM_946_DC_Cleric_Dwaynor: gold = 15'000 + Difficulty * 3'000; break;	// (th4) DC mission 23
-		case UM_947_DC_High_Exemplar_Kastor: gold = 16'000 + Difficulty * 3'000; break;	// (th4) DC mission 24
-		case UM_948_DC_Warden_Gaspax: gold = 18'000 + Difficulty * 4'000; break;	// (th4) DC mission 25
-		case UM_905_DC_Griswold: gold = 20'000 + Difficulty * 5'000; break;	// (th4) DC mission 26
-		case UM_583_Lich_King:			  if (GameMode == GM_DARK_CAMPAIGN) { gold = 6'000 + Difficulty * 3'000; }	// (th4) DC mission 19
-									  else { gold *= 3; }
+		case UM_924_DC_Commander_Latham:  gold = 3'000 + Difficulty * 1250;  break;
+		case UM_925_DC_Abbot_Balatt:	  gold = 8'000 + Difficulty * 2'000; break;
+		case UM_926_DC_Black_Hawk:		  gold = 9'000 + Difficulty * 1'500; break;
+		case UM_927_DC_General_Carnabus:
+		case UM_928_DC_Darkmoor:
+		case UM_929_DC_Moonrose:
+		case UM_930_DC_Commander_Degroe:  gold = 3'000 + Difficulty * 1'000; break;
+		case UM_931_DC_Madame_Sarbine:	  gold = 9'000 + Difficulty * 2'000; break;
+		case UM_932_DC_Malachar_the_Warden:
+		case UM_933_DC_Zerath_the_Sage:
+		case UM_934_DC_Faldir_the_Keeper: gold = 5'000 + Difficulty * 2'000; break;
+		case UM_935_DC_Captain_Nagvot:	  gold = 15'000 + Difficulty * 2'500; break;
+		case UM_936_DC_Ludwig_the_Paranoid: gold = 10'000 + Difficulty * 2'000; break;
+		case UM_938_DC_Lord_Tiberius:	  gold = 8'000 + Difficulty * 3'000; break;
+		case UM_940_DC_Darius_the_Ronin:  gold = 13'000 + Difficulty * 1'500; break;
+		case UM_942_DC_Venturius_the_Inquisitor: gold = 15'000 + Difficulty * 2'000; break;
+		case UM_945_DC_Prophetess_Lyssia: gold = 15'000 + Difficulty * 3'000; break;
+		case UM_946_DC_Cleric_Dwaynor: gold = 15'000 + Difficulty * 3'000; break;
+		case UM_947_DC_High_Exemplar_Kastor: gold = 16'000 + Difficulty * 3'000; break;
+		case UM_948_DC_Warden_Gaspax: gold = 18'000 + Difficulty * 4'000; break;
+		case UM_905_DC_Griswold: gold = 20'000 + Difficulty * 5'000; break;
+		case UM_583_Lich_King:			  { gold *= 3; }
 									  break;
 		case UM_914_DC_BROTHER_SILAS:
 		case UM_913_DC_MAGISTER_CORVANE:
@@ -2745,20 +2744,6 @@ array Cooldowns = {
 	//"Mercenary"
 };
 
-// (th4) Dark Campaign target noun for the "N left" counter. Mission levels are stocked with
-// the heroes who came to stop you -- except the Mausoleum, where the quarry is Az'Dog and his
-// fellow traitors. One helper so the two call sites below cannot drift apart.
-static const char* DarkCampaignTargetsLeftFmt( int count )
-{
-	if( Dungeon == DUN_64_MAUSOLEUM ){
-		return count == 1 ? "%i traitor left" : "%i traitors left";
-	}
-	if( Dungeon == DUN_72_NECROPOLIS ){	// (th4) DC mission 19: the quarry is the undead, not heroes
-		return count == 1 ? "%i monster left" : "%i monsters left";
-	}
-	return count == 1 ? "%i hero left" : "%i heroes left";
-}
-
 void DrawInfoRight()
 {
 	const Player& player = Players[CurrentPlayerIndex];
@@ -2797,11 +2782,7 @@ void DrawInfoRight()
 			int monstersLeft = GetNumberOfMonstersInDungeon();
 			int objLeft = GetNumberOfObjectsInDungeon();
 			//if (!Dungeon->isQuest) {
-			// (th4) DC mission 13: suppressed on DUN_121. The three friendlies are spawned
-			// awake, so IsSomeMonstersActivated() stays true for the whole mission and this
-			// line would sit there permanently -- including long after the last hero is dead.
-			if (IsSomeMonstersActivated()
-			 && !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC)) {
+			if (IsSomeMonstersActivated()) {
 				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 			}
 				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, "monsters left: %i", monstersLeft);
@@ -2810,41 +2791,22 @@ void DrawInfoRight()
 		}
 	}
 	else {// other GMs
-		if (Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT) {
-			// do nothing -- (th4) the Deep Sanctum is the Dark Campaign's town: its kin are
-			// vendors, not enemies, so there is nothing to count.
+		if (Dungeon == DUN_0_TOWN) {
 		}
 		else if (DisplayMonstersLeft) {
-			// (th4) DC mission 13: suppressed on DUN_121. The three friendlies are spawned
-			// awake, so IsSomeMonstersActivated() stays true for the whole mission and this
-			// line would sit there permanently -- including long after the last hero is dead.
-			if (IsSomeMonstersActivated()
-			 && !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC)) {
+			if (IsSomeMonstersActivated()) {
 				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 			}
 			int monstersLeft = GetNumberOfMonstersInDungeon();
-			// (th4) In the Dark Campaign the quarry is not "monsters" -- see the helper.
-			if( GameMode == GM_DARK_CAMPAIGN ){
-				monstersLeft -= DarkCampaignEscortCountInLevel();	// the escort are not quarry
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, DarkCampaignTargetsLeftFmt(monstersLeft), monstersLeft);
-			}else{
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "% i monsters left", monstersLeft);
-			}
+			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "% i monsters left", monstersLeft);
 		}
 		else if (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && (!IsSaveAndLeavingEnabled() || SaveAlwaysEnabled && IsSomeMonstersActivated())) {
-			if( !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC) ){	// (th4) see above
-				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
-			}
+			// (th4) see above
+			draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 		}
 		else if (Dungeon->isQuest) {
 			int monstersLeft = MonstersCount - SummonMonsters_Count;
-			// (th4) Dark Campaign mission levels are not stocked with "monsters" -- see helper.
-			if( GameMode == GM_DARK_CAMPAIGN ){
-				monstersLeft -= DarkCampaignEscortCountInLevel();	// the escort are not quarry
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, DarkCampaignTargetsLeftFmt(monstersLeft), monstersLeft);
-			}else{
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
-			}
+			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
 		}
 	}
 	
@@ -3000,9 +2962,7 @@ void DrawInfoRight()
 	}
 
 	// (th4) Not in the Deep Sanctum -- no combat there, so the weapon slot is noise.
-	if( Dungeon != DUN_117_DARKLORD_HIDEOUT ){
-		draw(FindElementColor(), "weapon slot: %i", player.altWeaponIndex + 1);
-	}
+	draw(FindElementColor(), "weapon slot: %i", player.altWeaponIndex + 1);
 
 //	draw(FindElementColor(), "player.UnderArcType: %i", player.UnderArcType);
 
@@ -3653,12 +3613,7 @@ bool ActionClick()
 	 || IsGoldSplitPanelVisible
 	 || Cur.GraphicsID >= CM_2_IDENTIFY && Cur.GraphicsID <= CM_10_HEAL_OTHER 
 	 || Cur.GraphicsID >= CM_12_ITEMS_PICS_START
-	 || Speech_IsPanelVisible
-	 // (th4) Dark Campaign hub: the monsters standing around the Hideout are talked to, not
-	 // fought, so a held button must not repeat the click the way it does on a real target.
-	 // Town NPCs get this for free -- talking to one opens a dialog, and CurrentDialogIndex
-	 // above already kills auto-click -- but these are monsters, so say it explicitly.
-	 || (GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_117_DARKLORD_HIDEOUT && Cur.MonsterID >= 0) );
+	 || Speech_IsPanelVisible );
 }
 
 bool PanelClick = false;

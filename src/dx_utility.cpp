@@ -334,7 +334,7 @@ bool HeatHaze_LevelHasLava()
 {
 	if( GameMode == GM_CLASSIC ) return false;	// (th4) never in Classic, whatever HeatHaze says (Mordor's call)
 	if( Dungeon->graphType != DT_3_CAVE ) return false;
-	if( is( (DUNGEON)Dungeon, DUN_27_THE_INFESTED_CELLAR, DUN_28_POISONED_WATER_SUPPLY, DUN_118_POISONED_WATER_SUPPLY_DC,
+	if( is( (DUNGEON)Dungeon, DUN_27_THE_INFESTED_CELLAR, DUN_28_POISONED_WATER_SUPPLY,
 	        DUN_39_FROZEN_LOCH, DUN_40_ISLAND, DUN_51_FETID_CAVERN, DUN_52_MOSSY_GROTTO,
 	        DUN_112_STILL_SPRINGS ) ) return false;
 	if( (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest ) return false;

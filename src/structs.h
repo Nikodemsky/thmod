@@ -542,7 +542,7 @@ struct UniqueSet
 
 // Power-ups system
 #define POWERUP_COUNT   15      // (rt) number of upgrade types
-#define DARK_MISSION_MAX_50	50	// (th4) Dark Campaign: reserved mission state slots
+#define DARK_MISSION_MAX_50	50
 
 #define POWERUP_AC       0       // Armor Class
 #define POWERUP_DAMAGE   1       // damage (melee & ranged)
@@ -2797,16 +2797,6 @@ struct WeaponAnim
 	PLAYER_ANIM_WEAPON id;
 	char select;
 	bool canPairShied;
-};
-
-// (th4) Dark Campaign mission descriptor. See DarkMissions[] in Monster.cpp.
-struct DarkMission
-{
-	DUNGEON		dungeon;		// level the outbound portal leads to
-	int			briefSpeech;	// SP_* the Dark Lord plays when briefing it
-	const char*	name;			// design-side label, not shown to the player yet
-	int			returnRow;		// where the way home appears once the level is cleared --
-	int			returnCol;		// PER MISSION: one global tile would land in a wall on some maps
 };
 
 struct BossPack

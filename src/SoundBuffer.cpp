@@ -497,7 +497,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
                 case DUN_36_VALLEY_OF_DESPAIR:              musicName = "Music\\doom\\quest_SignAH.ogg";                                                        break;
                 case DUN_110_BLACK_CHAPEL:
                 case DUN_40_ISLAND:                         musicName = "Music\\doom\\quest_Id.ogg";                                                            break; 
-                case DUN_117_DARKLORD_HIDEOUT:              musicName = "Music\\doom\\0.ogg";                                                                   break;
                 case DUN_38_GLACIAL_CAVERNS:
                 case DUN_39_FROZEN_LOCH:
                 default:                                    musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_DeepIntoTheCode_v2_75vol.ogg"); break;
@@ -538,7 +537,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
                 case DUN_59_HALL_OF_FIRE:
                 case DUN_35_PASSAGE_OF_FIRE:
                 case DUN_58_GATEWAY_OF_BLOOD:
-                case DUN_121_UNHOLY_ALTAR_DC:                                                               // (th4) DC mission 13
                 case DUN_29_ARCHBISHOP_LAZARUS_LAIR:    musicName = "Music\\term\\T-850v2(-60vol).ogg";     break;
                 default:                                musicName = (char*)RandFrom(
                                                         "Music\\term\\mackv2(-25vol).ogg", 
@@ -569,10 +567,8 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
             case DUN_49_SICK_VILLAGERS_BASEMENT:
             case DUN_116_MINING_CAVES:                                                          // pick smth else later for mining caves
             case DUN_51_FETID_CAVERN           : musicName = "music\\sgsg.ogg";             break;
-            case DUN_118_POISONED_WATER_SUPPLY_DC:                                               // (th4) DC mission 10, same level
             case DUN_28_POISONED_WATER_SUPPLY  : musicName = "music\\DungeonDeep.ogg";      break;
             case DUN_113_THE_MAZE:
-            case DUN_117_DARKLORD_HIDEOUT:                                                      // (th4) Dark Campaign hub
             case DUN_44_RAVENHOLM              : musicName = "music\\Dintr4.ogg";           break;
             case DUN_25_KING_LEORICS_TOMB      : musicName = "music\\king1.ogg";            break;
             case DUN_40_ISLAND                 : musicName = "music\\ambience_generic.ogg"; break;
@@ -580,7 +576,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
             case DUN_42_WIELDER                :
             case DUN_43_HEPHASTO               : musicName = "music\\w4r2pv2.ogg";          break;
             case DUN_35_PASSAGE_OF_FIRE        : musicName = "music\\const_time1.ogg";      break;
-            case DUN_121_UNHOLY_ALTAR_DC       :                                           // (th4) DC mission 13
             case DUN_29_ARCHBISHOP_LAZARUS_LAIR: musicName = "music\\ALv4.ogg";             break;
             case DUN_110_BLACK_CHAPEL:
             case DUN_53_VAULTKEEP:
@@ -599,13 +594,9 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
             case DUN_52_MOSSY_GROTTO           : musicName = "music\\Mossy_Grotto.ogg";     break;
             case DUN_54_ABANDONED_FANE         : musicName = "music\\hglmuseum.ogg";        break;
             case DUN_112_STILL_SPRINGS         : musicName = "music\\Springs7.ogg";         break;
-            case DUN_119_DEEPER_CAVES          : musicName = "music\\DeeperCaves50.ogg";    break;
 			}
             if ((Dungeon >= DUN_60_HAUNTED_LABYRINTH && Dungeon <= DUN_108_ARCANE_PRISON) && Dungeon != DUN_73_LAVA_PITS) {
                 goto NORMAL_MUSIC;
-            }
-            if (Dungeon == DUN_120_PANDEMONIUM_DC){ 
-                goto NORMAL_MUSIC; 
             }
 		}
         else if( iceage ){
@@ -623,13 +614,6 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
             case DT_6_ABYSS:        musicName = (char*)RandFrom("Music\\DlvlG.ogg", "Music\\DLvlR.ogg", "Music\\RazF.ogg", "Music\\DLvlF.ogg");                                 break;
             }
 		}
-        if (GameMode == GM_DARK_CAMPAIGN) {
-            switch ((DUNGEON)Dungeon) {
-            case DUN_66_SEWERS:         musicName = "music\\dregatar_v4.ogg";             break;
-            case DUN_72_NECROPOLIS:     musicName = "music\\Dintr1.ogg";             break;
-            case DUN_44_RAVENHOLM:      musicName = "Music\\DTown3.ogg";             break;	// (th4) DC mission 26
-            }
-        }
        
 	}
 	//(rt) musicName = "Music\\DLvlL.wav"; // for testing a track replacement in THmusic.mor
@@ -701,7 +685,7 @@ void __fastcall PlayAmbient(char* ambientName /* = 0 */ )
         if (is(Dungeon, DUN_38_GLACIAL_CAVERNS, DUN_39_FROZEN_LOCH)) {
             ambientName = ambient_ice_age[dungeonType];
         }
-        else if (is(Dungeon, DUN_28_POISONED_WATER_SUPPLY, DUN_51_FETID_CAVERN, DUN_52_MOSSY_GROTTO, DUN_49_SICK_VILLAGERS_BASEMENT, DUN_27_THE_INFESTED_CELLAR, DUN_112_STILL_SPRINGS, DUN_118_POISONED_WATER_SUPPLY_DC)) {
+        else if (is(Dungeon, DUN_28_POISONED_WATER_SUPPLY, DUN_51_FETID_CAVERN, DUN_52_MOSSY_GROTTO, DUN_49_SICK_VILLAGERS_BASEMENT, DUN_27_THE_INFESTED_CELLAR, DUN_112_STILL_SPRINGS)) {
             ambientName = "sfx\\ambience\\scene\\cave.wav";
         }
         else if (Dungeon == DUN_35_PASSAGE_OF_FIRE) {

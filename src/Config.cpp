@@ -219,7 +219,6 @@ bool LimitCpuCore = false;
 bool ClassicInMainMenu = true;
 bool ColiseumInMainMenu = true;
 bool ClassicSaveFolder = true;
-bool DarkCampaignSaveFolder = true; // (th4)
 bool SelectGameModeLater = true;
 
 // (rt) cfg<ParamName> is now used instead of manually creating a variable for each parameter's string buffer
@@ -408,7 +407,6 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "ClassicInMainMenu", 0, &cfg<ClassicInMainMenu>, ON },
 	{ cfgString, MO_BOOL, "ColiseumInMainMenu", 0, &cfg<ColiseumInMainMenu>, ON },
 	{ cfgString, MO_BOOL, "ClassicSaveFolder", 0, &cfg<ClassicSaveFolder>, ON },
-	{ cfgString, MO_BOOL, "DarkCampaignSaveFolder", 0, &cfg<DarkCampaignSaveFolder>, ON }, // (th4)
 	{ cfgString, MO_BOOL, "SelectGameModeLater", 0, &cfg<SelectGameModeLater>, ON },
 
 	{ cfgEnd }

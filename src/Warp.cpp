@@ -1337,42 +1337,6 @@ bool __fastcall IsCursorNearWarp(Warp& warp)
 	return false;
 }
 
-//----- (th3) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN portal label -- covers BOTH the outbound mission portal in the Deep
-// Sanctum and the way home in a cleared mission level. Neither can key off a FineMap entry
-// tile the way the stock quest handlers do, because both sit on ordinary floor, so this
-// matches the warp list itself exactly as SetCursorToWarp does. Called once from the
-// dispatcher for every DC level, so a new mission needs no handler of its own.
-bool ShowDungeonEntryDescriptions_DarkCampaignPortal()
-{
-	for( auto& warp: Warps ){
-		if( warp.GameMessage != WM_1029_GOTO_QUEST_DUNGEON ) continue;
-		// Exact tile only. SetCursorToWarp's usual "within 4" tolerance exists for stair
-		// entries that span several tiles; the mission portal is a single square.
-		if( Cur.Row != warp.Row || Cur.Col != warp.Col ) continue;
-		sprintf(InfoPanelHeader, L("To %s"), LocalizedWarpNameAccusative(Dungeons[warp.destDungeon].warpName));
-		return true;
-	}
-	return false;
-}
-
-// (th4) True when the cursor is merely NEAR a Dark Campaign portal rather than on it. The
-// handler above deliberately matches the exact tile, but every stock per-dungeon handler
-// matches a 7-cell neighbourhood via IsCursorNearCoordinate -- so one tile off the portal
-// they claim the same warp and print their own wording ("down To the Deep Sanctum"). The
-// dispatcher uses this to stop before reaching them: the portal owns its neighbourhood, and
-// there is nothing else to report there. Done here rather than in ~20 handlers so a mission
-// on any dungeon gets it for free.
-bool IsCursorNearDarkCampaignPortal()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	for( auto& warp: Warps ){
-		if( warp.GameMessage != WM_1029_GOTO_QUEST_DUNGEON ) continue;
-		if( IsCursorNearCoordinate(warp.Row, warp.Col) ) return true;
-	}
-	return false;
-}
-
 bool ShowRemainWarpDescriptions()
 {
 	Warp* nearWarp = 0;
@@ -1410,18 +1374,6 @@ void ShowDungeonEntryDescriptions()
 	InfoPanel_ClearBody();
 	if( CursorY > 351 && ScreenHeight == GUI_Height ) return;
 
-	// (th4) Dark Campaign portals first: they exist on levels whose stock handler knows
-	// nothing about them, and on the Hideout, which has no stock handler at all. Falls
-	// through to the normal per-dungeon logic when the cursor is not on one.
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( ShowDungeonEntryDescriptions_DarkCampaignPortal() ){
-			IswarpUnderCursor = 1;
-			return;
-		}
-		// Near the portal but not on it: say nothing rather than let a stock handler
-		// relabel it from its own fuzzy match. See IsCursorNearDarkCampaignPortal.
-		if( IsCursorNearDarkCampaignPortal() ) return;
-	}
     
     if( !Dungeon->isQuest ){
         switch( Dungeon->genType ){
@@ -1563,14 +1515,6 @@ int IsSomeMonstersActivated()
 {
 	for( int monsterIndexIndex = SummonMonsters_Count; monsterIndexIndex < MonstersCount; monsterIndexIndex++ ){
 		Monster& monster = Monsters[MonsterIndexes[monsterIndexIndex]];
-		// (th4) The Dark Campaign escort fights on our side, so it must not register as "a
-		// battle is happening" -- otherwise the succubi keep themselves permanently in combat
-		// and never follow the player. Player summons get this for free by living below
-		// SummonMonsters_Count; these two are ordinary uniques, so they need saying so.
-		if( GameMode == GM_DARK_CAMPAIGN && (monster.flag & MF_6_FRIENDLY)
-		 && monster.newBossId && DarkCampaignIsEscortBoss( monster.newBossId - 1 ) ){
-			continue;
-		}
 		if( !monster.speechIndex && monster.ActivationCounter ){
 			return 1;
 		}
@@ -1582,7 +1526,7 @@ int IsSomeMonstersActivated()
 bool IsSaveAndLeavingEnabled()
 {
 	// (th4) GM_DARK_CAMPAIGN saves like Easy: always allowed, never blocked by an active battle.
-	return is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN, GM_DARK_CAMPAIGN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
+	return is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
 }
 
 //----- (0047935E) --------------------------------------------------------
@@ -1717,10 +1661,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 					|| warp.destDungeon == DUN_43_HEPHASTO && Quests[Q_21_THE_CURSED_BLADE].status2 <= 4) {
 					// mor: these modes dont need you to talk to Tremain to go down because you cant go to town there anyway
 					// (th4) GM_DARK_CAMPAIGN joins them for the same reason and one more: the
-					// Cursed Blade quest does not exist in the Dark Campaign, so status2 is
-					// permanently 0 and the gate could never be satisfied -- it simply refused
-					// entry to the Hellforge for ever.
-					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN, GM_DARK_CAMPAIGN)) {
+					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN)) {
 						goto SKIP_TREMAIN;
 					}
 					else {

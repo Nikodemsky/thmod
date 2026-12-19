@@ -1948,12 +1948,7 @@ void DrawInfoPanel()
 					strcpy(InfoPanelHeader, monster.Name);
 				}
 				InfoPanel_ClearBody();
-				// (th4) DARK CAMPAIGN HUB: kin are NPCs -- show the name only, no HP line and
-				// no type/resist/immunity readout. Header is already set above.
-				if (Dungeon == DUN_117_DARKLORD_HIDEOUT) {
-					CurFontColor = C_3_Gold;
-				}
-				else if (Monsters[monsterIndex].newBossId) {
+				if (Monsters[monsterIndex].newBossId) {
 					CurFontColor = C_3_Gold;
 					ShowBossHP();
 				}

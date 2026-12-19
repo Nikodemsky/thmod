@@ -6,13 +6,6 @@ char* Data_QuestCEL;// 006EB350
 char* Data_ExclamCEL;
 Quest Quests[Quest_Count];// 006EB358
 
-// (th4) DARK CAMPAIGN mission states, one per mission: DCM_0_UNTOUCHED / DCM_1_BRIEFED /
-// DCM_2_COMPLETE. This is WORLD state, not character state -- it lives in the game save
-// beside Quests[] and is reset by New Game, so a player stuck on a hard mission can start
-// a new session to farm and comes back to mission one, keeping the levels and gold he
-// earned. Putting it in the character file instead would make New Game resume the
-// campaign, which removes exactly that escape.
-uchar DarkMissionState[DARK_MISSION_MAX_50];
 int QuestPanel_SelectedRow;// 006EB5F8
 int QuestPanel_ActiveQuestsList[Quest_Count];// 006EB600
 int QuestPanel_ActiveQuestCounts;// 006EB660
@@ -275,8 +268,6 @@ void RandomizeQuests()
 //----- (0045F607) --------------------------------------------------------
 void InitQuests()
 {
-	// (th4) Dark Campaign missions reset with the rest of the world on New Game.
-	for( auto& m: DarkMissionState ) m = DCM_0_UNTOUCHED;
 	IsQUESTPanelVisible = false;
 	QuestPanel_PentagramsPicFrame = 1;
 	HorazonGrimspikeDelay = 0;
@@ -519,276 +510,11 @@ void QuestsActions()
 {
 	Player& player = Players[CurrentPlayerIndex];
 
-	// (th4) DARK CAMPAIGN HUB: the outbound mission portal lives here rather than in the hub
-	// generator, because its visible half is a red-portal missile and InitMissiles() runs
-	// after level generation -- a missile cast there would be wiped. Same reason the Lazarus
-	// and Sunless Sea portals are cast from this function. OpenDarkCampaignPortal is
-	// idempotent, so running it every tick simply does nothing once the portal exists.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		int dcMission = DarkCampaignCurrentMission();
-		if( dcMission >= 0 && DarkMissionState[dcMission] == DCM_1_BRIEFED ){
-			OpenDarkCampaignPortal( dcMission );
-		}
-	}
 
-	// (th4) DC MISSION 13: the way home is NOT earned by clearing the room -- Lazarus has to
-	// be thanked for it. Three steps, all here so the order is visible:
-	//   1. the player clicked him and has now walked adjacent  -> play the thanks
-	//   2. the thanks panel has closed                          -> hand over his set pieces
-	//   3. mark him thanked                                     -> releases the block below
-	// DarkCampaignLazarusThanked is transient, but it does not need saving: once step 3 runs
-	// the mission flips to DCM_2_COMPLETE, which IS saved, and the gate below tests that too.
-	// So a reload after the portal exists still finds the way home, and a reload BEFORE the
-	// talk simply requires talking again -- the reward cannot be taken twice.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC ){
-		int lazIndex = DarkCampaignLazarusIndex();
-		if( lazIndex < 0 ){
-			DarkCampaignLazarusTalkWanted = false;
-		}
-		else if( DarkCampaignLazarusTalkWanted && DarkCampaignLazarusLairClear() ){
-			const Monster& laz = Monsters[lazIndex];
-			const Player& pl = Players[CurrentPlayerIndex];
-			// Test both the tile he is on and the one he is stepping to: a walk-to only
-			// updates Row/Col when the step lands, and he may be standing on the last tile
-			// of the path for a frame before that happens.
-			int distNow  = max( abs(pl.Row - laz.Row), abs(pl.Col - laz.Col) );
-			int distNext = max( abs(pl.NextRow - laz.Row), abs(pl.NextCol - laz.Col) );
-			if( distNow <= 1 || distNext <= 1 ){
-				DarkCampaignLazarusTalkWanted = false;
-				StartSpeech( SP_DC_LAZARUS_THANKS );
-				DarkCampaignLazarusRewardPending = true;
-			}
-		}
-		// Speech_IsPanelVisible is the whole timer: this line has no VO, so the panel closing
-		// is the only "it finished" there is.
-		if( DarkCampaignLazarusRewardPending && !Speech_IsPanelVisible ){
-			DarkCampaignLazarusRewardPending = false;
-			DarkCampaignLazarusThanked = true;
-			// His ordinary set pieces, on his ordinary conditions -- SpecifiedUniqueDrop reads
-			// Difficulty, fullClassId and traits itself and spawns at monster.Row/Col. It is
-			// normally called from MonsterDeath; nothing in it requires the monster to be dead.
-			SpecifiedUniqueDrop( lazIndex, true );
-			// (th4) ...plus four ordinary drops, exactly as if he had been killed. SpawnItem
-			// is what MonsterDeath's dropNItems lambda calls, and it derives quality from the
-			// monster and the usual level/difficulty factors on its own -- so these roll the
-			// same as any Lazarus kill. Four rather than the three his death case gives.
-			const Monster& lazDrop = Monsters[lazIndex];
-			for( int n = 0; n < 4; ++n ){
-				SpawnItem( lazIndex, lazDrop.Row, lazDrop.Col, true );
-			}
-		}
-	}
 
-	// (th4) DC MISSION 26: the Dark Lord waits in the ruins. Clicking him walks the player
-	// over; standing next to him plays his last words; dismissing them ends the run.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM ){
-		int lordIndex = DarkCampaignEndLordIndex();
-		if( lordIndex < 0 ){
-			DarkCampaignEndTalkWanted = false;
-		}
-		else if( DarkCampaignEndTalkWanted && !DarkCampaignEndIsPending() ){
-			const Monster& lord = Monsters[lordIndex];
-			Player& pl = Players[CurrentPlayerIndex];
-			int distNow  = max( abs(pl.Row - lord.Row), abs(pl.Col - lord.Col) );
-			int distNext = max( abs(pl.NextRow - lord.Row), abs(pl.NextCol - lord.Col) );
-			if( distNow <= 2 || distNext <= 2 ){
-				DarkCampaignEndTalkWanted = false;
-				DarkCampaignEndSetPending( true );
-				ClearPlayerPath( CurrentPlayerIndex );
-				pl.destAction = PCMD_M1_NOTHING;
-				StartSpeech( SP_DC_CAMPAIGN_END );
-			}
-		}
-		// The campaign ends when he has finished, not when he starts. PrepDoEnding is the
-		// engine's own way out -- the same one the vanilla ending uses.
-		if( DarkCampaignEndIsPending() && !Speech_IsPanelVisible ){
-			DarkCampaignEndSetPending( false );
-			DarkCampaignEndArrived = false;
-			// PrepDoEnding restores sound with IsSoundEnable = SaveSound, and SaveSound is
-			// only ever written by KillDiabloEffect, which mutes the game for Diablo's death
-			// cinematic. Nothing on this path goes through that, so SaveSound would still be
-			// its dataseg zero and the main menu would come back silent. Stash the real value
-			// here, exactly as the Diablo sequence does before its own ending.
-			SaveSound = IsSoundEnable;
-			PrepDoEnding();
-		}
-	}
 
-	// (th4) DC MISSION 25: the Butcher is caged until the player speaks to him. Same three
-	// steps as 13 and 15 -- click arms, proximity fires, and the latch flips him from parked
-	// to following. Unlike those two there is nothing to clear first: freeing him IS the job.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY ){
-		int butIndex = DarkCampaignButcherIndex();
-		if( butIndex < 0 ){
-			DarkCampaignButcherTalkWanted = false;
-		}
-		else if( DarkCampaignButcherTalkWanted && !DarkCampaignButcherIsFreed() ){
-			// The click walked him to the tile in front of the cell; the line waits until he
-			// is actually standing on it and has stopped moving.
-			Player& pl = Players[CurrentPlayerIndex];
-			if( pl.Row == DC_BUTCHER_TALK_ROW && pl.Col == DC_BUTCHER_TALK_COL
-			 && pl.NextRow == DC_BUTCHER_TALK_ROW && pl.NextCol == DC_BUTCHER_TALK_COL ){
-				DarkCampaignButcherTalkWanted = false;
-				DarkCampaignButcherJoinPending = true;
-				StartSpeech( SP_DC_BUTCHER_FREED );
-			}
-		}
-		// He gets up when the player DISMISSES the line, not when it opens -- same shape as
-		// the armorer's reward. This line has no VO, so the panel closing is the whole timer.
-		if( DarkCampaignButcherJoinPending && !Speech_IsPanelVisible ){
-			DarkCampaignButcherJoinPending = false;
-			DarkCampaignSetButcherFreed();
-		}
-	}
 
-	// (th4) DC MISSION 15: same shape as mission 13. The way home is not earned by clearing
-	// the forge -- Hephasto has to be thanked for it, and he hands over the Anvil of Fury
-	// reward when he does. Same three steps, same reasoning about the latch: once step 3
-	// runs the mission flips to DCM_2_COMPLETE, which IS saved, so the gate below survives
-	// a reload and the reward cannot be taken twice.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO ){
-		int hepIndex = DarkCampaignHephastoIndex();
-		if( hepIndex < 0 ){
-			DarkCampaignHephastoTalkWanted = false;
-		}
-		// The talk waits for him to be back at the anvil, same as the "!" mark -- clicking
-		// him mid-walk arms the request and it fires when he arrives.
-		else if( DarkCampaignHephastoTalkWanted && DarkCampaignHellforgeClear()
-		      && DarkCampaignHephastoAtForge() ){
-			const Monster& hep = Monsters[hepIndex];
-			const Player& pl = Players[CurrentPlayerIndex];
-			int distNow  = max( abs(pl.Row - hep.Row), abs(pl.Col - hep.Col) );
-			int distNext = max( abs(pl.NextRow - hep.Row), abs(pl.NextCol - hep.Col) );
-			if( distNow <= 1 || distNext <= 1 ){
-				DarkCampaignHephastoTalkWanted = false;
-				StartSpeech( SP_DC_HEPHASTO_THANKS );
-				DarkCampaignHephastoRewardPending = true;
-			}
-		}
-		// This line has no VO either, so the panel closing is the whole timer.
-		if( DarkCampaignHephastoRewardPending && !Speech_IsPanelVisible ){
-			DarkCampaignHephastoRewardPending = false;
-			DarkCampaignHephastoThanked = true;
-			// Exactly what Griswold hands over -- SpawnAnvilOfFuryReward is his own code,
-			// lifted into a shared function, so class, full class, traits, Game Changers
-			// and Difficulty are all honoured without being restated here.
-			const Monster& hep = Monsters[hepIndex];
-			SpawnAnvilOfFuryReward( CurrentPlayerIndex, hep.Row, hep.Col );
-		}
-	}
 
-	// (th4) DARK CAMPAIGN MISSION COMPLETION. When the current mission's level is free of real
-	// monsters (its own summons excepted), the mission is done: mark it complete and open the
-	// way home. Runs in the mission level, not the hub.
-	// The mission 10 escort are real monsters too, so they must be discounted here or a cleared
-	// level would sit forever at two "heroes" remaining and never place the return portal.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon != DUN_117_DARKLORD_HIDEOUT
-	 && MonstersCount - DarkCampaignEscortCountInLevel() <= SummonMonsters_Count ){
-		for( int m = 0; m < DarkMissionCount && m < DARK_MISSION_MAX_50; ++m ){
-			if( Dungeon != DarkMissions[m].dungeon ) continue;
-			if( DarkMissionState[m] == DCM_0_UNTOUCHED ) continue; // not this mission's run
-
-			// (th4) DC mission 13 only: a lair full of dead heroes is not finished. The Dark
-			// Lord's man has to be spoken to first, so hold everything -- completion, the
-			// on-screen message and the portal -- until then. Once complete this test passes
-			// on the saved state alone, so the portal survives a reload.
-			if( Dungeon == DUN_121_UNHOLY_ALTAR_DC
-			 && DarkMissionState[m] != DCM_2_COMPLETE && !DarkCampaignLazarusThanked ) continue;
-			// (th4) DC mission 15: and the same for the Hellforge.
-			if( Dungeon == DUN_43_HEPHASTO
-			 && DarkMissionState[m] != DCM_2_COMPLETE && !DarkCampaignHephastoThanked ) continue;
-			// (th4) DC mission 25: a cellar full of dead heroes is not the job either -- the
-			// Butcher has to be freed. COMPLETE is saved, so what follows can read it as
-			// "the player got him out" and bring him along from here on.
-			// Only freeing him matters -- losing him afterwards does NOT fail the mission.
-			// He is with the player for the rest of the campaign either way.
-			if( Dungeon == DUN_111_CHURCH_SACRISTY
-			 && DarkMissionState[m] != DCM_2_COMPLETE && !DarkCampaignButcherIsFreed() ) continue;
-
-			if( DarkMissionState[m] == DCM_1_BRIEFED ){
-				DarkMissionState[m] = DCM_2_COMPLETE;
-				// (th4) Announce the way home. Inside the BRIEFED->COMPLETE branch, so it fires
-				// exactly once on the clearing tick -- the portal placement below runs every
-				// tick to survive reloads, and would otherwise spam the message.
-				// Not on mission 26: Ravenholm is the last one and has no way home, so there
-				// is nothing to announce.
-				if( Dungeon != DUN_44_RAVENHOLM ){
-					AddOnScreenMessage( OM_112_DC_Exit_Portal );
-				}
-			}
-
-			// (th4) DC MISSION 26, the last one. No way home: instead a portal opens beside
-			// the player and the Dark Lord steps out of it to close the campaign in person.
-			// He then stands idle with the mark over his head until spoken to.
-			if( Dungeon == DUN_44_RAVENHOLM ){
-				if( DarkCampaignEndLordIndex() < 0 ){
-					if( !DarkCampaignEndArrived ){
-						// The portal opens the instant the last hero falls; he comes through
-						// it a beat later. Not both on the same tick -- the point of the
-						// scene is that the portal is there first and he walks out of it.
-						bool havePortal = false;
-						for( int i = 0; i < MissileAmount; ++i ){
-							if( Missiles[ MissileIndexes[i] ].BaseMissileIndex == MI_65_RED_PORTAL ){
-								havePortal = true; break;
-							}
-						}
-						if( !havePortal ){
-							CastMissile( DC_END_PORTAL_ROW, DC_END_PORTAL_COL,
-							             DC_END_PORTAL_ROW, DC_END_PORTAL_COL, 0,
-							             MI_65_RED_PORTAL, CT_0_PLAYER, CurrentPlayerIndex, 0, 0, 0 );
-						}
-						DarkCampaignEndArrived = true;
-						DarkCampaignEndLordDelay = DC_END_LORD_DELAY;
-					}
-					else if( DarkCampaignEndLordDelay > 0 && --DarkCampaignEndLordDelay == 0 ){
-						DarkCampaignEndSpawnLord( DC_END_PORTAL_ROW, DC_END_PORTAL_COL );
-					}
-				}
-				break;
-			}
-
-			
-
-			// The way home, on THIS mission's own tile (DarkMissions[m].returnRow/Col) -- a
-			// single global tile would land in a wall on some maps, and there is no way out
-			// of a mission until it is cleared. Idempotent, exactly like
-			// OpenDarkCampaignPortal: both halves are re-placed if missing, so it survives a
-			// save/reload inside the cleared level -- the warp is dropped by ClearWarps(),
-			// the red-portal missile by InitMissiles().
-			int retRow = DarkMissions[m].returnRow;
-			int retCol = DarkMissions[m].returnCol;
-			// (th4) A mission whose return tile has not been chosen yet (0,0) would aim the
-			// warp and the portal missile off the map. Neither would ever register, so the
-			// block below would re-cast every tick -- audible as a portal stuck retrying.
-			// Fall back to wherever the player is standing when the level comes clear.
-			if( retRow == 0 && retCol == 0 ){
-				retRow = Players[CurrentPlayerIndex].Row;
-				retCol = Players[CurrentPlayerIndex].Col;
-			}
-			// Test for "already placed" by identity rather than by tile: with the fallback
-			// above the target moves with the player, so a coordinate match would miss and
-			// place a fresh portal every step.
-			bool haveWarp = false;
-			for( auto& w: Warps ){
-				if( w.destDungeon == DUN_117_DARKLORD_HIDEOUT ){ haveWarp = true; break; }
-			}
-			if( !haveWarp ){
-				AddWarp( retRow, retCol, WM_1029_GOTO_QUEST_DUNGEON, DUN_117_DARKLORD_HIDEOUT );
-			}
-			bool havePortal = false;
-			for( int i = 0; i < MissileAmount; ++i ){
-				Missile& mis = Missiles[ MissileIndexes[i] ];
-				if( mis.BaseMissileIndex == MI_65_RED_PORTAL ){
-					havePortal = true; break;
-				}
-			}
-			if( !havePortal ){
-				CastMissile( retRow, retCol, retRow, retCol, 0,
-				             MI_65_RED_PORTAL, CT_0_PLAYER, CurrentPlayerIndex, 0, 0, 0 );
-			}
-			break;
-		}
-	}
 
 	if( IsQuestOnLevel(Q_19_LOST_TREASURE)
 	 && Quests[ Q_19_LOST_TREASURE ].status2 == QS_3_COMPLETE
@@ -865,8 +591,7 @@ void QuestsActions()
 		}
 
 		Quest& poisonedWaterQuest = Quests[Q_13_POISONED_WATER_SUPPLY];
-		if( GameMode != GM_DARK_CAMPAIGN								// (th4) DC keeps the water foul, never cleanses
-			&& Dungeon == poisonedWaterQuest.questDungeon
+		if( Dungeon == poisonedWaterQuest.questDungeon
 			&& poisonedWaterQuest.status != QS_1_ACCEPT
 			&& Dungeon->genType == poisonedWaterQuest.dungeonType
 			&& MonstersCount == SummonMonsters_Count
@@ -1028,8 +753,8 @@ void QuestsActions()
 ONSCREEN_MESSAGE BlockMessageToQuestDungeon()
 {	
 	ONSCREEN_MESSAGE msg = OM_0_NO_MESSAGE;
-	if( is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN, GM_DARK_CAMPAIGN) || SaveAlwaysEnabled
-		|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) ){ // Easy, Speedrun, Dark Campaign, Multi, Cheat -> always can
+	if( is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || SaveAlwaysEnabled
+		|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) ){
 		// can go
 	}
 	else if (GameMode == GM_SURVIVAL) {
@@ -1170,10 +895,6 @@ void __fastcall SayMessageOnBossKill(int monsterIndex, int isNetData)
 		return;
 	}
 	if( bossIndex == UM_583_Lich_King ){
-		// (th4) DC mission 19 borrows him for the Necropolis. His vanilla death handler opens
-		// the Frozen Loch gates, which rewrites tiles wherever the player happens to be standing,
-		// and completes Q_19 in a save that has no business carrying it. Neither belongs in DC.
-		if( GameMode == GM_DARK_CAMPAIGN ) return;
 		Quests[Q_19_LOST_TREASURE].status = QS_3_COMPLETE;
 		if (isNetData) {
 			NetSendCmdQuest(true, Q_19_LOST_TREASURE);//This makes sure easy map access is enabled also for players on different maps.
@@ -1341,12 +1062,6 @@ void __fastcall SayMessageOnBossKill(int monsterIndex, int isNetData)
 		return;
 	}
 	if( is(baseMonsterIndex, BM_51_THE_BUTCHER, BM_C_390_BUTCHER) ){
-		// (th4) DC mission 25: the Butcher is an ally there, and the heroes killing him is a
-		// failure, not a quest completed. No "the spirits of the dead are now avenged", and
-		// Q_6 is left alone -- it is not the player's kill and not his quest.
-		if( GameMode == GM_DARK_CAMPAIGN ){
-			return;
-		}
 		Quests[Q_6_THE_BUTCHER].status = QS_3_COMPLETE;
 		PlayerSoundMessageDelay = 30;
 		switch( player.ClassID ){
@@ -1416,22 +1131,7 @@ void __fastcall SayMessageOnBossKill(int monsterIndex, int isNetData)
 		Quest& lazarusQuest = Quests[Q_15_ARCHBISHOP_LAZARUS];
 		lazarusQuest.status = QS_3_COMPLETE;
 		PlayerSoundMessageDelay = 30;
-		// (th4) DC mission 13: DUN_121 is the Dark Campaign's own lair, not the vanilla one.
-		// If Lazarus dies there this block would run the whole normal-campaign aftermath --
-		// AddWarpFromUnholyAltar() drops a WM_1028 warp to DUN_15_HELL_3 on 35,32 and the
-		// missile below puts a red portal on top of it, so a failed mission handed the player
-		// a way out to dungeon level 15. It also completes the Lazarus quest and starts the
-		// Diablo one, in a campaign where neither exists. Excluded the same way the Void
-		// Chambers Lazarus already is.
-		// (th4) DC mission 13: the Arch-Bishop was the mission. Losing him is a failure, so
-		// say so -- the same confirmation sting F12 plays for a hero murder in Ironman
-		// (MenuEngine.cpp), plus the on-screen line. Nothing else happens: no portal, no
-		// quest progress, no victory shout, all of which the guard below withholds.
-		if( Dungeon == DUN_121_UNHOLY_ALTAR_DC ){
-			PlayGlobalSound( S_1216_PIECE_1 );
-			AddOnScreenMessage( OM_113_DC_Mission_Failed );
-		}
-		if (Dungeon != DUN_101_VOID_CHAMBERS && Dungeon != DUN_121_UNHOLY_ALTAR_DC) {
+		if (Dungeon != DUN_101_VOID_CHAMBERS) {
 			AddWarpFromUnholyAltar();
 			lazarusQuest.status2 = 7;
 			lazarusQuest.status3 = 4;
@@ -1440,30 +1140,15 @@ void __fastcall SayMessageOnBossKill(int monsterIndex, int isNetData)
 			int col = 32;
 			CastMissile(row, col, row, col, 0, MI_65_RED_PORTAL, CT_0_PLAYER, CurrentPlayerIndex, 0, 0, 0);
 		}
-		// (th4) DC mission 13: "Your madness ends here, betrayer" is the normal campaign's
-		// line for slaying the traitor Arch-Bishop. On DUN_121 he is the player's own side
-		// and killing him is a failed mission, not a triumph -- so no gloating.
-		if( Dungeon != DUN_121_UNHOLY_ALTAR_DC ){
-			switch( player.ClassID ){
-				case PC_0_WARRIOR:
-				case PC_5_SAVAGE:	SoundMessage = S_813_WAR_83 ;		break;
-				case PC_1_ARCHER:
-				case PC_4_ROGUE:		SoundMessage = S_704_ROG_83;			break;
-				case PC_2_MAGE:			SoundMessage = S_601_SOR_83;		break;
-				case PC_3_MONK:			SoundMessage = S_921_MONK_83;			break;
-			}
+		switch( player.ClassID ){
+			case PC_0_WARRIOR:
+			case PC_5_SAVAGE:	SoundMessage = S_813_WAR_83 ;		break;
+			case PC_1_ARCHER:
+			case PC_4_ROGUE:		SoundMessage = S_704_ROG_83;			break;
+			case PC_2_MAGE:			SoundMessage = S_601_SOR_83;		break;
+			case PC_3_MONK:			SoundMessage = S_921_MONK_83;			break;
 		}
 		return;
-	}
-	// (th4) DC MISSION 15: Hephasto was the mission. Losing him is a failure -- same
-	// treatment as Lazarus in mission 13: the Ironman hero-murder sting, the on-screen
-	// line, and nothing else. The completion gate in QuestsActions holds the way home
-	// because DarkCampaignHephastoThanked can never be set once he is dead, so the run
-	// is over. Deliberate.
-	if( bossIndex == UM_587_Hephasto_the_Armorer
-	 && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO ){
-		PlayGlobalSound( S_1216_PIECE_1 );
-		AddOnScreenMessage( OM_113_DC_Mission_Failed );
 	}
 
 	if( is( bossIndex, UM_8_Warlord_of_Blood, UM_C_862_WARLORD ) ){ // identity check, not monster.Name (localized name breaks strcmp)
@@ -1798,8 +1483,7 @@ void ChangeNearestQuestStatus()
 void ResyncQuests()
 {
 	Quest& poisonWaterQuest = Quests[Q_13_POISONED_WATER_SUPPLY];
-	if( GameMode != GM_DARK_CAMPAIGN								// (th4) DC manages this level's palette itself (always foul)
-	 && Dungeon->isQuest 
+	if( Dungeon->isQuest 
 	 && Dungeon == poisonWaterQuest.questDungeon 
 	 && poisonWaterQuest.status != QS_1_ACCEPT 
 	 && Dungeon->genType == poisonWaterQuest.dungeonType ){
@@ -1939,8 +1623,7 @@ void ResyncQuests()
 void MPResyncQuests()
 {
 	Quest& poisonWaterQuest = Quests[Q_13_POISONED_WATER_SUPPLY];
-	if (GameMode != GM_DARK_CAMPAIGN								// (th4) DC keeps the water foul
-		&& Dungeon->isQuest
+	if (Dungeon->isQuest
 		&& Dungeon == poisonWaterQuest.questDungeon
 		&& poisonWaterQuest.status != QS_1_ACCEPT
 		&& Dungeon->genType == poisonWaterQuest.dungeonType) {

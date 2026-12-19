@@ -842,7 +842,6 @@ bool __fastcall IsCoordinateNotNearAloneRoom( int row, int col )
 void _cdecl InitLevels()
 {
 	if( !DungeonDebug ){
-		// (th4): Dark Campaign starts in the Dark Lord's Hideout, not town.
-		Dungeon = GameMode == GM_DARK_CAMPAIGN ? DUN_117_DARKLORD_HIDEOUT : DUN_0_TOWN;
+		Dungeon = DUN_0_TOWN;
 	}
 }

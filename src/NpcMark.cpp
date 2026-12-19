@@ -121,9 +121,6 @@ void NpcMark_BeginFrame()
 	NoteN = 0;
 }
 
-// (th4) TownMap.cpp DrawDynamicObjectsTown / Draw.cpp (the Dark Campaign NPCs): an NPC with something to say.
-// x, y = the mark's centre, pre-zoom WorkingSurface px (the cell's tile x + 32, tile y - 103). A cell can be
-// drawn twice in a frame (the arch repaint), so the same centre counts once.
 void NpcMark_Note( int x, int y )
 {
 	for( int i = 0; i < NoteN; ++i ) if( Notes[ i ].x == x && Notes[ i ].y == y ) return;

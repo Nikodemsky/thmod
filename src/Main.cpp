@@ -261,12 +261,6 @@ void ShowUnholyPortalDescription()
 		 || cursorRow == row && cursorCol == col - 1 
 		 || (cursorRow == row - 1 || cursorRow == row - 2) && (cursorCol == col - 1 || cursorCol == col - 2)
 		 || cursorRow == row && cursorCol == col ){// (rt) the triangle above the cursor is checked
-			// (th4) DARK CAMPAIGN: mission portals -- both the outbound one in the Hideout and
-			// the return one in a cleared mission level -- are labelled by their own handler
-			// (ShowDungeonEntryDescriptions_DarkLordHideout / _remain) so they name the real
-			// destination. This generic handler hardcodes "level 15" for any quest floor and
-			// spans a several-tile block; both wrong for a single-tile mission portal.
-			if( GameMode == GM_DARK_CAMPAIGN ) continue;
 			IswarpUnderCursor = true;
 			InfoPanel_ClearBody();
 			strcpy(InfoPanelHeader, (char*)L("Portal to"));
@@ -4158,14 +4152,6 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 {
 	Player& player = Players[CurrentPlayerIndex];
 
-	// (th4) DARK CAMPAIGN HUB: no shift-attacks in the Hideout. Killed here, at the input
-	// dispatch, so the click never becomes a command at all -- no CMD_55_SATTACKXY (melee
-	// in place) and no CMD_13_RATTACKXY (bow in place) are ever sent. Clearing the flag
-	// rather than returning early means a shift-click still behaves like a plain click
-	// (walk / pick up / talk) instead of being swallowed.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		shiftPressed = 0;
-	}
 
 	// SUPER MUTANT MINIGUN BURST PROTECTION
 	if (MaxCountOfPlayersInGame == 1
@@ -4239,43 +4225,9 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 			}
 		}
 		if( Cur.GraphicsID != CM_7_TELEKINESIS ){
-			if( !IsPlayerSideMonster( CurMon ) ){	// (th4) summons and the DC escort are not targets
+			if( !IsPlayerSideMonster( CurMon ) ){
 				NetSendCmdParam1( 0, CMD_18_ATTACKID, CurMon );// (rt) Without shift, attack a monster (not a golem/summon)
 			}else{
-				// (th4) DC mission 13: clicking Lazarus once the lair is clear works like clicking a
-				// towner -- the player walks over (that is what the return below already does)
-				// and the talk fires from QuestsActions once he is adjacent. Only arm it while
-				// the mission is still open, so he cannot be milked after the way home appears.
-				// (th4) DC mission 13: clicking Lazarus works like clicking a towner -- the player
-				// walks over (the return below already does that) and QuestsActions plays the
-				// thanks once he is adjacent. Arming does NOT test that the lair is clear: the
-				// firing side does, so a click made while heroes are still up is simply
-				// remembered rather than thrown away.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-				 && !DarkCampaignLazarusThanked && CurMon == DarkCampaignLazarusIndex() ){
-					DarkCampaignLazarusTalkWanted = true;
-				}
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-				 && !DarkCampaignHephastoThanked && CurMon == DarkCampaignHephastoIndex()
-				 && DarkCampaignHephastoAtForge() ){
-					DarkCampaignHephastoTalkWanted = true;
-				}
-				// (th4) DC mission 26: clicking the Dark Lord in the ruins arms his last
-				// words; they fire from Quests.cpp once the player has reached him.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM
-				 && CurMon == DarkCampaignEndLordIndex() ){
-					DarkCampaignEndTalkWanted = true;
-				}
-				// (th4) DC mission 25: clicking the caged Butcher arms his line and walks the
-				// player to DC_BUTCHER_TALK_ROW/COL, the tile in front of the cell. Walking
-				// at the monster itself would put him inside the cell; the line fires from
-				// Quests.cpp once he is standing on that tile.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY
-				 && !DarkCampaignButcherIsFreed() && CurMon == DarkCampaignButcherIndex() ){
-					DarkCampaignButcherTalkWanted = true;
-					NetSendCmdLoc( PRIORITY_LOW, CMD_1_WALKXY, DC_BUTCHER_TALK_ROW, DC_BUTCHER_TALK_COL );
-					return true;
-				}
 				return true; // (rt) walk up to one's own minions/golem
 			}
 		}
@@ -4289,39 +4241,9 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 				}else{
 					return all( -1, itemId, Cur.ObjectIndex, CurMon, Cur.playerIndex ); // (rt) movement if floor
 				}
-			}else if( !IsPlayerSideMonster( CurMon ) ){	// (th4) summons and the DC escort are not targets
+			}else if( !IsPlayerSideMonster( CurMon ) ){
 				NetSendCmdParam1( 0, MonsterTalking( CurMon ) ? CMD_18_ATTACKID : CMD_20_RATTACKID, CurMon ); // (rt) Bow attack on a monster (not a golem); talking monsters are kicked when holding a bow
 			}else{
-				// (th4) DC mission 13: clicking Lazarus works like clicking a towner -- the player
-				// walks over (the return below already does that) and QuestsActions plays the
-				// thanks once he is adjacent. Arming does NOT test that the lair is clear: the
-				// firing side does, so a click made while heroes are still up is simply
-				// remembered rather than thrown away.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-				 && !DarkCampaignLazarusThanked && CurMon == DarkCampaignLazarusIndex() ){
-					DarkCampaignLazarusTalkWanted = true;
-				}
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-				 && !DarkCampaignHephastoThanked && CurMon == DarkCampaignHephastoIndex()
-				 && DarkCampaignHephastoAtForge() ){
-					DarkCampaignHephastoTalkWanted = true;
-				}
-				// (th4) DC mission 26: clicking the Dark Lord in the ruins arms his last
-				// words; they fire from Quests.cpp once the player has reached him.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM
-				 && CurMon == DarkCampaignEndLordIndex() ){
-					DarkCampaignEndTalkWanted = true;
-				}
-				// (th4) DC mission 25: clicking the caged Butcher arms his line and walks the
-				// player to DC_BUTCHER_TALK_ROW/COL, the tile in front of the cell. Walking
-				// at the monster itself would put him inside the cell; the line fires from
-				// Quests.cpp once he is standing on that tile.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY
-				 && !DarkCampaignButcherIsFreed() && CurMon == DarkCampaignButcherIndex() ){
-					DarkCampaignButcherTalkWanted = true;
-					NetSendCmdLoc( PRIORITY_LOW, CMD_1_WALKXY, DC_BUTCHER_TALK_ROW, DC_BUTCHER_TALK_COL );
-					return true;
-				}
 				return true; // (rt) walk up to one's own minions/golem
 			}
 		}
@@ -5659,10 +5581,7 @@ void __fastcall LoadGameLevel(int startNewGame, int lvlDir)
 		ResetHelp();
 	}
 	SetRndSeed(DungeonRandSeed[(DUNGEON)Dungeon]);
-	// (th4) DARK CAMPAIGN HUB: the hub vendors sell TOWN stock, but that stock is only ever
-	// generated on entering town -- and a Dark Campaign never visits town, so every shop
-	// array stayed empty and the vendors had nothing to offer. Stock the hub the same way.
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT /*|| Dungeon == DUN_35_PASSAGE_OF_FIRE*/ ){
+	if( Dungeon == DUN_0_TOWN /*|| Dungeon == DUN_35_PASSAGE_OF_FIRE*/ ){
 		ShopItemsGenerationByPlayerLevel();
 	}
 	ProgressUpdate();
@@ -6026,13 +5945,8 @@ void __fastcall LoadGameLevel(int startNewGame, int lvlDir)
 			}
 		}
 	}
-	// (th4) DC m25: LoadLevel() drops him from a revisited hub. NOT on the savegame path --
-	// LoadGame re-reads every monster after this returns, so creating him here would burn a
-	// boss light row and then be overwritten. LoadGame calls this itself, after the restore.
 	if( lvlDir != LVL_4_NODIR ){
-		DarkCampaignSpawnButcherIfMissing();
 	}
-	DarkCampaignCollapseDuplicateButchers();	// (th4) DC m25: never leave two of him
 	RestoreCarriedSummons();	// (th4) rebuild the carried summons next to the player
 	RestoreCarriedManaShield();	// (th4) and put his mana shield back up
 	RestoreCarriedReflect();	// (th4) and his reflect, if he still has charges

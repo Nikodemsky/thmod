@@ -940,21 +940,9 @@ int ArmorIndex, WeaponIndex, UseLookIndex;
 // that, while the class-specific counts belong to the AW cels.
 bool UsesTownAnimations()
 {
-	return Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT;
+	return Dungeon == DUN_0_TOWN;
 }
 
-// (th4) True when this player is DRAWN from the angry (dungeon) cels even though the level
-// itself uses town animations, so the frame counts and walk sub-steps must follow the angry
-// sheets rather than the town ones. Only case: the Assassin's claws+shield look
-// (PAW_1_SHIELD), which LoadPlayerGFX redirects to the angry claw cels on every level except
-// town -- no town variant of that cel exists. Town is excluded because the override does not
-// fire there, so she uses the ordinary town cel and the ordinary town counts.
-bool ForcesAngryAnimations(const Player& player)
-{
-	return Dungeon == DUN_117_DARKLORD_HIDEOUT
-	    && player.fullClassId == PFC_ASSASSIN
-	    && (UseLookIndex ? WeaponIndex : (player.Appearance & 0xF)) == PAW_1_SHIELD;
-}
 
 //----- (00456DFC) --------------------------------------------------------
 // (th4) TWO TOWERS (LoadPlayerGFX): the TT files are for an Iron Maiden with the trait holding a SHIELD IN EACH HAND
@@ -1936,7 +1924,7 @@ void __fastcall SetPlrAnims(uint playerIndex)
 	// town, and no town variant of that cel exists. So in the Hideout she is drawn from the
 	// 8-frame dungeon sheet and must be driven by the dungeon frame counts or she stands
 	// still. Town itself is unaffected -- the claw override does not fire there.
-	if (!UsesTownAnimations() || ForcesAngryAnimations(player)) {
+	if (!UsesTownAnimations()) {
 		player.StayAnimationFrameCount = ClassPropTable[classId].AngryStayFrames;
 		player.WalkAnimationFrameCount = ClassPropTable[classId].AngryWalkFrames;
 		player.AttackAnimationFrameCount = ClassPropTable[classId].AttackFrames;
@@ -2838,19 +2826,7 @@ void __fastcall AddPlayerExperience(int playerIndex, i64 monsterXp, int row, int
 				//1. + 75% / 100% / 125 % to XP
 				xpGain += by( fleshDoomLevel, xpGain / 3, xpGain / 2, 3 * xpGain / 4 );
 			}
-			// (th4) DC mission 13: the lair of Lazarus pays double. Placed first in the chain
-			// so it wins outright -- DUN_121 is not caught by any range below, but sitting
-			// ahead of them means a later range edit cannot silently swallow it.
-			if (Dungeon->isQuest && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC) {
-				xpGain *= 2;
-			}
-			// (th4) DC mission 14: Blood Keep pays +150%, but ONLY in the Dark Campaign --
-			// the Alternative Route uses this same dungeon id and must keep its plain rate,
-			// which is why this is not simply another entry in the ranges below.
-			else if (Dungeon->isQuest && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_83_BLOOD_KEEP) {
-				xpGain += xpGain + xpGain / 2;
-			}
-			else if (Dungeon->isQuest && (Dungeon == DUN_27_THE_INFESTED_CELLAR || Dungeon == DUN_49_SICK_VILLAGERS_BASEMENT || Dungeon == DUN_115_VALOR_TOMB)) {
+			if (Dungeon->isQuest && (Dungeon == DUN_27_THE_INFESTED_CELLAR || Dungeon == DUN_49_SICK_VILLAGERS_BASEMENT || Dungeon == DUN_115_VALOR_TOMB)) {
 				xpGain += xpGain / 5;
 			}
 			else if (Dungeon->isQuest && (Dungeon == DUN_47_DARK_NEST || Dungeon == DUN_48_BLOOD_HIVE || Dungeon == DUN_55_DEEP_HOLLOW)) {
@@ -3639,15 +3615,6 @@ void __fastcall StartAttack(int playerIndex, int orientationToTarget)
 	if( playerIndex >= 4 ){
 		TerminateWithError("StartAttack: illegal player %d", playerIndex);
 	}
-	// (th4) DARK CAMPAIGN HUB: no attacking in the Hideout. Blocked here, at the entry to the
-	// attack state, so every route dies at once -- clicks on kin, barrels, queued destActions,
-	// gamepad. Damage is dealt on a frame DURING this state, so never entering it means no
-	// damage is possible, not merely that the swing is invisible. StartStand rather than a
-	// bare return so the player does not sit in a stale action.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		StartStand(playerIndex, orientationToTarget);
-		return;
-	}
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
 	}
@@ -3667,11 +3634,6 @@ void __fastcall StartRangeAttack(int playerIndex, int orientationToTarget, int t
 	Player& player = Players[playerIndex];
 	if( playerIndex >= 4 ){
 		TerminateWithError("StartRangeAttack: illegal player %d", playerIndex);
-	}
-	// (th4) DARK CAMPAIGN HUB: no attacking in the Hideout -- see StartAttack.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		StartStand(playerIndex, orientationToTarget);
-		return;
 	}
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
@@ -4826,7 +4788,7 @@ int __fastcall PM_DoWalkUp(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){
 		PM_ChangeOffset(playerIndex);
 		return 0;
@@ -4874,7 +4836,7 @@ int __fastcall PM_DoWalkDown(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){
 		PM_ChangeOffset(playerIndex);
 		result = 0;
@@ -4920,7 +4882,7 @@ int __fastcall PM_DoWalkHorizontal(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){// (rt) If still walking between tiles, call the sub that changes the picture
 		PM_ChangeOffset(playerIndex);
 		result = 0;
@@ -5743,30 +5705,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 				else if (Dungeon == DUN_24_CRYPT_4) {
 					damage -= damage / 4;
 				}
-			}
-			else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-				damage -= 1 + Difficulty;
-				damage -= damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-				damage -= 2 + Difficulty * 2;
-				damage -= damage / 3;
-			}
-			else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-				damage -= 3 + Difficulty * 3;
-				damage -= damage / 2;
-			}
-			else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-				damage -= 15 + Difficulty * 4;
-				damage -= 3 * damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-				damage -= 20 + Difficulty * 5;
-				damage -= 4 * damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-				damage -= 25 + Difficulty * 7;
-				damage -= 5 * damage / 6;
 			}
 		}
 
@@ -7032,13 +6970,6 @@ void __fastcall CheckNewPath( int playerIndex )
 	if( player.fullClassId == PFC_DRUID && player.activeBuffFlag & BF_3_FURY_LETARGY ) return;
 
 
-	// (th4) DARK CAMPAIGN HUB: clicking a kin must WALK UP to him first, then talk. The ranged
-	// action has no distance check -- it resolves wherever the player is standing -- so a bow
-	// or spell equipped would trigger a vendor panel (or a Dark Lord briefing) from across the
-	// room. Rewriting it to the melee action reuses the walk path and the < 2 tile gate below.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT && player.destAction == PCMD_22_RANGE_ATTACK_TO_MONSTER ){
-		player.destAction = PCMD_20_MELEE_ATTACK_TO_MONSTER;
-	}
 	if (player.destAction == PCMD_20_MELEE_ATTACK_TO_MONSTER) {// (rt) If the next action is a melee attack on a monster, build a path to it 
 		MakePlayerPath(playerIndex, monsterTarget.NextRow, monsterTarget.NextCol, 0);
 	}else if (player.destAction == PCMD_21_MELEE_ATTACK_TO_PLAYER) {// (rt) If the next action is to attack the selected player at close range. More precisely, to go where the selected player is heading
@@ -7061,14 +6992,7 @@ void __fastcall CheckNewPath( int playerIndex )
 				}
 				if( distanceToTargetX < 2 && distanceToTargetY < 2 ){
 					ClearPlayerPath(playerIndex);
-					// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck. Guarded on
-					// PCMD_20 as well as the hub, because this block also serves PCMD_21,
-					// where destParam1 is a PLAYER index -- feeding that to a monster
-					// lookup would read the wrong array.
-					if( Dungeon == DUN_117_DARKLORD_HIDEOUT && player.destAction == PCMD_20_MELEE_ATTACK_TO_MONSTER ){
-						DarkCampaignTalk(player.destParam1);
-					}
-					else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+					if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 						TalkWithMonster(player.destParam1);
 					}else{
 						StartAttack(playerIndex, orientation);
@@ -7116,9 +7040,7 @@ void __fastcall CheckNewPath( int playerIndex )
 					distanceToTargetY = abs(player.Col - monsterTarget.NextCol);
 					if( distanceToTargetX < 2 && distanceToTargetY < 2 ){ // near
 						orientation = OrientationToTarget(player.NextRow, player.NextCol, monsterTarget.NextRow, monsterTarget.NextCol);
-						// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck.
-						if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ DarkCampaignTalk(player.destParam1); }
-						else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+						if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 							TalkWithMonster(player.destParam1);// (rt) Quest chatter with monsters
 						}else{
 							StartAttack(playerIndex, orientation);
@@ -7137,9 +7059,7 @@ void __fastcall CheckNewPath( int playerIndex )
 					StartRangeAttack(playerIndex, OrientationToTarget(player.Row, player.Col, player.destParam1, player.destParam2), player.destParam1, player.destParam2);				break;
 				case PCMD_22_RANGE_ATTACK_TO_MONSTER:/* (rt) Ranged attack on a monster without shift (bow) */
 					orientation = OrientationToTarget(player.NextRow, player.NextCol, monsterTarget.NextRow, monsterTarget.NextCol);
-					// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck.
-					if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ DarkCampaignTalk(player.destParam1); }
-					else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+					if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 						TalkWithMonster(player.destParam1);// (rt) Some quest chatter
 					}else{
 						StartRangeAttack(playerIndex, orientation, monsterTarget.NextRow, monsterTarget.NextCol);
@@ -7960,8 +7880,6 @@ void __fastcall ClearPlayerPath(int playerIndex)
 
 //----- (0045DE66) --------------------------------------------------------
 // (th4) IsPlayerSideMonster rather than IsPlayerSummon: the player walks through his own
-// minions, and the Dark Campaign mission 10 escort must not block him either. Outside DC the
-// two predicates are identical, so ordinary monsters still stop the player everywhere.
 int __fastcall CellFreeForPlayer(int playerIndex, int row, int col)
 {
 	if( ! In112(row,col) ) return false;
@@ -7976,20 +7894,7 @@ int __fastcall CellFreeForPlayer(int playerIndex, int row, int col)
 	  && ( ! playerNum || otherPlayerIndex == playerIndex || !Players[otherPlayerIndex].CurLife )
 	  && ( monsterNum == 0 || (Dungeon != DUN_0_TOWN && monsterNum != 0
 	  && ( (Monsters[abs(monsterNum) - 1].CurrentLife & 0xFFFFFFC0) <= 0
-	    || ( IsPlayerSideMonster(abs(monsterNum) - 1)
-	         // (th4) DC mission 13: Lazarus and the two succubi are solid in his lair. They
-	         // are player-side, so the clause above would let the player walk straight through
-	         // them like his own minions -- here they are meant to be people standing in a room.
-	         // (th4) DC mission 25: and the Butcher, on every level he follows the player to --
-	         // he is a person, not a minion. Being solid also keeps the walk-to-him click from
-	         // routing onto his tile: FindPath simply will not path through him.
-	         // (th4) DC mission 26: and the Dark Lord, waiting in the ruins of Ravenholm.
-	         && !( GameMode == GM_DARK_CAMPAIGN
-	            && ( ( ( Dungeon == DUN_121_UNHOLY_ALTAR_DC || Dungeon == DUN_43_HEPHASTO )
-	                   && (Monsters[abs(monsterNum) - 1].flag & MF_6_FRIENDLY) )
-	              || Monsters[abs(monsterNum) - 1].newBossId - 1 == UM_9_The_Butcher
-	              || ( Dungeon == DUN_44_RAVENHOLM
-	                   && Monsters[abs(monsterNum) - 1].newBossId - 1 == UM_773_The_Dark_Lord ) ) ) ) ) ) )
+	    || ( IsPlayerSideMonster(abs(monsterNum) - 1) ) ) ) )
 	  && ( ! objectNum || ! Objects[objectIndex].isBlockWalking || isDoor );
 }
 
@@ -8055,6 +7960,8 @@ void __fastcall SyncPlrAnim( uint playerIndex )
 		case SA_2_MAGIC:        curAnim = player.magicSpellAnimationsPointers[orientation];     break;
 		case SA_3_TURN:         curAnim = player.turningAnimationsPointers[orientation];        break;
 		}
+// minions, and the Dark Campaign mission 10 escort must not block him either. Outside DC the
+// two predicates are identical, so ordinary monsters still stop the player everywhere.
 	case PCA_7_GOT_HIT:			curAnim = player.gotHitAnimationsPointers[orientation];			break;
 	case PCA_8_DEATH:			curAnim = player.deathAnimationsPointers[orientation];			break;
 	case PCA_0_STAND:

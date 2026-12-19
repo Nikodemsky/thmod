@@ -1164,36 +1164,9 @@ const char* FR_TraitName( TraitId id );//	LocalizationFR
 const char* FR_TraitBenefit( TraitId id );//	LocalizationFR
 const char* FR_TraitPenalty( TraitId id );//	LocalizationFR
 const char* DE_TraitName( TraitId id );//	LocalizationDE
-int  DarkCampaignEscortCountInLevel();//	Monster		(th4) DC mission 10 escort: succubi present in this level
-bool DarkCampaignEscortAwayAtLazarus();// (th4) DC m13: succubi absent from the hub
-int  DarkCampaignLazarusIndex();// (th4) DC m13: living Lazarus on this level, or -1
-bool DarkCampaignLazarusLairClear();// (th4) DC m13: every hero dead
-int  DarkCampaignHephastoIndex();// (th4) DC m15: living Hephasto on this level, or -1
-bool DarkCampaignHephastoShielded( int monsterIndex );// (th4) DC m15, Doom+: this monster is Hephasto -- 80 % less damage in MvM_Melee / MvM_Ranged
-bool DarkCampaignHellforgeClear();// (th4) DC m15: every hero dead
-bool DarkCampaignHephastoAtForge();// (th4) DC m15: standing at his anvil
-void DarkCampaignResetHephastoWalkHome();// (th4) DC m15: clear the walk-home timer
 void SpawnAnvilOfFuryReward( int playerIndex, int row, int col );//	TownMap	(th4) shared by Griswold and DC Hephasto
 void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg);//	Monster	(th4) boss set drops
-bool IsPlayerSideMonster( int monsterIndex );//	Monster		(th4) summon or DC escort -- never a click target
-bool DarkCampaignIsEscortBoss( int bossId );//	Monster
-int  DarkCampaignButcherIndex();//	Monster		(th4) DC m25: the caged Butcher on this level, or -1
-bool DarkCampaignButcherIsFreed();//	Monster		(th4) DC m25: saved in Quests[Q_6].status2
-void DarkCampaignSetButcherFreed();//	Monster
-bool DarkCampaignButcherEscorting();//	Monster	(th4) DC m25: freed, so he follows
-bool DarkCampaignButcherJoined();//	Monster		(th4) DC m25: with the player for the rest of the campaign
-int  DarkCampaignButcherAnywhereIndex();//	Monster	(th4) DC m25: living Butcher on this level, any level
-void DarkCampaignFixupAppendedMonster();//	Monster	(th4) relist a boss created mid-level
-bool DarkCampaignEndIsPending();//	Monster			(th4) DC m26: saved in Quests[Q_36].status4
-void DarkCampaignEndSetPending( bool on );//	Monster
-void DarkCampaignRefreshEndLordTrn();//	Monster		(th4) DC m26: his LightTable row, lost on reload
-int  DarkCampaignEndLordIndex();//	Monster			(th4) DC m26: the Dark Lord in the ruins, or -1
-void DarkCampaignEndSpawnLord( int row, int col );//	Monster	(th4) DC m26: he steps through the portal
-bool DarkCampaignButcherFollowsHere();//	Monster		(th4) DC: levels the freed Butcher comes to
-void DarkCampaignSpawnButcherIfMissing();//	Monster	(th4) DC m25: after LoadLevel(), which drops him
-void DarkCampaignRefreshButcherTrn();//	Monster		(th4) DC m25: his LightTable row, lost on reload
-void DarkCampaignCollapseDuplicateButchers();//	Monster		(th4) DC m25: one Butcher, not two
-bool DarkCampaignEscortActive();//	Monster
+bool IsPlayerSideMonster( int monsterIndex );//	Monster		(th4) own summon -- never a click target
 const char* DE_TraitBenefit( TraitId id );//	LocalizationDE
 const char* DE_TraitPenalty( TraitId id );//	LocalizationDE
 const char* PL_TraitName( TraitId id );//	LocalizationPL
@@ -1298,7 +1271,6 @@ bool LMenuHas( const char* en );   // (th4) true if the current language really 
 // (th4) menu/dialog translation (DiabloFont atlas, -0x40)
 void RingNameFixup( Item& item );// (th4) RU: ring base noun Кольцо -> Перстень (all rings)
 const char* LocalizedUniqueItemName( const char* en );// Localization (th4)
-void DarkCampaignRenameSmith( char* name, int nameSize );//	Localization	(th4) DC m15: Griswold -> Hephasto
 const char* LocalizedAffixPrefix( const char* en );// Localization (th4)
 const char* LocalizedAffixSuffix( const char* en );// Localization (th4)
 const char* LocalizedWarpName( const char* en );// Localization (th4)
@@ -1500,9 +1472,6 @@ void __fastcall PutAmbushMonsterAndStartAttack( int monsterIndex, int row, int c
 int __fastcall ActivateAmbushMonster( int monsterIndex, int row, int col	);//	Monster		
 int  AddAmbushMonster( );//	Monster		
 void __fastcall TalkWithMonster( uint monsterIndex	);//	Monster
-void __fastcall DarkCampaignTalk( uint monsterIndex	);//	Monster		(th4) Dark Campaign hub
-int  DarkCampaignCurrentMission( );//	Monster		(th4) lowest not-yet-complete mission, -1 if none
-void OpenDarkCampaignPortal( int mission );//	Monster		(th4) hub outbound mission portal
 void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spellIndex	);//	Monster
 void __fastcall AwakeSummon( uint summonIndex, int row, int col, int currentLife, const DSummonStr& params, bool restoring );
 bool CarriedSummonsEnabled();//	Monster		(th4) summons follow the player between levels: SP, not Classic
@@ -1837,7 +1806,7 @@ void __fastcall StartWalkUp( int playerIndex, int xVel, int yVel, int changeRow,
 void __fastcall StartWalkDown( int playerIndex, int xVel, int yVel, int xOfs, int yOfs, int changeRow, int changeCol, int direction, int scrollDir	);//	Player		
 void __fastcall StartWalkHorizontal( int playerIndex, int xVel, int yVel, int xOfs, int yOfs, int changeRow, int changeCol, int changeRow2, int changeCol2, int direction, int scrollDir	);//	Player		
 void __fastcall StartAttack( int arglist, int orientationToTarget	);//	Player		
-bool UsesTownAnimations( );//	Player		(th4) town-style stay/walk/cast: town + Dark Campaign hub
+bool UsesTownAnimations( );
 bool ForcesAngryAnimations( const Player& player );//	Player		(th4) drawn from angry cels despite a town-animation level
 void __fastcall StartRangeAttack( int arglist, int a2, int a3, int a4	);//	Player		
 void __fastcall StartPlayerBlock( uint playerIndex, int orientation	);//	Player		
@@ -2970,8 +2939,6 @@ void __fastcall InitButtonListProc(HWND hwnd, int* elemList);
 LPARAM IsMultiplayer();
 Portrait getHeroPortrait(CharSaveInfo *saveInfo, CLASS_SELECTION_MODE mode = CSM_SPECIALIZATION );
 const char* GetFullClassName( int playerIndex );
-const char* DarkCampaignClassName( PLAYER_FULL_CLASS fullClass );// (th4) DC roster rename, CharPanel.cpp
-const char* DarkCampaignClassGroupName( PLAYER_CLASS_GROUPS group );// (th4) DC class-group rename, CharPanel.cpp
 void __fastcall DrawPlusCEL(int x, int y, int pic);
 bool IsNoNeedToDropItemUsingCtrl();
 void XinputVirtualKeyboard();

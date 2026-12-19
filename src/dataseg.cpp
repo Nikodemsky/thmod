@@ -1188,8 +1188,8 @@ char* OnScreenMessages[120] = {
 /* 109	*/	"You must be at least level 87 to go there",
 /* 110	*/	"Powers and Treasures await you in Darkness",
 /* 111	*/	"Only arena is available in Coliseum mode",
-/* 112	*/	"Exit portal has arrived",	// (th4) Dark Campaign: mission cleared
-/* 113	*/	"Mission failed!",			// (th4) Dark Campaign: mission 13, Lazarus died
+/* 112	*/	"Exit portal has arrived",
+/* 113	*/	"Mission failed!",
 };
 
 int IsFastWalkEnabled = 0;
@@ -2838,19 +2838,6 @@ HANDLE thlocRusMPQPtr; // (th4) RU audio pack
 HANDLE thlocIdMPQPtr;  // (th4) ID (Indonesian) audio pack
 HANDLE thlocPrtMPQPtr; // (th4) PT (Portuguese) loc datafile
 HANDLE thlocTurMPQPtr; // (th4) TR (Turkish) loc datafile
-bool DarkCampaignLazarusTalkWanted = false;    // (th4) DC m13
-bool DarkCampaignLazarusRewardPending = false; // (th4) DC m13
-bool DarkCampaignLazarusThanked = false;       // (th4) DC m13
-bool DarkCampaignHephastoTalkWanted = false;   // (th4) DC m15
-bool DarkCampaignHephastoRewardPending = false;// (th4) DC m15
-bool DarkCampaignHephastoThanked = false;      // (th4) DC m15
-bool DarkCampaignButcherTalkWanted = false;    // (th4) DC m25
-bool DarkCampaignButcherJoinPending = false;   // (th4) DC m25
-bool DarkCampaignButcherNeedsArrival = false;  // (th4) DC m25
-bool DarkCampaignEndArrived = false;           // (th4) DC m26
-int  DarkCampaignEndLordDelay = 0;             // (th4) DC m26
-int  DarkCampaignEndWalkSteps = 0;             // (th4) DC m26
-bool DarkCampaignEndTalkWanted = false;        // (th4) DC m26
 HANDLE thlocEspMPQPtr; // (th4) ES (Spanish) loc datafile
 HANDLE thlocPolMPQPtr; // (th4) PL (Polish) loc datafile
 HANDLE thlocCzeMPQPtr; // (th4) CS (Czech) loc datafile

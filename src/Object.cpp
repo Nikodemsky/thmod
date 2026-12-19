@@ -5516,7 +5516,7 @@ void __fastcall ApplyShrineEffect( int playerIndex, int objectIndex, int soundIn
 		if( deltaload || playerIndex != CurrentPlayerIndex ){
 			return;
 		}
-		if (GameMode == GM_NIGHTMARE || GameMode == GM_SPEEDRUN || GameMode == GM_DARK_CAMPAIGN) { // (th4) DC bans Town Portal -- elixirs instead
+		if (GameMode == GM_NIGHTMARE || GameMode == GM_SPEEDRUN) {
 			CreateItemIgnoringDungeonLevel(object.Row, object.Col, 0, IC_0_OTHER, MC_10_ELIXIR_OF_STRENGTH + RNG(4), 1);
 			CreateItemIgnoringDungeonLevel(object.Row, object.Col, 0, IC_0_OTHER, MC_10_ELIXIR_OF_STRENGTH + RNG(4), 1);
 			AddOnScreenMessage(OM_69_Portal_Shrine_Nightmare);

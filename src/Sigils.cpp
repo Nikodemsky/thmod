@@ -14,9 +14,6 @@ void TryToDropSigil(int row, int col)
     else if (is(GameMode, GM_HARDCORE, GM_SURVIVAL, GM_EASY)) {
         sdc = 666;
     }
-    else if (GameMode == GM_DARK_CAMPAIGN) {
-        sdc = 200;
-    }
 
     if (RNG(sdc) == 11)
     {

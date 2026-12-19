@@ -709,29 +709,29 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
     switch( saveInfo->Class )
     {
 	case PC_0_WARRIOR:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[78] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[129]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[129]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_WARRIOR_WARRIOR:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[117] : GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[260/*105*/]; break;
-		case PSC_WARRIOR_INQUISITOR:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[36] : PcxHero_pix[124]; break;
-		case PSC_WARRIOR_GUARDIAN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[348] : PcxHero_pix[314/*130*/]; break;
+		case PSC_WARRIOR_WARRIOR:					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[286] : PcxHero_pix[260/*105*/]; break;
+		case PSC_WARRIOR_INQUISITOR:				portrait = PcxHero_pix[124]; break;
+		case PSC_WARRIOR_GUARDIAN:					portrait = PcxHero_pix[314/*130*/]; break;
 		case PSC_WARRIOR_TEMPLAR:					portrait = PcxHero_pix[311/*125*/]; break;
 		}
 		break;
 
 	case PC_1_ARCHER:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[340] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[ 14]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[ 14]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_ARCHER_ARCHER:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[343] : GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[292/*108*/]; break;
-		case PSC_ARCHER_SCOUT:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[339] : PcxHero_pix[310/* 82*/]; break;
-		case PSC_ARCHER_SHARPSHOOTER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[60]  : PcxHero_pix[322/* 92*/]; break;
-		case PSC_ARCHER_TRAPPER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[342] : PcxHero_pix[254/* 70*/]; break;
+		case PSC_ARCHER_ARCHER:						portrait = GameMode == GM_CLASSIC ? PcxHero_pix[287] : PcxHero_pix[292/*108*/]; break;
+		case PSC_ARCHER_SCOUT:						portrait = PcxHero_pix[310/* 82*/]; break;
+		case PSC_ARCHER_SHARPSHOOTER:				portrait = PcxHero_pix[322/* 92*/]; break;
+		case PSC_ARCHER_TRAPPER:					portrait = PcxHero_pix[254/* 70*/]; break;
 		}
 		break;
 
 	case PC_2_MAGE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[341] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[119]; break; }
+		if( mode == CSM_CLASS ){					portrait = GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[119]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_MAGE_MAGE:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[338] : GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[251/*232*/]; break;
+		case PSC_MAGE_MAGE:							portrait = GameMode == GM_CLASSIC ? PcxHero_pix[288] : PcxHero_pix[251/*232*/]; break;
 		case PSC_MAGE_ELEMENTALIST:					portrait = PcxHero_pix[354]; break;
 		case PSC_MAGE_SUMMONER:
 			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[122]; break; }
@@ -741,37 +741,37 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 			case PSCL_MAGE_SUMMONER_BEASTMASTER:	portrait = PcxHero_pix[257/* 38*/]; break;
 			}
 			break;
-		case PSC_MAGE_WARLOCK:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[123] : PcxHero_pix[297/*228*/]; break;
+		case PSC_MAGE_WARLOCK:						portrait = PcxHero_pix[297/*228*/]; break;
 		}
 		break;
 
 	case PC_3_MONK:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[350] : PcxHero_pix[ 93]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[ 93]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_MONK_MONK:							portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[221] : PcxHero_pix[318/*242*/]; break;
-		case PSC_MONK_KENSEI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[337] : PcxHero_pix[116]; break;
-		case PSC_MONK_SHUGOKI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[346] : PcxHero_pix[299/* 54*/]; break;
-		case PSC_MONK_SHINOBI:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[94]  : PcxHero_pix[298/*183*/]; break;
+		case PSC_MONK_MONK:							portrait = PcxHero_pix[318/*242*/]; break;
+		case PSC_MONK_KENSEI:						portrait = PcxHero_pix[116]; break;
+		case PSC_MONK_SHUGOKI:						portrait = PcxHero_pix[299/* 54*/]; break;
+		case PSC_MONK_SHINOBI:						portrait = PcxHero_pix[298/*183*/]; break;
 		}
 		break;
 
 	case PC_4_ROGUE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[351] : PcxHero_pix[ 28]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[ 28]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_ROGUE_ROGUE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[347] : PcxHero_pix[109]; break;
-		case PSC_ROGUE_ASSASSIN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[166] : PcxHero_pix[ 91]; break;
-		case PSC_ROGUE_IRON_MAIDEN:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[1] : PcxHero_pix[317/*252*//*182*/]; break;
-		case PSC_ROGUE_BOMBARDIER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[349] : PcxHero_pix[255/*248*/]; break;
-		case PSC_ROGUE_GLADIATRIX:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[355/*76*/] : PcxHero_pix[328/*248*/]; break;
+		case PSC_ROGUE_ROGUE:						portrait = PcxHero_pix[109]; break;
+		case PSC_ROGUE_ASSASSIN:					portrait = PcxHero_pix[ 91]; break;
+		case PSC_ROGUE_IRON_MAIDEN:					portrait = PcxHero_pix[317/*252*//*182*/]; break;
+		case PSC_ROGUE_BOMBARDIER:					portrait = PcxHero_pix[255/*248*/]; break;
+		case PSC_ROGUE_GLADIATRIX:					portrait = PcxHero_pix[328/*248*/]; break;
 		}
 		break;
 
 	case PC_5_SAVAGE:
-		if( mode == CSM_CLASS ){					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[352] : PcxHero_pix[ 29]; break; }
+		if( mode == CSM_CLASS ){					portrait = PcxHero_pix[ 29]; break; }
 		switch( saveInfo->SubClass ){
-		case PSC_SAVAGE_SAVAGE:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[30] : PcxHero_pix[334]; break;
-		case PSC_SAVAGE_BERSERKER:					portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[336] : PcxHero_pix[316/*266*//* 50*/]; break;
-		case PSC_SAVAGE_EXECUTIONER:				portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[59] : PcxHero_pix[ 75]; break;
+		case PSC_SAVAGE_SAVAGE:						portrait = PcxHero_pix[334]; break;
+		case PSC_SAVAGE_BERSERKER:					portrait = PcxHero_pix[316/*266*//* 50*/]; break;
+		case PSC_SAVAGE_EXECUTIONER:				portrait = PcxHero_pix[ 75]; break;
 		case PSC_SAVAGE_GLADIATOR:
 			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[101]; break; }
 			switch( saveInfo->Specialization ){
@@ -781,7 +781,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 			case PSCL_SAVAGE_GLADIATOR_SECUTOR:		portrait = PcxHero_pix[323/*136*/]; break;
             }
             break;
-		case PSC_SAVAGE_DRUID:						portrait = GameMode == GM_DARK_CAMPAIGN ? PcxHero_pix[345] : /*GameMode == GM_COLISEUM ? PcxHero_pix[208] : */PcxHero_pix[111]; break;
+		case PSC_SAVAGE_DRUID:						portrait = PcxHero_pix[111]; break;
 		}
         break;
     }
@@ -4779,7 +4779,6 @@ int NewHeroTitle()
 		titleId = STR_32_New_hero_multi;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_83_New_hero_classic;
-		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_89_New_hero_dark_campaign; // (th4)
 	}
 	return titleId;
 }
@@ -4790,12 +4789,12 @@ int NewHeroTitle()
 // Six ids can come back -- single, multi, coliseum, classic, outbreak, villain -- but
 // every call site open-coded an if/else that handled only single and multi (one also
 // handled villain). Everything else fell through to the English resource string, which
+const char* NewHeroTitleText()
 // is why Dark Campaign read "New Villain" and the Coliseum / Classic / Outbreak titles
 // were English in all 18 languages.
 //
 // One place, keyed off the id, so a site cannot handle a subset. LMenu returns its
 // input on a miss, so a language without the row still gets English -- no list to keep.
-const char* NewHeroTitleText()
 {
 	const char* en = "";
 	switch( NewHeroTitle() ){
@@ -4813,11 +4812,11 @@ const char* NewHeroTitleText()
 //----- (th4) -------------------------------------------------------------
 // Localized text for whatever CharSelectTitle() currently is.
 //
+const char* CharSelectTitleText()
 // Six ids again -- single, multi, coliseum, classic, outbreak, dark campaign -- and the
 // call sites handled different subsets of them: one covered five, the other only
 // single-player, so "Classic Characters" and friends stayed English on the Game File
 // Exists dialog. Same shape and same reasoning as NewHeroTitleText above.
-const char* CharSelectTitleText()
 {
 	const char* en = "";
 	switch( CharSelectTitle() ){
@@ -4833,12 +4832,9 @@ const char* CharSelectTitleText()
 }
 
 //----- (th4) -------------------------------------------------------------
-// The "empty slot" entry in the character list. Dark Campaign calls it a villain.
-// NOTE: three sites compare a loaded name against this string and one writes it, so
-// they must all resolve through here or the empty-slot detection breaks.
 int NewHeroStringId()
 {
-	return GameMode == GM_DARK_CAMPAIGN ? STR_92_New_villain : STR_30_New_hero;
+	return STR_30_New_hero;
 }
 
 //----- (th4) -------------------------------------------------------------
@@ -4849,7 +4845,6 @@ int CharSelectTitle()
 		titleId = STR_28_Multi_char;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_84_Classic_char;
-		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_90_Dark_campaign_char; // (th4)
 	}
 	return titleId;
 }
@@ -6596,9 +6591,6 @@ if( GameLanguage == LANG_BG ){
 			SDlgEndDialog(hdlg, MM_1_SINGLE_PLAYER);
 			result = SDlgDefDialogProc_(hdlg, WM_COMMAND, wParam, lParam);
 			break;
-		// (th4) DARK CAMPAIGN -- occupies the old CREDITS slot in the meta menu. Wired exactly
-		// like OUTBREAK above: set the mode + filter, then end the dialog as a single-player
-		// start so the normal SP hero-select flow runs.
 		case ID_MAINMENU_DARK_CAMPAIGN:
 			GameMode = GM_DARK_CAMPAIGN;
 			GameModeFilter = B(GM_DARK_CAMPAIGN);
@@ -6632,7 +6624,6 @@ if( GameLanguage == LANG_BG ){
 			CheckRequirementsAndEndDialog( hdlg, (HANDLE) MM_4_SUPPORT, 1 );
 			result = SDlgDefDialogProc_( hdlg, WM_COMMAND, wParam, lParam );
 			break;
-		// (th4) ID_MAINMENU_CREDITS (1003) is now the DARK CAMPAIGN button -- see its case above.
 		default:
 			return SDlgDefDialogProc_( hdlg, Msg, wParam, lParam );
 		}
@@ -8046,8 +8037,6 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 			char tempBuf[32];
 			LoadStringA( HInstance, NewHeroTitle(), tempBuf, 31 );
 			// (th4) Localize ALL six titles. The per-language blocks below handle only
-			// single-player, so everything else (Dark Campaign, Coliseum, Classic,
-			// Outbreak) used to fall through to the English resource text.
 			if( const char* t = NewHeroTitleText() ) strcpy( tempBuf, t );
 			if( GameLanguage == LANG_RU && NewHeroTitle() == STR_31_New_hero_single ){
 				strcpy( tempBuf, "\x8D\x8E\x82\x9B\x89 \x83\x85\x90\x8E\x89 - \x8E\x84\x88\x8D \x88\x83\x90\x8E\x8A" ); // NOVYJ GEROJ - ODIN IGROK
@@ -8057,6 +8046,8 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 				strcpy( tempBuf, "Pahlawan Baru Pemain Tunggal" );
 			}
 			// (th4) Portuguese title (ASCII-folded, meta DiabloFont renders directly).
+			// single-player, so everything else (Dark Campaign, Coliseum, Classic,
+			// Outbreak) used to fall through to the English resource text.
 			if( GameLanguage == LANG_PT && NewHeroTitle() == STR_31_New_hero_single ){
 				strcpy( tempBuf, "Novo Heroi Um Jogador" );
 			}
@@ -8099,58 +8090,6 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 			WriteAndDrawDialogTitle( GetParent( hDlg ), tempBuf );
 			SetWindowLongA( hDlg, GWL_USERDATA, (LONG)GetWindowLongA( GetParent( hDlg ), GWL_USERDATA ) );
 			InitButtonListProc( hDlg, buttons );
-			// (th4) DARK CAMPAIGN button labels. English literals through LMenu, exactly like the
-			// rest of the menu strings -- the translations live in the Localization*.cpp overlays.
-			// Placed before the per-language blocks below, which are gated off for DC so they
-			// cannot overwrite these; their caption/OK/Cancel still localise normally.
-			if( GameMode == GM_DARK_CAMPAIGN ){
-				if( ClassSelectionMode == CSM_CLASS ){
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), LMenu("Warmonger") );
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), LMenu("Hunter") );
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), LMenu("Heretic") );
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), LMenu("Zealot") );
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), LMenu("Renegade") );
-					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), LMenu("Brute") );
-				}
-				else if( ClassSelectionMode == CSM_SUBCLASS ){
-					switch( NewSaveInfo.Class ){
-					case PC_0_WARRIOR:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR    ), LMenu("Fallen Warrior") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), LMenu("Tormentor") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_GUARDIAN   ), LMenu("Dark Knight") );
-						break;
-					case PC_1_ARCHER:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_ARCHER       ), LMenu("Poacher") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_SCOUT        ), LMenu("Stalker") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_SHARPSHOOTER ), LMenu("Headhunter") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_TRAPPER      ), LMenu("Snarer") );
-						break;
-					case PC_2_MAGE:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_MAGE    ), LMenu("Occultist") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARLOCK ), LMenu("Diabolist") );
-						break;
-					case PC_3_MONK:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_MONK    ), LMenu("Apostate") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_KENSEI  ), LMenu("Bloodblade") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_SHUGOKI ), LMenu("Oni") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_SHINOBI ), LMenu("Nukenin") );
-						break;
-					case PC_4_ROGUE:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_ROGUE       ), LMenu("Brigand") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_ASSASSIN    ), LMenu("Cutthroat") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_IRON_MAIDEN ), LMenu("Iron Widow") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_BOMBARDIER  ), LMenu("Grenadier") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_GLADIATRIX  ), LMenu("Gladiatrix") );
-						break;
-					case PC_5_SAVAGE:
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_SAVAGE      ), LMenu("Ravager") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_BERSERKER   ), LMenu("Bloodrager") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_EXECUTIONER ), LMenu("Executioner") );
-						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_DRUID       ), LMenu("Shapeshifter") );
-						break;
-					}
-				}
-			}
 			// RU: caption / OK / Cancel / class+subclass buttons. Set control text
 			// BEFORE InitButtonListText so it is picked up, like the title menu.
 			// Atlas byte = CP1251-0x40 (same encoding the working main menu uses).
@@ -8162,7 +8101,7 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\x8E\x92\x8C\x85\x8D\x80" ); // OTMENA
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\x82\x8E\x88\x8D" ); // VOIN
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "\x8B\x93\x97\x8D\x88\x8A" ); // LUCHNIK
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "\x8C\x80\x83" ); // MAG
@@ -8170,7 +8109,7 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "\x90\x80\x87\x81\x8E\x89\x8D\x88\x8A" ); // RAZBOJNIK
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "\x84\x88\x8A\x80\x90\x9C" ); // DIKAR
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 					SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\x82\x8E\x88\x8D" );
@@ -8238,7 +8177,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\x8e\x92\x8a\x80\x87" ); // OTMENA
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\x82\x8e\x88\x8d" ); // VOIN
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "\x91\x92\x90\x85\x8b\x85\x96" ); // LUCHNIK
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "\x8c\x80\x83" ); // MAG
@@ -8246,7 +8185,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "\x90\x80\x87\x81\x8e\x89\x8d\x88\x8a" ); // RAZBOJNIK
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "\x84\x88\x82\x80\x8a" ); // DIKAR
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 					SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\x82\x8e\x88\x8d" );
@@ -8310,7 +8249,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\x91\x8A\x80\x91\x93\x82\x80\x92\x88" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\x82\x8EI\x8D" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "\x8B\x93\x97\x8D\x88\x96\x9F" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\x8C\x80\x83" );
@@ -8318,7 +8257,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "\x90\x8E\x87\x81I\x89\x8D\x88\x96\x9F" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "\x84\x88\x8A\x93\x8D" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 					SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\x82\x8EI\x8D" );
@@ -8384,7 +8323,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xBC\xE8\xBE\xC3" );
-			if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+			if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\xC0\xEF\xBB\xCE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "\xBC\xCD\xBC\xEA" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\xCB\xE2\xBD\xD1\xBB\xCE" );
@@ -8392,7 +8331,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "\xC5\xF0\xC2\xB1" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "\xCC\xEE\xBF\xCD" );
 			}
-			else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+			else if( ClassSelectionMode == CSM_SUBCLASS ){
 				switch( NewSaveInfo.Class ){
 				case PC_0_WARRIOR:
 					SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\xC0\xEF\xBB\xCE" );
@@ -8464,7 +8403,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xA5\xAD\xA1\xB1" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xAA\xDE\xB0\xF2" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\xAA\xD8\xAF\xBA" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "\xA7\xCF\xA7\xFC\xB0\xE6\xAA\xDE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\xA3\xDF\xA7\xBD\xA1\xF3\xAA\xDE" );
@@ -8472,7 +8411,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "\xA3\xB5\xAA\xDE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "\xA3\xDD\xA1\xF3\xAB\xCB" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\xAA\xD8\xAF\xBA" );
@@ -8541,7 +8480,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xA1\xBF\xA1\xC2\xA1\xA7\xA1\xBB\xA1\xBC" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xA1\xA5\xA1\xBE\xA1\xBA\xA1\xA7\xA1\xA1" );
-			if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+			if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\xA1\xBF\xA1\xAD\xA1\xA7\xA1\xB1\xA1\xA8" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "\xA1\xB1\xA1\xA7\xA1\xBF" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\xA1\xB3\xA1\xA7\xA1\xAD\xA1\xB1" );
@@ -8549,7 +8488,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "\xA1\xBE\xA1\xB5" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "\xA1\xBF\xA1\xAA\xA1\xC2\xA1\xAD\xA1\xB4" );
 			}
-			else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+			else if( ClassSelectionMode == CSM_SUBCLASS ){
 				switch( NewSaveInfo.Class ){
 				case PC_0_WARRIOR:
 					SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\xA1\xBF\xA1\xAD\xA1\xA7\xA1\xB1\xA1\xA8" );
@@ -8612,20 +8551,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Pilih Kelas" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Batal" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Ksatria" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "Pemanah" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Penyihir" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Biksu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "Bandit" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Barbar" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Pilih Subkelas" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Batal" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Ksatria" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inkuisitor" );
@@ -8693,20 +8630,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Elegir Clase" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Volver" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Guerrero" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "Arquero" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Mago" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Monje" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "P\xED""cara" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Salvaje" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Elegir Subclase" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Volver" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Guerrero" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inquisidor" );
@@ -8779,21 +8714,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "\xC1\xF7\xBE\xF7 \xBC\xB1\xC5\xC3" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xC8\xAE\xC0\xCE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xC3\xEB\xBC\xD2" );
-					// (th4) DC keeps the villain names set above; only caption/OK/Cancel are shared.
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\xC0\xFC\xBB\xE7" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "\xB1\xC3\xBC\xF6" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "\xB8\xB6\xB9\xFD\xBB\xE7" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "\xBC\xF6\xB5\xB5\xBD\xC2" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "\xB5\xB5\xC0\xFB" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "\xBE\xDF\xB8\xB8\xC0\xCE" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "\xBC\xBC\xBA\xCE \xC1\xF7\xBE\xF7 \xBC\xB1\xC5\xC3" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xC8\xAE\xC0\xCE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xC3\xEB\xBC\xD2" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\xC0\xFC\xBB\xE7" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "\xBD\xC9\xB9\xAE\xB0\xFC" );
@@ -8860,20 +8792,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Scegli Classe" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annulla" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Guerriero" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "Arciere" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Mago" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Monaco" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "Furfante" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Selvaggio" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Scegli Sottoclasse" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annulla" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Guerriero" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inquisitore" );
@@ -8942,20 +8872,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "\xD1\xA1\xD4\xF1\xD6\xB0\xD2\xB5" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xC8\xB7\xB6\xA8" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xC8\xA1\xCF\xFB" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "\xD5\xBD\xCA\xBF" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "\xB9\xAD\xBC\xFD\xCA\xD6" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\xB7\xA8\xCA\xA6" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK ), "\xCE\xE4\xC9\xAE" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "\xB5\xC1\xD4\xF4" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "\xD2\xB0\xC8\xCB" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "\xD1\xA1\xD4\xF1\xD7\xD3\xD6\xB0\xD2\xB5" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "\xC8\xB7\xB6\xA8" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "\xC8\xA1\xCF\xFB" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "\xD5\xBD\xCA\xBF" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "\xC9\xF3\xC5\xD0\xB9\xD9" );
@@ -9018,20 +8946,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Choisir la Classe" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annuler" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Guerrier" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "Archer" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Mage" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Moine" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "Voleuse" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Sauvage" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Choisir la Sous-classe" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annuler" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Guerrier" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inquisiteur" );
@@ -9098,20 +9024,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Wybierz Klas\xEA" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Anuluj" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Wojownik" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "\xA3uczniczka" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Mag" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Mnich" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "\xA3otrzyca" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Dzikus" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Wybierz Podklas\xEA" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Anuluj" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Wojownik" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inkwizytor" );
@@ -9176,20 +9100,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Odaberi klasu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "U redu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Otka\x9Ei" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Ratnik" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Strijelka" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "\xC8""arobnjak" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK ), "Redovnik" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Odmetnica" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Divljak" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Odaberi podklasu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "U redu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Otka\x9Ei" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Ratnik" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inkvizitor" );
@@ -9254,20 +9176,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Vyber povol\xE1n\xED" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Zru\x9Ait" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "V\xE1le\xE8n\xEDk" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Lu\xE8i\x9Atnice" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "M\xE1g" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK ), "Mnich" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Lot\xF8ice" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Divoch" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Vyber podt\xF8\xED""du" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Zru\x9Ait" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "V\xE1le\xE8n\xEDk" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inkvizitor" );
@@ -9331,20 +9251,18 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Escolher Classe" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Cancelar" );
-					if( GameMode != GM_DARK_CAMPAIGN ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Guerreiro" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER  ), "Arqueiro" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE    ), "Mago" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MONK    ), "Monge" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE   ), "Ladino" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE  ), "Barbaro" );
-					}
 				}
 				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Escolher Subclasse" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Cancelar" );
-					if( GameMode != GM_DARK_CAMPAIGN ) switch( NewSaveInfo.Class ){
+					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Guerreiro" );
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_INQUISITOR ), "Inquisidor" );
@@ -9410,7 +9328,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Abbrechen" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Krieger" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Bogenschuetze" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "Magier" );
@@ -9418,7 +9336,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Schurkin" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Wilder" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Krieger" );
@@ -9485,7 +9403,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "Tamam" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Iptal" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Savasci" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Okcu" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "Buyucu" );
@@ -9493,7 +9411,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Haydut" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Vahsi" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Savasci" );
@@ -9562,7 +9480,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annuller" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Kriger" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Bueskytte" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "Magiker" );
@@ -9570,7 +9488,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Slyngel" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Vildmand" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Kriger" );
@@ -9639,7 +9557,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "SAWA" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Ghairi" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Shujaa" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Mpiga Upinde" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "Mchawi" );
@@ -9647,7 +9565,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Mjanja" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Mkatili" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Shujaa" );
@@ -9716,7 +9634,7 @@ if( GameLanguage == LANG_BG ){
 				}
 				SetWindowTextA( GetDlgItem( hDlg, ID_OK_BUTTON ), "OK" );
 				SetWindowTextA( GetDlgItem( hDlg, ID_CANCEL_BUTTON ), "Annuleren" );
-				if( ClassSelectionMode == CSM_CLASS && GameMode != GM_DARK_CAMPAIGN ){
+				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), "Krijger" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ARCHER ), "Boogschutter" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_MAGE ), "Magier" );
@@ -9724,7 +9642,7 @@ if( GameLanguage == LANG_BG ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_ROGUE ), "Schurk" );
 					SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_SAVAGE ), "Wildeman" );
 				}
-				else if( ClassSelectionMode == CSM_SUBCLASS && GameMode != GM_DARK_CAMPAIGN ){
+				else if( ClassSelectionMode == CSM_SUBCLASS ){
 					switch( NewSaveInfo.Class ){
 					case PC_0_WARRIOR:
 						SetWindowTextA( GetDlgItem( hDlg, ID_SUBCLASS_WARRIOR ), "Krijger" );
@@ -11851,1353 +11769,6 @@ void __fastcall ClearHeroInfoText( HWND parent )
 // Returns nullptr when nothing is translated -> English text is kept.
 const char* LocalizedHeroString( int strId )
 {
-	// (th4) DARK CAMPAIGN: the villain's own descriptions, in Diablo's voice. Checked FIRST
-	// so it wins over every language block below. One switch per language, English last as
-	// the fallback -- same structure as the language blocks that follow.
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( GameLanguage == LANG_RU ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\x8F\x8E\x84\x86\x88\x83\x80\x92\x85\x8B\x88 \x82\x8E\x89\x8D\x9B \x8D\x85 \x87\x80\x99\x88\x99\x80\x9E\x92. \x8E\x8D\x88 \x8B\x8E\x8C\x80\x9E\x92 \x91\x92\x90\x8E\x89, \x8B\x8E\x8C\x80\x9E\x92 \x82\x8E\x90\x8E\x92\x80 \x88 \x8B\x8E\x8C\x80\x9E\x92 \x8B\x9E\x84\x85\x89 \x87\x80 \x8D\x88\x8C\x88. \x8A\x93\x84\x80 \x8E\x8D\x88 \x88\x84\x93\x92, \x92\x93\x84\x80 \x8F\x90\x88\x95\x8E\x84\x88\x92 \x82\x8E\x89\x8D\x80.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\x8E\x95\x8E\x92\x8D\x88\x8A\x88 \x81\x85\x90\x93\x92 \x92\x85\x95, \x8A\x92\x8E \x8E\x92\x81\x88\x8B\x91\x9F. \x91\x92\x90\x85\x8B\x80 \x88\x87 \x92\x85\x8C\x8D\x8E\x92\x9B, \x92\x85\x8B\x8E, \x8A\x8E\x92\x8E\x90\x8E\x85 \x92\x80\x8A \x88 \x8D\x85 \x8D\x80\x98\x8B\x88, \x88 \x8E\x92\x90\x9F\x84, \x97\x92\x8E \x91 \x8A\x80\x86\x84\x8E\x89 \x8D\x8E\x97\x9C\x9E \x82\x91\x85 \x92\x88\x98\x85.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\x85\x90\x85\x92\x88\x8A\x88 \x97\x88\x92\x80\x9E\x92 \x92\x8E, \x97\x92\x8E \x91\x8E\x86\x83\x8B\x80 \x96\x85\x90\x8A\x8E\x82\x9C. \x91\x88\x8B\x9B \x87\x80 \x9D\x92\x88\x8C\x88 \x91\x92\x90\x80\x8D\x88\x96\x80\x8C\x88 \x8E\x92\x82\x85\x97\x80\x9E\x92 \x8E\x95\x8E\x92\x8D\x8E, \x80 \x96\x85\x8D\x93 \x8D\x80\x87\x9B\x82\x80\x9E\x92 \x8F\x8E\x87\x86\x85.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\x94\x80\x8D\x80\x92\x88\x8A\x88 \x91\x84\x85\x90\x86\x80\x8B\x88 \x82\x91\x85 \x8E\x81\x85\x92\x9B, \x8A\x90\x8E\x8C\x85 \x8E\x84\x8D\x8E\x83\x8E. \x88\x95 \x84\x88\x91\x96\x88\x8F\x8B\x88\x8D\x80 \x81\x85\x87\x93\x8F\x90\x85\x97\x8D\x80, \x8F\x90\x85\x84\x80\x8D\x8D\x8E\x91\x92\x9C \x80\x81\x91\x8E\x8B\x9E\x92\x8D\x80. \x91\x8C\x85\x8D\x88\x8B\x91\x9F \x8B\x88\x98\x9C \x95\x8E\x87\x9F\x88\x8D.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\x8E\x92\x91\x92\x93\x8F\x8D\x88\x96\x9B \x8F\x90\x8E\x84\x80\x8B\x88 \x8A\x80\x90\x92\x93, \x8F\x80\x90\x8E\x8B\x9C \x88 \x88\x8C\x9F \x8A\x80\x86\x84\x8E\x83\x8E \x84\x90\x93\x83\x80. \x8E\x8D\x88 \x8D\x88 \x8E \x97\x85\x8C \x8D\x85 \x86\x80\x8B\x85\x9E\x92, \x88 \x88\x8C \x82\x91\x85\x83\x84\x80 \x8F\x8B\x80\x92\x9F\x92.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\x83\x8E\x8B\x8E\x82\x8E\x90\x85\x87\x80\x8C \x8D\x85 \x8D\x93\x86\x8D\x9B \x8D\x88 \x87\x8D\x80\x8C\x9F, \x8D\x88 \x8F\x90\x88\x97\x88\x8D\x80. \x93\x8A\x80\x86\x88\x92\x85 \x8D\x80 \x84\x85\x90\x85\x82\x8D\x9E, \x88 \x8A\x90\x88\x8A\x88 \x84\x8E\x82\x85\x90\x98\x80\x92 \x8E\x91\x92\x80\x8B\x9C\x8D\x8E\x85.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\x97\x85\x8C\x8F\x88\x8E\x8D, \x82\x87\x9F\x82\x98\x88\x89 \x8C\x8E\x8D\x85\x92\x93 \x82\x8B\x80\x84\x9B\x8A\x88 \x93\x86\x80\x91\x80. \x92\x8E \x86\x85 \x8E\x90\x93\x86\x88\x85, \x92\x80 \x86\x85 \x92\x80\x8A\x92\x88\x8A\x80, \x92\x8E \x86\x85 \x8C\x80\x91\x92\x85\x90\x91\x92\x82\x8E \x81\x8B\x8E\x8A\x80, \x8D\x80\x8F\x90\x80\x82\x8B\x85\x8D\x8D\x9B\x85 \x8D\x80 \x92\x85\x95, \x8A\x8E\x83\x8E \x8E\x8D \x8E\x95\x90\x80\x8D\x9F\x8B.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\x8E\x8D \x82\x91\x85 \x85\x99\x85 \x82\x9B\x86\x88\x83\x80\x85\x92 \x85\x90\x85\x91\x9C \x8E\x83\x8D\x85\x8C. \x88\x87\x8C\x85\x8D\x88\x8B\x8E\x91\x9C \x8B\x88\x98\x9C \x8E\x8F\x90\x85\x84\x85\x8B\x85\x8D\x88\x85 \x85\x90\x85\x91\x88. \x8C\x80\x91\x92\x85\x90 \x91\x92\x88\x95\x88\x89\x8D\x8E\x83\x8E \x93\x90\x8E\x8D\x80 \x88 \x82\x8E\x8F\x90\x8E\x91\x80, \x8D\x80 \x8A\x8E\x92\x8E\x90\x9B\x89 \x8D\x85\x92 \x82\x85\x90\x8D\x8E\x83\x8E \x8E\x92\x82\x85\x92\x80.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\x91\x92\x85\x8D\x80 \x97\x85\x90\x8D\x8E\x89 \x91\x92\x80\x8B\x88 \x91 \x8C\x85\x97\x8E\x8C, \x8C\x8E\x8B\x8E\x92\x8E\x8C \x88 \x80\x90\x81\x80\x8B\x85\x92\x8E\x8C. \x8E\x8D \x81\x8E\x8B\x9C\x98\x85 \x8D\x88\x97\x85\x83\x8E \x8D\x85 \x8E\x95\x90\x80\x8D\x9F\x85\x92, \x8E\x8D \x8F\x90\x8E\x91\x92\x8E \x8D\x85 \x8F\x90\x8E\x8F\x93\x91\x8A\x80\x85\x92 \x8D\x88\x8A\x8E\x83\x8E.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\x8E\x8D\x80 \x81\x85\x90\x85\x92 \x97\x93\x86\x8E\x85 \x88\x87\x84\x80\x8B\x85\x8A\x80 \x88 \x93\x95\x8E\x84\x88\x92, \x8F\x8E\x8A\x80 \x92\x85\x8B\x8E \x8D\x85 \x8E\x91\x92\x9B\x8B\x8E. \x81\x9B\x91\x92\x90\x9B\x89 \x93\x90\x8E\x8D \x88\x87 \x81\x85\x87\x8E\x8F\x80\x91\x8D\x8E\x91\x92\x88 \x88 \x8D\x88\x8A\x80\x8A\x88\x95 \x91\x82\x88\x84\x85\x92\x85\x8B\x85\x89.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\x8E\x8D\x80 \x88\x84\x85\x92 \x87\x80 \x8E\x92\x90\x9F\x84\x8E\x8C \x84\x8D\x9F\x8C\x88, \x8F\x90\x85\x86\x84\x85 \x97\x85\x8C \x91\x84\x85\x8B\x80\x92\x9C \x8F\x85\x90\x82\x9B\x89 \x82\x9B\x91\x92\x90\x85\x8B. \x81\x85\x87 \x8A\x90\x88\x92\x8E\x82, \x8D\x8E \x85\x85 \x91\x92\x88\x95\x88\x89\x8D\x9B\x85 \x91\x92\x90\x85\x8B\x9B \x91\x92\x8E\x9F\x92 \x8E\x86\x88\x84\x80\x8D\x88\x9F.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\x8E\x84\x88\x8D \x82\x9B\x91\x92\x90\x85\x8B, \x8E\x84\x8D\x8E \x88\x8C\x9F \x82\x9B\x97\x85\x90\x8A\x8D\x93\x92\x8E \x88\x87 \x91\x8F\x88\x91\x8A\x80. \x8C\x85\x84\x8B\x85\x8D\x8D\x80\x9F, \x92\x85\x90\x8F\x85\x8B\x88\x82\x80\x9F, \x81\x85\x87\x93\x8F\x90\x85\x97\x8D\x8E \x92\x8E\x97\x8D\x80\x9F, \x80 \x85\x85 \x8A\x90\x88\x92\x9B \x87\x80\x8A\x80\x8D\x97\x88\x82\x80\x9E\x92 \x91\x8F\x8E\x90\x9B \x8D\x80\x82\x91\x85\x83\x84\x80.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\x8E\x8D\x80 \x8D\x85 \x8F\x90\x85\x91\x8B\x85\x84\x93\x85\x92. \x8E\x8D\x80 \x83\x8E\x92\x8E\x82\x88\x92 \x87\x85\x8C\x8B\x9E \x88 \x86\x84\x85\x92, \x8F\x8E\x8A\x80 \x83\x85\x90\x8E\x88 \x91\x80\x8C\x88 \x82 \x8D\x85\x85 \x82\x8E\x89\x84\x93\x92. \x90\x80\x81\x8E\x92\x93 \x84\x85\x8B\x80\x9E\x92 \x8B\x8E\x82\x93\x98\x8A\x88, \x85\x89 \x8E\x91\x92\x80\x85\x92\x91\x9F \x91\x8E\x81\x90\x80\x92\x9C.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\x87\x8D\x80\x92\x8E\x8A \x87\x80\x8F\x90\x85\x92\x8D\x8E\x83\x8E, \x82\x8B\x80\x84\x85\x9E\x99\x88\x89 \x92\x80\x89\x8D\x9B\x8C \x87\x8D\x80\x8D\x88\x85\x8C, \x8A\x8E\x92\x8E\x90\x8E\x8C\x93 \x8D\x85 \x93\x97\x88\x92 \x8D\x88 \x8E\x84\x88\x8D \x84\x8E\x87\x82\x8E\x8B\x85\x8D\x8D\x9B\x89 \x8E\x90\x84\x85\x8D. \x93\x87\x8D\x80\x8D\x8D\x8E\x85 \x93\x86\x85 \x8D\x85 \x87\x80\x81\x9B\x92\x9C.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\x8E\x8D \x8F\x8E\x84\x8F\x88\x91\x80\x8B \x8A\x90\x8E\x82\x9C\x9E \x88 \x8D\x88 \x90\x80\x87\x93 \x8D\x85 \x8F\x8E\x86\x80\x8B\x85\x8B. \x97\x85\x90\x8D\x8E\x85 \x8A\x8E\x8B\x84\x8E\x82\x91\x92\x82\x8E \x88 \x8A\x88\x91\x8B\x8E\x92\x80 \x8E\x92\x82\x85\x97\x80\x9E\x92 \x8D\x80 \x85\x83\x8E \x87\x8E\x82. \x91\x82\x9F\x92\x80\x9F \x8C\x80\x83\x88\x9F - \x8D\x85\x92.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\x8E\x8D \x8E\x92\x90\x85\x8A\x91\x9F \x8E\x92 \x8E\x90\x84\x85\x8D\x80, \x8D\x8E \x8D\x85 \x8E\x92 \x82\x9B\x93\x97\x8A\x88. \x81\x9B\x91\x92\x90\x9B\x89, \x83\x88\x81\x8A\x88\x89, \x91\x8C\x85\x90\x92\x8E\x8D\x8E\x91\x8D\x9B\x89 \x91 \x8F\x8E\x91\x8E\x95\x8E\x8C, \x88 \x81\x9C\x85\x92 \x8D\x85\x91\x8A\x8E\x8B\x9C\x8A\x88\x95 \x82\x90\x80\x83\x8E\x82 \x90\x80\x87\x8E\x8C.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\x88\x91\x92\x88\x8D\x8D\x9B\x89 \x8C\x80\x91\x92\x85\x90 \x8A\x8B\x88\x8D\x8A\x80, \x91\x97\x88\x92\x80\x9E\x99\x88\x89 \x93\x81\x88\x89\x91\x92\x82\x8E \x88\x91\x8A\x93\x91\x91\x92\x82\x8E\x8C. \x85\x8C\x93 \x8F\x90\x8E\x91\x92\x8E \x91\x92\x80\x8B\x8E \x82\x91\x85 \x90\x80\x82\x8D\x8E, \x97\x92\x8E \x91\x8B\x93\x86\x88\x92 \x95\x8E\x8B\x91\x92\x8E\x8C.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\x83\x88\x83\x80\x8D\x92 \x82 \x92\x9F\x86\x85\x8B\x8E\x89 \x81\x90\x8E\x8D\x85 \x91 \x84\x90\x85\x82\x8A\x8E\x82\x9B\x8C \x8E\x90\x93\x86\x88\x85\x8C, \x88 \x8D\x85\x97\x92\x8E, \x8D\x8E\x91\x9F\x99\x85\x85 \x85\x83\x8E \x8B\x88\x96\x8E. \x93 \x91\x92\x80\x90\x9B\x95 \x8F\x90\x85\x84\x80\x8D\x88\x89 \x81\x9B\x8B\x8E \x88\x8C\x9F \x84\x8B\x9F \x92\x8E\x83\x8E, \x97\x85\x8C \x8E\x8D \x91\x92\x80\x8B.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\x8E\x8D \x8F\x8E\x90\x82\x80\x8B \x91 \x8A\x8B\x80\x8D\x8E\x8C \x88 \x8E\x92\x82\x85\x97\x80\x85\x92 \x8B\x88\x98\x9C \x8F\x85\x90\x85\x84 \x82\x8B\x80\x84\x9B\x8A\x8E\x89 \x93\x86\x80\x91\x80. \x8F\x8E\x84\x95\x8E\x84\x88\x92 \x81\x8B\x88\x87\x8A\x8E, \x8A\x8E\x8D\x97\x80\x85\x92 \x81\x9B\x91\x92\x90\x8E \x88 \x88\x91\x97\x85\x87\x80\x85\x92.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\x8B\x8E\x82\x8A\x80\x9F, \x91 \x84\x82\x93\x8C\x9F \x8A\x8B\x88\x8D\x8A\x80\x8C\x88, \x81\x9B\x91\x92\x90\x80 \x82 \x93\x84\x80\x90\x85 \x88 \x85\x99\x85 \x81\x9B\x91\x92\x90\x85\x85 \x82 \x81\x85\x83\x91\x92\x82\x85. \x95\x90\x93\x8F\x8A\x80\x9F \x82 \x97\x85\x91\x92\x8D\x8E\x8C \x81\x8E\x9E, \x8F\x8E\x92\x8E\x8C\x93 \x8E\x8D\x80 \x82 \x8D\x85\x83\x8E \x8D\x85 \x82\x91\x92\x93\x8F\x80\x85\x92.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\x8A\x8E\x83\x92\x88, \x91\x8C\x8E\x97\x85\x8D\x8D\x9B\x85 \x8A\x88\x91\x8B\x8E\x92\x8E\x89, \x90\x80\x81\x8E\x92\x80 \x91\x8E \x91\x8F\x88\x8D\x9B. \x93 \x8D\x85\x85 \x85\x91\x92\x9C \x96\x85\x8D\x80, \x88 \x8A\x80\x86\x84\x9B\x89 \x83\x85\x90\x8E\x89 \x8D\x80\x82\x85\x90\x95\x93 \x91\x92\x8E\x88\x92 \x90\x8E\x82\x8D\x8E \x91\x92\x8E\x8B\x9C\x8A\x8E.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\x85\x85 \x81\x90\x8E\x8D\x9F \x88 \x85\x91\x92\x9C \x8E\x90\x93\x86\x88\x85. \x8A\x80\x86\x84\x9B\x89 \x83\x8B\x93\x8F\x85\x96, \x93\x84\x80\x90\x88\x82\x98\x88\x89 \x85\x85, \x91\x80\x8C \x82\x91\x8A\x90\x9B\x82\x80\x85\x92 \x91\x85\x81\x85 \x82\x85\x8D\x9B \x8E \x98\x88\x8F\x9B. \x81\x9B\x91\x92\x90\x9B\x85 \x80\x90\x81\x80\x8B\x85\x92\x9B \x84\x8B\x9F \x8E\x91\x92\x8E\x90\x8E\x86\x8D\x9B\x95.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\x86\x88\x87\x8D\x9C \x8F\x90\x8E\x91\x92\x80. \x8E\x8D\x80 \x81\x90\x8E\x91\x80\x85\x92 \x8E\x83\x8E\x8D\x9C \x82 \x92\x8E\x8B\x8F\x93 \x88 \x91\x8C\x8E\x92\x90\x88\x92, \x97\x92\x8E \x82\x9B\x81\x85\x86\x88\x92. \x8E\x81\x9B\x97\x8D\x8E \x8E\x8D\x8E \x82\x9B\x81\x85\x83\x80\x85\x92 \x91 \x8A\x90\x88\x8A\x8E\x8C.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\x91\x88\x8B\x80 \x81\x85\x87 \x93\x87\x84\x9B \x88 \x8D\x88\x8A\x80\x8A\x8E\x83\x8E \x86\x85\x8B\x80\x8D\x88\x9F \x85\x85 \x8E\x81\x90\x85\x91\x92\x88. \x8E\x8D \x88\x84\x85\x92 \x82 \x8D\x80\x81\x85\x83 \x8D\x85 \x87\x80 \x84\x8E\x81\x9B\x97\x85\x89. \x8E\x8D \x88\x84\x85\x92 \x82 \x8D\x80\x81\x85\x83, \x8F\x8E\x92\x8E\x8C\x93 \x97\x92\x8E \x8E\x8D \x92\x80\x8A\x8E\x89.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\x9F\x90\x8E\x91\x92\x9C \x81\x9B\x8B\x80 \x82\x91\x85\x83\x84\x80, \x82\x8B\x80\x84\x9B\x8A\x80 \x93\x86\x80\x91\x80 \x8B\x88\x98\x9C \x8F\x85\x90\x85\x91\x92\x80\x8B \x92\x90\x85\x81\x8E\x82\x80\x92\x9C \x85\x85 \x91\x84\x85\x90\x86\x88\x82\x80\x92\x9C. \x8E\x8D \x81\x9C\x85\x92\x91\x9F, \x8F\x8E\x8A\x80 \x8D\x85 \x8E\x91\x92\x80\x8D\x85\x92\x91\x9F \x8D\x88\x97\x85\x83\x8E \x91\x92\x8E\x9F\x99\x85\x83\x8E.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\x8E\x8D \x81\x9B\x8B \x8F\x8E\x91\x8B\x85\x84\x8D\x88\x8C \x8B\x88\x96\x8E\x8C, \x97\x92\x8E \x82\x88\x84\x85\x8B\x88 \x8E\x91\x93\x86\x84\x85\x8D\x8D\x9B\x85, \x88 \x8E\x8D \x87\x8D\x80\x8B \x91\x82\x8E\x85 \x84\x85\x8B\x8E. \x87\x8D\x80\x85\x92 \x88 \x91\x85\x89\x97\x80\x91. \x8F\x90\x8E\x91\x92\x8E \x8F\x90\x88\x83\x8E\x82\x8E\x90\x9B \x92\x85\x8F\x85\x90\x9C \x85\x83\x8E \x91\x8E\x81\x91\x92\x82\x85\x8D\x8D\x9B\x85.";
-			case STR_1084_Druid_Description:
-				return "\x8E\x8D \x8E\x92\x84\x80\x8B \x91\x85\x81\x9F \x84\x88\x8A\x8E\x89 \x8F\x90\x88\x90\x8E\x84\x85, \x88 \x8E\x8D\x80 \x8E\x92\x84\x80\x8B\x80 \x8A\x8E\x85-\x97\x92\x8E \x82\x87\x80\x8C\x85\x8D. \x92\x85\x8F\x85\x90\x9C \x8E\x8D \x81\x8B\x88\x86\x85 \x8A \x87\x82\x85\x90\x9E, \x97\x85\x8C \x8A \x97\x85\x8B\x8E\x82\x85\x8A\x93, \x88 \x8A\x93\x84\x80 \x91\x97\x80\x91\x92\x8B\x88\x82\x85\x85.";
-			case STR_1085_Gladiatrix_Description:
-				return "\x80\x90\x85\x8D\x80 \x8D\x80\x93\x97\x88\x8B\x80 \x85\x85, \x97\x92\x8E \x92\x8E\x8B\x8F\x80 \x81\x93\x84\x85\x92 \x8B\x88\x8A\x8E\x82\x80\x92\x9C \x97\x85\x8C\x93 \x93\x83\x8E\x84\x8D\x8E. \x8E\x8D\x80 \x93\x81\x88\x82\x80\x85\x92 \x90\x80\x84\x88 \x98\x93\x8C\x80, \x80 \x82\x8B\x80\x84\x9B\x8A\x80 \x93\x86\x80\x91\x80 \x84\x80\x85\x92 \x85\x83\x8E \x82 \x88\x87\x81\x9B\x92\x8A\x85.";
-			}
-		}
-		else if( GameLanguage == LANG_UK ){ // (th4) Ukrainian: META atlas (CP1251-0x40), caps only
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\x8F\x80\x8BII \x82I\x89\x8D\x88 \x8D\x85 \x87\x80\x95\x88\x99\x80\x9E\x92\x9C. \x82\x8E\x8D\x88 \x8B\x80\x8C\x80\x9E\x92\x9C \x91\x92\x90I\x89, \x8B\x80\x8C\x80\x9E\x92\x9C \x82\x8E\x90\x8E\x92\x80 I \x8B\x80\x8C\x80\x9E\x92\x9C \x8B\x9E\x84\x85\x89 \x87\x80 \x8D\x88\x8C\x88. \x8A\x93\x84\x88 \x82\x8E\x8D\x88 \x89\x84\x93\x92\x9C, \x92\x93\x84\x88 \x8F\x90\x88\x95\x8E\x84\x88\x92\x9C \x82I\x89\x8D\x80.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\x8C\x88\x91\x8B\x88\x82\x96I \x81\x85\x90\x93\x92\x9C \x92\x88\x95, \x95\x92\x8E \x82I\x84\x81\x88\x82\x91\x9F. \x91\x92\x90I\x8B\x80 \x87 \x92\x85\x8C\x90\x9F\x82\x88, \x92I\x8B\x8E, \x9F\x8A\x85 \x92\x80\x8A I \x8D\x85 \x87\x8D\x80\x89\x98\x8B\x88, I \x87\x80\x83I\x8D, \x99\x8E \x87 \x8A\x8E\x86\x8D\x8E\x9E \x8DI\x97\x97\x9E \x82\x91\x85 \x92\x88\x95\x98\x88\x89.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\x85\x90\x85\x92\x88\x8A\x88 \x97\x88\x92\x80\x9E\x92\x9C \x92\x85, \x99\x8E \x91\x8F\x80\x8B\x88\x8B\x80 \x96\x85\x90\x8A\x82\x80. \x91\x88\x8B\x88 \x87\x80 \x96\x88\x8C\x88 \x91\x92\x8E\x90I\x8D\x8A\x80\x8C\x88 \x82I\x84\x8F\x8E\x82I\x84\x80\x9E\x92\x9C \x8E\x95\x8E\x97\x85, \x80 \x96I\x8D\x93 \x8D\x80\x87\x88\x82\x80\x9E\x92\x9C \x8FI\x87\x8DI\x98\x85.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\x94\x80\x8D\x80\x92\x88\x8A\x88 \x84\x8E\x92\x90\x88\x8C\x80\x8B\x88 \x82\x91I\x95 \x8E\x81I\x92\x8D\x88\x96\x9C, \x8A\x90I\x8C \x8E\x84\x8DI\x85I. I\x95\x8D\x9F \x84\x88\x91\x96\x88\x8F\x8BI\x8D\x80 \x81\x85\x87\x84\x8E\x83\x80\x8D\x8D\x80, \x82I\x84\x84\x80\x8DI\x91\x92\x9C \x80\x81\x91\x8E\x8B\x9E\x92\x8D\x80. \x87\x8CI\x8D\x88\x82\x91\x9F \x8B\x88\x98\x85 \x83\x8E\x91\x8F\x8E\x84\x80\x90.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\x82I\x84\x91\x92\x93\x8F\x8D\x88\x96I \x8F\x90\x8E\x84\x80\x8B\x88 \x8A\x80\x90\x92\x93, \x8F\x80\x90\x8E\x8B\x9C I I\x8C'\x9F \x8A\x8E\x86\x8D\x8E\x83\x8E \x84\x90\x93\x83\x80. \x82\x8E\x8D\x88 \x8DI \x8F\x90\x8E \x99\x8E \x8D\x85 \x98\x8A\x8E\x84\x93\x9E\x92\x9C, I I\x8C \x87\x80\x82\x86\x84\x88 \x8F\x8B\x80\x92\x9F\x92\x9C.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\x83\x8E\x8B\x8E\x82\x8E\x90I\x87\x80\x8C \x8D\x85 \x8F\x8E\x92\x90I\x81\x8DI \x8DI \x8F\x90\x80\x8F\x8E\x90, \x8DI \x8F\x90\x88\x97\x88\x8D\x80. \x82\x8A\x80\x86I\x92\x9C \x8D\x80 \x91\x85\x8B\x8E, I \x8A\x90\x88\x8A\x88 \x84\x8E\x82\x85\x90\x98\x80\x92\x9C \x90\x85\x98\x92\x93.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\x97\x85\x8C\x8FI\x8E\x8D, \x99\x8E \x82\x87\x9F\x82 \x8C\x8E\x8D\x85\x92\x93 \x82\x8E\x8B\x8E\x84\x80\x90\x9F \x86\x80\x95\x93. \x92\x80 \x91\x80\x8C\x80 \x87\x81\x90\x8E\x9F, \x92\x80 \x91\x80\x8C\x80 \x92\x80\x8A\x92\x88\x8A\x80, \x92\x80 \x91\x80\x8C\x80 \x8C\x80\x89\x91\x92\x85\x90\x8DI\x91\x92\x9C \x81\x8B\x8E\x8A\x93, \x91\x8F\x90\x9F\x8C\x8E\x82\x80\x8DI \x8D\x80 \x92\x88\x95, \x8A\x8E\x83\x8E \x82I\x8D \x8E\x95\x8E\x90\x8E\x8D\x9F\x82.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\x82I\x8D \x84\x8E\x91I \x82\x88\x8F\x80\x8B\x9E\x85 \x85\x90\x85\x91\x9C \x82\x8E\x83\x8D\x85\x8C. \x87\x8CI\x8D\x88\x8B\x8E\x91\x9F \x8B\x88\x98\x85 \x82\x88\x87\x8D\x80\x97\x85\x8D\x8D\x9F \x85\x90\x85\x91I. \x8C\x80\x89\x91\x92\x85\x90 \x91\x92\x88\x95I\x89\x8D\x8EI \x98\x8A\x8E\x84\x88 \x89 \x8F\x88\x92\x80\x8D\x8D\x9F, \x8D\x80 \x9F\x8A\x85 \x8D\x85\x8C\x80\x85 \x82I\x90\x8D\x8EI \x82I\x84\x8F\x8E\x82I\x84I.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\x91\x92I\x8D\x80 \x97\x8E\x90\x8D\x8EI \x91\x92\x80\x8BI \x87 \x8C\x85\x97\x85\x8C, \x8C\x8E\x8B\x8E\x92\x8E\x8C I \x80\x90\x81\x80\x8B\x85\x92\x8E\x8C. \x82I\x8D \x81I\x8B\x9C\x98\x85 \x8DI\x97\x8E\x83\x8E \x8D\x85 \x8E\x95\x8E\x90\x8E\x8D\x9F\x85, \x82I\x8D \x8F\x90\x8E\x91\x92\x8E \x8D\x85 \x8F\x90\x8E\x8F\x93\x91\x8A\x80\x85 \x8DI\x8A\x8E\x83\x8E.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\x82\x8E\x8D\x80 \x81\x85\x90\x85 \x97\x93\x86\x85 \x87\x84\x80\x8B\x85\x8A\x93 \x89 I\x84\x85, \x8F\x8E\x8A\x88 \x92I\x8B\x8E \x8D\x85 \x8E\x95\x8E\x8B\x8E\x8B\x8E. \x98\x82\x88\x84\x8A\x80 \x98\x8A\x8E\x84\x80 \x87 \x81\x85\x87\x8F\x85\x8A\x88 \x89 \x86\x8E\x84\x8D\x88\x95 \x91\x82I\x84\x8AI\x82.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\x82\x8E\x8D\x80 \x89\x84\x85 \x87\x80 \x87\x80\x83\x8E\x8D\x8E\x8C \x84\x8D\x9F\x8C\x88, \x8F\x85\x90\x98 \x8DI\x86 \x87\x90\x8E\x81\x88\x92\x88 \x8F\x85\x90\x98\x88\x89 \x8F\x8E\x91\x92\x90I\x8B. \x81\x85\x87 \x8A\x90\x88\x92I\x82, \x80\x8B\x85 II \x91\x92\x88\x95I\x89\x8DI \x91\x92\x90I\x8B\x88 \x82\x80\x90\x92I \x97\x85\x8A\x80\x8D\x8D\x9F.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\x8E\x84\x88\x8D \x8F\x8E\x91\x92\x90I\x8B, \x8E\x84\x8D\x85 I\x8C'\x9F \x82\x88\x8A\x90\x85\x91\x8B\x85\x8D\x8E \x87I \x91\x8F\x88\x91\x8A\x93. \x8F\x8E\x82I\x8B\x9C\x8D\x80, \x92\x85\x90\x8F\x8B\x9F\x97\x80, \x81\x85\x87\x84\x8E\x83\x80\x8D\x8D\x8E \x92\x8E\x97\x8D\x80, \x80 II \x8A\x90\x88\x92\x88 \x87\x80\x8AI\x8D\x97\x93\x9E\x92\x9C \x91\x93\x8F\x85\x90\x85\x97\x8A\x88 \x8D\x80\x87\x80\x82\x86\x84\x88.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\x82\x8E\x8D\x80 \x8D\x85 \x8F\x85\x90\x85\x91\x8BI\x84\x93\x85. \x82\x8E\x8D\x80 \x83\x8E\x92\x93\x85 \x87\x85\x8C\x8B\x9E \x89 \x97\x85\x8A\x80\x85, \x8F\x8E\x8A\x88 \x83\x85\x90\x8EI \x91\x80\x8CI \x82 \x8D\x85I \x87\x80\x89\x84\x93\x92\x9C. \x90\x8E\x81\x8E\x92\x93 \x90\x8E\x81\x8B\x9F\x92\x9C \x8F\x80\x91\x92\x8A\x88, I\x89 \x8B\x88\x98\x80\x85\x92\x9C\x91\x9F \x87I\x81\x90\x80\x92\x88.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\x87\x8D\x80\x82\x85\x96\x9C \x87\x80\x81\x8E\x90\x8E\x8D\x85\x8D\x8E\x83\x8E, \x99\x8E \x82\x8E\x8B\x8E\x84I\x85 \x92\x80\x85\x8C\x8D\x88\x8C \x87\x8D\x80\x8D\x8D\x9F\x8C, \x9F\x8A\x8E\x83\x8E \x8D\x85 \x82\x97\x88\x92\x9C \x86\x8E\x84\x85\x8D \x84\x8E\x87\x82\x8E\x8B\x85\x8D\x88\x89 \x8E\x90\x84\x85\x8D. \x8FI\x87\x8D\x80\x8D\x8E\x83\x8E \x82\x86\x85 \x8D\x85 \x87\x80\x81\x93\x92\x88.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\x82I\x8D \x8FI\x84\x8F\x88\x91\x80\x82 \x8A\x90\x8E\x82'\x9E I \x86\x8E\x84\x8D\x8E\x83\x8E \x90\x80\x87\x93 \x8D\x85 \x8F\x8E\x98\x8A\x8E\x84\x93\x82\x80\x82. \x97\x8E\x90\x8D\x85 \x97\x80\x8A\x8B\x93\x8D\x91\x92\x82\x8E \x89 \x8A\x88\x91\x8B\x8E\x92\x80 \x82I\x84\x8F\x8E\x82I\x84\x80\x9E\x92\x9C \x8D\x80 \x89\x8E\x83\x8E \x87\x8E\x82. \x91\x82\x9F\x92\x80 \x8C\x80\x83I\x9F - \x8DI.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\x82I\x8D \x87\x90I\x8A\x91\x9F \x8E\x90\x84\x85\x8D\x93, \x80\x8B\x85 \x8D\x85 \x82\x88\x98\x8A\x8E\x8B\x93. \x98\x82\x88\x84\x8A\x88\x89, \x83\x8D\x93\x97\x8A\x88\x89, \x91\x8C\x85\x90\x92\x8E\x8D\x8E\x91\x8D\x88\x89 I\x87 \x8F\x8E\x91\x8E\x95\x8E\x8C, I \x81'\x85 \x8AI\x8B\x9C\x8A\x8E\x95 \x82\x8E\x90\x8E\x83I\x82 \x82\x8E\x84\x8D\x8E\x97\x80\x91.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "I\x91\x92\x88\x8D\x8D\x88\x89 \x8C\x80\x89\x91\x92\x85\x90 \x8A\x8B\x88\x8D\x8A\x80, \x99\x8E \x82\x82\x80\x86\x80\x85 \x82\x81\x88\x82\x91\x92\x82\x8E \x8C\x88\x91\x92\x85\x96\x92\x82\x8E\x8C. \x89\x8E\x8C\x93 \x8F\x90\x8E\x91\x92\x8E \x91\x92\x80\x8B\x8E \x81\x80\x89\x84\x93\x86\x85, \x99\x8E \x91\x8B\x93\x83\x93\x85 \x8F\x8E\x8B\x8E\x92\x8D\x8E\x8C.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\x83I\x83\x80\x8D\x92 \x93 \x82\x80\x86\x8AI\x89 \x81\x90\x8E\x8DI \x87 \x84\x90\x85\x82\x8A\x8E\x82\x8E\x9E \x87\x81\x90\x8E\x85\x9E, I \x99\x8E\x91\x9C, \x99\x8E \x8D\x8E\x91\x88\x92\x9C \x89\x8E\x83\x8E \x8E\x81\x8B\x88\x97\x97\x9F. \x93 \x91\x92\x80\x90\x88\x95 \x8F\x85\x90\x85\x8A\x80\x87I\x82 \x81\x93\x8B\x8E I\x8C'\x9F \x84\x8B\x9F \x92\x8E\x83\x8E, \x97\x88\x8C \x82I\x8D \x91\x92\x80\x82.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\x82I\x8D \x8F\x8E\x90\x82\x80\x82 I\x87 \x8A\x8B\x80\x8D\x8E\x8C I \x82I\x84\x8F\x8E\x82I\x84\x80\x85 \x8B\x88\x98\x85 \x8F\x85\x90\x85\x84 \x82\x8E\x8B\x8E\x84\x80\x90\x85\x8C \x86\x80\x95\x93. \x8FI\x84\x95\x8E\x84\x88\x92\x9C \x81\x8B\x88\x87\x9C\x8A\x8E, \x8AI\x8D\x97\x80\x85 \x98\x82\x88\x84\x8A\x8E \x89 \x87\x8D\x88\x8A\x80\x85.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\x91\x8F\x90\x88\x92\x8D\x80, \x87 \x84\x82\x8E\x8C\x80 \x8A\x8B\x88\x8D\x8A\x80\x8C\x88, \x98\x82\x88\x84\x8A\x80 \x82 \x93\x84\x80\x90I \x89 \x99\x85 \x98\x82\x88\x84\x98\x80 \x93 \x82\x92\x85\x97I. \x8A\x90\x88\x95\x8A\x80 \x82 \x97\x85\x91\x8D\x8E\x8C\x93 \x81\x8E\x9E, \x92\x8E\x8C\x93 \x82\x8E\x8D\x80 \x82 \x8D\x9C\x8E\x83\x8E \x8D\x85 \x82\x91\x92\x93\x8F\x80\x85.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\x8AI\x83\x92I, \x87\x8C\x8E\x97\x85\x8DI \x8A\x88\x91\x8B\x8E\x92\x8E\x9E, \x90\x8E\x81\x8E\x92\x80 \x87I \x91\x8F\x88\x8D\x88. \x93 \x8D\x85I \x85 \x96I\x8D\x80, I \x8A\x8E\x86\x85\x8D \x83\x85\x90\x8E\x89 \x8D\x80\x83\x8E\x90I \x82\x80\x90\x92\x88\x89 \x90I\x82\x8D\x8E \x91\x92I\x8B\x9C\x8A\x88.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "II \x81\x90\x8E\x8D\x9F \x89 \x85 \x87\x81\x90\x8E\x9F. \x8A\x8E\x86\x85\x8D \x84\x93\x90\x85\x8D\x9C, \x99\x8E \x82\x84\x80\x90\x88\x82 II, \x91\x80\x8C \x90\x8E\x87\x92\x88\x8D\x80\x85 \x91\x8E\x81I \x82\x85\x8D\x88 \x8E\x81 \x98\x88\x8F\x88. \x98\x82\x88\x84\x8AI \x80\x90\x81\x80\x8B\x85\x92\x88 \x84\x8B\x9F \x8E\x81\x85\x90\x85\x86\x8D\x88\x95.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\x86\x88\x92\x92\x9F \x8F\x90\x8E\x91\x92\x85. \x82\x8E\x8D\x80 \x8A\x88\x84\x80\x85 \x82\x8E\x83\x8E\x8D\x9C \x93 \x8D\x80\x92\x8E\x82\x8F I \x84\x88\x82\x88\x92\x9C\x91\x9F, \x99\x8E \x82\x88\x81I\x86\x88\x92\x9C. \x87\x80\x87\x82\x88\x97\x80\x89 \x82\x8E\x8D\x8E \x82\x88\x81I\x83\x80\x85 \x87 \x8A\x90\x88\x8A\x8E\x8C.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\x91\x88\x8B\x80 \x81\x85\x87 \x83\x8D\x93\x87\x84\x85\x97\x8A\x88 \x89 \x86\x8E\x84\x8D\x8E\x83\x8E \x81\x80\x86\x80\x8D\x8D\x9F II \x87\x84\x8E\x81\x93\x92\x88. \x82I\x8D I\x84\x85 \x82 \x8D\x80\x81I\x83 \x8D\x85 \x87\x80 \x87\x84\x8E\x81\x88\x97\x97\x9E. \x82I\x8D I\x84\x85 \x82 \x8D\x80\x81I\x83, \x81\x8E \x82I\x8D \x92\x80\x8A\x88\x89.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\x8B\x9E\x92\x9C \x81\x93\x8B\x80 \x87\x80\x82\x86\x84\x88, \x82\x8E\x8B\x8E\x84\x80\x90 \x86\x80\x95\x93 \x8B\x88\x98\x85 \x8F\x85\x90\x85\x91\x92\x80\x82 \x82\x88\x8C\x80\x83\x80\x92\x88 II \x91\x92\x90\x88\x8C\x93\x82\x80\x92\x88. \x82I\x8D \x81'\x85\x92\x9C\x91\x9F, \x8F\x8E\x8A\x88 \x8D\x85 \x8B\x88\x98\x88\x92\x9C\x91\x9F \x8DI\x97\x8E\x83\x8E \x82\x80\x90\x92\x8E\x83\x8E.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\x82I\x8D \x81\x93\x82 \x8E\x91\x92\x80\x8D\x8DI\x8C \x8E\x81\x8B\x88\x97\x97\x9F\x8C, \x99\x8E \x81\x80\x97\x88\x8B\x88 \x87\x80\x91\x93\x84\x86\x85\x8DI, I \x82I\x8D \x87\x8D\x80\x82 \x91\x82\x8E\x9E \x91\x8F\x90\x80\x82\x93. \x87\x8D\x80\x85 \x89 \x87\x80\x90\x80\x87. \x8F\x90\x8E\x91\x92\x8E \x82\x88\x90\x8E\x8A\x88 \x92\x85\x8F\x85\x90 \x89\x8E\x83\x8E \x82\x8B\x80\x91\x8DI.";
-			case STR_1084_Druid_Description:
-				return "\x82I\x8D \x82I\x84\x84\x80\x82 \x91\x85\x81\x85 \x84\x88\x8AI\x89 \x8F\x90\x88\x90\x8E\x84I, I \x82\x8E\x8D\x80 \x84\x80\x8B\x80 \x89\x8E\x8C\x93 \x99\x8E\x91\x9C \x8D\x80\x92\x8E\x8CI\x91\x92\x9C. \x92\x85\x8F\x85\x90 \x82I\x8D \x81\x8B\x88\x86\x97\x88\x89 \x84\x8E \x87\x82I\x90\x80, \x8DI\x86 \x84\x8E \x8B\x9E\x84\x88\x8D\x88, I \x8D\x80\x81\x80\x83\x80\x92\x8E \x99\x80\x91\x8B\x88\x82I\x98\x88\x89.";
-			case STR_1085_Gladiatrix_Description:
-				return "\x80\x90\x85\x8D\x80 \x8D\x80\x82\x97\x88\x8B\x80 II, \x99\x8E \x8D\x80\x92\x8E\x82\x8F \x90\x80\x84I\x92\x88\x8C\x85 \x81\x93\x84\x9C-\x97\x8E\x8C\x93. \x82\x8E\x8D\x80 \x82\x81\x88\x82\x80\x85 \x87\x80\x90\x80\x84\x88 \x83\x80\x8B\x80\x91\x93, \x80 \x82\x8E\x8B\x8E\x84\x80\x90 \x86\x80\x95\x93 \x84\x80\x85 \x89\x8E\x83\x8E \x82\x84\x8E\x91\x92\x80\x8B\x9C.";
-			}
-		}
-		else if( GameLanguage == LANG_JA ){ // (th4) Japanese: REAL EUC-JP, not the meta atlas.
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\xC0\xEF\xC1\xE8\xB2\xB0\xA4\xCF\xBC\xE9\xA4\xE9\xA4\xCC\xA1\xA3\xC2\xE2\xCE\xF3\xA4\xF2\xC7\xCB\xA4\xEA\xA1\xA2\xCC\xE7\xA4\xF2\xC7\xCB\xA4\xEA\xA1\xA2\xA4\xBD\xA4\xCE\xB1\xFC\xA4\xCE\xBF\xCD\xB4\xD6\xA4\xF2\xC7\xCB\xA4\xEB\xA1\xA3\xC8\xE0\xA4\xE9\xA4\xAC\xB9\xD4\xA4\xAF\xBD\xEA\xA4\xCB\xA1\xA2\xC0\xEF\xA4\xAC\xCD\xE8\xA4\xEB\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\xBC\xED\xBF\xCD\xA4\xCF\xA4\xCF\xA4\xB0\xA4\xEC\xA4\xBF\xBC\xD4\xA4\xF2\xBC\xED\xA4\xEB\xA1\xA3\xB0\xC7\xA4\xAB\xA4\xE9\xA4\xCE\xB0\xEC\xCC\xF0\xA1\xA2\xA4\xC4\xA4\xA4\xA4\xCB\xB8\xAB\xA4\xC4\xA4\xAB\xA4\xE9\xA4\xCC\xB3\xBC\xA1\xA2\xA4\xBD\xA4\xB7\xA4\xC6\xCC\xEB\xA4\xB4\xA4\xC8\xA4\xCB\xC0\xC5\xA4\xAB\xA4\xCB\xA4\xCA\xA4\xEB\xC2\xE2\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\xB0\xDB\xC3\xBC\xBC\xD4\xA4\xCF\xB6\xB5\xB2\xF1\xA4\xAC\xBE\xC6\xA4\xA4\xA4\xBF\xA4\xE2\xA4\xCE\xA4\xF2\xC6\xC9\xA4\xE0\xA1\xA3\xA4\xBD\xA4\xCE\xCA\xC7\xA4\xCE\xB8\xFE\xA4\xB3\xA4\xA6\xA4\xCE\xCE\xCF\xA4\xCF\xB2\xF7\xA4\xAF\xB1\xFE\xA4\xA8\xA1\xA2\xC2\xE5\xB2\xC1\xA4\xCF\xB8\xE5\xA4\xAB\xA4\xE9\xB9\xF0\xA4\xB2\xA4\xEB\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\xB6\xB8\xBF\xAE\xBC\xD4\xA4\xCF\xB0\xEC\xA4\xC4\xA4\xF2\xBD\xFC\xA4\xAF\xA4\xB9\xA4\xD9\xA4\xC6\xA4\xCE\xC0\xC0\xA4\xA4\xA4\xF2\xBC\xE9\xA4\xC3\xA4\xBF\xA1\xA3\xA4\xBD\xA4\xCE\xB5\xAC\xCE\xA7\xA4\xCF\xB4\xB0\xE0\xFA\xA1\xA2\xB8\xA5\xBF\xC8\xA4\xCF\xC0\xE4\xC2\xD0\xA1\xA3\xCA\xD1\xA4\xEF\xA4\xC3\xA4\xBF\xA4\xCE\xA4\xCF\xBC\xE7\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\xC7\xD8\xB6\xB5\xBC\xD4\xA4\xCF\xC3\xCF\xBF\xDE\xA4\xE2\xB9\xE7\xB8\xC0\xCD\xD5\xA4\xE2\xCD\xA7\xA4\xCE\xCC\xBE\xA4\xE2\xC7\xE4\xA4\xC3\xA4\xBF\xA1\xA3\xB2\xBF\xB0\xEC\xA4\xC4\xB2\xF9\xA4\xA4\xA4\xC6\xA4\xCF\xA4\xAA\xA4\xE9\xA4\xBA\xA1\xA2\xC9\xAC\xA4\xBA\xCA\xF3\xBD\xB7\xA4\xF2\xBC\xF5\xA4\xB1\xBC\xE8\xA4\xEB\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\xB9\xD3\xA4\xAF\xA4\xEC\xA4\xCB\xB4\xFA\xA4\xE2\xC2\xE7\xB5\xC1\xA4\xE2\xCD\xD7\xA4\xE9\xA4\xCC\xA1\xA3\xC2\xBC\xA4\xF2\xBB\xD8\xA4\xB5\xA4\xBB\xA1\xA2\xA4\xA2\xA4\xC8\xA4\xCF\xC8\xE1\xCC\xC4\xA4\xAC\xCA\xD2\xA4\xC5\xA4\xB1\xA4\xEB\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\xB6\xB2\xC9\xDD\xA4\xCE\xB2\xA6\xA4\xCE\xB6\xE2\xA4\xF2\xBC\xF5\xA4\xB1\xBC\xE8\xA4\xC3\xA4\xBF\xCD\xA6\xBC\xD4\xA1\xA3\xC6\xB1\xA4\xB8\xC9\xF0\xB4\xEF\xA1\xA2\xC6\xB1\xA4\xB8\xC0\xEF\xBD\xD1\xA1\xA2\xC6\xB1\xA4\xB8\xBC\xF5\xA4\xB1\xA4\xCE\xCC\xAF\xB5\xBB\xA4\xF2\xA1\xA2\xA4\xAB\xA4\xC4\xA4\xC6\xBC\xE9\xA4\xC3\xA4\xC6\xA4\xA4\xA4\xBF\xBC\xD4\xA4\xD8\xB8\xFE\xA4\xB1\xA4\xEB\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\xBA\xA3\xA4\xE2\xB0\xDB\xC3\xBC\xA4\xF2\xB2\xD0\xA4\xC7\xBE\xC6\xA4\xAD\xCA\xA7\xA4\xA6\xA1\xA3\xCA\xD1\xA4\xEF\xA4\xC3\xA4\xBF\xA4\xCE\xA4\xCF\xB0\xDB\xC3\xBC\xA4\xCE\xC4\xEA\xB5\xC1\xA4\xC0\xA4\xB1\xA1\xA3\xC2\xB0\xC0\xAD\xA5\xC0\xA5\xE1\xA1\xBC\xA5\xB8\xA4\xCE\xC3\xA3\xBF\xCD\xA4\xC7\xA4\xA2\xA4\xEA\xA1\xA2\xC0\xB5\xA4\xB7\xA4\xA4\xC5\xFA\xA4\xA8\xA4\xCE\xA4\xCA\xA4\xA4\xCC\xE4\xA4\xA4\xA4\xC7\xA4\xE2\xA4\xA2\xA4\xEB\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\xB7\xF5\xA4\xC8\xC4\xCA\xA4\xC8\xD7\xB8\xA4\xF2\xC8\xF7\xA4\xA8\xA4\xBF\xB9\xF5\xB9\xDD\xA4\xCE\xCA\xC9\xA1\xA3\xA4\xE2\xA4\xCF\xA4\xE4\xB2\xBF\xA4\xE2\xBC\xE9\xA4\xC3\xA4\xC6\xA4\xCF\xA4\xAA\xA4\xE9\xA4\xBA\xA1\xA2\xA4\xBF\xA4\xC0\xC3\xAF\xA4\xE2\xC4\xCC\xA4\xB5\xA4\xCC\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\xB1\xF3\xA4\xAF\xA4\xAB\xA4\xE9\xC3\xA5\xA4\xA4\xA1\xA2\xB3\xBC\xA4\xAC\xCE\xE4\xA4\xE1\xA4\xEB\xC1\xB0\xA4\xCB\xB5\xEE\xA4\xEB\xA1\xA3\xB0\xC2\xC1\xB4\xA4\xCA\xB4\xD6\xB9\xE7\xA4\xA4\xA4\xAB\xA4\xE9\xA4\xCE\xC2\xAE\xA4\xA4\xA5\xC0\xA5\xE1\xA1\xBC\xA5\xB8\xA1\xA2\xA4\xBD\xA4\xB7\xA4\xC6\xCC\xDC\xB7\xE2\xBC\xD4\xA4\xCF\xA4\xCA\xA4\xB7\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\xBA\xC7\xBD\xE9\xA4\xCE\xB0\xEC\xBC\xCD\xA4\xDE\xA4\xC7\xA4\xCB\xB2\xBF\xC6\xFC\xA4\xE2\xC2\xE2\xA4\xF2\xC4\xC9\xA4\xA6\xA1\xA3\xB2\xF1\xBF\xB4\xA4\xCF\xA4\xCA\xA4\xA4\xA4\xAC\xA1\xA2\xA4\xBD\xA4\xCE\xC2\xB0\xC0\xAD\xA4\xCE\xCC\xF0\xA4\xCF\xC2\xD4\xA4\xC4\xC3\xCD\xC2\xC7\xA4\xC1\xA4\xAC\xA4\xA2\xA4\xEB\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\xB0\xEC\xBC\xCD\xA1\xA2\xCC\xBE\xCA\xED\xA4\xAB\xA4\xE9\xB0\xEC\xA4\xC4\xA4\xCE\xCC\xBE\xA4\xAC\xBE\xC3\xA4\xA8\xA4\xEB\xA1\xA3\xC3\xD9\xA4\xAF\xA1\xA2\xC7\xA6\xC2\xD1\xB6\xAF\xA4\xAF\xA1\xA2\xC0\xA3\xCA\xAC\xB0\xE3\xA4\xEF\xA4\xBA\xA1\xA2\xA4\xBD\xA4\xCE\xB2\xF1\xBF\xB4\xA4\xCF\xCF\xC0\xC1\xE8\xA4\xF2\xB1\xCA\xB5\xD7\xA4\xCB\xBD\xAA\xA4\xEF\xA4\xE9\xA4\xBB\xA4\xEB\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\xC4\xC9\xA4\xEF\xA4\xCC\xA1\xA3\xC3\xCF\xA4\xF2\xC0\xB0\xA4\xA8\xA1\xA2\xB1\xD1\xCD\xBA\xA4\xAC\xBC\xAB\xA4\xE9\xC6\xA7\xA4\xDF\xB9\xFE\xA4\xE0\xA4\xCE\xA4\xF2\xC2\xD4\xA4\xC4\xA1\xA3\xBB\xC5\xBB\xF6\xA4\xCF\xE6\xAB\xA4\xAC\xA4\xB9\xA4\xEB\xA1\xA3\xC8\xE0\xBD\xF7\xA4\xCF\xBD\xA6\xA4\xA6\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\xB5\xF6\xA4\xB5\xA4\xEC\xA4\xBF\xBD\xA4\xC6\xBB\xB2\xF1\xA4\xCE\xA4\xC9\xA4\xEC\xA4\xE2\xB6\xB5\xA4\xA8\xA4\xCC\xC8\xEB\xB1\xFC\xA4\xF2\xC1\xE0\xA4\xEB\xA1\xA2\xB6\xD8\xA4\xB8\xA4\xE9\xA4\xEC\xA4\xBF\xC3\xCE\xA4\xCE\xC5\xCC\xA1\xA3\xC3\xCE\xA4\xC3\xA4\xC6\xA4\xB7\xA4\xDE\xA4\xA8\xA4\xD0\xCB\xBA\xA4\xEC\xA4\xE9\xA4\xEC\xA4\xCC\xA1\xA3";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\xB7\xEC\xA4\xC7\xBD\xF0\xCC\xBE\xA4\xB7\xA1\xA2\xB0\xEC\xC5\xD9\xA4\xE2\xB2\xF9\xA4\xA4\xA4\xC6\xA4\xA4\xA4\xCA\xA4\xA4\xA1\xA3\xB9\xF5\xA4\xA4\xCB\xE2\xBD\xD1\xA4\xC8\xBB\xC0\xA4\xAC\xB8\xC6\xA4\xD3\xA4\xAB\xA4\xB1\xA4\xCB\xB1\xFE\xA4\xA8\xA4\xEB\xA1\xA3\xC0\xBB\xA4\xCA\xA4\xEB\xCB\xE2\xCB\xA1\xA4\xCF\xB1\xFE\xA4\xA8\xA4\xCC\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\xBD\xA4\xC6\xBB\xB2\xF1\xA4\xF2\xBC\xCE\xA4\xC6\xA4\xBF\xA4\xAC\xA1\xA2\xBD\xA4\xB9\xD4\xA4\xCF\xBC\xCE\xA4\xC6\xA4\xCA\xA4\xAB\xA4\xC3\xA4\xBF\xA1\xA3\xC2\xAE\xA4\xAF\xA1\xA2\xA4\xB7\xA4\xCA\xA4\xE4\xA4\xAB\xA4\xC7\xA1\xA2\xBE\xF3\xA4\xC7\xBF\xCD\xA4\xF2\xBB\xA6\xA4\xB7\xA1\xA2\xCA\xA3\xBF\xF4\xA4\xCE\xC5\xA8\xA4\xF2\xC6\xB1\xBB\xFE\xA4\xCB\xC2\xC7\xA4\xC4\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\xBB\xA6\xA4\xB7\xA4\xF2\xB7\xDD\xA4\xC8\xB8\xAB\xA4\xCA\xA4\xB9\xA1\xA2\xBF\xBF\xA4\xCE\xBF\xCF\xA4\xCE\xC3\xA3\xBF\xCD\xA1\xA3\xA4\xBF\xA4\xC0\xA1\xA2\xB2\xBF\xA4\xAC\xB2\xE8\xC9\xDB\xA4\xCB\xA4\xCA\xA4\xEB\xA4\xAB\xA4\xF2\xB5\xA4\xA4\xCB\xA4\xAB\xA4\xB1\xA4\xCA\xA4\xAF\xA4\xCA\xA4\xC3\xA4\xBF\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\xBD\xC5\xA4\xA4\xB3\xBB\xA4\xF2\xC5\xBB\xA4\xA4\xC4\xB9\xCA\xC1\xA4\xF2\xBF\xB6\xA4\xEB\xA4\xA6\xB5\xF0\xB6\xED\xA1\xA2\xA4\xBD\xA4\xB7\xA4\xC6\xC8\xE0\xA4\xCE\xB4\xE9\xA4\xF2\xA4\xB7\xA4\xBF\xB2\xBF\xA4\xAB\xA1\xA3\xB8\xC5\xA4\xA4\xC5\xC1\xA4\xA8\xA4\xCB\xA4\xCF\xA1\xA2\xC8\xE0\xA4\xAC\xC0\xAE\xA4\xEA\xB2\xCC\xA4\xC6\xA4\xBF\xA4\xE2\xA4\xCE\xA4\xCE\xCC\xBE\xA4\xAC\xA4\xA2\xA4\xC3\xA4\xBF\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\xB0\xEC\xC2\xB2\xA4\xC8\xB1\xEF\xA4\xF2\xC0\xDA\xA4\xEA\xA1\xA2\xB6\xB2\xC9\xDD\xA4\xCE\xB2\xA6\xA4\xCB\xA4\xCE\xA4\xDF\xBD\xBE\xA4\xA6\xA1\xA3\xB6\xE1\xA4\xC5\xA4\xAD\xA1\xA2\xC2\xAE\xA4\xAF\xBD\xAA\xA4\xEF\xA4\xE9\xA4\xBB\xA1\xA2\xBE\xC3\xA4\xA8\xA4\xEB\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xC1\xC7\xC1\xE1\xA4\xAF\xA1\xA2\xC6\xF3\xC5\xE1\xA4\xF2\xC1\xE0\xA4\xEA\xA1\xA2\xC2\xC7\xA4\xC4\xA4\xCE\xA4\xE2\xC6\xA8\xA4\xB2\xA4\xEB\xA4\xCE\xA4\xE2\xC2\xAE\xA4\xA4\xA1\xA3\xC0\xB5\xA1\xB9\xC6\xB2\xA1\xB9\xA4\xCE\xC0\xEF\xA4\xA4\xA4\xC7\xA4\xCF\xC0\xC8\xA4\xA4\xA4\xCE\xA4\xC7\xA1\xA2\xA4\xBD\xA4\xA6\xA4\xA4\xA4\xA6\xC0\xEF\xA4\xA4\xA4\xCF\xA4\xB7\xA4\xCA\xA4\xA4\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\xBB\xC0\xA4\xCB\xBF\xBB\xA4\xB7\xA4\xBF\xC4\xDE\xA1\xA2\xC7\xD8\xB8\xE5\xA4\xAB\xA4\xE9\xA4\xCE\xBB\xC5\xBB\xF6\xA1\xA3\xC3\xCD\xA4\xAC\xA4\xC4\xA4\xA4\xA4\xC6\xA4\xAA\xA4\xEA\xA1\xA2\xBE\xE5\xA4\xCB\xA4\xA4\xA4\xEB\xB1\xD1\xCD\xBA\xA4\xCF\xA4\xDF\xA4\xCA\xA4\xC1\xA4\xE7\xA4\xA6\xA4\xC9\xA4\xBD\xA4\xCE\xC3\xCD\xC2\xC7\xA4\xC1\xA4\xC0\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\xA4\xBD\xA4\xCE\xB3\xBB\xA4\xB3\xA4\xBD\xA4\xAC\xC9\xF0\xB4\xEF\xA1\xA3\xC8\xE0\xBD\xF7\xA4\xF2\xC2\xC7\xA4\xC3\xA4\xBF\xB6\xF2\xA4\xAB\xBC\xD4\xA4\xCF\xA1\xA2\xBC\xAB\xA4\xE9\xDB\xF9\xA4\xC7\xCF\xD3\xA4\xF2\xCE\xF6\xA4\xAF\xA1\xA3\xBF\xB5\xBD\xC5\xA4\xCA\xBC\xD4\xA4\xCB\xA4\xCF\xC2\xAE\xA4\xA4\xD7\xB8\xA4\xF2\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\xBF\xCD\xC0\xB8\xA4\xCF\xC3\xB1\xBD\xE3\xA4\xC0\xA1\xA3\xB7\xB2\xA4\xEC\xA4\xCB\xB2\xD0\xA4\xF2\xC5\xEA\xA4\xB2\xB9\xFE\xA4\xDF\xA1\xA2\xB2\xBF\xA4\xAC\xC1\xF6\xA4\xEA\xBD\xD0\xA4\xC6\xA4\xAF\xA4\xEB\xA4\xAB\xB8\xAB\xA4\xEB\xA1\xA3\xA4\xBF\xA4\xA4\xA4\xC6\xA4\xA4\xC8\xE1\xCC\xC4\xA4\xF2\xBE\xE5\xA4\xB2\xA4\xC6\xBD\xD0\xA4\xC6\xA4\xAF\xA4\xEB\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\xB7\xA5\xA4\xCE\xA4\xCA\xA4\xA4\xCE\xCF\xA4\xC8\xA1\xA2\xA4\xBD\xA4\xEC\xA4\xF2\xB5\xE1\xA4\xE1\xA4\xEB\xB5\xA4\xA4\xCE\xA4\xCA\xA4\xB5\xA1\xA3\xC0\xEF\xCD\xF8\xC9\xCA\xA4\xCE\xA4\xBF\xA4\xE1\xA4\xCB\xBD\xB1\xA4\xA6\xA4\xCE\xA4\xC7\xA4\xCF\xA4\xCA\xA4\xA4\xA1\xA3\xA4\xBD\xA4\xA6\xA4\xA4\xA4\xA6\xBC\xD4\xA4\xC0\xA4\xAB\xA4\xE9\xBD\xB1\xA4\xA6\xA4\xCE\xA4\xC0\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\xCA\xB0\xC5\xDC\xA4\xCF\xA4\xBA\xA4\xC3\xA4\xC8\xA4\xBD\xA4\xB3\xA4\xCB\xA4\xA2\xA4\xC3\xA4\xBF\xA1\xA3\xB6\xB2\xC9\xDD\xA4\xCE\xB2\xA6\xA4\xAC\xA4\xBD\xA4\xEC\xA4\xF2\xCD\xDE\xA4\xA8\xA4\xED\xA4\xC8\xB8\xC0\xA4\xEF\xA4\xCA\xA4\xAF\xA4\xCA\xA4\xC3\xA4\xBF\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3\xC0\xCB\xA4\xB7\xA4\xE0\xA4\xE2\xA4\xCE\xA4\xAC\xBF\xD4\xA4\xAD\xA4\xEB\xA4\xDE\xA4\xC7\xC0\xEF\xA4\xA6\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\xBB\xE0\xA4\xF2\xC0\xEB\xA4\xB5\xA4\xEC\xA4\xBF\xBC\xD4\xA4\xAC\xBA\xC7\xB8\xE5\xA4\xCB\xB8\xAB\xA4\xEB\xB4\xE9\xA4\xC7\xA4\xA2\xA4\xEA\xA1\xA2\xB8\xCA\xA4\xCE\xBB\xC5\xBB\xF6\xA4\xF2\xBF\xB4\xC6\xC0\xA4\xC6\xA4\xA4\xA4\xBF\xA1\xA3\xBA\xA3\xA4\xE2\xBF\xB4\xC6\xC0\xA4\xC6\xA4\xA4\xA4\xEB\xA1\xA3\xA4\xBF\xA4\xC0\xA1\xA2\xC8\xBD\xB7\xE8\xA4\xAC\xB8\xCA\xA4\xCE\xA4\xE2\xA4\xCE\xA4\xCB\xA4\xCA\xA4\xC3\xA4\xBF\xA4\xC0\xA4\xB1\xA4\xC0\xA1\xA3";
-			case STR_1084_Druid_Description:
-				return "\xC8\xE0\xA4\xCF\xCC\xEE\xC0\xB8\xA4\xCB\xBF\xC8\xA4\xF2\xB0\xD1\xA4\xCD\xA1\xA2\xCC\xEE\xC0\xB8\xA4\xCF\xC8\xE0\xA4\xCB\xB2\xBF\xA4\xAB\xA4\xF2\xCA\xD6\xA4\xB7\xA4\xBF\xA1\xA3\xBA\xA3\xA4\xE4\xBF\xCD\xA4\xE8\xA4\xEA\xA4\xE2\xBD\xC3\xA4\xCB\xB6\xE1\xA4\xAF\xA1\xA2\xA4\xBD\xA4\xCE\xA4\xDB\xA4\xA6\xA4\xAC\xA4\xBA\xA4\xC3\xA4\xC8\xB9\xAC\xA4\xBB\xA4\xC0\xA1\xA3";
-			case STR_1085_Gladiatrix_Description:
-				return "\xC6\xAE\xB5\xBB\xBE\xEC\xA4\xCF\xC8\xE0\xBD\xF7\xA4\xCB\xA1\xA2\xB7\xB2\xBD\xB0\xA4\xCF\xB2\xBF\xA4\xCB\xA4\xC7\xA4\xE2\xB4\xBF\xC0\xBC\xA4\xF2\xBE\xE5\xA4\xB2\xA4\xEB\xA4\xC8\xB6\xB5\xA4\xA8\xA4\xBF\xA1\xA3\xC8\xE0\xBD\xF7\xA4\xCF\xC1\xFB\xA4\xAE\xA4\xCE\xA4\xBF\xA4\xE1\xA4\xCB\xBB\xA6\xA4\xB7\xA1\xA2\xB6\xB2\xC9\xDD\xA4\xCE\xB2\xA6\xA4\xCF\xA4\xBD\xA4\xEC\xA4\xF2\xA4\xBF\xA4\xC3\xA4\xD7\xA4\xEA\xA4\xC8\xCD\xBF\xA4\xA8\xA4\xC6\xA4\xAF\xA4\xEC\xA4\xEB\xA1\xA3";
-			}
-		}
-		else if( GameLanguage == LANG_HIN ){
-			// (th4) Hindi class descriptions. Drawn by DrawFontString from the meta
-			// sheets, so these are ordinary pack-encoded strings.
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\xAA\xD8\xAF\xBA \xAD\xED\xAA\xDE \xAA\xC9\xAE\xE3 \xA1\xBA \xA1\xA1\xA1\xF3\xAB\xCB \xA8\xD5\xAE\xC5\xAE\xC6 \xAA\xB2 \xAA\xA2\xAB\xC2\xA6\xDF \xAE\xA8, \xAA\xE1\xAE\xE1\xAD\xE8 \xA1\xB0\xAA\xDE \xA1\xD2\xAB\xC2\xA7\xF3\xAA\xBD\xA1\xCD \xAD\xE1 \xA1\xA2\xA9\xFA\xA8\xA7-\xAD\xCF\xA9\xFA\xA8\xA7 \xA9\xDF\xAE\xD7\xA6\xDF \xAD\xF9\xA1\xAB\xAE\xBA";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\xA7\xCF\xA7\xFC\xB0\xE6\xAA\xDE \xA1\xBD\xAC\xE8\xAB\xC2 \xA7\xCF\xA7\xFC\xAD\xAB\xA7\xD2\xAA\xE7 \xAE\xAA\xA6\xDF \xAE\xA8\xAE\xBA \xAC\xDC \xA7\xBD\xAA\xE7 \xA9\xB8\xA7\xF3\xA1\xAB \xAA\xDE\xA1\xD2\xA6\xDF \xAE\xA8 \xA1\xB0\xAA\xDE \xAA\xE1\xAE\xE1\xAD\xE8 \xA1\xCC \xA7\xBD\xAA\xDE \xAD\xE1 \xA9\xFD\xAA\xDE\xA6\xDF \xAE\xA8\xAE\xBA";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\xA3\xDF\xA7\xBD\xA1\xF3\xAA\xDE \xA1\xA5\xA7\xF0 \xAC\xE8\xAE\xC5\xAE\xC6\xAA\xD9 \xA1\xB0\xAA\xDE \xAD\xCF\xAA\xDE\xA6\xCA\xAE\xDA\xAC\xE3 \xA1\xCC \xAD\xCF\xA7\xCF\xA8\xA7 \xAA\xB2 \xA7\xF6\xA8\xE0\xA6\xA9 \xAE\xA8 \xA3\xF7 \xA7\xBD\xAD\xCC\xAA\xF3 \xA9\xFA\xA7\xFC\xAE\xC7\xAA\xD9 \xA1\xCC \xA7\xB4\xA1\xD2\xA6\xDF \xAD\xF6 \xA7\xF0\xAD\xF7\xAE\xBA \xA7\xB1\xA7\xF0\xAC\xE3 \xA1\xC6 \xAC\xCD\xAA\xEA\xAE\xE3 \xAA\xBD\xAD\xED \xAD\xED\xA7\xAB\xAE\xFD \xA3\xE2\xA6\xCA\xA7\xF3 \xAD\xF6 \xA1\xB4\xAA\xDE\xA1\xF3\xAA\xDE \xA1\xB0\xA3\xDF\xAA\xDE \xAE\xA7\xAE\xBA";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\xA9\xDF\xB1\xA8 \xA1\xA2\xAE\xDA\xAA\xA2\xA1\xB1 \xAB\xC2\xAE\xFC\xA1\xC6 \xAE\xA8 \xA3\xF7 \xA3\xDF\xA7\xBD \xA1\xCC \xA3\xD6\xAE\xD7\xA1\xB1\xAA\xDE \xAD\xED\xAA\xDE \xA6\xCA\xAA\xDE\xAD\xED \xA1\xC6 \xAA\xC9\xAE\xE3 \xAA\xB2 \xA7\xF6\xA8\xE0\xA6\xA9 \xAE\xA8\xAE\xBA";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\xA3\xB5\xAA\xDE \xA6\xCA\xAB\xC2\xAC\xCA\xAA\xDE\xA9\xBB\xA3\xDC, \xA5\xC8\xA1\xC0, \xA1\xA5\xA2\xF8\xAE\xBD\xA1\xC6 \xA1\xB0\xAA\xDE \xAD\xED\xA9\xFA\xAB\xC5\xAC\xC7\xAA\xDE \xAE\xAA\xA6\xDF \xAE\xA8\xAE\xBA \xAB\xD1\xA4\xE1 \xAD\xF6 \xA1\xA5\xA7\xF0\xA1\xC6 \xAB\xC8\xA1\xAB \xAD\xCC\xA9\xB8 \xA1\xBD\xA3\xBB \xAE\xA7\xAE\xBA";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\xA3\xDD\xA1\xF3\xAB\xCB \xA9\xB8\xAB\xC2\xAC\xCA\xA7\xF0 \xA1\xB0\xAA\xDE \xAD\xD8\xA1\xF3\xA5\xAA\xA6\xCA \xAE\xAA\xA6\xDF \xAE\xA8 \xA1\xB0\xAA\xDE \xAA\xC9\xAE\xE3 \xAA\xB2 \xA9\xB8\xAD\xF9\xA6\xCA \xA1\xB1\xA9\xFA \xAB\xDD\xA1\xF3 \xA1\xA5\xA7\xF0\xA1\xC6 \xA9\xB8\xAA\xE1\xA9\xB8\xAA\xDE \xAE\xA8\xAE\xBA \xA1\xA5\xA7\xF0\xAA\xB2 \xA1\xA1\xA7\xFC\xAC\xEB\xAD\xCC\xA7\xF0 \xA1\xBA \xA1\xB1\xAA\xA5 \xAE\xA7, \xA8\xD4\xAA\xDE \xAC\xDC \xA1\xA5\xAD\xCC\xA1\xBA \xA9\xD9\xAA\xDE\xA8\xD7\xA1\xA4 \xA1\xCC\xAA\xF3 \xA9\xB8\xAB\xC2 \xAD\xE1 \xA1\xB1\xAA\xDE\xA6\xDF \xAE\xA8\xAE\xBA";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\xAA\xD8\xAF\xBA \xA1\xAB\xA1\xB1 \xAC\xCD\xA3\xF1\xA6\xCD \xA1\xB0\xAA\xDE \xAB\xC2\xAE\xFC\xA1\xB4 \xAE\xA7 \xA3\xE2\xAD\xCC\xA1\xB4 \xA3\xE5\xA7\xF3-\xA9\xFA\xAA\xDE\xA7\xF3 \xA1\xA1\xAE\xC3\xAF\xFB \xA1\xB0\xAA\xDE \xAA\xDE\xA6\xA9\xA7\xF9\xA6\xD0 \xA1\xC6 \xAE\xEF\xA7\xF0 \xA8\xD4\xAA\xDE \xA4\xE7\xA1\xB4 \xAE\xA7\xAE\xBA \xAE\xBD\xAB\xC5\xAD\xD2\xA1\xB1 \xAB\xC2\xAE\xFC\xA1\xB4\xAE\xBA \xAA\xF9\xA1\xB1\xA8\xA7 \xAA\xB2 \xA7\xF6\xA8\xE0\xA6\xA9\xAE\xBA";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\xA7\xCF\xAE\xF4\xAE\xCC\xAA\xC0\xAA\xC6 \xA8\xA7 \xA1\xA1\xA8\xD4\xA7\xF3 \xA3\xE5\xAC\xC7\xA7\xF0 \xAC\xCD\xA7\xCF\xAE\xF4 \xA1\xB0\xAA\xDE \xA9\xC4\xAA\xF3 \xA3\xDF\xA7\xBD \xA1\xC6 \xAD\xCF\xA7\xCF\xA1\xCD \xA1\xCC \xA1\xED\xA3\xDC\xA8\xA7 \xA1\xB0\xAA\xDE \xAA\xA2\xA4\xE4\xA8\xA7, \xA6\xCA\xA6\xEE \xA8\xD4\xAC\xCD\xAE\xC4 \xA1\xA1\xAF\xB5 \xAD\xE1 \xAE\xC0\xA7\xCF\xA1\xB4\xAA\xDE \xA1\xCC \xAC\xF4\xAE\xE3 \xA1\xB1\xAA\xDE\xA8\xA7 \xAA\xB2 \xAB\xC2\xA1\xF6 \xA7\xB4\xAA\xC0 \xAE\xA7\xAE\xBA \xA6\xCD\xAF\xB0\xA1\xB1 \xA7\xFC\xA1\xB1\xAD\xCF\xA7\xF0 \xAA\xB2 \xA7\xF6\xA8\xE0\xA6\xA9\xAE\xBA";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\xAD\xCD\xAA\xDE\xAE\xE1\xA1\xB1 \xA1\xAB\xA1\xB1 \xAA\xDE\xAE\xED\xAE\xDA\xA9\xFA\xA1\xB1 \xAC\xC7\xAE\xD9 \xAE\xA7 \xA3\xF7 \xA9\xB8\xAE\xBC \xA6\xCA\xAB\xC2\xAC\xCA\xAA\xF4 \xA1\xB0\xAA\xDE \xAD\xED\xA7\xAB\xAE\xFD \xA2\xF8\xAB\xC5\xA6\xCD \xAE\xA7\xAE\xBA \xA1\xB0\xAA\xDE \xA7\xCF\xA7\xFC\xAD\xF0 \xA9\xE2\xAE\xBA \xA3\xDC\xA9\xB8 \xA1\xA5\xAD\xCC\xAD\xE1 \xAF\xCD\xAE\xC3\xAF\xBC\xA9\xFA \xAA\xB2 \xA1\xA5\xAD\xCC\xA1\xC6 \xA1\xB4\xA9\xFA \xA1\xC6 \xA9\xBB\xAA\xF3 \xAA\xB2 \xA8\xE3\xA3\xD6, \xAC\xC7\xAD\xED \xA6\xD6\xAA\xDF\xA6\xCA \xA9\xBB\xA6\xCA \xA9\xB8\xA7\xAE\xAB\xC2 \xA7\xC3\xA6\xCD \xAE\xA7\xAE\xBA";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\xA7\xCF\xA7\xFC\xB0\xE6\xAA\xDE \xA1\xBA \xAE\xBF\xA6\xD0\xA9\xDC \xAD\xD8\xAA\xDE\xAF\xA7\xA6\xCA \xA7\xBD\xAA\xE7 \xAD\xE1 \xA6\xDF\xA3\xDC \xA7\xFC\xA1\xB1\xAD\xCF\xA7\xF0 \xA1\xB1\xAA\xDE\xA8\xA7 \xAA\xB2 \xAE\xA7\xAE\xBA \xA8\xD4\xAA\xDE \xA1\xA5\xAD\xE1 \xAD\xCF\xAC\xC7\xA7\xD2\xA7\xF0 \xAA\xDE\xAD\xED\xA7\xF3 \xAE\xAA\xA1\xF6 \xA1\xB0\xAA\xDE \xA1\xB7\xAD\xD5 \xA1\xCC \xA8\xD7\xAD\xCC \xA7\xF0\xAD\xF7 \xA1\xA2\xA8\xA7 \xA7\xC3\xA7\xF3 \xAE\xAA\xA1\xF6\xAE\xBA \xAC\xDF\xAD\xCF \xAE\xAA\xA8\xA7 \xA8\xD4\xAA\xDE \xAE\xC0\xA6\xCA \xA9\xD9\xAB\xC5 \xA7\xF0\xAD\xF7 \xAE\xAA\xA6\xCD\xAE\xBA";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\xA1\xB1\xAC\xEB\xB0\xC2 \xA9\xBB\xA6\xC5 \xAD\xE1 \xA9\xFA\xAE\xF4 \xAC\xCA\xAA\xDE \xA7\xF0\xAD\xF7 \xA1\xB1\xAA\xDE\xA6\xD3, \xA8\xD4\xAA\xDE \xA1\xA5\xAD\xCC\xA1\xBA \xA9\xD9\xAA\xDE\xA8\xD7\xA1\xA4 \xA1\xA1\xA6\xD0\xAA\xE4\xAE\xBD\xA6\xCA \xA6\xCD\xAF\xB0\xA1\xB1 \xA9\xBB\xA6\xA9 \xA7\xFC\xA1\xB1\xAD\xCF\xA7\xF0 \xAD\xE1 \xA1\xB1\xAA\xDE\xA6\xD3 \xAE\xA7\xAE\xBA \xAA\xBD\xAD\xF7 \xAC\xC7\xAD\xED \xAD\xCC\xA2\xF8\xAA\xA8\xA2\xF8 \xA2\xF8\xA9\xFA\xA1\xB1\xA6\xD3 \xAE\xA7\xAE\xBA \xA1\xB0\xAA\xDE \xA1\xA5\xAD\xCC\xA1\xC6 \xAB\xC5\xAB\xC2 \xA9\xBB\xAB\xC2 \xA9\xE2 \xAD\xD9\xA7\xAE\xAA\xDE \xAE\xA8\xAE\xBA";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\xA7\xF6\xAC\xEB\xA8\xA7\xA9\xBB\xA3\xDC \xA7\xD8\xAA\xA5 \xA6\xCA\xAA\xDE\xAD\xED \xA1\xBA \xA7\xCF\xA7\xFC\xB0\xE6\xAA\xDE \xAE\xA7, \xA1\xA5\xAD\xCC\xA1\xC6 \xA8\xD7\xAD\xCC \xAB\xC2\xAE\xC9\xA9\xCD \xA7\xCF\xA7\xFC\xAD\xC7 \xA1\xB4 \xAC\xCD\xAC\xEE\xAF\xD7 \xAD\xCD\xAE\xF0\xAD\xED \xAE\xA7, \xA1\xB0\xAA\xDE \xAC\xC7\xAD\xED \xA1\xB1\xAE\xBC \xA3\xB5\xA4\xE1 \xA1\xB1\xAA\xDE \xAD\xCC\xA1\xB1\xA6\xD3 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xBA \xAD\xCC\xA4\xEA\xA1\xB1\xA6\xCD \xA1\xA1\xAF\xB6\xAC\xCD\xA6\xD3\xAA\xBD \xAE\xA7\xAE\xBA \xA1\xB0\xAA\xDE \xA1\xA5\xAD\xCC\xA1\xC6 \xA9\xFA\xAE\xF4 \xAC\xCA\xAA\xDE \xA2\xB9\xA6\xCA\xA1\xB1 \xAE\xA8\xAE\xBA";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\xA8\xF6\xA7\xC3\xA9\xBB\xA3\xDC \xAE\xC0\xA7\xCF\xA1\xB4\xAA\xDE \xA1\xC6 \xA1\xA1\xA7\xFC\xA2\xF8\xAA\xFA \xAD\xE1 \xAB\xC2\xAE\xD7\xA8\xA7 \xA1\xCC \xA8\xF6\xA7\xC3 \xAB\xC2\xA1\xF6\xA6\xD3 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xBA \xA8\xD4\xAD\xED\xA7\xF3\xAC\xDC \xA1\xBA \xAD\xCC\xA9\xFA\xA3\xFD \xA9\xE2 \xA9\xB8\xAD\xF9\xA6\xCA \xAC\xCD\xA1\xB1\xAD\xD2\xA6\xCA \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xB4 \xAF\xAD\xAA\xBD \xAA\xDF\xA1\xF3 \xA7\xF9\xAB\xC5 \xAE\xA7\xAE\xBA \xA1\xB4\xAA\xDE\xA6\xA9 \xA9\xFA\xA6\xCA \xA8\xE3\xA3\xD6\xAE\xBA";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\xA3\xDF\xA7\xBD\xA1\xF3\xAA\xDE \xA1\xAB\xA1\xB1 \xAE\xBD\xAB\xC5\xAD\xD2\xA1\xB1 \xA6\xDF\xAC\xC7\xAA\xDE\xA2\xFB\xAB\xC2\xA1\xB1, \xA3\xDF\xA7\xBD\xA1\xB1\xAF\xE4, \xA4\xFC\xA7\xF0\xAD\xF0 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xE1 \xA2\xA4\xAE\xCD \xAE\xEF\xA7\xF0 \xA9\xE2 \xAA\xA2\xAB\xC2\xA6\xCD \xAE\xA7 \xA3\xF7 \xA1\xB7\xAD\xD5 \xA1\xB0\xAA\xDE \xAC\xC7\xAE\xD9 \xA1\xCC \xA7\xF0\xAD\xF7 \xAA\xA2\xAB\xC2\xA6\xCD\xAE\xBA";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\xA9\xFA\xAE\xCC\xAE\xC4\xAD\xCF\xA7\xCF\xA1\xB1 \xAE\xC0\xA7\xCF\xA1\xB4\xAA\xE7 \xAE\xEF\xA7\xF0 \xA1\xB4 \xAD\xCF\xA7\xCF\xA1\xB1 \xAE\xA7 \xA1\xB0\xAA\xDE \xA7\xB1\xA7\xF0\xAC\xE3 \xAD\xE1 \xAB\xC2\xAE\xD7\xA8\xA7 \xA1\xCC \xA1\xB4\xAB\xC5 \xA3\xDF\xA7\xBD \xA6\xCA\xA6\xEE \xA1\xA1\xAE\xC9\xAB\xC2 \xA6\xDF\xAC\xC7\xAA\xDE \xA2\xF8\xAB\xC5\xA6\xCD \xAE\xA7\xAE\xBA \xA8\xD4\xAC\xCD\xAE\xC4 \xA6\xDF\xAC\xC7\xAA\xDE \xA7\xF0\xAD\xF7 \xAD\xD5\xA1\xD2 \xAD\xCC\xA1\xB1\xA6\xCD\xAE\xBA";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\xAE\xBD\xAB\xC5\xAD\xD2\xA1\xB1 \xA9\xDF\xB1\xA8\xAE\xBA \xA6\xDF\xA3\xDC, \xA9\xB8\xAD\xF9\xAA\xA8\xA1\xDB, \xA1\xB0\xAA\xDE \xAD\xCC\xA9\xB8 \xA7\xB1\xA7\xF0\xAC\xE3 \xA1\xB4 \xA1\xB1\xB0\xF6\xAA\xDE \xAC\xE8\xAF\xF3\xAE\xBA \xA7\xAF\xA5\xC5 \xA1\xCC \xA1\xBD\xAC\xE8\xAB\xC2\xA6\xCD \xAD\xE1 \xA2\xF8\xAB\xC5\xA6\xCD \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xAD\xE1 \xA1\xB1\xA1\xA4 \xAB\xC2\xAE\xBD\xAE\xC7\xAA\xD9 \xA8\xD4\xAA\xDE \xA1\xAB\xA1\xB1 \xAD\xCF\xA6\xEB \xAC\xCA\xAA\xDE \xA1\xB1\xAA\xDE \xAD\xCC\xA1\xB1\xA6\xCD \xAE\xA7\xAE\xBA \xA7\xBD\xAA\xDE \xA1\xC6 \xAA\xC9\xAE\xE3 \xA1\xC6 \xAB\xC8\xA1\xAB \xA7\xCF\xA7\xFC\xAD\xAB \xA8\xD4\xAD\xCD\xA7\xAE \xA1\xB1\xAA\xDE\xA6\xCD \xAE\xA7\xAE\xBA";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\xA1\xA1\xAE\xC3\xAF\xFB \xA1\xB4 \xA1\xA1\xAD\xCC\xAB\xCB \xA2\xA1\xAA\xEA, \xA1\xC6\xA7\xF0\xAD\xE1\xA1\xA3 \xA1\xAB\xA1\xB1 \xA1\xAC\xAD\xD5 \xAC\xE8\xAE\xC5\xAE\xC6 \xAE\xA7 \xA3\xE2\xAD\xE1 \xAD\xED\xAB\xC2\xA1\xC6 \xAA\xB2 \xA7\xF0\xAD\xF7 \xAB\xC8\xAA\xC0 \xA3\xDF \xAD\xCC\xA1\xB1\xA6\xCD\xAE\xBA \xA1\xB0\xAA\xDE \xAA\xC9\xAE\xE3 \xAA\xB2 \xA7\xC3\xA1\xD2\xA8\xA7 \xAB\xC5\xAA\xBD\xA1\xB1 \xA7\xC0\xAE\xC2\xAA\xBD\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xB4 \xA9\xFD\xA7\xF0\xA7\xF3 \xAE\xA7 \xA1\xB7 \xA9\xFD\xAA\xDE\xA7\xF3 \xA9\xE2 \xA1\xAB\xA1\xB1 \xA1\xB1\xAB\xC5 \xAE\xA7\xAE\xBA";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\xAC\xF4\xA2\xB0\xA1\xB7 \xA1\xAB\xA1\xB1 \xAC\xCD\xAC\xEB\xAB\xC2\xA1\xB4\xAA\xBD, \xA9\xDC\xAA\xE7 \xA1\xB1\xAC\xC7\xA2\xF8 \xAC\xCA\xAB\xC5 \xAB\xC2\xAE\xFC\xA1\xB4 \xAE\xA7 \xA3\xF7 \xA8\xD7\xAD\xCC \xA1\xBA \xA4\xE1\xAE\xBD\xA1\xB1\xAA\xDE \xA1\xC6 \xAB\xC8\xA1\xAB \xAB\xC2\xAE\xC9\xA9\xCD \xA7\xAF\xA5\xC8\xAE\xC3\xAE\xC4 \xA8\xD4\xAD\xCD\xA7\xAE \xA1\xB1\xAA\xDE\xA6\xCD \xAE\xA7\xAE\xBA \xA1\xB0\xAA\xDE \xA7\xBD\xAA\xDE \xA1\xBA \xAB\xC2\xAE\xFC\xA1\xA4 \xA1\xC6 \xAB\xC8\xA1\xAB \xA7\xCF\xA7\xFC\xAD\xAB\xAE\xBA";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\xAC\xEE\xA8\xAD\xA9\xBE \xA1\xA1\xA8\xD4\xA8\xA7 \xAB\xC2\xB0\xE1 \xA1\xC6 \xA8\xD7\xAD\xCC \xA3\xDF\xA1\xB1\xAA\xDE \xA1\xA2\xA9\xFA\xA8\xA7-\xAD\xCF\xA9\xFA\xA8\xA7 \xA9\xDF\xAE\xD7\xA7\xF3 \xA8\xD4\xAD\xCD\xA7\xAE \xA1\xB1\xAA\xDE\xA6\xCD \xAE\xA7, \xA1\xB0\xAA\xDE \xA1\xA5\xAD\xCC\xA8\xA7 \xA1\xA1\xA8\xD4\xA7\xF3 \xA3\xE5\xAC\xC7\xA7\xF0 \xA3\xBE\xAA\xC0-\xAA\xD8\xAF\xBA \xA1\xC6 \xA1\xCF\xAC\xE8\xAB\xC2 \xA1\xCC \xA7\xF6\xA1\xD5\xAA\xDE\xA8\xA7 \xAA\xB2 \xA9\xBE\xA6\xCD\xAA\xC0 \xAE\xA7\xAE\xBA \xA7\xBD\xAA\xDE \xA1\xC6 \xAA\xC9\xAE\xE3 \xAA\xB2 \xA9\xAD\xA1\xB1\xA8\xA7 \xA1\xC6 \xA6\xCD\xAA\xF3 \xA2\xF8\xAB\xC5 \xAD\xCC\xA1\xB1\xA6\xCD \xAE\xA7\xAE\xBA";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xA3\xB5\xAA\xDE \xA7\xC9 \xAD\xED\xA6\xF1\xAA\xC0\xAA\xDE \xA6\xEE\xA9\xFA\xA8\xA7 \xAC\xCA\xAB\xCB \xA9\xA3\xB0\xF8\xA6\xD3\xAB\xCB \xA8\xD7\xAE\xC4 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xBA \xA6\xCD\xA1\xB1\xA6\xCA \xA6\xDF\xA3\xDC \xAC\xCA\xAA\xDE, \xA5\xAD\xA1\xB1-\xA5\xA7\xA1\xB1 \xA6\xDF\xAC\xC7\xAA\xDE \xA2\xF8\xAB\xC5\xA7\xF3 \xA1\xB0\xAA\xDE \xA2\xF8\xA1\xB1\xA9\xFD \xA7\xC3\xA7\xF3 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xBA \xA1\xB1\xA9\xFA\xA3\xF7\xAA\xE7 \xAC\xEB\xAA\xE7\xAA\xE4\xA1\xB1 \xA1\xB1\xA5\xBF\xAA\xDE\xA6\xCD \xA1\xBA \xA1\xB1\xAA\xA5 \xAE\xA7\xAE\xBA";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\xAD\xED\xAE\xDA\xAA\xC0\xAA\xE1 \xAA\xC9\xAE\xE3 \xAA\xB2 \xA8\xD5\xA3\xF1 \xA2\xF8\xAB\xC5\xA6\xD3 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xE1 \xA1\xA3\xAE\xCC\xAE\xA5 \xA1\xA1\xAE\xC9\xAB\xC2 \xAA\xB2 \xA5\xD1\xA9\xD3\xA7\xF3 \xA9\xDC\xA6\xCD \xAE\xA7 \xA6\xCD\xA1\xB7 \xA9\xCD\xA1\xD2\xA9\xB8\xAA\xDE \xAC\xEE\xA1\xB4\xAA\xDE \xA1\xCC \xA1\xA1\xA7\xD5\xA1\xB1 \xA7\xFC\xA1\xB1\xAD\xCF\xA7\xF0 \xAE\xAA\xAE\xBA \xA7\xBD\xAA\xDE \xA1\xC6 \xAA\xC9\xAE\xE3 \xAA\xB2 \xAC\xC7\xAD\xED \xA1\xA1\xA7\xD5\xA1\xB1\xA6\xCA\xAA\xDE \xA9\xAD\xA1\xB1\xA8\xA7 \xA1\xBA \xA3\xC7\xAA\xE4\xAA\xC2 \xA8\xD4\xAD\xCD\xA7\xAE \xA1\xB1\xAA\xDE\xA6\xD3 \xAE\xA7\xAE\xBA";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\xA1\xA5\xAD\xCC\xA1\xB4 \xA1\xB1\xAC\xC7\xA2\xF8 \xAD\xF6 \xA1\xA5\xAD\xCC\xA1\xB4 \xA1\xA1\xAE\xC3\xAE\xC4 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xCC\xA1\xC6 \xA1\xB1\xAC\xC7\xA2\xF8 \xA1\xC6 \xA4\xED\xA1\xB1\xAE\xFD \xAC\xF7\xAB\xDE \xAD\xE1 \xA5\xE6\xA1\xC6 \xAE\xA8 \xA1\xB0\xAA\xDE \xA1\xA3\xAD\xD5 \xA6\xCA\xAA\xDE\xAD\xED \xAC\xC7\xAD\xED \xA1\xA2\xA9\xFA\xA8\xA7 \xAC\xCA\xAA\xDE \xA1\xB1\xAA\xDE\xA8\xA7 \xAC\xCA\xAB\xDE \xA1\xCC \xA7\xFC\xA1\xB1\xAD\xCF\xA7\xF0 \xA7\xC3\xA6\xD3 \xAE\xA7\xAE\xBA \xA7\xBD\xAA\xDE \xA1\xC6 \xAA\xC9\xAE\xE3 \xA1\xC6 \xAB\xC8\xA1\xAB \xA6\xDF\xA3\xDC \xA7\xCF\xA7\xFC\xAD\xF0 \xA2\xF8\xAB\xC5\xA6\xD3 \xAE\xA7\xAE\xBA";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\xA2\xB0\xAB\xC2\xAE\xCC\xA7\xB1\xA3\xDC \xA1\xC6 \xAB\xC8\xA1\xAB \xA3\xE5\xAC\xC7\xA7\xF0 \xAD\xCC\xAA\xDE\xAB\xC2 \xAE\xA7\xAE\xBA \xA1\xA5\xAD\xE1 \xAC\xCD\xAE\xC3\xA9\xB2\xA4\xE1 \xA9\xDC\xA6\xDF \xAE\xA8\xAE\xBA \xA1\xB0\xAA\xDE \xAC\xC7\xAD\xED \xA1\xA1\xA8\xD4\xA8\xA7 \xAC\xE8\xAF\xF3\xAE\xD2 \xA8\xD4\xAA\xDE \xAC\xCD\xAE\xC3\xA9\xB2\xA4\xE1\xA1\xB1 \xA1\xBD\xAE\xE8\xA8\xDA\xAA\xC2 \xA6\xCA\xA9\xB8 \xA6\xCA\xA1\xB1 \xA9\xAD\xA1\xB1\xA6\xD3 \xAE\xA7 \xA3\xDC\xA9\xB8 \xA6\xCA\xA1\xB1 \xAD\xCC\xA9\xB8 \xA9\xFA\xAA\xDE \xA7\xF0 \xA3\xDF\xAE\xF2\xAE\xBA \xA1\xA2\xA9\xFA\xA6\xE8\xAA\xDE \xA8\xD4\xAA\xDE \xA9\xD9\xAA\xC0\xA7\xF0\xA1\xB1 \xAA\xC0\xA6\xCA\xA7\xF3 \xAA\xB2\xAE\xBA";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\xA3\xDD\xA1\xF3\xAB\xCB, \xA1\xA1\xA1\xF3\xAB\xCB \xA8\xD5\xAE\xC5\xAE\xC6 \xA1\xB4 \xA5\xB9\xA5\xA4 \xAB\xC2\xAE\xFC\xA1\xB4\xAE\xBA \xA1\xB1\xA9\xFA\xA3\xF7\xAA\xDE \xA3\xDC\xA1\xF3\xAD\xED \xA8\xD4\xAA\xDE \xAC\xCA\xAA\xDE \xA1\xB1\xAA\xDE\xA7\xF3 \xA7\xF0\xAD\xF7 \xA3\xDF\xA7\xF0\xA6\xCD, \xA8\xD4\xAA\xDE \xA1\xB1\xAE\xFC \xAC\xCA\xAA\xDE \xA1\xB1\xAA\xDE\xA7\xF3 \xA1\xE1\xA9\xB8 \xA3\xDF\xA7\xF0\xA6\xCD \xAE\xA7\xAE\xBA \xA9\xB8\xAE\xFD \xA7\xC9\xAD\xED\xAE\xDA\xA7\xA2 \xA1\xA1\xAE\xC3\xAE\xC4 \xA8\xD4\xAD\xCD\xA7\xAE \xA1\xB1\xAA\xDE\xA6\xCD \xAE\xA7\xAE\xBA";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\xA1\xB7\xAD\xD5 \xAC\xEE\xAF\xD7 \xAD\xCC\xA9\xFD\xA3\xDC \xAA\xB2 \xA1\xA5\xAE\xCC\xA9\xFA\xAE\xD6 \xA1\xB4 \xAF\xAE\xA7\xCF \xA1\xAB\xA1\xB1 \xAD\xCC\xA9\xFA\xAE\xC3\xAA\xC0 \xAE\xAA\xA6\xCD\xAE\xBA \xA8\xD4\xAA\xDE \xAA\xBD\xAD\xF2 \xAA\xBD\xAD\xED \xA9\xB8\xAD\xF9\xA6\xCA \xA9\xB8\xAE\xFC \xAB\xC5\xA9\xD9 \xAE\xA7! \xA1\xAB\xA1\xB1 \xA9\xCD\xAA\xDE\xAD\xED\xA9\xFA, \xA6\xDF\xA3\xDC \xA1\xB0\xAA\xDE \xA1\xA1\xA3\xF1\xAA\xBD \xAB\xC2\xAE\xFC\xA1\xB4\xAE\xBA";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\xAE\xBF\xA1\xC3\xA6\xD0 \xA1\xBA \xA1\xAB\xA1\xB1 \xAC\xCD\xA2\xFE\xAE\xC4 \xAA\xDE\xA2\xF8\xA7\xF3, \xA7\xC6\xAE\xDA\xAA\xBD \xA3\xF4\xAD\xCF \xA9\xFA\xA7\xFC\xAE\xC7\xAA\xBD, \xAC\xC7\xAD\xED \xA9\xFD\xA7\xF0\xAC\xC7 \xA1\xB1\xAC\xC7\xA2\xF8 \xA7\xF0\xAD\xF7 \xA8\xD4\xAD\xED\xA7\xF0\xA6\xCD - \xA1\xA5\xAD\xCC\xA1\xC6 \xA7\xF3\xA8\xD4 \xA1\xB4 \xA9\xB8\xA7\xF0\xA6\xCD \xAD\xF6 \xA7\xF0\xAD\xF7\xAE\xBA \xA7\xF1\xA2\xAA \xAD\xF0\xA7\xA9 \xA1\xBD\xA3\xBB \xA9\xE2 \xA3\xA3\xAA\xDE \xAD\xCC\xA1\xB1\xA6\xCD \xAE\xA7\xAE\xBA \xA7\xB1\xA7\xF0\xAC\xE3 \xA1\xCC \xB0\xAB\xAE\xC3\xAC\xC7\xB0\xAC \xA7\xC3\xA6\xCD \xAE\xA7\xAE\xBA";
-			}
-		}
-		else if( GameLanguage == LANG_AR ){
-			// (th4) Arabic class descriptions. Drawn by DrawFontString from the meta sheets,
-			// so the private AR encoding, shaped and reordered at draw time.
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAD\xA1\xA7\xA1\xB1\xA1\xA8\xA1\xC2\xA1\xC0 \xA1\xC4\xA1\xC2\xA1\xAC\xA1\xAF\xA1\xC2\xA1\xC0 \xA1\xBB\xA1\xC4 \xA1\xBF\xA1\xBC\xA1\xAF\xA1\xBF\xA1\xA9 \xA1\xBD\xA1\xBE \xA1\xBF\xA1\xB9\xA1\xB1\xA1\xBD\xA1\xA9\xA1\xCF \xA1\xC4\xA1\xB5\xA1\xA7\xA1\xB1\xA1\xB9\xA1\xC2\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xC2\xA1\xAD\xA1\xC2\xA1\xB4 \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB4\xA1\xB1\xA1\xA7\xA1\xB1 \xA1\xC2\xA1\xAC\xA1\xC1\xA1\xA7 \xA1\xBE\xA1\xC2\xA1\xAC\xA1\xC1.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\xA1\xA7\xA1\xBE\xA1\xB1\xA1\xBF\xA1\xA7\xA1\xA9 \xA1\xB5\xA1\xA7\xA1\xC0\xA1\xB9\xA1\xC2 \xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xBF\xA1\xC1\xA1\xB1\xA1\xA9. \xA1\xC4\xA1\xAD\xA1\xBB\xA1\xB8\xA1\xC2\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB3\xA1\xA7\xA1\xBB\xA1\xA9 \xA1\xC2\xA1\xC4\xA1\xBC\xA1\xAA\xA1\xBE\xA1\xC2\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xC2\xA1\xAD\xA1\xC2\xA1\xB4 \xA1\xBF\xA1\xC0 \xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\xA1\xA7\xA1\xBE\xA1\xB3\xA1\xAD\xA1\xB1\xA1\xA9 \xA1\xA3\xA1\xB3\xA1\xC4\xA1\xA7\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xAA\xA1\xAD\xA1\xBD\xA1\xBF \xA1\xBB\xA1\xC4 \xA1\xBC\xA1\xC2\xA1\xC3 \xA1\xC2\xA1\xAC\xA1\xC2\xA1\xA7\xA1\xC1\xA1\xB1 \xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xB1\xA1\xA7\xA1\xC1\xA1\xA7 \xA1\xB3\xA1\xA7\xA1\xA6\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB4\xA1\xB1. \xA1\xC2\xA1\xC1\xA1\xC4 \xA1\xA3\xA1\xAF\xA1\xA7\xA1\xA9 \xA1\xB6\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0 \xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xBC\xA1\xBE \xA1\xBB\xA1\xB9\xA1\xA7\xA1\xBE\xA1\xC4\xA1\xA9 \xA1\xB9\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB7\xA1\xB1\xA1\xBC\xA1\xA9.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\xA1\xA7\xA1\xBE\xA1\xB1\xA1\xC1\xA1\xA8\xA1\xA7\xA1\xC0 \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE\xA1\xC2\xA1\xC0 \xA1\xB1\xA1\xC2\xA1\xAD\xA1\xC4\xA1\xC2\xA1\xC0 \xA1\xC4\xA1\xA8\xA1\xB1\xA1\xB9\xA1\xC2\xA1\xC0 \xA1\xBB\xA1\xC4 \xA1\xBD\xA1\xBE \xA1\xB6\xA1\xB1\xA1\xC2\xA1\xA8 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA5\xA1\xBE\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xAD\xA1\xB1.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\xA1\xA7\xA1\xBE\xA1\xBE\xA1\xB5\xA1\xC2\xA1\xB5 \xA1\xBF\xA1\xA8\xA1\xA7\xA1\xB1\xA1\xB2\xA1\xC2\xA1\xC0 \xA1\xC2\xA1\xBC\xA1\xB7\xA1\xA7\xA1\xB9 \xA1\xB7\xA1\xB1\xA1\xBC \xA1\xC2\xA1\xB3\xA1\xB1\xA1\xA7\xA1\xBC \xA1\xC2\xA1\xBA\xA1\xB2\xA1\xA7\xA1\xA9. \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xBA\xA1\xC0\xA1\xC4\xA1\xBF\xA1\xA9 \xA1\xC1\xA1\xC4 \xA1\xBD\xA1\xBE \xA1\xBF\xA1\xA7 \xA1\xBE\xA1\xC1 \xA1\xBC\xA1\xC4\xA1\xBF\xA1\xA9 \xA1\xB9\xA1\xC0\xA1\xAF\xA1\xC1\xA1\xBF.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAA\xA1\xC2\xA1\xAD\xA1\xB4\xA1\xC2\xA1\xC0 \xA1\xA3\xA1\xBC\xA1\xC2\xA1\xC4\xA1\xA7\xA1\xA1 \xA1\xBF\xA1\xAA\xA1\xC4\xA1\xC0\xA1\xC2 \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xC0\xA1\xC4\xA1\xA9 \xA1\xC4\xA1\xA8\xA1\xB1\xA1\xB9\xA1\xC2\xA1\xC0 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xBD\xA1\xBC\xA1\xBE\xA1\xA9 \xA1\xBA\xA1\xC4\xA1\xB1\xA1\xC1\xA1\xBF. \xA1\xC4\xA1\xC0\xA1\xBC\xA1\xB5\xA1\xC1\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xA7\xA1\xC0\xA1\xB6\xA1\xA8\xA1\xA7\xA1\xB7 \xA1\xBE\xA1\xBD\xA1\xC0\xA1\xC1\xA1\xBF \xA1\xC4\xA1\xB9\xA1\xC2\xA1\xB6\xA1\xC2\xA1\xC0\xA1\xC1 \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xBC\xA1\xC2\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xAE\xA1\xA7\xA1\xBF.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAD\xA1\xA7\xA1\xB1\xA1\xA8 \xA1\xA8\xA1\xB7\xA1\xBE \xA1\xC2\xA1\xBF\xA1\xB4\xA1\xA7\xA1\xBD\xA1\xB3 \xA1\xC4\xA1\xAD\xA1\xC4\xA1\xA7 \xA1\xC2\xA1\xC4\xA1\xBF\xA1\xC2\xA1\xAA \xA1\xA8\xA1\xBF\xA1\xB9\xA1\xB1\xA1\xBB\xA1\xAA\xA1\xC1 \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB3\xA1\xBE\xA1\xAD\xA1\xA9 \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xAA\xA1\xBD\xA1\xAA\xA1\xC4\xA1\xBD. \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xBD\xA1\xBE\xA1\xA7\xA1\xB3\xA1\xC4\xA1\xBD\xA1\xC4. \xA1\xB3\xA1\xC4\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xB5\xA1\xAF.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAD\xA1\xBC\xA1\xBC \xA1\xC0\xA1\xB0\xA1\xB1 \xA1\xAD\xA1\xC4\xA1\xA7\xA1\xAA\xA1\xC1 \xA1\xBE\xA1\xA5\xA1\xC4\xA1\xAC\xA1\xA7\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xC1\xA1\xB1\xA1\xB7\xA1\xBC\xA1\xA9 \xA1\xC2\xA1\xBF\xA1\xBF\xA1\xA7\xA1\xB1\xA1\xB3\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xAD\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xB1\xA1\xC4\xA1\xB1 \xA1\xC2\xA1\xA7\xA1\xB3\xA1\xAA\xA1\xA6\xA1\xB5\xA1\xA7\xA1\xBE\xA1\xC1\xA1\xBF \xA1\xC2\xA1\xAA\xA1\xB7\xA1\xC1\xA1\xC4\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xB8\xA1\xBE\xA1\xA7\xA1\xBF \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xC0\xA1\xA7\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xBC\xA1\xAF\xA1\xB3\xA1\xA9. \xA1\xB3\xA1\xC4\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xB6\xA1\xB1\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xB9\xA1\xC0\xA1\xB5\xA1\xB1\xA1\xC4.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\xA1\xA7\xA1\xBE\xA1\xAD\xA1\xA7\xA1\xB1\xA1\xB3 \xA1\xB7\xA1\xA8\xA1\xBC\xA1\xA9 \xA1\xAF\xA1\xBB\xA1\xA7\xA1\xB9\xA1\xC4\xA1\xA9 \xA1\xAA\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xC4\xA1\xC2\xA1\xBB \xA1\xA7\xA1\xBE\xA1\xBD\xA1\xA8\xA1\xC4\xA1\xB1\xA1\xA9 \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB7\xA1\xA7\xA1\xB1\xA1\xBC. \xA1\xC2\xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xA7\xA1\xBE\xA1\xC0\xA1\xB4\xA1\xA7\xA1\xA8. \xA1\xC2\xA1\xAD\xA1\xC4\xA1\xC0 \xA1\xC4\xA1\xB3\xA1\xA3\xA1\xBE \xA1\xB9\xA1\xC0 \xA1\xBF\xA1\xC1\xA1\xBF\xA1\xAA\xA1\xC1 \xA1\xBB\xA1\xC4 \xA1\xAA\xA1\xB1\xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB1\xA1\xA7\xA1\xBF \xA1\xC4\xA1\xBA\xA1\xC4\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xC2\xA1\xB6\xA1\xC2\xA1\xB9 \xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9\xA1\xA7.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\xA1\xBF\xA1\xC2\xA1\xC1\xA1\xA8\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xA7\xA1\xBF\xA1\xC4\xA1\xA9 \xA1\xBB\xA1\xC4 \xA1\xA5\xA1\xBE\xA1\xAD\xA1\xA7\xA1\xBC \xA1\xB6\xA1\xB1\xA1\xB1 \xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9 \xA1\xBF\xA1\xC0 \xA1\xBF\xA1\xB3\xA1\xA7\xA1\xBB\xA1\xA9 \xA1\xA2\xA1\xBF\xA1\xC0\xA1\xA9. \xA1\xBE\xA1\xBD\xA1\xC0 \xA1\xB9\xA1\xBE\xA1\xC4\xA1\xC1\xA1\xA7 \xA1\xA3\xA1\xC0 \xA1\xAA\xA1\xAD\xA1\xB0\xA1\xB1 \xA1\xC2\xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xAF\xA1\xB9 \xA1\xA3\xA1\xAD\xA1\xAF\xA1\xA7 \xA1\xC4\xA1\xBC\xA1\xAA\xA1\xB1\xA1\xA8. \xA1\xBB\xA1\xB0\xA1\xBE\xA1\xBD \xA1\xC0\xA1\xA7\xA1\xAF\xA1\xB1\xA1\xA7 \xA1\xBF\xA1\xA7 \xA1\xC4\xA1\xC0\xA1\xAA\xA1\xC1\xA1\xC4 \xA1\xB9\xA1\xBE\xA1\xC3 \xA1\xAE\xA1\xC4\xA1\xB1.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\xA1\xA7\xA1\xBE\xA1\xBD\xA1\xB4\xA1\xA7\xA1\xBB\xA1\xA9 \xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xAD\xA1\xB1\xA1\xB2 \xA1\xB6\xA1\xB1\xA1\xA8\xA1\xA7\xA1\xAA \xA1\xAD\xA1\xA7\xA1\xB3\xA1\xBF\xA1\xA9 \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xB3\xA1\xC1\xA1\xA7\xA1\xBF \xA1\xBE\xA1\xBD\xA1\xC0\xA1\xC1\xA1\xA7 \xA1\xAA\xA1\xB9\xA1\xC2\xA1\xB6 \xA1\xB0\xA1\xBE\xA1\xBD \xA1\xA8\xA1\xB6\xA1\xB1\xA1\xB1 \xA1\xB9\xA1\xC0\xA1\xB5\xA1\xB1\xA1\xC4 \xA1\xA5\xA1\xB6\xA1\xA7\xA1\xBB\xA1\xC4 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xC1\xA1\xA7\xA1\xBF. \xA1\xC2\xA1\xC1\xA1\xC0\xA1\xA7 \xA1\xAA\xA1\xAA\xA1\xA3\xA1\xBE\xA1\xBC \xA1\xAD\xA1\xBC\xA1\xA7. \xA1\xC2\xA1\xBE\xA1\xC1\xA1\xA7 \xA1\xA3\xA1\xC4\xA1\xB6\xA1\xA7 \xA1\xB4\xA1\xB9\xA1\xB1 \xA1\xA3\xA1\xAD\xA1\xBF\xA1\xB1 \xA1\xAC\xA1\xBF\xA1\xC4\xA1\xBE.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\xA1\xA7\xA1\xBE\xA1\xBC\xA1\xC0\xA1\xA7\xA1\xB5\xA1\xA9 \xA1\xC0\xA1\xC2\xA1\xB9 \xA1\xA3\xA1\xA8\xA1\xB7\xA1\xA3 \xA1\xBF\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xBF\xA1\xA7\xA1\xA9\xA1\xCF \xA1\xC2\xA1\xBE\xA1\xC1\xA1\xA7 \xA1\xAA\xA1\xB4\xA1\xBD\xA1\xC4\xA1\xBE\xA1\xA9 \xA1\xBB\xA1\xB1\xA1\xC4\xA1\xAF\xA1\xA9 \xA1\xBF\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xA7\xA1\xBE\xA1\xB7\xA1\xC2\xA1\xC4\xA1\xBE\xA1\xA9\xA1\xCF \xA1\xC2\xA1\xAA\xA1\xB3\xA1\xAA\xA1\xB7\xA1\xC4\xA1\xB9 \xA1\xA3\xA1\xC0 \xA1\xAA\xA1\xB6\xA1\xB1\xA1\xA8 \xA1\xB6\xA1\xB1\xA1\xA8\xA1\xA9 \xA1\xBF\xA1\xC2\xA1\xAC\xA1\xB9\xA1\xA9. \xA1\xAF\xA1\xBC\xA1\xAA\xA1\xC1\xA1\xA7 \xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xB6\xA1\xA7\xA1\xC1\xA1\xC3. \xA1\xC2\xA1\xB6\xA1\xB1\xA1\xA8\xA1\xA7\xA1\xAA\xA1\xC1\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xA7\xA1\xB3\xA1\xBF\xA1\xA9 \xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE\xA1\xA9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\xA1\xC0\xA1\xA7\xA1\xB5\xA1\xA8\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xBB\xA1\xAE\xA1\xA7\xA1\xAE \xA1\xAA\xA1\xC0\xA1\xB4\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xBB\xA1\xAE\xA1\xA7\xA1\xAE \xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA3\xA1\xAA\xA1\xA8\xA1\xA7\xA1\xB9 \xA1\xA7\xA1\xBE\xA1\xB8\xA1\xBE\xA1\xA7\xA1\xBF. \xA1\xC2\xA1\xBE\xA1\xC1\xA1\xA7 \xA1\xA3\xA1\xC4\xA1\xB6\xA1\xA7 \xA1\xB0\xA1\xC2\xA1\xBC \xA1\xB1\xA1\xBB\xA1\xC4\xA1\xB9 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB2\xA1\xC4\xA1\xA7\xA1\xA1. \xA1\xC2\xA1\xBE\xA1\xC2\xA1\xC0\xA1\xC1\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB2\xA1\xB1\xA1\xBC. \xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xB3\xA1\xA3\xA1\xBE \xA1\xBE\xA1\xBF\xA1\xA7\xA1\xB0\xA1\xA7.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\xA1\xA7\xA1\xBE\xA1\xB3\xA1\xA7\xA1\xAD\xA1\xB1 \xA1\xBF\xA1\xBE\xA1\xBC \xA1\xBD\xA1\xBE\xA1\xA7\xA1\xB3\xA1\xC4\xA1\xBD\xA1\xC4\xA1\xCF \xA1\xBF\xA1\xB4\xA1\xB9\xA1\xC2\xA1\xB0 \xA1\xC2\xA1\xB3\xA1\xA7\xA1\xAD\xA1\xB1. \xA1\xC2\xA1\xC4\xA1\xC0\xA1\xA7\xA1\xBE \xA1\xA3\xA1\xC4\xA1\xB6\xA1\xA7 \xA1\xC2\xA1\xB5\xA1\xC2\xA1\xBE\xA1\xA7 \xA1\xA5\xA1\xBE\xA1\xC3 \xA1\xA7\xA1\xBE\xA1\xB9\xA1\xBE\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xAE\xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xB0\xA1\xC4 \xA1\xBE\xA1\xA7 \xA1\xAA\xA1\xC0\xA1\xA7\xA1\xBE\xA1\xC1 \xA1\xA3\xA1\xC4 \xA1\xB7\xA1\xA8\xA1\xBC\xA1\xA9 \xA1\xA3\xA1\xAE\xA1\xB1\xA1\xC3.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB4\xA1\xB9\xA1\xC2\xA1\xB0 \xA1\xB6\xA1\xBE\xA1\xC4\xA1\xB9 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xB9\xA1\xBE\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB8\xA1\xBE\xA1\xBF \xA1\xC2\xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xAD\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB3\xA1\xC2\xA1\xAF \xA1\xC2\xA1\xAA\xA1\xB9\xA1\xA7\xA1\xC2\xA1\xC4\xA1\xB0 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBF\xA1\xB6 \xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0. \xA1\xC2\xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB7\xA1\xC4\xA1\xB9 \xA1\xAA\xA1\xB9\xA1\xBE\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xAA\xA1\xB9\xA1\xA7\xA1\xC2\xA1\xC4\xA1\xB0 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xBC\xA1\xAF\xA1\xB3\xA1\xA9.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\xA1\xA7\xA1\xBE\xA1\xB1\xA1\xA7\xA1\xC1\xA1\xA8 \xA1\xA7\xA1\xBE\xA1\xBD\xA1\xBE\xA1\xA7\xA1\xB3\xA1\xC4\xA1\xBD\xA1\xC4. \xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9 \xA1\xC2\xA1\xBF\xA1\xAA\xA1\xB9\xA1\xAF\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xC1\xA1\xA7\xA1\xB1\xA1\xA7\xA1\xAA \xA1\xC2\xA1\xB9\xA1\xAF\xA1\xC2 \xA1\xBE\xA1\xAF\xA1\xC2\xA1\xAF \xA1\xBE\xA1\xBD\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0. \xA1\xC4\xA1\xAA\xA1\xBC\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xB9\xA1\xB5\xA1\xA7 \xA1\xC2\xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB7\xA1\xC4\xA1\xB9 \xA1\xA3\xA1\xC0 \xA1\xC4\xA1\xB5\xA1\xC4\xA1\xA8 \xA1\xA8\xA1\xC1\xA1\xA7 \xA1\xA3\xA1\xC1\xA1\xAF\xA1\xA7\xA1\xBB\xA1\xA7 \xA1\xBF\xA1\xAA\xA1\xB9\xA1\xAF\xA1\xAF\xA1\xA9. \xA1\xC2\xA1\xC4\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\xA1\xA7\xA1\xBE\xA1\xBD\xA1\xC4\xA1\xC0\xA1\xB3\xA1\xC4 \xA1\xB3\xA1\xC4\xA1\xAF \xA1\xAD\xA1\xBC\xA1\xC4\xA1\xBC\xA1\xC4 \xA1\xBE\xA1\xBE\xA1\xA3\xA1\xB3\xA1\xBE\xA1\xAD\xA1\xA9\xA1\xCF \xA1\xBC\xA1\xC2\xA1\xA9 \xA1\xC4\xA1\xAD\xA1\xB3\xA1\xA8 \xA1\xBE\xA1\xC1\xA1\xA7 \xA1\xAD\xA1\xB3\xA1\xA7\xA1\xA8. \xA1\xC2\xA1\xBF\xA1\xB4\xA1\xC1\xA1\xAF \xA1\xC4\xA1\xB3\xA1\xAA\xA1\xAD\xA1\xBC \xA1\xA7\xA1\xBE\xA1\xC0\xA1\xB8\xA1\xB1 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB9\xA1\xB1\xA1\xBD\xA1\xA9. \xA1\xC4\xA1\xA4\xA1\xBF\xA1\xC0 \xA1\xA3\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xBE \xA1\xB6\xA1\xB1\xA1\xA8 \xA1\xBF\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xBB\xA1\xC0.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC2\xA1\xBA\xA1\xC2\xA1\xBD\xA1\xC4 \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xB9\xA1\xBF\xA1\xBE\xA1\xA7\xA1\xBC \xA1\xAB\xA1\xBC\xA1\xC4\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xAF\xA1\xB1\xA1\xB9 \xA1\xC4\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xBF\xA1\xA7\xA1\xAD \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xA7\xA1\xB4\xA1\xAA\xA1\xA8\xA1\xA7\xA1\xBD \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xB1\xA1\xC4\xA1\xA8. \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xC0\xA1\xC2\xA1\xA8\xA1\xC4 \xA1\xC4\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA7\xA1\xBC\xA1\xAA\xA1\xB1\xA1\xA7\xA1\xA8 \xA1\xBF\xA1\xC0 \xA1\xC1\xA1\xAF\xA1\xBB\xA1\xC1\xA1\xCF \xA1\xC2\xA1\xBC\xA1\xAF \xA1\xA3\xA1\xBB\xA1\xC0\xA1\xC3 \xA1\xAD\xA1\xC4\xA1\xA7\xA1\xAA\xA1\xC1 \xA1\xBB\xA1\xC4 \xA1\xA5\xA1\xAA\xA1\xBC\xA1\xA7\xA1\xC0 \xA1\xBF\xA1\xC1\xA1\xA7\xA1\xB1\xA1\xA7\xA1\xAA \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB8\xA1\xBE. \xA1\xC2\xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB7\xA1\xC4\xA1\xB9 \xA1\xA7\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xA7\xA1\xBE \xA1\xC0\xA1\xAC\xA1\xC2\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xBF\xA1\xC4 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xA1\xA7\xA1\xBE\xA1\xBE\xA1\xB5\xA1\xA9 \xA1\xB4\xA1\xAE\xA1\xB5\xA1\xC4\xA1\xA9 \xA1\xB1\xA1\xB4\xA1\xC4\xA1\xBC\xA1\xA9 \xA1\xAA\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xA8\xA1\xB3\xA1\xBE\xA1\xA7\xA1\xAD\xA1\xC4\xA1\xC0. \xA1\xBC\xA1\xC2\xA1\xAA\xA1\xC1\xA1\xA7 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xC1\xA1\xAC\xA1\xBF\xA1\xA7\xA1\xAA \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9\xA1\xA9 \xA1\xC2\xA1\xA5\xA1\xBE\xA1\xBC\xA1\xA7\xA1\xA1 \xA1\xA7\xA1\xBE\xA1\xAA\xA1\xB9\xA1\xA7\xA1\xC2\xA1\xC4\xA1\xB0 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB9\xA1\xAA\xA1\xA8\xA1\xB1 \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB1\xA1\xA7\xA1\xC2\xA1\xBA\xA1\xA9. \xA1\xC2\xA1\xB6\xA1\xB9\xA1\xBB\xA1\xC1\xA1\xA7 \xA1\xBB\xA1\xC4 \xA1\xBC\xA1\xBE\xA1\xA9 \xA1\xB5\xA1\xBE\xA1\xA7\xA1\xA8\xA1\xAA\xA1\xC1\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xAC\xA1\xB3\xA1\xAF\xA1\xC4\xA1\xA9.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\xA1\xA7\xA1\xBE\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE\xA1\xA9 \xA1\xAA\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAE\xA1\xA7\xA1\xBE\xA1\xA8 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE. \xA1\xC2\xA1\xAA\xA1\xAD\xA1\xA8 \xA1\xBA\xA1\xBF\xA1\xB3\xA1\xC1\xA1\xA7 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBF\xA1\xB6 \xA1\xBE\xA1\xA5\xA1\xBE\xA1\xAD\xA1\xA7\xA1\xBC \xA1\xB6\xA1\xB1\xA1\xB1 \xA1\xA3\xA1\xBD\xA1\xA8\xA1\xB1 \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xB6\xA1\xAD\xA1\xA7\xA1\xC4\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xBA\xA1\xA7\xA1\xBB\xA1\xBE\xA1\xC4\xA1\xC0. \xA1\xC2\xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF \xA1\xAA\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xB3\xA1\xBD\xA1\xA7\xA1\xBD\xA1\xC4\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xBF\xA1\xC4 \xA1\xBA\xA1\xA7\xA1\xBE\xA1\xA8\xA1\xA7.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\xA1\xAF\xA1\xB1\xA1\xB9\xA1\xC1\xA1\xA7 \xA1\xB3\xA1\xBE\xA1\xA7\xA1\xAD\xA1\xC1\xA1\xA7. \xA1\xBE\xA1\xAF\xA1\xC4\xA1\xC1\xA1\xA7 \xA1\xBC\xA1\xB7\xA1\xB9 \xA1\xAF\xA1\xB1\xA1\xB9 \xA1\xBF\xA1\xBA\xA1\xB7\xA1\xA7\xA1\xA9 \xA1\xA8\xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB3\xA1\xC0\xA1\xA9 \xA1\xAA\xA1\xBE\xA1\xAD\xA1\xBC \xA1\xA8\xA1\xC1\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xB6\xA1\xB1\xA1\xB1 \xA1\xA8\xA1\xBF\xA1\xC1\xA1\xA7\xA1\xAC\xA1\xBF\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xA7\xA1\xBE\xA1\xAA\xA1\xAD\xA1\xA7\xA1\xBF. \xA1\xC2\xA1\xAA\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xBE \xA1\xA3\xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB3 \xA1\xC0\xA1\xB4\xA1\xA7\xA1\xA8 \xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9\xA1\xA9 \xA1\xBB\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xAA\xA1\xA7\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB9\xA1\xC4\xA1\xAF.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\xA1\xA7\xA1\xBE\xA1\xAD\xA1\xC4\xA1\xA7\xA1\xA9 \xA1\xA8\xA1\xB3\xA1\xC4\xA1\xB7\xA1\xA9 \xA1\xB9\xA1\xC0\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xBC\xA1\xA7\xA1\xB0\xA1\xBB\xA1\xA9. \xA1\xBB\xA1\xC1\xA1\xC4 \xA1\xAA\xA1\xAD\xA1\xA8 \xA1\xA7\xA1\xBE\xA1\xA7\xA1\xC0\xA1\xBB\xA1\xAC\xA1\xA7\xA1\xB1\xA1\xA7\xA1\xAA. \xA1\xC2\xA1\xAA\xA1\xB1\xA1\xBF\xA1\xC4 \xA1\xBC\xA1\xC2\xA1\xA7\xA1\xB1\xA1\xC4\xA1\xB1 \xA1\xBF\xA1\xAA\xA1\xBB\xA1\xAC\xA1\xB1\xA1\xA9 \xA1\xB9\xA1\xBE\xA1\xC3 \xA1\xA3\xA1\xB9\xA1\xAF\xA1\xA7\xA1\xA6\xA1\xC1\xA1\xA7 \xA1\xAD\xA1\xAA\xA1\xC3 \xA1\xC4\xA1\xBF\xA1\xC2\xA1\xAA\xA1\xC2\xA1\xA7 \xA1\xAC\xA1\xBF\xA1\xC4\xA1\xB9\xA1\xA7. \xA1\xBB\xA1\xC4 \xA1\xB9\xA1\xB0\xA1\xA7\xA1\xA8 \xA1\xBB\xA1\xB8\xA1\xC4\xA1\xB9 \xA1\xB9\xA1\xA7\xA1\xAF\xA1\xA9.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAA\xA1\xC2\xA1\xAD\xA1\xB4 \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xB5\xA1\xBB \xA1\xA3\xA1\xC2\xA1\xBE \xA1\xC0\xA1\xBF\xA1\xB7\xA1\xC4. \xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xB9\xA1\xB1\xA1\xBB \xA1\xBD\xA1\xC4\xA1\xBB \xA1\xC4\xA1\xB5\xA1\xC4\xA1\xA8 \xA1\xBF\xA1\xBC\xA1\xAA\xA1\xBE\xA1\xA7\xA1\xCF \xA1\xBE\xA1\xBD\xA1\xC0\xA1\xC1 \xA1\xC4\xA1\xB9\xA1\xB1\xA1\xBB \xA1\xBD\xA1\xC4\xA1\xBB \xA1\xC4\xA1\xB6\xA1\xB1\xA1\xA8 \xA1\xA8\xA1\xBC\xA1\xC2\xA1\xA9. \xA1\xC2\xA1\xC4\xA1\xBB\xA1\xB6\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB3\xA1\xBE\xA1\xAD\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xBD\xA1\xA8\xA1\xC4\xA1\xB1\xA1\xA9 \xA1\xB0\xA1\xA7\xA1\xAA \xA1\xA7\xA1\xBE\xA1\xC4\xA1\xAF\xA1\xC4\xA1\xC0.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\xA1\xBB\xA1\xC4 \xA1\xBF\xA1\xAC\xA1\xAA\xA1\xBF\xA1\xB9 \xA1\xBF\xA1\xAA\xA1\xAD\xA1\xB6\xA1\xB1 \xA1\xC4\xA1\xBD\xA1\xC2\xA1\xC0 \xA1\xB3\xA1\xAE\xA1\xB7 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xB3\xA1\xAA\xA1\xB4\xA1\xC4\xA1\xB7 \xA1\xBF\xA1\xB4\xA1\xBD\xA1\xBE\xA1\xA9. \xA1\xA3\xA1\xBF\xA1\xA7 \xA1\xC1\xA1\xC0\xA1\xA7 \xA1\xBB\xA1\xC1\xA1\xC2 \xA1\xBF\xA1\xC4\xA1\xB2\xA1\xA9 \xA1\xC1\xA1\xA7\xA1\xA6\xA1\xBE\xA1\xA9! \xA1\xBF\xA1\xBC\xA1\xA7\xA1\xAA\xA1\xBE \xA1\xBC\xA1\xA7\xA1\xB3 \xA1\xC2\xA1\xB3\xA1\xB1\xA1\xC4\xA1\xB9 \xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xC2\xA1\xBC\xA1\xBB.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\xA1\xBF\xA1\xB3\xA1\xAE \xA1\xBF\xA1\xC0 \xA1\xBF\xA1\xB3\xA1\xC2\xA1\xAE \xA1\xA7\xA1\xBE\xA1\xB7\xA1\xA8\xA1\xC4\xA1\xB9\xA1\xA9\xA1\xCF \xA1\xB1\xA1\xAC\xA1\xBE \xA1\xB9\xA1\xBF\xA1\xBE\xA1\xA7\xA1\xBC \xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xB1\xA1\xAA\xA1\xAF\xA1\xC4 \xA1\xAF\xA1\xB1\xA1\xC2\xA1\xB9 \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB4\xA1\xB1 - \xA1\xBB\xA1\xC1\xA1\xBF \xA1\xBE\xA1\xA7 \xA1\xC4\xA1\xB5\xA1\xC0\xA1\xB9\xA1\xC2\xA1\xC0\xA1\xC1\xA1\xA7 \xA1\xA8\xA1\xBF\xA1\xBC\xA1\xA7\xA1\xB3\xA1\xC1. \xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB7\xA1\xC4\xA1\xB9 \xA1\xAA\xA1\xBF\xA1\xB2\xA1\xC4\xA1\xBC \xA1\xA3\xA1\xC4 \xA1\xB4\xA1\xC4\xA1\xA1 \xA1\xA8\xA1\xC4\xA1\xAF\xA1\xC4\xA1\xC1 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xAC\xA1\xB1\xA1\xAF\xA1\xAA\xA1\xC4\xA1\xC0. \xA1\xC2\xA1\xC4\xA1\xB1\xA1\xC3 \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0 \xA1\xBB\xA1\xC4\xA1\xC1 \xA1\xBD\xA1\xC2\xA1\xA7\xA1\xA8\xA1\xC4\xA1\xB3\xA1\xC1\xA1\xA7.";
-			case STR_1084_Druid_Description:
-				return "\xA1\xC2\xA1\xC1\xA1\xA8 \xA1\xC0\xA1\xBB\xA1\xB3\xA1\xC1 \xA1\xBE\xA1\xBE\xA1\xA8\xA1\xB1\xA1\xC4\xA1\xA9 \xA1\xBB\xA1\xB1\xA1\xAF\xA1\xAA \xA1\xBE\xA1\xC1 \xA1\xA7\xA1\xBE\xA1\xA8\xA1\xB1\xA1\xC4\xA1\xA9 \xA1\xB4\xA1\xC4\xA1\xA6\xA1\xA7. \xA1\xB5\xA1\xA7\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xA2\xA1\xC0 \xA1\xA3\xA1\xBC\xA1\xB1\xA1\xA8 \xA1\xA5\xA1\xBE\xA1\xC3 \xA1\xA7\xA1\xBE\xA1\xC2\xA1\xAD\xA1\xB4 \xA1\xBF\xA1\xC0\xA1\xC1 \xA1\xA5\xA1\xBE\xA1\xC3 \xA1\xA7\xA1\xBE\xA1\xA5\xA1\xC0\xA1\xB3\xA1\xA7\xA1\xC0\xA1\xCF \xA1\xC2\xA1\xA3\xA1\xB3\xA1\xB9\xA1\xAF \xA1\xA8\xA1\xBD\xA1\xAB\xA1\xC4\xA1\xB1.";
-			case STR_1085_Gladiatrix_Description:
-				return "\xA1\xB9\xA1\xBE\xA1\xBF\xA1\xAA\xA1\xC1\xA1\xA7 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBE\xA1\xA8\xA1\xA9 \xA1\xA3\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xAC\xA1\xBF\xA1\xC1\xA1\xC2\xA1\xB1 \xA1\xC4\xA1\xC1\xA1\xAA\xA1\xBB \xA1\xBE\xA1\xA3\xA1\xC4 \xA1\xB4\xA1\xC4\xA1\xA1. \xA1\xA5\xA1\xC0\xA1\xC1\xA1\xA7 \xA1\xAA\xA1\xBC\xA1\xAA\xA1\xBE \xA1\xBF\xA1\xC0 \xA1\xA3\xA1\xAC\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xB6\xA1\xAC\xA1\xC4\xA1\xAC\xA1\xCF \xA1\xC2\xA1\xBF\xA1\xBE\xA1\xBD \xA1\xA7\xA1\xBE\xA1\xB1\xA1\xB9\xA1\xA8 \xA1\xC4\xA1\xC2\xA1\xBB\xA1\xB1 \xA1\xBF\xA1\xC0\xA1\xC1 \xA1\xA7\xA1\xBE\xA1\xBD\xA1\xAB\xA1\xC4\xA1\xB1.";
-			}
-		}
-// (th4) Bulgarian, cloned from the Russian block above. These menu strings are
-// hardcoded here rather than in LocalizationBG.cpp and use the META atlas
-// (0x80-0x9F, caps-only), not CP1251. Without this block BG fell through to the
-// English fallback -- which the meta atlas CAN render, so the menu showed English.
-if( GameLanguage == LANG_BG ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\x8f\x8e\x84\x8f\x80\x8b\x82\x80\x97\x88\x92\x85 \x8d\x80 \x82\x8e\x89\x8d\x80 \x8d\x85 \x87\x80\x99\x88\x92\x80\x82\x80\x92. \x92\x85 \x97\x93\x8f\x9f\x92 \x91\x92\x90\x8e\x9f, \x97\x93\x8f\x9f\x92 \x8f\x8e\x90\x92\x88\x92\x85 \x88 \x97\x93\x8f\x9f\x92 \x95\x8e\x90\x80\x92\x80 \x87\x80\x84 \x92\x9f\x95. \x8a\x9a\x84\x85\x92\x8e \x8e\x92\x88\x84\x80\x92, \x92\x80\x8c \x88\x84\x82\x80 \x82\x8e\x89\x8d\x80\x92\x80.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\x8b\x8e\x82\x96\x88\x92\x85 \x82\x87\x85\x8c\x80\x92 \x88\x87\x8e\x91\x92\x80\x8d\x80\x8b\x88\x92\x85. \x91\x92\x90\x85\x8b\x80 \x8e\x92 \x8c\x90\x80\x8a\x80, \x92\x9f\x8b\x8e, \x8a\x8e\x85\x92\x8e \x92\x80\x8a\x80 \x88 \x8d\x85 \x8d\x80\x8c\x85\x90\x88\x95\x80, \x88 \x8e\x92\x90\x9f\x84, \x8a\x8e\x89\x92\x8e \x91 \x82\x91\x9f\x8a\x80 \x8d\x8e\x99 \x91\x92\x80\x82\x80 \x8f\x8e-\x92\x88\x95.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\x85\x90\x85\x92\x88\x96\x88\x92\x85 \x97\x85\x92\x80\x92 \x92\x8e\x82\x80, \x8a\x8e\x85\x92\x8e \x96\x9a\x90\x8a\x82\x80\x92\x80 \x88\x87\x83\x8e\x90\x88. \x91\x88\x8b\x88\x92\x85 \x87\x80\x84 \x92\x85\x87\x88 \x91\x92\x90\x80\x8d\x88\x96\x88 \x91\x85 \x8e\x92\x87\x8e\x82\x80\x82\x80\x92 \x8e\x95\x8e\x92\x8d\x8e, \x80 \x96\x85\x8d\x80\x92\x80 \x8d\x80\x87\x8e\x82\x80\x82\x80\x92 \x8f\x8e-\x8a\x9a\x91\x8d\x8e.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\x94\x80\x8d\x80\x92\x88\x96\x88\x92\x85 \x91\x8f\x80\x87\x88\x95\x80 \x82\x91\x88\x97\x8a\x88 \x8e\x81\x85\x92\x88 \x8e\x91\x82\x85\x8d \x85\x84\x88\x8d. \x84\x88\x91\x96\x88\x8f\x8b\x88\x8d\x80\x92\x80 \x88\x8c \x85 \x81\x85\x87\x93\x8f\x90\x85\x97\x8d\x80, \x8f\x90\x85\x84\x80\x8d\x8e\x91\x92\x92\x80 - \x80\x81\x91\x8e\x8b\x9e\x92\x8d\x80. \x91\x8c\x85\x8d\x88 \x91\x85 \x91\x80\x8c\x8e \x83\x8e\x91\x8f\x8e\x84\x80\x90\x9f\x92.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\x8e\x92\x91\x92\x9a\x8f\x8d\x88\x96\x88\x92\x85 \x8f\x90\x8e\x84\x80\x84\x8e\x95\x80 \x8a\x80\x90\x92\x80\x92\x80, \x8f\x80\x90\x8e\x8b\x80\x92\x80 \x88 \x88\x8c\x85\x92\x8e \x8d\x80 \x82\x91\x85\x8a\x88 \x8f\x90\x88\x9f\x92\x85\x8b. \x92\x85 \x8d\x85 \x91\x9a\x86\x80\x8b\x9f\x82\x80\x92 \x87\x80 \x8d\x88\x99\x8e \x88 \x82\x88\x8d\x80\x83\x88 \x88\x8c \x8f\x8b\x80\x99\x80\x92.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\x8d\x80 \x83\x8b\x80\x82\x8e\x90\x85\x87\x88\x92\x85 \x8d\x85 \x88\x8c \x92\x90\x9f\x81\x82\x80 \x8d\x88\x92\x8e \x87\x8d\x80\x8c\x85, \x8d\x88\x92\x8e \x8f\x90\x88\x97\x88\x8d\x80. \x8f\x8e\x91\x8e\x97\x85\x92\x85 \x91\x85\x8b\x8e \x88 \x82\x88\x8a\x8e\x82\x85\x92\x85 \x99\x85 \x84\x8e\x82\x9a\x90\x98\x80\x92 \x8e\x91\x92\x80\x8d\x80\x8b\x8e\x92\x8e.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\x98\x80\x8c\x8f\x88\x8e\x8d, \x82\x87\x85\x8b \x8c\x8e\x8d\x85\x92\x80\x92\x80 \x8d\x80 \x82\x8b\x80\x84\x85\x92\x85\x8b\x9f \x8d\x80 \x93\x86\x80\x91\x80. \x91\x9a\x99\x8e\x92\x8e \x8e\x90\x9a\x86\x88\x85, \x91\x9a\x99\x80\x92\x80 \x92\x80\x8a\x92\x88\x8a\x80, \x91\x9a\x99\x8e\x92\x8e \x8c\x80\x89\x91\x92\x8e\x90\x91\x92\x82\x8e \x8d\x80 \x81\x8b\x8e\x8a\x80, \x8d\x80\x91\x8e\x97\x85\x8d\x88 \x91\x90\x85\x99\x93 \x92\x85\x87\x88, \x8a\x8e\x88\x92\x8e \x85 \x8f\x80\x87\x88\x8b.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\x92\x8e\x89 \x82\x91\x85 \x8e\x99\x85 \x88\x87\x83\x80\x90\x9f \x85\x90\x85\x91\x92\x80 \x91 \x8e\x83\x9a\x8d. \x8f\x90\x8e\x8c\x85\x8d\x88 \x91\x85 \x91\x80\x8c\x8e \x8e\x8f\x90\x85\x84\x85\x8b\x85\x8d\x88\x85\x92\x8e \x87\x80 \x85\x90\x85\x91. \x8c\x80\x89\x91\x92\x8e\x90 \x8d\x80 \x91\x92\x88\x95\x88\x89\x8d\x80\x92\x80 \x99\x85\x92\x80 \x88 \x8d\x80 \x82\x9a\x8f\x90\x8e\x91\x80, \x8d\x80 \x8a\x8e\x89\x92\x8e \x8d\x9f\x8c\x80 \x82\x85\x90\x85\x8d \x8e\x92\x83\x8e\x82\x8e\x90.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\x91\x92\x85\x8d\x80 \x8e\x92 \x97\x85\x90\x8d\x80 \x91\x92\x8e\x8c\x80\x8d\x80 \x91 \x8c\x85\x97, \x97\x93\x8a \x88 \x80\x90\x81\x80\x8b\x85\x92. \x92\x8e\x89 \x82\x85\x97\x85 \x8d\x88\x99\x8e \x8d\x85 \x8f\x80\x87\x88, \x8f\x90\x8e\x91\x92\x8e \x8d\x85 \x8f\x90\x8e\x8f\x93\x91\x8a\x80 \x8d\x88\x8a\x8e\x83\x8e.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\x92\x9f \x82\x87\x85\x8c\x80 \x97\x93\x86\x84\x8e\x92\x8e \x8e\x92\x84\x80\x8b\x85\x97 \x88 \x91\x88 \x92\x90\x9a\x83\x82\x80, \x84\x8e\x8a\x80\x92\x8e \x92\x9f\x8b\x8e\x92\x8e \x8e\x99\x85 \x8d\x85 \x85 \x88\x87\x91\x92\x88\x8d\x80\x8b\x8e. \x81\x9a\x90\x87\x80 \x99\x85\x92\x80 \x8e\x92 \x81\x85\x87\x8e\x8f\x80\x91\x8d\x8e \x90\x80\x87\x91\x92\x8e\x9f\x8d\x88\x85 \x88 \x8d\x88\x8a\x80\x8a\x82\x88 \x91\x82\x88\x84\x85\x92\x85\x8b\x88.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\x92\x9f \x82\x9a\x90\x82\x88 \x91\x8b\x85\x84 \x8e\x92\x90\x9f\x84\x80 \x91 \x84\x8d\x88, \x8f\x90\x85\x84\x88 \x84\x80 \x8d\x80\x8f\x90\x80\x82\x88 \x8f\x9a\x90\x82\x88\x9f \x88\x87\x91\x92\x90\x85\x8b. \x81\x85\x87 \x8a\x90\x88\x92\x8e\x82\x85, \x8d\x8e \x91\x92\x88\x95\x88\x89\x8d\x88\x92\x85 \x88 \x91\x92\x90\x85\x8b\x88 \x91\x88 \x91\x92\x90\x93\x82\x80\x92 \x97\x80\x8a\x80\x8d\x85\x92\x8e.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\x85\x84\x88\x8d \x88\x87\x91\x92\x90\x85\x8b, \x85\x84\x8d\x8e \x88\x8c\x85 \x87\x80\x97\x85\x90\x92\x80\x8d\x8e \x8e\x92 \x91\x8f\x88\x91\x9a\x8a\x80. \x81\x80\x82\x8d\x80, \x92\x9a\x90\x8f\x85\x8b\x88\x82\x80, \x81\x85\x87\x93\x8f\x90\x85\x97\x8d\x8e \x92\x8e\x97\x8d\x80, \x80 \x8a\x90\x88\x92\x8e\x82\x85\x92\x85 \x88 \x91\x8b\x80\x83\x80\x92 \x8a\x90\x80\x89 \x8d\x80 \x91\x8f\x8e\x90\x8e\x82\x85\x92\x85 \x87\x80\x82\x88\x8d\x80\x83\x88.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\x92\x9f \x8d\x85 \x8f\x90\x85\x91\x8b\x85\x84\x82\x80. \x92\x9f \x8f\x8e\x84\x83\x8e\x92\x82\x9f \x87\x85\x8c\x9f\x92\x80 \x88 \x97\x80\x8a\x80 \x83\x85\x90\x8e\x88\x92\x85 \x91\x80\x8c\x88 \x84\x80 \x82\x8b\x9f\x87\x80\x92 \x82 \x8d\x85\x9f. \x90\x80\x81\x8e\x92\x80\x92\x80 \x9f \x82\x9a\x90\x98\x80\x92 \x8a\x80\x8f\x80\x8d\x88\x92\x85, \x8d\x80 \x8d\x85\x9f \x88 \x8e\x91\x92\x80\x82\x80 \x84\x80 \x91\x9a\x81\x85\x90\x85.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\x8f\x8e\x87\x8d\x80\x82\x80\x97 \x8d\x80 \x87\x80\x81\x90\x80\x8d\x85\x8d\x8e\x92\x8e, \x82\x8b\x80\x84\x85\x85\x99 \x92\x80\x89\x8d\x8e \x87\x8d\x80\x8d\x88\x85, \x8d\x80 \x8a\x8e\x85\x92\x8e \x8d\x85 \x93\x97\x88 \x8d\x88\x92\x8e \x85\x84\x88\x8d \x8f\x8e\x87\x82\x8e\x8b\x85\x8d \x8e\x90\x84\x85\x8d. \x8d\x80\x93\x97\x85\x8d\x8e\x92\x8e \x82\x85\x97\x85 \x8d\x85 \x91\x85 \x87\x80\x81\x90\x80\x82\x9f.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\x92\x8e\x89 \x91\x85 \x8f\x8e\x84\x8f\x88\x91\x80 \x91 \x8a\x90\x9a\x82 \x88 \x8d\x88\x92\x8e \x82\x85\x84\x8d\x9a\x86 \x8d\x85 \x91\x9a\x86\x80\x8b\x88. \x97\x85\x90\x8d\x8e\x92\x8e \x82\x85\x99\x85\x90\x91\x92\x82\x8e \x88 \x8a\x88\x91\x85\x8b\x88\x8d\x80\x92\x80 \x91\x85 \x8e\x92\x87\x8e\x82\x80\x82\x80\x92 \x8d\x80 \x87\x8e\x82\x80 \x8c\x93. \x91\x82\x9f\x92\x80\x92\x80 \x8c\x80\x83\x88\x9f - \x8d\x85.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\x92\x8e\x89 \x91\x85 \x8e\x92\x90\x85\x97\x85 \x8e\x92 \x8e\x90\x84\x85\x8d\x80, \x8d\x8e \x8d\x85 \x8e\x92 \x8e\x81\x93\x97\x85\x8d\x88\x85\x92\x8e. \x81\x9a\x90\x87, \x83\x9a\x82\x8a\x80\x82, \x91\x8c\x9a\x90\x92\x8e\x8d\x8e\x91\x85\x8d \x91 \x86\x85\x87\x9a\x8b, \x88 \x93\x84\x90\x9f \x8d\x9f\x8a\x8e\x8b\x8a\x8e \x82\x90\x80\x83\x80 \x8d\x80\x82\x85\x84\x8d\x9a\x86.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\x88\x91\x92\x88\x8d\x91\x8a\x88 \x8c\x80\x89\x91\x92\x8e\x90 \x8d\x80 \x8e\x91\x92\x90\x88\x85\x92\x8e, \x8a\x8e\x89\x92\x8e \x91\x8c\x9f\x92\x80 \x93\x81\x88\x89\x91\x92\x82\x8e\x92\x8e \x87\x80 \x88\x87\x8a\x93\x91\x92\x82\x8e. \x8f\x90\x8e\x91\x92\x8e \x82\x85\x97\x85 \x8d\x85 \x83\x8e \x85 \x83\x90\x88\x86\x80 \x8a\x80\x8a\x82\x8e \x91\x8b\x93\x86\x88 \x87\x80 \x8f\x8b\x80\x92\x8d\x8e.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\x83\x88\x83\x80\x8d\x92 \x82 \x92\x85\x86\x8a\x80 \x81\x90\x8e\x8d\x9f \x91 \x8f\x90\x9a\x92\x8e\x82\x8e \x8e\x90\x9a\x86\x88\x85 \x88 \x8d\x85\x99\x8e, \x8a\x8e\x85\x92\x8e \x8d\x8e\x91\x88 \x8b\x88\x96\x85\x92\x8e \x8c\x93. \x91\x92\x80\x90\x88\x92\x85 \x8f\x90\x85\x84\x80\x8d\x88\x9f \x88\x8c\x80\x95\x80 \x88\x8c\x85 \x87\x80 \x92\x8e\x82\x80, \x82 \x8a\x8e\x85\x92\x8e \x91\x85 \x85 \x8f\x90\x85\x82\x9a\x90\x8d\x80\x8b.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\x92\x8e\x89 \x91\x8a\x9a\x91\x80 \x91 \x8a\x8b\x80\x8d\x80 \x88 \x8e\x92\x83\x8e\x82\x80\x90\x9f \x91\x80\x8c\x8e \x8f\x90\x85\x84 \x82\x8b\x80\x84\x85\x92\x85\x8b\x9f \x8d\x80 \x93\x86\x80\x91\x80. \x8f\x90\x88\x81\x8b\x88\x86\x80\x82\x80 \x91\x85, \x91\x82\x9a\x90\x98\x82\x80 \x81\x9a\x90\x87\x8e \x88 \x88\x87\x97\x85\x87\x82\x80.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\x8b\x8e\x82\x8a\x80, \x91 \x84\x82\x85 \x8e\x91\x92\x90\x88\x85\x92\x80, \x81\x9a\x90\x87\x80 \x82 \x93\x84\x80\x90\x80 \x88 \x8e\x99\x85 \x8f\x8e-\x81\x9a\x90\x87\x80 \x82 \x81\x9f\x83\x91\x92\x82\x8e\x92\x8e. \x8a\x90\x85\x95\x8a\x80 \x82 \x97\x85\x91\x92\x85\x8d \x81\x8e\x89, \x87\x80\x92\x8e\x82\x80 \x8d\x85 \x82\x8b\x88\x87\x80 \x82 \x92\x80\x8a\x9a\x82.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\x8d\x8e\x8a\x92\x88, \x8d\x80\x8f\x8e\x85\x8d\x88 \x91 \x8a\x88\x91\x85\x8b\x88\x8d\x80, \x90\x80\x81\x8e\x92\x80 \x82 \x83\x9a\x90\x81\x80. \x92\x9f \x88\x8c\x80 \x96\x85\x8d\x80 \x88 \x82\x91\x85\x8a\x88 \x83\x85\x90\x8e\x89 \x83\x8e\x90\x85 \x91\x92\x90\x93\x82\x80 \x92\x8e\x97\x8d\x8e \x92\x8e\x8b\x8a\x8e\x82\x80.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\x81\x90\x8e\x8d\x9f\x92\x80 \x88 \x85 \x8e\x90\x9a\x86\x88\x85\x92\x8e. \x82\x91\x85\x8a\x88 \x83\x8b\x93\x8f\x80\x8a, \x93\x84\x80\x90\x88\x8b \x9f, \x91\x80\x8c \x91\x88 \x90\x80\x87\x90\x9f\x87\x82\x80 \x82\x85\x8d\x88\x92\x85 \x8e \x98\x88\x8f\x8e\x82\x85\x92\x85. \x81\x9a\x90\x87\x88 \x80\x90\x81\x80\x8b\x85\x92\x88 \x87\x80 \x8f\x90\x85\x84\x8f\x80\x87\x8b\x88\x82\x88\x92\x85.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\x86\x88\x82\x8e\x92\x9a\x92 \x85 \x8f\x90\x8e\x91\x92. \x92\x9f \x95\x82\x9a\x90\x8b\x9f \x8e\x83\x9a\x8d \x82 \x92\x9a\x8b\x8f\x80\x92\x80 \x88 \x83\x8b\x85\x84\x80 \x8a\x80\x8a\x82\x8e \x99\x85 \x88\x87\x81\x9f\x83\x80. \x8e\x81\x88\x8a\x8d\x8e\x82\x85\x8d\x8e \x88\x87\x81\x9f\x83\x82\x80 \x91 \x8a\x90\x9f\x91\x9a\x8a.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\x91\x88\x8b\x80 \x81\x85\x87 \x9e\x87\x84\x80 \x88 \x8d\x88\x8a\x80\x8a\x82\x8e \x86\x85\x8b\x80\x8d\x88\x85 \x84\x80 \x9f \x8f\x90\x88\x84\x8e\x81\x88\x85. \x92\x8e\x89 \x92\x90\x9a\x83\x82\x80 \x8d\x80 \x8d\x80\x81\x85\x83 \x8d\x85 \x87\x80 \x8f\x8b\x9f\x97\x8a\x80. \x92\x90\x9a\x83\x82\x80 \x8d\x80 \x8d\x80\x81\x85\x83, \x87\x80\x99\x8e\x92\x8e \x92\x80\x8a\x9a\x82 \x85.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\x9f\x90\x8e\x91\x92\x92\x80 \x82\x88\x8d\x80\x83\x88 \x9f \x85 \x88\x8c\x80\x8b\x8e, \x82\x8b\x80\x84\x85\x92\x85\x8b\x9f\x92 \x8d\x80 \x93\x86\x80\x91\x80 \x8f\x90\x8e\x91\x92\x8e \x8f\x90\x85\x91\x92\x80\x8d\x80 \x84\x80 \x88\x91\x8a\x80 \x84\x80 \x91\x85 \x91\x84\x9a\x90\x86\x80. \x92\x8e\x89 \x91\x85 \x81\x88\x85, \x84\x8e\x8a\x80\x92\x8e \x8d\x85 \x8e\x91\x92\x80\x8d\x85 \x8d\x88\x99\x8e \x88\x87\x8f\x90\x80\x82\x85\x8d\x8e.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\x92\x8e\x89 \x81\x85\x98\x85 \x8f\x8e\x91\x8b\x85\x84\x8d\x8e\x92\x8e \x8b\x88\x96\x85, \x8a\x8e\x85\x92\x8e \x8e\x91\x9a\x84\x85\x8d\x88\x92\x85 \x82\x88\x86\x84\x80\x95\x80, \x88 \x91\x88 \x87\x8d\x80\x85\x98\x85 \x90\x80\x81\x8e\x92\x80\x92\x80. \x87\x8d\x80\x85 \x9f \x88 \x91\x85\x83\x80. \x8f\x90\x8e\x91\x92\x8e \x8f\x90\x88\x91\x9a\x84\x88\x92\x85 \x82\x85\x97\x85 \x91\x80 \x8d\x85\x83\x8e\x82\x88 \x91\x8e\x81\x91\x92\x82\x85\x8d\x88.";
-			case STR_1084_Druid_Description:
-				return "\x92\x8e\x89 \x91\x85 \x8e\x92\x84\x80\x84\x85 \x8d\x80 \x84\x88\x82\x80\x92\x80 \x8f\x90\x88\x90\x8e\x84\x80 \x88 \x92\x9f \x8c\x93 \x84\x80\x84\x85 \x8d\x85\x99\x8e \x82 \x87\x80\x8c\x9f\x8d\x80. \x91\x85\x83\x80 \x85 \x8f\x8e-\x81\x8b\x88\x87\x8e \x84\x8e \x87\x82\x9f\x90\x80, \x8e\x92\x8a\x8e\x8b\x8a\x8e\x92\x8e \x84\x8e \x97\x8e\x82\x85\x8a\x80, \x88 \x8c\x8d\x8e\x83\x8e \x8f\x8e-\x99\x80\x91\x92\x8b\x88\x82.";
-			case STR_1085_Gladiatrix_Description:
-				return "\x80\x90\x85\x8d\x80\x92\x80 \x9f \x8d\x80\x93\x97\x88, \x97\x85 \x92\x9a\x8b\x8f\x80\x92\x80 \x99\x85 \x8b\x88\x8a\x93\x82\x80 \x87\x80 \x8a\x80\x8a\x82\x8e\x92\x8e \x88 \x84\x80 \x85. \x92\x9f \x93\x81\x88\x82\x80 \x87\x80\x90\x80\x84\x88 \x98\x93\x8c\x80, \x80 \x82\x8b\x80\x84\x85\x92\x85\x8b\x9f\x92 \x8d\x80 \x93\x86\x80\x91\x80 \x83\x8e \x84\x80\x82\x80 \x82 \x88\x87\x8e\x81\x88\x8b\x88\x85.";
-			}
-		}
-		if( GameLanguage == LANG_ES ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Los Belicistas no defienden. Rompen l\xEDneas, rompen puertas y rompen a los hombres que hay detr\xE1s. Por donde pasan, la guerra los sigue.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Los Cazadores toman a los que se apartan. Una flecha en la oscuridad, un cuerpo que nunca aparece, y una partida m\xE1s silenciosa cada noche.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Los Herejes leen lo que la Iglesia quem\xF3. Los poderes tras esas p\xE1ginas responden con gusto, y cobran su precio despu\xE9s.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Los Fan\xE1ticos cumplieron todos sus votos menos uno. Su disciplina sigue intacta y su devoci\xF3n es absoluta; solo cambi\xF3 el amo.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Las Renegadas vendieron el mapa, la contrase\xF1""a y el nombre de cada amigo. No se arrepienten de nada, y siempre cobran.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Los Brutos no necesitan causa, estandarte ni raz\xF3n. Se\xF1\xE1lales una aldea y los gritos har\xE1n el resto.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Un campe\xF3n que acept\xF3 la moneda del Se\xF1or del Terror. Las mismas armas, la misma t\xE1""ctica, el mismo dominio del bloqueo, vueltos contra quienes proteg\xED""a.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "A\xFAn caza la herej\xED""a con fuego. Solo cambi\xF3 la definici\xF3n de herej\xED""a. Maestro del da\xF1o elemental y de la pregunta sin respuesta correcta.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Un muro de acero negro con espada, martillo y ballesta. Ya no guarda nada; simplemente no deja pasar a nadie.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Toma lo que no es suyo, desde lejos, y se marcha antes de que el cuerpo se enfr\xED""e. Da\xF1o r\xE1pido desde la seguridad, y sin testigos.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Sigue a un grupo durante d\xED""as antes del primer disparo. Sin cr\xEDticos, pero sus flechas elementales hacen que la espera valga la pena.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Un disparo, un nombre tachado de la lista. Lenta, paciente, de punter\xED""a inigualable, y sus cr\xEDticos terminan las discusiones para siempre.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "No persigue. Prepara el terreno y deja que los h\xE9roes entren en \xE9l. Las trampas hacen el trabajo; ella solo recoge.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Un erudito de lo prohibido que empu\xF1""a el saber Arcano que ninguna orden autorizada ense\xF1""a. Lo que sabe ya no puede olvidarse.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Firm\xF3 con sangre y jam\xE1s lo ha lamentado. La hechicer\xED""a negra y el \xE1""cido acuden a su llamada. La magia sagrada, no.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Renunci\xF3 a su orden, no a su entrenamiento. R\xE1pido, vers\xE1til, letal con el bast\xF3n, y golpea a varios enemigos a la vez.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Un verdadero maestro de la hoja que cree que matar es un arte. Simplemente ha dejado de importarle qui\xE9n es el lienzo.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Un gigante con armadura pesada y arma de asta, y algo que lleva su rostro. Las viejas historias ten\xED""an un nombre para aquello en lo que se ha convertido.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Rompi\xF3 con su clan y no responde ante nadie salvo ante el Se\xF1or del Terror. Se acerca, termina r\xE1pido y desaparece.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xC1gil, con dos armas, r\xE1pida al golpear y m\xE1s r\xE1pida al desvanecerse. Fr\xE1gil en un combate justo, por eso nunca lo acepta.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Garras ba\xF1""adas en \xE1""cido, trabajo hecho por la espalda. Tiene un precio, y cada h\xE9roe de la superficie vale exactamente eso.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Su armadura es el arma. Cada necio que la golpea se abre las venas en las p\xFA""as. Ballestas r\xE1pidas para los cautelosos.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "La vida es simple. Lanza fuego a la multitud y observa qu\xE9 sale corriendo. Normalmente, sale gritando.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Fuerza sin freno y ning\xFAn inter\xE9s en adquirirlo. No saquea por el bot\xEDn. Saquea porque eso es lo que es.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "La furia siempre estuvo ah\xED; el Se\xF1or del Terror solo dej\xF3 de pedirle que la contuviera. Pelea hasta que nada queda en pie.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Fue el \xFAltimo rostro que vieron los condenados, y era bueno en su oficio. A\xFAn lo es. Solo que las sentencias ahora son suyas.";
-			case STR_1084_Druid_Description:
-				return "Se entreg\xF3 a lo salvaje y lo salvaje le devolvi\xF3 algo. Ahora est\xE1 m\xE1s cerca de la bestia que del hombre, y mucho m\xE1s feliz.";
-			case STR_1085_Gladiatrix_Description:
-				return "La arena le ense\xF1\xF3 que una multitud aclamar\xE1 cualquier cosa. Mata por el ruido, y el Se\xF1or del Terror lo provee en abundancia.";
-			}
-		}
-		if( GameLanguage == LANG_PT ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Os Belicistas nao defendem. Quebram linhas, quebram portoes e quebram os homens atras deles. Por onde passam, a guerra os segue.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Os Cacadores levam os que se afastam. Uma flecha vinda do escuro, um corpo jamais encontrado, e um bando mais silencioso a cada noite.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Os Hereges leem o que a Igreja queimou. Os poderes por tras daquelas paginas respondem de bom grado, e cobram o preco depois.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Os Fanaticos cumpriram todos os votos menos um. A disciplina segue intacta, a devocao absoluta; apenas o senhor mudou.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "As Renegadas venderam o mapa, a senha e o nome de cada amigo. Nao se arrependem de nada, e sempre recebem.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Os Brutos nao precisam de causa, bandeira ou motivo. Aponte-os para uma aldeia e os gritos fazem o resto.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Um campeao que aceitou a moeda do Senhor do Terror. As mesmas armas, a mesma tatica, o mesmo dominio do bloqueio, voltados contra quem ele guardava.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Ele ainda caca heresia com fogo. So mudou a definicao de heresia. Mestre do dano elemental e da pergunta sem resposta certa.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Um muro de aco negro com espada, martelo e besta. Nao guarda mais nada; apenas se recusa a deixar alguem passar.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Ela toma o que nao e seu, a distancia, e parte antes que o corpo esfrie. Dano rapido em seguranca, e sem testemunhas.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Ela segue um grupo por dias antes do primeiro tiro. Sem criticos, mas suas flechas elementais fazem a espera valer.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Um tiro, um nome riscado da lista. Lenta, paciente, de pontaria incomparavel, e seus criticos encerram discussoes para sempre.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Ela nao persegue. Prepara o terreno e deixa os herois entrarem nele. As armadilhas fazem o trabalho; ela apenas recolhe.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Um estudioso do proibido, empunhando o saber Arcano que nenhuma ordem autorizada ensina. O que ele sabe nao pode ser desaprendido.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Assinou com sangue e nunca se arrependeu. Feiticaria negra e acido atendem ao seu chamado. Magia sagrada, nao.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Renunciou a ordem, nao ao treinamento. Rapido, versatil, letal com o bastao, e atinge varios inimigos de uma vez.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Um verdadeiro mestre da lamina que acredita que matar e uma arte. Simplesmente deixou de se importar com quem e a tela.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Um gigante de armadura pesada com uma lanca, e algo vestindo o rosto dele. As velhas historias tinham um nome para o que ele se tornou.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Rompeu com o cla e responde apenas ao Senhor do Terror. Chega perto, termina rapido e some.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Agil, com duas armas, rapida no golpe e mais rapida em sumir. Fragil num combate justo, por isso nunca aceita um.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Garras mergulhadas em acido, servico feito pelas costas. Ela tem um preco, e cada heroi la em cima vale exatamente isso.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "A armadura dela e a arma. Todo tolo que a golpeia abre as proprias veias nos espinhos. Bestas rapidas para os cautelosos.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "A vida e simples. Ela joga fogo na multidao e observa o que sai correndo. Geralmente, sai gritando.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Forca sem freio e nenhum interesse em adquiri-lo. Ele nao pilha pelo saque. Ele pilha porque e o que ele e.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "A furia sempre esteve la; o Senhor do Terror apenas parou de pedir que a contivesse. Ele luta ate nada restar de pe.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Foi o ultimo rosto que os condenados viram, e era bom no que fazia. Ainda e. So que as sentencas agora sao dele.";
-			case STR_1084_Druid_Description:
-				return "Entregou-se ao selvagem e o selvagem devolveu algo. Agora esta mais perto da fera que do homem, e bem mais feliz.";
-			case STR_1085_Gladiatrix_Description:
-				return "A arena lhe ensinou que uma multidao aplaude qualquer coisa. Ela mata pelo barulho, e o Senhor do Terror fornece bastante.";
-			}
-		}
-		if( GameLanguage == LANG_DE ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Kriegstreiber verteidigen nicht. Sie brechen Linien, brechen Tore und brechen die Menschen dahinter. Wo sie gehen, folgt der Krieg.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Jaeger holen sich jene, die abseits gehen. Ein Pfeil aus dem Dunkel, ein nie gefundener Leichnam, und ein Kriegstrupp, der jede Nacht stiller wird.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Ketzer lesen, was die Kirche verbrannte. Die Maechte hinter jenen Seiten antworten gern -- und fordern spaeter ihren Preis.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Eiferer hielten jeden Schwur bis auf einen. Ihre Disziplin ist ungebrochen, ihre Hingabe absolut; nur der Meister hat gewechselt.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Abtruennige verkauften die Karte, das Losungswort und den Namen jedes Freundes. Sie bereuen nichts, und sie werden stets bezahlt.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Rohlinge brauchen weder Sache noch Banner noch Grund. Weist sie auf ein Dorf, und das Schreien erledigt den Rest.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Ein Champion, der die Muenze des Herrn des Schreckens nahm. Dieselben Waffen, dieselbe Taktik, dasselbe Geschick im Blocken -- gerichtet gegen jene, die er einst bewachte.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Er jagt Ketzerei noch immer mit Feuer. Nur die Bedeutung von Ketzerei hat sich geaendert. Meister des Elementarschadens und der Frage, die keine rechte Antwort hat.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Eine Wand aus schwarzem Stahl mit Schwert, Hammer und Armbrust. Er bewacht nun nichts mehr -- er weigert sich schlicht, jemanden vorbeizulassen.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Sie nimmt, was nicht ihr gehoert, aus der Ferne, und geht, ehe der Leib erkaltet. Rascher Schaden aus Sicherheit -- und keine Zeugen.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Sie folgt einem Trupp tagelang vor dem ersten Schuss. Keine kritischen Treffer -- doch ihre Elementarpfeile machen das Warten lohnend.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Ein Schuss, ein Name von der Liste gestrichen. Langsam, geduldig, unuebertroffen in der Treffsicherheit, und ihre kritischen Treffer beenden Streit fuer immer.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Sie jagt nicht. Sie bereitet den Boden und laesst die Helden hineinlaufen. Die Fallen tun die Arbeit; sie sammelt nur ein.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Ein Gelehrter des Verbotenen, der das arkane Wissen fuehrt, das kein anerkannter Orden lehrt. Was er weiss, kann nicht verlernt werden.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Er unterschrieb in Blut und hat es nie ein einziges Mal bereut. Schwarze Zauberei und Saeure folgen seinem Ruf. Heilige Magie nicht.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Er entsagte seinem Orden, nicht seinem Training. Schnell, vielseitig, toedlich mit dem Stab -- und er trifft mehrere Feinde zugleich.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Ein wahrer Meister der Klinge, der glaubt, Toeten sei eine Kunstform. Es ist ihm nur gleichgueltig geworden, wer die Leinwand ist.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Ein Riese in schwerer Ruestung mit einer Stangenwaffe, und etwas traegt sein Gesicht. Die alten Geschichten hatten einen Namen fuer das, was er geworden ist.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Er brach mit seinem Clan und gehorcht niemandem ausser dem Herrn des Schreckens. Kommt nah heran, beendet es rasch, und ist fort.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Flink, mit zwei Waffen, schnell im Zuschlagen und schneller im Verschwinden. Zerbrechlich im fairen Kampf -- also fuehrt sie nie einen.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Klauen, in Saeure getaucht, Arbeit von hinten erledigt. Sie hat einen Preis, und jeder Held an der Oberflaeche ist genau so viel wert.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Ihre Ruestung ist die Waffe. Jeder Narr, der nach ihr schlaegt, oeffnet sich die eigenen Adern an den Dornen. Rasche Armbrueste fuer die Vorsichtigen.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "Das Leben ist einfach. Sie wirft Feuer in die Menge und sieht zu, was herausrennt. Meist rennt es schreiend heraus.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Kraft ohne Zuegel und kein Interesse daran, welchen zu erwerben. Er pluendert nicht der Beute wegen. Er pluendert, weil er ist, was er ist.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Die Wut war stets da; der Herr des Schreckens hoerte nur auf, ihn zu bitten, sie zurueckzuhalten. Er kaempft, bis nichts mehr steht.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Er war das letzte Gesicht, das Verurteilte je sahen, und er war gut in seiner Arbeit. Er ist es noch. Nur sind die Urteile jetzt die seinen.";
-			case STR_1084_Druid_Description:
-				return "Er gab sich der Wildnis hin, und die Wildnis gab etwas zurueck. Naeher der Bestie als dem Menschen nun, und weit gluecklicher damit.";
-			case STR_1085_Gladiatrix_Description:
-				return "Die Arena lehrte sie, dass eine Menge fuer alles jubelt. Sie toetet des Laerms wegen, und der Herr des Schreckens liefert reichlich davon.";
-			}
-		}
-		// (th4) Danish: Dark Campaign class descriptions. ASCII-folded (ae/oe/aa) because this
-		// dialog draws from the meta atlas, which Codepage_Danish does not reach. Anything not
-		// listed returns nullptr -> English fallback, exactly as the other locs behave.
-		if( GameLanguage == LANG_DA ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Krigsmagere forsvarer ikke. De bryder linjer, bryder porte og bryder maendene bag dem. Hvor de gaar, foelger krigen.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Jaegere tager dem, der gaar for sig selv. En pil fra moerket, et lig der aldrig findes, og en krigerflok der bliver mere stille for hver nat.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Kaettere laeser det, kirken braendte. Magterne bag de sider svarer gerne - og kraever deres pris senere.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Fanatikere holdt hvert loefte paa naer et. Deres disciplin er ubrudt, deres hengivenhed absolut; kun herren er skiftet ud.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Renegater solgte kortet, feltraabet og navnet paa hver eneste ven. De angrer intet, og de faar altid deres betaling.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Bulderbasser behoever hverken sag, banner eller grund. Peg dem mod en landsby, saa klarer skrigene resten.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "En mester, der tog Raedslens Herres moent. Samme vaaben, samme taktik, samme kunnen i at blokere - rettet mod de maend, han engang vogtede.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Han jager stadig kaetteri med ild. Kun betydningen af kaetteri har aendret sig. Mester i elementskade og i spoergsmaalet, der ikke har noget rigtigt svar.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "En mur af sort staal med svaerd, hammer og armboerst. Han vogter intet nu - han naegter blot at lade nogen komme forbi.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Hun tager, hvad der ikke er hendes, paa afstand, og gaar, foer liget er koldt. Hurtig skade fra sikkerhed - og ingen vidner.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Hun foelger en flok i dagevis foer det foerste skud. Ingen kritiske traef - men hendes elementpile goer ventetiden vaerd.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Et skud, et navn streget af listen. Langsom, taalmodig, uden lige i traefsikkerhed, og hendes kritiske traef afslutter enhver diskussion for altid.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Hun jager ikke. Hun forbereder terraenet og lader heltene gaa ind i det. Faelderne goer arbejdet; hun samler blot ind.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "En laerd i forbudte ting, der raader over den arkane viden, ingen godkendt orden vil undervise i. Det, han ved, kan ikke glemmes igen.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Han skrev under med blod og har ikke fortrudt det et eneste oejeblik. Sort trolddom og syre adlyder hans kald. Hellig magi goer ikke.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Han forsagede sin orden, ikke sin traening. Hurtig, alsidig, doedbringende med en stav - og han rammer flere fjender paa en gang.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "En sand klingemester, der mener, at draeb er en kunstart. Han er blot holdt op med at bekymre sig om, hvem laerredet er.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "En kaempe i tung rustning med et stagevaaben, og noget der baerer hans ansigt. De gamle fortaellinger havde et navn for det, han er blevet til.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Han broed med sin klan og staar kun til ansvar over for Raedslens Herre. Kommer taet paa, goer det hurtigt af med det, og er vaek.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Adraet, foerer to vaaben, hurtig til at slaa og hurtigere til at forsvinde. Skroebelig i en fair kamp - saa hun tager aldrig en.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Kloer dyppet i syre, arbejdet gjort bagfra. Hun har en pris, og hver eneste helt paa overfladen er praecis saa meget vaerd.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Hendes rustning er vaabnet. Hver taabe, der slaar efter hende, aabner sine egne aarer paa piggene. Hurtige armboerster til de forsigtige.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "Livet er enkelt. Hun kaster ild ind i menneskemaengder og ser, hvad der loeber ud. Som regel loeber det skrigende ud.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Styrke uden taemning og ingen interesse i at faa nogen. Han plyndrer ikke for byttets skyld. Han plyndrer, fordi det er, hvad han er.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Raseriet var der altid; Raedslens Herre holdt blot op med at bede ham holde det tilbage. Han kaemper, til intet staar tilbage.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Han var det sidste ansigt, de doemte nogensinde saa, og han var god til sit arbejde. Det er han stadig. Dommene er blot hans egne nu.";
-			case STR_1084_Druid_Description:
-				return "Han gav sig hen til det vilde, og det vilde gav noget igen. Naermere baestet end mennesket nu, og langt lykkeligere for det.";
-			case STR_1085_Gladiatrix_Description:
-				return "Arenaen laerte hende, at en maengde jubler over hvad som helst. Hun draeber for larmen, og Raedslens Herre leverer rigeligt af den.";
-			}
-		}
-		// (th4) Swahili: Dark Campaign class descriptions, in the villain's voice.
-		// Pure ASCII -- nothing needs folding for the meta atlas, unlike NL/DE/DA.
-		// Class wording matches the SW_Ui / SW_Menu rows and the class-select dialog
-		// above, so the three screens never disagree. Anything not listed returns
-		// nullptr -> English fallback, as the other locs behave.
-		if( GameLanguage == LANG_SW ){
-			switch( strId ){
-		case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-			return "Wachochezi Vita hawatetei. Wanavunja safu, wanavunja malango, na kuwavunja watu walio nyuma yake. Waendako, vita hufuata.";
-		case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-			return "Wawindaji huwachukua wanaotangatanga. Mshale kutoka gizani, mwili usiopatikana kamwe, na kikosi cha vita kinachozidi kunyamaza kila usiku.";
-		case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-			return "Wazushi husoma kile Kanisa lilichokichoma. Nguvu zilizo nyuma ya kurasa hizo hujibu kwa furaha -- na kudai bei yake baadaye.";
-		case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-			return "Washupavu walishika kila nadhiri isipokuwa moja. Nidhamu yao haijavunjika, kujitoa kwao ni kamili; ni bwana wao tu aliyebadilika.";
-		case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-			return "Wasaliti waliuza ramani, neno la siri na jina la kila rafiki. Hawajutii lolote, nao hulipwa daima.";
-		case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-			return "Majitu hayahitaji sababu, wala bendera, wala kisingizio. Waelekeze kijijini na vilio vitafanya yaliyobaki.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-			return "Bingwa aliyepokea fedha za Bwana wa Tisho. Silaha zilezile, mbinu zilezile, ustadi uleule wa kuzuia -- sasa umeelekezwa kwa watu aliowahi kuwalinda.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-			return "Bado anawinda uzushi kwa moto. Ni maana ya uzushi tu iliyobadilika. Bingwa wa uharibifu wa asili, na wa swali lisilo na jibu sahihi.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-			return "Ukuta wa pua nyeusi wenye upanga, nyundo na uta wa msalaba. Halindi kitu sasa -- anakataa tu kumruhusu yeyote apite.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-			return "Huchukua kisicho chake, kwa mbali, na kuondoka kabla mwili haujapoa. Uharibifu wa haraka kutoka mahali salama -- na hakuna mashahidi.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-			return "Hufuata kikosi kwa siku kadhaa kabla ya risasi ya kwanza. Hakuna mapigo makali -- lakini mishale yake ya asili hufanya kusubiri kustahili.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-			return "Risasi moja, jina moja lafutwa orodhani. Wa polepole, mvumilivu, asiye na kifani kwa usahihi, na mapigo yake makali humaliza mabishano milele.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-			return "Hafukuzi. Huandaa ardhi na kuwaacha mashujaa waingie wenyewe. Mitego hufanya kazi; yeye hukusanya tu.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-			return "Msomi wa mambo yaliyokatazwa, akitumia maarifa ya Siri ambayo hakuna chama halali kitakachoyafundisha. Ajualo hawezi kulisahau.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-			return "Alitia saini kwa damu wala hajajutia hata mara moja. Ulozi mweusi na tindikali hujibu mwito wake. Uchawi mtakatifu hautajibu.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-			return "Alikataa chama chake, si mafunzo yake. Mwepesi, mwenye ustadi wa aina nyingi, muuaji kwa fimbo -- naye hupiga maadui kadhaa kwa wakati mmoja.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-			return "Bingwa wa kweli wa bapa anayeamini kuua ni sanaa. Ameacha tu kujali turubai ni nani.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-			return "Jitu lenye deraya nzito na mkuki wa nguzo, na kitu fulani kimevaa uso wake. Hadithi za kale zilikuwa na jina la kile alichokuwa.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-			return "Alivunja na kabila lake wala hamjibu yeyote isipokuwa Bwana wa Tisho. Hukaribia, humaliza haraka, na hutoweka.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-			return "Mwepesi, ashikaye silaha mbili, wa haraka kupiga na wa haraka zaidi kutoweka. Dhaifu katika pambano la haki -- kwa hiyo halifanyi kamwe.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-			return "Makucha yaliyochovywa tindikali, kazi ifanywayo kwa nyuma. Ana bei yake, na kila shujaa wa juu anastahili kiasi hicho hasa.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-			return "Deraya yake ndiyo silaha. Kila mpumbavu ampigaye hujifungua mishipa yake mwenyewe kwenye michokoo. Uta wa msalaba wa kasi kwa wale wenye tahadhari.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-			return "Maisha ni rahisi. Hurusha moto ndani ya umati na kutazama kinachotoka mbio. Kwa kawaida, hutoka kikipiga kelele.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-			return "Nguvu bila kizuizi na bila hamu ya kupata kizuizi chochote. Havamii kwa ajili ya nyara. Huvamia kwa sababu ndivyo alivyo.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-			return "Ghadhabu ilikuwepo daima; Bwana wa Tisho aliacha tu kumwomba aizuie. Hupigana hadi hakuna kilichosimama.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-			return "Alikuwa uso wa mwisho waliouona watu waliohukumiwa, naye alikuwa hodari katika kazi yake. Bado yuko hivyo. Ni hukumu tu ambazo sasa ni zake mwenyewe.";
-		case STR_1084_Druid_Description:
-			return "Alijitoa kwa mwitu nao mwitu ukampa kitu. Yuko karibu na mnyama kuliko mwanadamu sasa, na ana furaha zaidi kwa hilo.";
-		case STR_1085_Gladiatrix_Description:
-			return "Uwanja ulimfundisha kwamba umati utashangilia kitu chochote. Huua kwa ajili ya kelele, na Bwana wa Tisho hutoa kelele nyingi mno.";
-			}
-		}
-		// (th4) Dutch: Dark Campaign class descriptions. ASCII-folded because this dialog
-		// draws from the meta atlas, which has NO accented glyphs -- the diaeresis and acute
-		// Dutch uses elsewhere would draw blank here. nl/fold.py raises if a folded string
-		// still holds a non-ASCII byte, so an unfoldable character cannot slip through.
-		// Anything not listed returns nullptr -> English fallback, as the other locs behave.
-		if( GameLanguage == LANG_NL ){
-			switch( strId ){
-		case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-			return "Oorlogshitsers verdedigen niet. Zij breken linies, breken poorten en breken de mannen erachter. Waar zij gaan, volgt de oorlog.";
-		case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-			return "Jagers nemen hen die afdwalen. Een pijl uit het duister, een lichaam dat nooit gevonden wordt, en een krijgsbende die elke nacht stiller wordt.";
-		case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-			return "Ketters lezen wat de Kerk verbrandde. De machten achter die bladzijden antwoorden graag -- en vragen hun prijs later.";
-		case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-			return "Dwepers hielden elke gelofte op een na. Hun discipline is ongebroken, hun toewijding absoluut; alleen de meester is veranderd.";
-		case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-			return "Afvalligen verkochten de kaart, het wachtwoord en de naam van elke vriend. Zij hebben nergens spijt van, en zij worden altijd betaald.";
-		case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-			return "Bruten hebben geen zaak, geen banier en geen reden nodig. Wijs hen een dorp aan en het gegil doet de rest.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-			return "Een kampioen die de munt van de Heer van Verschrikking aannam. Dezelfde wapens, dezelfde tactiek, dezelfde blokkeerkunst -- gericht op de mannen die hij ooit bewaakte.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-			return "Hij jaagt nog steeds met vuur op ketterij. Alleen de definitie van ketterij is veranderd. Meester van elementaire schade, en van de vraag zonder juist antwoord.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-			return "Een muur van zwart staal met zwaard, hamer en kruisboog. Hij bewaakt nu niets meer -- hij weigert eenvoudigweg iemand door te laten.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-			return "Zij neemt wat niet van haar is, van een afstand, en vertrekt voordat het lichaam koud is. Snelle schade vanuit veiligheid -- en geen getuigen.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-			return "Zij volgt een gezelschap dagenlang voor het eerste schot. Geen kritieke treffers -- maar haar elementaire pijlen maken het wachten de moeite waard.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-			return "Een schot, een naam van de lijst geschrapt. Traag, geduldig, ongeevenaard in nauwkeurigheid, en haar kritieke treffers beeindigen discussies voorgoed.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-			return "Zij jaagt niet. Zij bereidt het terrein voor en laat de helden erin lopen. De vallen doen het werk; zij haalt alleen op.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-			return "Een geleerde van verboden zaken, die de Arcane kennis hanteert die geen erkende orde onderwijst. Wat hij weet kan niet ontleerd worden.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-			return "Hij tekende met bloed en heeft daar geen moment spijt van gehad. Zwarte toverkunst en zuur geven gehoor aan zijn roep. Heilige magie niet.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-			return "Hij verzaakte zijn orde, niet zijn training. Snel, veelzijdig, dodelijk met een staf -- en hij treft meerdere vijanden tegelijk.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-			return "Een ware meester van de kling die gelooft dat doden een kunstvorm is. Het kan hem eenvoudigweg niet meer schelen wie het doek is.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-			return "Een reus in zwaar harnas met een stokwapen, en iets dat zijn gezicht draagt. De oude verhalen hadden een naam voor wat hij geworden is.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-			return "Hij brak met zijn clan en verantwoordt zich aan niemand dan de Heer van Verschrikking. Komt dichtbij, maakt het snel af, en is weg.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-			return "Behendig, met twee wapens, snel in de aanval en sneller in het verdwijnen. Kwetsbaar in een eerlijk gevecht -- dus gaat zij er nooit een aan.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-			return "Klauwen gedoopt in zuur, het werk van achteren gedaan. Zij heeft een prijs, en elke held aan de oppervlakte is precies zoveel waard.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-			return "Haar harnas is het wapen. Elke dwaas die naar haar uithaalt opent zijn eigen aderen op de punten. Snelle kruisbogen voor de voorzichtigen.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-			return "Het leven is eenvoudig. Zij werpt vuur in menigten en kijkt wat eruit rent. Meestal rent het gillend weg.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-			return "Kracht zonder rem en geen enkele wens er een te verwerven. Hij plundert niet om de buit. Hij plundert omdat hij dat is.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-			return "De razernij was er altijd al; de Heer van Verschrikking vroeg hem enkel niet langer haar in te houden. Hij vecht tot er niets meer overeind staat.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-			return "Hij was het laatste gezicht dat veroordeelden ooit zagen, en hij was goed in zijn werk. Dat is hij nog. De vonnissen zijn nu eenvoudigweg de zijne.";
-		case STR_1084_Druid_Description:
-			return "Hij gaf zich over aan het wilde en het wilde gaf iets terug. Nu dichter bij het beest dan bij de mens, en veel gelukkiger daarom.";
-		case STR_1085_Gladiatrix_Description:
-			return "De arena leerde haar dat een menigte voor alles juicht. Zij doodt om het lawaai, en de Heer van Verschrikking levert daar rijkelijk van.";
-			}
-		}
-		if( GameLanguage == LANG_IT ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "I Guerrafondai non difendono. Spezzano le linee, spezzano le porte e spezzano gli uomini dietro di esse. Dove passano, arriva la guerra.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "I Cacciatori prendono chi si allontana. Una freccia dal buio, un corpo mai ritrovato, e una compagnia piu silenziosa ogni notte.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Gli Eretici leggono cio che la Chiesa ha bruciato. I poteri dietro quelle pagine rispondono volentieri, e chiedono il prezzo dopo.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "I Fanatici hanno mantenuto ogni voto tranne uno. La disciplina e intatta, la devozione assoluta; e cambiato solo il padrone.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Le Rinnegate hanno venduto la mappa, la parola d'ordine e il nome di ogni amico. Non rimpiangono nulla, e vengono sempre pagate.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "I Bruti non hanno bisogno di causa, bandiera o motivo. Indicate loro un villaggio e le urla faranno il resto.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Un campione che ha preso la moneta del Signore del Terrore. Stesse armi, stessa tattica, stessa maestria nella parata, rivolte a chi proteggeva.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Caccia ancora l'eresia col fuoco. E cambiata solo la definizione di eresia. Maestro del danno elementale e della domanda senza risposta giusta.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Un muro d'acciaio nero con spada, martello e balestra. Non protegge piu nulla; si rifiuta soltanto di far passare qualcuno.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Prende cio che non e suo, da lontano, e se ne va prima che il corpo si raffreddi. Danno rapido al sicuro, e nessun testimone.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Segue un gruppo per giorni prima del primo tiro. Niente critici, ma le sue frecce elementali ripagano l'attesa.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Un colpo, un nome cancellato dalla lista. Lenta, paziente, di mira impareggiabile, e i suoi critici chiudono le discussioni per sempre.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Non insegue. Prepara il terreno e lascia che gli eroi ci entrino. Le trappole fanno il lavoro; lei si limita a raccogliere.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Uno studioso del proibito che impugna il sapere Arcano che nessun ordine autorizzato insegna. Cio che sa non si puo disimparare.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Ha firmato col sangue e non se n'e mai pentito. Stregoneria nera e acido rispondono al suo richiamo. La magia sacra no.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Ha rinnegato l'ordine, non l'addestramento. Rapido, versatile, letale col bastone, e colpisce piu nemici insieme.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Un vero maestro della lama che crede che uccidere sia un'arte. Ha solo smesso di curarsi di chi sia la tela.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Un gigante in armatura pesante con un'arma inastata, e qualcosa che ne indossa il volto. Le vecchie storie avevano un nome per cio che e diventato.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Ha rotto col suo clan e risponde solo al Signore del Terrore. Si avvicina, chiude in fretta e sparisce.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Agile, con due armi, rapida a colpire e piu rapida a svanire. Fragile in uno scontro leale, percio non ne accetta mai uno.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Artigli intinti nell'acido, lavoro fatto alle spalle. Ha un prezzo, e ogni eroe in superficie vale esattamente quello.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "La sua armatura e l'arma. Ogni sciocco che la colpisce si apre le vene sulle punte. Balestre rapide per i piu prudenti.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "La vita e semplice. Getta fuoco nella folla e guarda cosa ne esce correndo. Di solito ne esce urlando.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Forza senza freni e nessun interesse ad averne. Non razzia per il bottino. Razzia perche e cio che e.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "La rabbia c'e sempre stata; il Signore del Terrore ha solo smesso di chiedergli di trattenerla. Combatte finche nulla resta in piedi.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Fu l'ultimo volto che i condannati videro, ed era bravo nel suo lavoro. Lo e ancora. Solo che le sentenze ora sono sue.";
-			case STR_1084_Druid_Description:
-				return "Si e dato al selvaggio e il selvaggio gli ha dato qualcosa in cambio. Ora e piu vicino alla bestia che all'uomo, e assai piu felice.";
-			case STR_1085_Gladiatrix_Description:
-				return "L'arena le ha insegnato che la folla applaude qualunque cosa. Uccide per il rumore, e il Signore del Terrore ne fornisce parecchio.";
-			}
-		}
-		if( GameLanguage == LANG_FR ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Les Va-t-en-guerre ne defendent pas. Ils brisent les lignes, les portes et les hommes derriere. La ou ils passent, la guerre suit.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Les Chasseurs prennent ceux qui s'ecartent. Une fleche venue du noir, un corps jamais retrouve, et une troupe plus silencieuse chaque nuit.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Les Heretiques lisent ce que l'Eglise a brule. Les puissances derriere ces pages repondent volontiers, et reclament leur prix plus tard.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Les Fanatiques ont tenu tous leurs voeux sauf un. La discipline est intacte, la devotion absolue; seul le maitre a change.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Les Renegates ont vendu la carte, le mot de passe et le nom de chaque ami. Elles ne regrettent rien, et sont toujours payees.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Les Brutes n'ont besoin ni de cause, ni de banniere, ni de raison. Designez-leur un village et les cris feront le reste.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Un champion qui a pris la piece du Seigneur de la Terreur. Memes armes, meme tactique, meme maitrise de la parade, tournees contre ceux qu'il gardait.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Il traque encore l'heresie par le feu. Seule la definition de l'heresie a change. Maitre des degats elementaires et de la question sans bonne reponse.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Un mur d'acier noir avec epee, marteau et arbalete. Il ne garde plus rien; il refuse simplement de laisser passer quiconque.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Elle prend ce qui n'est pas a elle, de loin, et part avant que le corps refroidisse. Degats rapides en securite, et aucun temoin.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Elle suit un groupe des jours avant le premier tir. Pas de critiques, mais ses fleches elementaires valent l'attente.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Un tir, un nom raye de la liste. Lente, patiente, d'une precision sans egale, et ses critiques closent les debats pour de bon.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Elle ne poursuit pas. Elle prepare le terrain et laisse les heros y entrer. Les pieges font le travail; elle ne fait que ramasser.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Un erudit de l'interdit, maniant le savoir Arcane qu'aucun ordre autorise n'enseigne. Ce qu'il sait ne peut plus etre oublie.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Il a signe de son sang et ne l'a jamais regrette. La sorcellerie noire et l'acide repondent a son appel. La magie sacree, non.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Il a renie son ordre, pas son entrainement. Rapide, polyvalent, mortel au baton, et il frappe plusieurs ennemis a la fois.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Un veritable maitre de la lame qui croit que tuer est un art. Il a simplement cesse de se soucier de la toile.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Un geant en armure lourde avec une arme d'hast, et quelque chose qui porte son visage. Les vieux recits avaient un nom pour ce qu'il est devenu.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Il a rompu avec son clan et ne repond qu'au Seigneur de la Terreur. Il s'approche, termine vite et disparait.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Agile, deux armes en main, prompte a frapper et plus prompte encore a disparaitre. Fragile en combat loyal, alors elle n'en livre jamais.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Des griffes trempees dans l'acide, le travail fait de dos. Elle a un prix, et chaque heros en surface vaut exactement cela.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Son armure est son arme. Chaque imbecile qui la frappe s'ouvre les veines sur les pointes. Arbaletes rapides pour les prudents.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "La vie est simple. Elle jette du feu dans la foule et regarde ce qui en sort. D'habitude, cela en sort en hurlant.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "La force sans retenue et aucune envie d'en acquerir. Il ne pille pas pour le butin. Il pille parce que c'est ce qu'il est.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "La rage a toujours ete la; le Seigneur de la Terreur a seulement cesse de lui demander de la contenir. Il se bat jusqu'a ce que rien ne tienne debout.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Il fut le dernier visage que virent les condamnes, et il etait bon a sa tache. Il l'est toujours. Seules les sentences sont desormais les siennes.";
-			case STR_1084_Druid_Description:
-				return "Il s'est donne au sauvage et le sauvage lui a rendu quelque chose. Il est plus pres de la bete que de l'homme, et bien plus heureux.";
-			case STR_1085_Gladiatrix_Description:
-				return "L'arene lui a appris qu'une foule acclame n'importe quoi. Elle tue pour le bruit, et le Seigneur de la Terreur en fournit beaucoup.";
-			}
-		}
-		if( GameLanguage == LANG_PL ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Podzegacze nie bronia. Lamia szyki, lamia bramy i lamia ludzi za nimi. Gdzie ida, tam przychodzi wojna.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Lowcy biora tych, ktorzy sie oddalili. Strzala z ciemnosci, cialo, ktorego nigdy nie znaleziono, i oddzial coraz cichszy z kazda noca.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Heretycy czytaja to, co Kosciol spalil. Moce za tymi stronicami odpowiadaja chetnie, a cene podaja pozniej.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Fanatycy dochowali wszystkich slubow procz jednego. Dyscyplina nienaruszona, oddanie absolutne; zmienil sie tylko pan.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Renegatki sprzedaly mape, haslo i imie kazdego przyjaciela. Niczego nie zaluja i zawsze dostaja zaplate.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Brutale nie potrzebuja sprawy, sztandaru ani powodu. Wskaz im wioske, a krzyki zrobia reszte.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Mistrz, ktory wzial monete Wladcy Grozy. Ta sama bron, ta sama taktyka, to samo mistrzostwo bloku, wymierzone w tych, ktorych strzegl.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Nadal tropi herezje ogniem. Zmienila sie tylko definicja herezji. Mistrz obrazen zywiolow i pytania bez dobrej odpowiedzi.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Sciana z czarnej stali z mieczem, mlotem i kusza. Niczego juz nie strzeze; po prostu nie przepuszcza nikogo.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Bierze to, co nie jej, z dystansu, i odchodzi, zanim cialo ostygnie. Szybkie obrazenia z bezpiecznej odleglosci i zadnych swiadkow.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Idzie za druzyna calymi dniami przed pierwszym strzalem. Bez trafien krytycznych, ale jej strzaly zywiolow wynagradzaja czekanie.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Jeden strzal, jedno imie skreslone z listy. Powolna, cierpliwa, niezrownana w celnosci, a jej krytyki koncza spory na zawsze.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Nie sciga. Przygotowuje teren i pozwala bohaterom w niego wejsc. Pulapki robia robote; ona tylko zbiera.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Znawca rzeczy zakazanych, wladajacy Tajemna wiedza, ktorej nie naucza zaden uznany zakon. Tego, co wie, nie da sie zapomniec.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Podpisal krwia i nigdy nie zalowal. Czarna magia i kwas odpowiadaja na jego wezwanie. Swieta magia nie.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Wyrzekl sie zakonu, nie wyszkolenia. Szybki, wszechstronny, zabojczy z kosturem, i uderza kilku wrogow naraz.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Prawdziwy mistrz ostrza, ktory wierzy, ze zabijanie jest sztuka. Po prostu przestal dbac o to, kto jest plotnem.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Olbrzym w ciezkiej zbroi z drzewcem i cos, co nosi jego twarz. Stare opowiesci mialy nazwe dla tego, czym sie stal.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Zerwal z klanem i odpowiada tylko przed Wladca Grozy. Podchodzi blisko, konczy szybko i znika.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Zwinna, walczaca dwiema bronmi, szybka w ciosie i jeszcze szybsza w znikaniu. Krucha w uczciwej walce, wiec nigdy jej nie podejmuje.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Pazury maczane w kwasie, robota od tylu. Ma swoja cene, a kazdy bohater na powierzchni wart jest dokladnie tyle.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Jej zbroja jest bronia. Kazdy glupiec, ktory ja uderzy, sam otwiera sobie zyly na kolcach. Szybkie kusze dla ostrozniejszych.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "Zycie jest proste. Rzuca ogien w tlum i patrzy, co z niego wybiegnie. Zwykle wybiega z krzykiem.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Sila bez hamulcow i zadnej checi, by je zdobyc. Nie najezdza dla lupu. Najezdza, bo taki wlasnie jest.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Wscieklosc byla zawsze; Wladca Grozy jedynie przestal go prosic, by ja powstrzymywal. Walczy, poki nic nie stoi.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Byl ostatnia twarza, jaka widzieli skazani, i byl dobry w swoim fachu. Nadal jest. Tyle ze wyroki sa teraz jego wlasne.";
-			case STR_1084_Druid_Description:
-				return "Oddal sie dziczy, a dzicz oddala mu cos w zamian. Blizej mu teraz do bestii niz do czlowieka, i jest znacznie szczesliwszy.";
-			case STR_1085_Gladiatrix_Description:
-				return "Arena nauczyla ja, ze tlum bedzie wiwatowal na wszystko. Zabija dla halasu, a Wladca Grozy dostarcza go w nadmiarze.";
-			}
-		}
-		if( GameLanguage == LANG_ID ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Penghasut tidak bertahan. Mereka mematahkan barisan, mematahkan gerbang, dan mematahkan orang di baliknya. Ke mana mereka melangkah, perang mengikuti.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Pemburu mengambil mereka yang tersesat. Anak panah dari kegelapan, mayat yang tak pernah ditemukan, dan rombongan yang makin sunyi tiap malam.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Bidah membaca apa yang dibakar Gereja. Kekuatan di balik halaman itu menjawab dengan senang hati, dan menagih harganya kemudian.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Fanatik menepati semua sumpah kecuali satu. Disiplin mereka utuh, pengabdian mutlak; hanya tuannya yang berganti.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Pembelot menjual peta, kata sandi, dan nama setiap kawan. Mereka tak menyesal, dan selalu dibayar.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Bengis tak butuh alasan, panji, atau tujuan. Tunjuk sebuah desa dan jeritan akan menyelesaikan sisanya.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Seorang juara yang menerima keping emas Sang Penguasa Teror. Senjata sama, taktik sama, keahlian menangkis sama, kini diarahkan pada yang dulu ia jaga.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Ia masih memburu bidah dengan api. Hanya definisi bidah yang berubah. Ahli damage elemen, dan ahli pertanyaan yang tak punya jawaban benar.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Dinding baja hitam dengan pedang, palu, dan busur silang. Ia tak lagi menjaga apa pun; ia hanya menolak siapa pun lewat.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Ia mengambil yang bukan miliknya, dari jauh, dan pergi sebelum mayatnya dingin. Damage cepat dari tempat aman, tanpa saksi.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Ia mengikuti rombongan berhari-hari sebelum tembakan pertama. Tanpa kritikal, tapi panah elemennya sepadan dengan penantian.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Satu tembakan, satu nama dicoret dari daftar. Lambat, sabar, akurasinya tak tertandingi, dan kritikalnya mengakhiri perdebatan selamanya.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Ia tidak mengejar. Ia menyiapkan medan dan membiarkan para pahlawan masuk sendiri. Jebakan yang bekerja; ia hanya memungut.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Cendekiawan hal terlarang, penguasa pengetahuan Arcane yang tak diajarkan ordo mana pun. Yang ia tahu tak bisa dilupakan.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Ia menandatangani dengan darah dan tak pernah menyesal. Sihir hitam dan asam menjawab panggilannya. Sihir suci tidak.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Ia meninggalkan ordonya, bukan latihannya. Cepat, serba bisa, mematikan dengan tongkat, dan memukul beberapa musuh sekaligus.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Ahli bilah sejati yang percaya membunuh adalah seni. Ia hanya berhenti peduli siapa kanvasnya.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Raksasa berbaju zirah berat dengan tombak panjang, dan sesuatu yang mengenakan wajahnya. Kisah lama punya nama untuk apa yang kini ia jadi.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Ia memutus ikatan dengan klannya dan hanya tunduk pada Sang Penguasa Teror. Mendekat, menuntaskan cepat, lalu lenyap.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Gesit, bersenjata ganda, cepat menyerang dan lebih cepat menghilang. Rapuh dalam duel adil, maka ia tak pernah menerimanya.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Cakar dicelup asam, pekerjaan dilakukan dari belakang. Ia punya harga, dan tiap pahlawan di atas sana bernilai persis segitu.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Zirahnya adalah senjatanya. Setiap pandir yang menebasnya merobek urat sendiri di duri-duri itu. Busur silang cepat untuk yang berhati-hati.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "Hidup itu sederhana. Ia melempar api ke kerumunan dan menonton apa yang berlari keluar. Biasanya, keluar sambil menjerit.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Kekuatan tanpa kekangan dan tanpa minat memilikinya. Ia tidak merampok demi jarahan. Ia merampok karena memang begitulah dia.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Amarah itu selalu ada; Sang Penguasa Teror hanya berhenti memintanya menahan diri. Ia bertarung sampai tak ada yang berdiri.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Ia wajah terakhir yang dilihat para terpidana, dan ia mahir dalam pekerjaannya. Masih. Hanya saja vonisnya kini miliknya sendiri.";
-			case STR_1084_Druid_Description:
-				return "Ia menyerahkan diri pada alam liar dan alam liar membalas sesuatu. Kini ia lebih dekat pada binatang daripada manusia, dan jauh lebih bahagia.";
-			case STR_1085_Gladiatrix_Description:
-				return "Arena mengajarinya bahwa kerumunan akan bersorak untuk apa saja. Ia membunuh demi kebisingan, dan Sang Penguasa Teror menyediakannya berlimpah.";
-			}
-		}
-		if( GameLanguage == LANG_CHI ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\xD5\xBD\xD5\xF9\xB7\xB7\xD7\xD3\xB4\xD3\xB2\xBB\xB7\xC0\xCA\xD8\xA1\xA3\xCB\xFB\xC3\xC7\xBB\xF7\xC0\xA3\xD5\xF3\xCF\xDF\xA1\xA2\xD7\xB2\xBF\xAA\xB3\xC7\xC3\xC5\xA1\xA2\xC4\xEB\xCB\xE9\xC3\xC5\xBA\xF3\xB5\xC4\xC8\xCB\xA1\xA3\xCB\xFB\xC3\xC7\xD7\xDF\xB5\xBD\xC4\xC4\xC0\xEF\xA3\xAC\xD5\xBD\xD5\xF9\xBE\xCD\xB8\xFA\xB5\xBD\xC4\xC4\xC0\xEF\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\xC1\xD4\xCA\xD6\xD7\xA8\xC8\xA1\xB5\xF4\xB6\xD3\xD6\xAE\xC8\xCB\xA1\xA3\xD2\xBB\xD6\xA7\xC0\xB4\xD7\xD4\xBA\xDA\xB0\xB5\xB5\xC4\xBC\xFD\xA3\xAC\xD2\xBB\xBE\xDF\xD4\xD9\xCE\xB4\xD1\xB0\xBB\xD8\xB5\xC4\xCA\xAC\xCC\xE5\xA3\xAC\xBB\xB9\xD3\xD0\xD2\xBB\xD6\xA7\xC3\xBF\xD2\xB9\xB6\xBC\xB8\xFC\xB0\xB2\xBE\xB2\xB5\xC4\xB6\xD3\xCE\xE9\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\xD2\xEC\xB6\xCB\xD4\xC4\xB6\xC1\xBD\xCC\xBB\xE1\xB7\xD9\xBB\xD9\xD6\xAE\xCE\xEF\xA1\xA3\xCA\xE9\xD2\xB3\xB1\xB3\xBA\xF3\xB5\xC4\xC1\xA6\xC1\xBF\xC0\xD6\xD3\xDA\xBB\xD8\xD3\xA6\xA3\xAC\xCB\xF7\xBC\xDB\xD4\xF2\xD4\xDA\xC6\xE4\xBA\xF3\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\xBF\xF1\xD0\xC5\xD5\xDF\xCA\xD8\xD7\xA1\xC1\xCB\xB3\xFD\xD2\xBB\xCC\xF5\xD6\xAE\xCD\xE2\xB5\xC4\xCB\xF9\xD3\xD0\xCA\xC4\xD1\xD4\xA1\xA3\xBD\xE4\xC2\xC9\xCE\xB4\xC6\xC6\xA3\xAC\xF2\xAF\xB3\xCF\xBE\xF8\xB6\xD4\xA3\xAC\xD6\xBB\xCA\xC7\xD6\xF7\xC8\xCB\xBB\xBB\xC1\xCB\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\xC5\xD1\xCD\xBD\xC2\xF4\xB5\xF4\xC1\xCB\xB5\xD8\xCD\xBC\xA1\xA2\xBF\xDA\xC1\xEE\xBA\xCD\xC3\xBF\xD2\xBB\xCE\xBB\xCD\xAC\xB0\xE9\xB5\xC4\xC3\xFB\xD7\xD6\xA1\xA3\xCB\xFD\xC3\xC7\xBA\xC1\xCE\xDE\xBB\xDA\xD2\xE2\xA3\xAC\xB6\xF8\xC7\xD2\xB4\xD3\xB2\xBB\xB0\xD7\xB8\xC9\xA1\xA3";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\xB1\xA9\xCD\xBD\xB2\xBB\xD0\xE8\xD2\xAA\xC0\xED\xD3\xC9\xA1\xA2\xC6\xEC\xBA\xC5\xBB\xF2\xD4\xB5\xD3\xC9\xA1\xA3\xD6\xB8\xB8\xF8\xCB\xFB\xC3\xC7\xD2\xBB\xD7\xF9\xB4\xE5\xD7\xAF\xA3\xAC\xC6\xE4\xD3\xE0\xB5\xC4\xBC\xE2\xBD\xD0\xBB\xE1\xD7\xD4\xD0\xD0\xCD\xEA\xB3\xC9\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\xD2\xBB\xCE\xBB\xCA\xD5\xCF\xC2\xBF\xD6\xBE\xE5\xD6\xAE\xCD\xF5\xC7\xAE\xB1\xD2\xB5\xC4\xD3\xC2\xCA\xBF\xA1\xA3\xCD\xAC\xD1\xF9\xB5\xC4\xB1\xF8\xC6\xF7\xA1\xA2\xCD\xAC\xD1\xF9\xB5\xC4\xD5\xBD\xCA\xF5\xA1\xA2\xCD\xAC\xD1\xF9\xB5\xC4\xB8\xF1\xB5\xB2\xD4\xEC\xD2\xE8\xA3\xAC\xC8\xE7\xBD\xF1\xD6\xB8\xCF\xF2\xCB\xFB\xD4\xF8\xCA\xD8\xBB\xA4\xB5\xC4\xC8\xCB\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\xCB\xFB\xC8\xD4\xD2\xD4\xBB\xF0\xD1\xE6\xD7\xB7\xC1\xD4\xD2\xEC\xB6\xCB\xA3\xAC\xD6\xBB\xCA\xC7\xD2\xEC\xB6\xCB\xB5\xC4\xB6\xA8\xD2\xE5\xB1\xE4\xC1\xCB\xA1\xA3\xD4\xAA\xCB\xD8\xC9\xCB\xBA\xA6\xB5\xC4\xB4\xF3\xCA\xA6\xA3\xAC\xD2\xB2\xCA\xC7\xCE\xDE\xBD\xE2\xD6\xAE\xCE\xCA\xB5\xC4\xB4\xF3\xCA\xA6\xA1\xA3";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\xCA\xD6\xB3\xD6\xBD\xA3\xA1\xA2\xB4\xB8\xD3\xEB\xCA\xAE\xD7\xD6\xB9\xAD\xB5\xC4\xBA\xDA\xB8\xD6\xD6\xAE\xC7\xBD\xA1\xA3\xCB\xFB\xB2\xBB\xD4\xD9\xCA\xD8\xBB\xA4\xCA\xB2\xC3\xB4\xA3\xAC\xD6\xBB\xCA\xC7\xB2\xBB\xC8\xC3\xC8\xCE\xBA\xCE\xC8\xCB\xCD\xA8\xB9\xFD\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\xCB\xFD\xB4\xD3\xD4\xB6\xB4\xA6\xC8\xA1\xD7\xDF\xB2\xBB\xCA\xF4\xD3\xDA\xD7\xD4\xBC\xBA\xB5\xC4\xB6\xAB\xCE\xF7\xA3\xAC\xD4\xDA\xCA\xAC\xCC\xE5\xB1\xE4\xC0\xE4\xC7\xB0\xC0\xEB\xC8\xA5\xA1\xA3\xB0\xB2\xC8\xAB\xBE\xE0\xC0\xEB\xB5\xC4\xD1\xB8\xBD\xDD\xC9\xCB\xBA\xA6\xA3\xAC\xC3\xBB\xD3\xD0\xC4\xBF\xBB\xF7\xD5\xDF\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\xB5\xDA\xD2\xBB\xBC\xFD\xD6\xAE\xC7\xB0\xA3\xAC\xCB\xFD\xBB\xE1\xCE\xB2\xCB\xE6\xB6\xD3\xCE\xE9\xCA\xFD\xC8\xD5\xA1\xA3\xC3\xBB\xD3\xD0\xB1\xA9\xBB\xF7\xA3\xAC\xB5\xAB\xCB\xFD\xB5\xC4\xD4\xAA\xCB\xD8\xBC\xFD\xCA\xB8\xD6\xB5\xB5\xC3\xD5\xE2\xB7\xDD\xB5\xC8\xB4\xFD\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\xD2\xBB\xBC\xFD\xA3\xAC\xC3\xFB\xB5\xA5\xC9\xCF\xBB\xAE\xC8\xA5\xD2\xBB\xB8\xF6\xC3\xFB\xD7\xD6\xA1\xA3\xBB\xBA\xC2\xFD\xA1\xA2\xC4\xCD\xD0\xC4\xA1\xA2\xBE\xAB\xD7\xBC\xCE\xDE\xCB\xAB\xA3\xAC\xCB\xFD\xB5\xC4\xB1\xA9\xBB\xF7\xC8\xC3\xD5\xF9\xC2\xDB\xD3\xC0\xD4\xB6\xBD\xE1\xCA\xF8\xA1\xA3";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\xCB\xFD\xB2\xBB\xD7\xB7\xB8\xCF\xA1\xA3\xCB\xFD\xB2\xBC\xD6\xC3\xB5\xD8\xD0\xCE\xA3\xAC\xC8\xCE\xD3\xC9\xD3\xA2\xD0\xDB\xD7\xD4\xD0\xD0\xD7\xDF\xC8\xEB\xA1\xA3\xCF\xDD\xDA\xE5\xB8\xBA\xD4\xF0\xB6\xAF\xCA\xD6\xA3\xAC\xCB\xFD\xD6\xBB\xB8\xBA\xD4\xF0\xCA\xD5\xC8\xA1\xA1\xA3";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\xBD\xFB\xBC\xC9\xD6\xAE\xD1\xA7\xB5\xC4\xD7\xEA\xD1\xD0\xD5\xDF\xA3\xAC\xD5\xC6\xCE\xD5\xC8\xCE\xBA\xCE\xD5\xFD\xCD\xB3\xBD\xCC\xCD\xC5\xB6\xBC\xB2\xBB\xBB\xE1\xB4\xAB\xCA\xDA\xB5\xC4\xB0\xC2\xC3\xD8\xD6\xAA\xCA\xB6\xA1\xA3\xD2\xD1\xD6\xAA\xD6\xAE\xCA\xC2\xCE\xDE\xB7\xA8\xD4\xD9\xCD\xFC\xA1\xA3";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\xCB\xFB\xD2\xD4\xD1\xAA\xC7\xA9\xC3\xFB\xA3\xAC\xB4\xD3\xCE\xB4\xBA\xF3\xBB\xDA\xA1\xA3\xBA\xDA\xB0\xB5\xCE\xD7\xCA\xF5\xD3\xEB\xC7\xBF\xCB\xE1\xD3\xA6\xD5\xD9\xB6\xF8\xC0\xB4\xA3\xAC\xC9\xF1\xCA\xA5\xC4\xA7\xB7\xA8\xD4\xF2\xB2\xBB\xBB\xE1\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\xCB\xFB\xB1\xB3\xC6\xFA\xC1\xCB\xBD\xCC\xCD\xC5\xA3\xAC\xC8\xB4\xC3\xBB\xD3\xD0\xB1\xB3\xC6\xFA\xD0\xDE\xD0\xD0\xA1\xA3\xD1\xB8\xBD\xDD\xA1\xA2\xB6\xE0\xC4\xDC\xA1\xA2\xB7\xA8\xD5\xC8\xD6\xC2\xC3\xFC\xA3\xAC\xC7\xD2\xC4\xDC\xD2\xBB\xBB\xF7\xC3\xFC\xD6\xD0\xCA\xFD\xB5\xD0\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\xD5\xE6\xD5\xFD\xB5\xC4\xBD\xA3\xD6\xAE\xB4\xF3\xCA\xA6\xA3\xAC\xC8\xCF\xB6\xA8\xC9\xB1\xC2\xBE\xCA\xC7\xD2\xBB\xC3\xC5\xD2\xD5\xCA\xF5\xA1\xA3\xCB\xFB\xD6\xBB\xCA\xC7\xB2\xBB\xD4\xD9\xD4\xDA\xD2\xE2\xBB\xAD\xB2\xBC\xCA\xC7\xCB\xAD\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\xC9\xED\xC5\xFB\xD6\xD8\xBC\xD7\xCA\xD6\xB3\xD6\xB3\xA4\xB1\xFA\xB1\xF8\xC6\xF7\xB5\xC4\xBE\xDE\xBA\xBA\xA3\xAC\xBB\xB9\xD3\xD0\xC4\xB3\xD6\xD6\xC5\xFB\xD7\xC5\xCB\xFB\xC3\xE6\xBF\xD7\xB5\xC4\xB6\xAB\xCE\xF7\xA1\xA3\xB9\xC5\xC0\xCF\xB4\xAB\xCB\xB5\xCE\xAA\xCB\xFB\xC8\xE7\xBD\xF1\xCB\xF9\xB1\xE4\xB3\xC9\xB5\xC4\xB6\xAB\xCE\xF7\xC1\xF4\xB9\xFD\xC3\xFB\xD7\xD6\xA1\xA3";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\xCB\xFB\xD3\xEB\xD7\xDA\xD7\xE5\xBE\xF6\xC1\xD1\xA3\xAC\xD6\xBB\xCC\xFD\xC3\xFC\xD3\xDA\xBF\xD6\xBE\xE5\xD6\xAE\xCD\xF5\xA1\xA3\xBF\xBF\xBD\xFC\xA3\xAC\xCB\xD9\xBE\xF6\xA3\xAC\xC8\xBB\xBA\xF3\xCF\xFB\xCA\xA7\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xC3\xF4\xBD\xDD\xA1\xA2\xCB\xAB\xB3\xD6\xA1\xA2\xB3\xF6\xCA\xD6\xBF\xEC\xA3\xAC\xCF\xFB\xCA\xA7\xB5\xC3\xB8\xFC\xBF\xEC\xA1\xA3\xB9\xAB\xC6\xBD\xBD\xBB\xB7\xE6\xCA\xB1\xB4\xE0\xC8\xF5\xA3\xAC\xCB\xF9\xD2\xD4\xCB\xFD\xB4\xD3\xB2\xBB\xB9\xAB\xC6\xBD\xBD\xBB\xB7\xE6\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\xBD\xFE\xB9\xFD\xCB\xE1\xD2\xBA\xB5\xC4\xC0\xFB\xD7\xA6\xA3\xAC\xB4\xD3\xB1\xB3\xBA\xF3\xCD\xEA\xB3\xC9\xB5\xC4\xBB\xEE\xBC\xC6\xA1\xA3\xCB\xFD\xD3\xD0\xBC\xDB\xC2\xEB\xA3\xAC\xB5\xD8\xC3\xE6\xC9\xCF\xB5\xC4\xC3\xBF\xB8\xF6\xD3\xA2\xD0\xDB\xB6\xBC\xC7\xA1\xBA\xC3\xD6\xB5\xD5\xE2\xB8\xF6\xCA\xFD\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\xCB\xFD\xB5\xC4\xBB\xA4\xBC\xD7\xBE\xCD\xCA\xC7\xCE\xE4\xC6\xF7\xA1\xA3\xC3\xBF\xB8\xF6\xBB\xD3\xB5\xB6\xBF\xB3\xCB\xFD\xB5\xC4\xB4\xC0\xBB\xF5\xB6\xBC\xD4\xDA\xBC\xE2\xB4\xCC\xC9\xCF\xB8\xEE\xBF\xAA\xD7\xD4\xBC\xBA\xB5\xC4\xD1\xAA\xB9\xDC\xA1\xA3\xBD\xF7\xC9\xF7\xD5\xDF\xD4\xF2\xBD\xBB\xB8\xF8\xBF\xEC\xCB\xD9\xCA\xAE\xD7\xD6\xB9\xAD\xA1\xA3";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\xC8\xCB\xC9\xFA\xBA\xDC\xBC\xF2\xB5\xA5\xA1\xA3\xCB\xFD\xB0\xD1\xBB\xF0\xD1\xE6\xC8\xD3\xBD\xF8\xC8\xCB\xC8\xBA\xA3\xAC\xBF\xB4\xD7\xC5\xCA\xB2\xC3\xB4\xB6\xAB\xCE\xF7\xC5\xDC\xB3\xF6\xC0\xB4\xA1\xA3\xCD\xA8\xB3\xA3\xCA\xC7\xBC\xE2\xBD\xD0\xD7\xC5\xC5\xDC\xB3\xF6\xC0\xB4\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\xBA\xC1\xCE\xDE\xBD\xDA\xD6\xC6\xB5\xC4\xC1\xA6\xC1\xBF\xA3\xAC\xD2\xB2\xBA\xC1\xCE\xDE\xBB\xF1\xB5\xC3\xBD\xDA\xD6\xC6\xB5\xC4\xD0\xCB\xC8\xA4\xA1\xA3\xCB\xFB\xBD\xD9\xC2\xD3\xB2\xBB\xCE\xAA\xB2\xC6\xCE\xEF\xA3\xAC\xCB\xFB\xBD\xD9\xC2\xD3\xD6\xBB\xD2\xF2\xCB\xFB\xC9\xFA\xC0\xB4\xC8\xE7\xB4\xCB\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\xC5\xAD\xBB\xF0\xD2\xBB\xD6\xB1\xB6\xBC\xD4\xDA\xA3\xAC\xBF\xD6\xBE\xE5\xD6\xAE\xCD\xF5\xD6\xBB\xCA\xC7\xB2\xBB\xD4\xD9\xD2\xAA\xC7\xF3\xCB\xFB\xD1\xB9\xD6\xC6\xA1\xA3\xCB\xFB\xBB\xE1\xD2\xBB\xD6\xB1\xD5\xBD\xB5\xBD\xCE\xDE\xCE\xEF\xD5\xBE\xC1\xA2\xA1\xA3";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\xCB\xFB\xD4\xF8\xCA\xC7\xCB\xC0\xC7\xF4\xBC\xFB\xB5\xBD\xB5\xC4\xD7\xEE\xBA\xF3\xD2\xBB\xD5\xC5\xC3\xE6\xBF\xD7\xA3\xAC\xC7\xD2\xBC\xBC\xD2\xD5\xE6\xB5\xCA\xEC\xA1\xA3\xC8\xE7\xBD\xF1\xD2\xC0\xBE\xC9\xA3\xAC\xD6\xBB\xCA\xC7\xC5\xD0\xBE\xF6\xBB\xBB\xB3\xC9\xC1\xCB\xCB\xFB\xD7\xD4\xBC\xBA\xB5\xC4\xA1\xA3";
-			case STR_1084_Druid_Description:
-				return "\xCB\xFB\xB0\xD1\xD7\xD4\xBC\xBA\xBD\xBB\xB8\xF8\xBB\xC4\xD2\xB0\xA3\xAC\xBB\xC4\xD2\xB0\xD2\xB2\xBB\xD8\xD4\xF9\xC1\xCB\xD0\xA9\xCA\xB2\xC3\xB4\xA1\xA3\xC8\xE7\xBD\xF1\xCB\xFB\xB8\xFC\xBD\xFC\xD3\xDA\xD2\xB0\xCA\xDE\xB6\xF8\xB7\xC7\xC8\xCB\xA3\xAC\xC7\xD2\xD4\xB6\xB1\xC8\xB4\xD3\xC7\xB0\xBF\xEC\xBB\xEE\xA1\xA3";
-			case STR_1085_Gladiatrix_Description:
-				return "\xBE\xBA\xBC\xBC\xB3\xA1\xBD\xCC\xBB\xE1\xCB\xFD\xA3\xAC\xC8\xCB\xC8\xBA\xBB\xE1\xCE\xAA\xC8\xCE\xBA\xCE\xB6\xAB\xCE\xF7\xBB\xB6\xBA\xF4\xA1\xA3\xCB\xFD\xCE\xAA\xD4\xEB\xD2\xF4\xB6\xF8\xC9\xB1\xA3\xAC\xB6\xF8\xBF\xD6\xBE\xE5\xD6\xAE\xCD\xF5\xB9\xA9\xD3\xA6\xB3\xE4\xD7\xE3\xA1\xA3";
-			}
-		}
-		if( GameLanguage == LANG_TR ){ // (th4) Turkish: ASCII-folded (meta DiabloFont has no accents)
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Savas kiskirticilari savunma yapmaz. Hatlari kirar, kapilari kirar ve arkalarindaki adamlari kirarlar. Yurudukleri yerde savas onlari izler.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Avcilar surunun disina cikanlari alir. Karanliktan gelen bir ok, asla bulunamayan bir ceset ve her gece biraz daha sessizlesen bir savas mufrezesi.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Kafirler Kilise'nin yaktigini okur. O sayfalarin ardindaki guclar seve seve yanit verir -- bedelini sonra ister.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Bagnazlar biri disinda her yemini tuttu. Disiplinleri sarsilmamis, bagliliklari mutlaktir; yalnizca efendileri degisti.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Donekler haritayi, parolayi ve her dostun adini satti. Hicbir sey icin pisman degiller ve paralari hep odenir.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Kaba kuvvetin davaya, sancaga ya da gerekceye ihtiyaci yoktur. Onlari bir koye dogrultun, gerisini cigliklar halleder.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Dehset Efendisi'nin parasini alan bir sampiyon. Ayni silahlar, ayni taktikler, ayni bloklama becerisi -- bir zamanlar korudugu adamlara cevrilmis.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "Hala kafirligi atesle avliyor. Yalnizca kafirligin tanimi degisti. Element hasarinin ve dogru yaniti olmayan sorunun ustasi.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Kilic, cekic ve tatar yayiyla kara celikten bir duvar. Artik hicbir seyi korumuyor -- sadece kimseyi gecirmeyi reddediyor.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Kendinin olmayani uzaktan alir ve ceset sogumadan gider. Guvenli mesafeden hizli hasar -- ve hic tanik yok.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Ilk atistan once bir mufrezeyi gunlerce izler. Kritik vurus yok -- ama element oklari beklemeye deger kilar.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Tek atis, listeden silinen tek ad. Yavas, sabirli, isabette essiz ve kritik vuruslari tartismalari kalici olarak bitirir.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Kovalamaz. Zemini hazirlar ve kahramanlarin icine yurumesini bekler. Isi tuzaklar yapar; o yalnizca toplar.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Yasak seylerin bir alimi; hicbir mesru tarikatin ogretmeyecegi Gizemli bilgiyi kullanir. Bildigi sey unutulamaz.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Kanla imza atti ve bir kez bile pisman olmadi. Kara buyu ve asit cagrisina yanit verir. Kutsal buyu vermez.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Tarikatindan vazgecti, egitiminden degil. Hizli, cok yonlu, asayla olumcul -- ve ayni anda birkac dusmana vurur.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Oldurmenin bir sanat bicimi oldugune inanan gercek bir kilic ustasi. Yalnizca tuvalin kim oldugunu umursamayi birakti.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Agir zirhli, kargili dev bir adam ve yuzunu takinan bir sey. Eski hikayelerin, onun donustugu seye verdigi bir ad vardi.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Klaniyla yollarini ayirdi ve Dehset Efendisi'nden baskasina hesap vermiyor. Yaklasir, isi cabuk bitirir ve yok olur.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Cevik, cift silah kullanan, vurmakta hizli ve kaybolmakta daha hizli. Adil bir dovuste kirilgan -- bu yuzden hic adil dovusmez.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Aside batirilmis pencelerle, is arkadan halledilir. Bir fiyati var ve yukaridaki her kahraman tam olarak o kadar eder.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Zirhi silahtir. Ona savuran her ahmak, dikenlerde kendi damarlarini acar. Temkinliler icin hizli tatar yaylari.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "Hayat basittir. Kalabaligin icine ates atar ve disari ne kacacak diye bakar. Genellikle cigliklar atarak kacar.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Dizginsiz guc ve dizgin edinmeye hicbir ilgi yok. Ganimet icin baskin yapmaz. Ne ise o oldugu icin baskin yapar.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Ofke hep oradaydi; Dehset Efendisi yalnizca onu tutmasini istemeyi birakti. Ayakta bir sey kalmayana dek dovusur.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Mahkumlarin gordugu son yuzdu ve isinde iyiydi. Hala oyle. Yalnizca hukumler artik ona ait.";
-			case STR_1084_Druid_Description:
-				return "Kendini vahsete birakti ve vahset ona bir sey geri verdi. Artik insandan cok canavara yakin ve bundan cok daha mutlu.";
-			case STR_1085_Gladiatrix_Description:
-				return "Arena ona kalabaligin her seye tezahurat edecegini ogretti. Gurultu icin oldurur ve Dehset Efendisi bol bol saglar.";
-			}
-		}
-		// (th4) Korean villain descriptions, in Diablo's voice. Real EUC-KR -- the class
-		// dialog draws through Font16/24/30, which carry the Korean grid sheet. 28 arms:
-		// 6 villain classes + 22 subclasses. Anything unlisted falls through to English.
-		if( GameLanguage == LANG_KO ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\xC0\xFC\xC0\xEF\xB1\xA4\xC0\xBA \xB9\xE6\xBE\xEE\xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9. \xB1\xD7\xB5\xE9\xC0\xBA \xC0\xFC\xBF\xAD\xC0\xBB \xBA\xCE\xBC\xF6\xB0\xED, \xBC\xBA\xB9\xAE\xC0\xBB \xBA\xCE\xBC\xF6\xB8\xE7, \xB1\xD7 \xB5\xDA\xC0\xC7 \xBB\xE7\xB6\xF7\xB5\xE9\xC0\xBB \xBA\xCE\xBC\xF8\xB4\xD9. \xB1\xD7\xB5\xE9\xC0\xCC \xB0\xC8\xB4\xC2 \xB0\xF7\xBF\xA1 \xC0\xFC\xC0\xEF\xC0\xCC \xB5\xDA\xB5\xFB\xB8\xA5\xB4\xD9.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "\xBB\xE7\xB3\xC9\xB2\xDB\xC0\xBA \xB9\xAB\xB8\xAE\xBF\xA1\xBC\xAD \xB6\xB3\xBE\xEE\xC1\xF8 \xC0\xDA\xB8\xA6 \xB3\xEB\xB8\xB0\xB4\xD9. \xBE\xEE\xB5\xD2\xBF\xA1\xBC\xAD \xB3\xAF\xBE\xC6\xBF\xC2 \xC8\xAD\xBB\xEC \xC7\xD1 \xB4\xEB, \xB3\xA1\xB3\xBB \xC3\xA3\xC1\xF6 \xB8\xF8\xC7\xD1 \xBD\xC3\xBD\xC5, \xB1\xD7\xB8\xAE\xB0\xED \xB9\xE3\xB8\xB6\xB4\xD9 \xC1\xB6\xBF\xEB\xC7\xD8\xC1\xF6\xB4\xC2 \xBF\xF8\xC1\xA4\xB4\xEB.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "\xC0\xCC\xB4\xDC\xC0\xDA\xB4\xC2 \xB1\xB3\xC8\xB8\xB0\xA1 \xBA\xD2\xC5\xC2\xBF\xEE \xB0\xCD\xC0\xBB \xC0\xD0\xB4\xC2\xB4\xD9. \xB1\xD7 \xC3\xA5\xC0\xE5 \xB5\xDA\xC0\xC7 \xC8\xFB\xC0\xBA \xB1\xE2\xB2\xA8\xC0\xCC \xC0\xC0\xB4\xE4\xC7\xCF\xB0\xED, \xB4\xEB\xB0\xA1\xB4\xC2 \xB3\xAA\xC1\xDF\xBF\xA1 \xC3\xBB\xB1\xB8\xC7\xD1\xB4\xD9.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "\xB1\xA4\xBD\xC5\xC0\xDA\xB4\xC2 \xB4\xDC \xC7\xCF\xB3\xAA\xB8\xA6 \xBB\xAB \xB8\xF0\xB5\xE7 \xBC\xAD\xBE\xE0\xC0\xBB \xC1\xF6\xC4\xD7\xB4\xD9. \xB1\xD7 \xBC\xF6\xB7\xC3\xC0\xBA \xC8\xE7\xB5\xE9\xB8\xB2\xC0\xCC \xBE\xF8\xB0\xED \xC7\xE5\xBD\xC5\xC0\xBA \xC0\xFD\xB4\xEB\xC0\xFB\xC0\xCC\xB4\xD9. \xB9\xD9\xB2\xEF \xB0\xCD\xC0\xBA \xC1\xD6\xC0\xCE\xBB\xD3\xC0\xCC\xB4\xD9.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "\xB9\xE8\xB1\xB3\xC0\xDA\xB4\xC2 \xC1\xF6\xB5\xB5\xBF\xCD \xBE\xCF\xC8\xA3\xBF\xCD \xB8\xF0\xB5\xE7 \xB9\xFE\xC0\xC7 \xC0\xCC\xB8\xA7\xC0\xBB \xC6\xC8\xBE\xD2\xB4\xD9. \xB1\xD7\xB5\xE9\xC0\xBA \xBE\xC6\xB9\xAB\xB0\xCD\xB5\xB5 \xC8\xC4\xC8\xB8\xC7\xCF\xC1\xF6 \xBE\xCA\xC0\xB8\xB8\xE7, \xBE\xF0\xC1\xA6\xB3\xAA \xB4\xEB\xB0\xA1\xB8\xA6 \xB9\xDE\xB4\xC2\xB4\xD9.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "\xBE\xDF\xB8\xB8\xBC\xF6\xBF\xA1\xB0\xD4\xB4\xC2 \xB4\xEB\xC0\xC7\xB5\xB5 \xB1\xEA\xB9\xDF\xB5\xB5 \xC0\xCC\xC0\xAF\xB5\xB5 \xC7\xCA\xBF\xE4 \xBE\xF8\xB4\xD9. \xB8\xB6\xC0\xBB\xC0\xBB \xB0\xA1\xB8\xAE\xC5\xB0\xB1\xE2\xB8\xB8 \xC7\xCF\xB8\xE9 \xB3\xAA\xB8\xD3\xC1\xF6\xB4\xC2 \xBA\xF1\xB8\xED\xC0\xCC \xC7\xD8\xB0\xE1\xC7\xD1\xB4\xD9.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\xB0\xF8\xC6\xF7\xC0\xC7 \xB1\xBA\xC1\xD6\xC0\xC7 \xB5\xB7\xC0\xBB \xB9\xDE\xC0\xBA \xBF\xEB\xBB\xE7. \xB0\xB0\xC0\xBA \xB9\xAB\xB1\xE2, \xB0\xB0\xC0\xBA \xC0\xFC\xBC\xFA, \xB0\xB0\xC0\xBA \xB8\xB7\xB1\xE2 \xBC\xD8\xBE\xBE - \xB4\xD9\xB8\xB8 \xC7\xD1\xB6\xA7 \xC1\xF6\xC5\xB0\xB4\xF8 \xC0\xCC\xB5\xE9\xC0\xBB \xB0\xDC\xB4\xAB\xB4\xD9.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "\xB1\xD7\xB4\xC2 \xBF\xA9\xC0\xFC\xC8\xF7 \xBA\xD2\xB7\xCE \xC0\xCC\xB4\xDC\xC0\xBB \xBB\xE7\xB3\xC9\xC7\xD1\xB4\xD9. \xB9\xD9\xB2\xEF \xB0\xCD\xC0\xBA \xC0\xCC\xB4\xDC\xC0\xC7 \xC1\xA4\xC0\xC7\xBB\xD3\xC0\xCC\xB4\xD9. \xBC\xD3\xBC\xBA \xC7\xC7\xC7\xD8\xC0\xC7 \xB4\xDE\xC0\xCE\xC0\xCC\xC0\xDA, \xC1\xA4\xB4\xE4\xC0\xCC \xBE\xF8\xB4\xC2 \xB9\xB0\xC0\xBD\xC0\xC7 \xB4\xDE\xC0\xCE.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "\xB0\xCB\xB0\xFA \xB8\xC1\xC4\xA1\xBF\xCD \xBC\xAE\xB1\xC3\xC0\xBB \xB5\xE7 \xB0\xCB\xC0\xBA \xB0\xAD\xC3\xB6\xC0\xC7 \xBA\xAE. \xC0\xCC\xC1\xA6 \xB1\xD7\xB4\xC2 \xBE\xC6\xB9\xAB\xB0\xCD\xB5\xB5 \xC1\xF6\xC5\xB0\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9 - \xB1\xD7\xC0\xFA \xB4\xA9\xB1\xB8\xB5\xB5 \xC1\xF6\xB3\xAA\xB0\xA1\xC1\xF6 \xB8\xF8\xC7\xCF\xB0\xD4 \xC7\xD2 \xBB\xD3\xC0\xCC\xB4\xD9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "\xB1\xD7\xB3\xE0\xB4\xC2 \xC1\xA6 \xB0\xCD\xC0\xCC \xBE\xC6\xB4\xD1 \xB0\xCD\xC0\xBB \xB8\xD5 \xB0\xC5\xB8\xAE\xBF\xA1\xBC\xAD \xBB\xA9\xBE\xD1\xB0\xED, \xBD\xC3\xBD\xC5\xC0\xCC \xBD\xC4\xB1\xE2 \xC0\xFC\xBF\xA1 \xB6\xB0\xB3\xAD\xB4\xD9. \xBE\xC8\xC0\xFC\xC7\xD1 \xB0\xF7\xBF\xA1\xBC\xAD \xBF\xC0\xB4\xC2 \xBA\xFC\xB8\xA5 \xC7\xC7\xC7\xD8 - \xB1\xD7\xB8\xAE\xB0\xED \xB8\xF1\xB0\xDD\xC0\xDA\xB4\xC2 \xBE\xF8\xB4\xD9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "\xB1\xD7\xB3\xE0\xB4\xC2 \xC3\xB9 \xB9\xDF\xC0\xBB \xBD\xEE\xB1\xE2\xB1\xEE\xC1\xF6 \xB8\xE7\xC4\xA5\xC0\xBB \xB5\xFB\xB6\xF3\xBA\xD9\xB4\xC2\xB4\xD9. \xC4\xA1\xB8\xED\xC5\xB8\xB4\xC2 \xBE\xF8\xB4\xD9 - \xB1\xD7\xB7\xAF\xB3\xAA \xBC\xD3\xBC\xBA \xC8\xAD\xBB\xEC\xC0\xCC \xB1\xD7 \xB1\xE2\xB4\xD9\xB8\xB2\xC0\xBB \xB0\xAA\xC1\xF6\xB0\xD4 \xB8\xB8\xB5\xE7\xB4\xD9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "\xC7\xD1 \xB9\xDF\xBF\xA1 \xB8\xED\xB4\xDC\xBF\xA1\xBC\xAD \xC0\xCC\xB8\xA7 \xC7\xCF\xB3\xAA. \xB4\xC0\xB8\xAE\xB0\xED \xC2\xFC\xC0\xBB\xBC\xBA \xC0\xD6\xC0\xB8\xB8\xE7 \xC1\xA4\xC8\xAE\xB5\xB5\xBF\xA1 \xB0\xDF\xC1\xD9 \xC0\xDA\xB0\xA1 \xBE\xF8\xB0\xED, \xB1\xD7\xB3\xE0\xC0\xC7 \xC4\xA1\xB8\xED\xC5\xB8\xB4\xC2 \xB3\xED\xC0\xEF\xC0\xBB \xBF\xB5\xBF\xF8\xC8\xF7 \xB3\xA1\xB3\xBD\xB4\xD9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "\xB1\xD7\xB3\xE0\xB4\xC2 \xC2\xD1\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9. \xC0\xDA\xB8\xAE\xB8\xA6 \xC1\xD8\xBA\xF1\xC7\xD8 \xB5\xCE\xB0\xED \xBF\xB5\xBF\xF5\xB5\xE9\xC0\xCC \xB0\xC9\xBE\xEE \xB5\xE9\xBE\xEE\xBF\xC0\xB0\xD4 \xC7\xD1\xB4\xD9. \xC0\xCF\xC0\xBA \xC7\xD4\xC1\xA4\xC0\xCC \xC7\xCF\xB0\xED, \xB1\xD7\xB3\xE0\xB4\xC2 \xB0\xC5\xB5\xCE\xB1\xE2\xB8\xB8 \xC7\xD1\xB4\xD9.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "\xB1\xDD\xC1\xF6\xB5\xC8 \xB0\xCD\xB5\xE9\xC0\xC7 \xC7\xD0\xC0\xDA, \xBE\xEE\xB6\xB2 \xB0\xF8\xC0\xCE\xB5\xC8 \xB1\xB3\xB4\xDC\xB5\xB5 \xB0\xA1\xB8\xA3\xC4\xA1\xC1\xF6 \xBE\xCA\xB4\xC2 \xBA\xF1\xC0\xFC \xC1\xF6\xBD\xC4\xC0\xBB \xC8\xD6\xB5\xCE\xB8\xA5\xB4\xD9. \xB1\xD7\xB0\xA1 \xBE\xC6\xB4\xC2 \xB0\xCD\xC0\xBA \xB5\xC7\xB5\xB9\xB8\xB1 \xBC\xF6 \xBE\xF8\xB4\xD9.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "\xB1\xD7\xB4\xC2 \xC7\xC7\xB7\xCE \xBC\xAD\xB8\xED\xC7\xDF\xB0\xED \xB4\xDC \xC7\xD1 \xB9\xF8\xB5\xB5 \xC8\xC4\xC8\xB8\xC7\xCF\xC1\xF6 \xBE\xCA\xBE\xD2\xB4\xD9. \xC8\xE6\xC1\xD6\xBC\xFA\xB0\xFA \xBB\xEA\xBC\xBA\xC0\xCC \xB1\xD7\xC0\xC7 \xBA\xCE\xB8\xA7\xBF\xA1 \xC0\xC0\xB4\xE4\xC7\xD1\xB4\xD9. \xBD\xC5\xBC\xBA \xB8\xB6\xB9\xFD\xC0\xBA \xB1\xD7\xB7\xAF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "\xB1\xD7\xB4\xC2 \xB1\xB3\xB4\xDC\xC0\xBB \xB9\xF6\xB7\xC8\xC0\xB8\xB3\xAA \xBC\xF6\xB7\xC3\xC0\xBA \xB9\xF6\xB8\xAE\xC1\xF6 \xBE\xCA\xBE\xD2\xB4\xD9. \xBA\xFC\xB8\xA3\xB0\xED \xB4\xD9\xC0\xE7\xB4\xD9\xB4\xC9\xC7\xCF\xB8\xE7 \xC1\xF6\xC6\xCE\xC0\xCC\xB7\xCE \xC4\xA1\xB8\xED\xC0\xFB\xC0\xCC\xB4\xD9 - \xB0\xD4\xB4\xD9\xB0\xA1 \xBF\xA9\xB7\xB5\xC0\xBB \xC7\xD1 \xB9\xF8\xBF\xA1 \xC4\xA3\xB4\xD9.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "\xBB\xEC\xC0\xCE\xC0\xBB \xBF\xB9\xBC\xFA\xB7\xCE \xBF\xA9\xB1\xE2\xB4\xC2 \xC1\xF8\xC1\xA4\xC7\xD1 \xB0\xCB\xC0\xC7 \xB4\xDE\xC0\xCE. \xB1\xD7\xC0\xFA \xC8\xAD\xC6\xF8\xC0\xCC \xB4\xA9\xB1\xB8\xC0\xCE\xC1\xF6 \xB4\xF5\xB4\xC2 \xB0\xB3\xC0\xC7\xC4\xA1 \xBE\xCA\xB0\xD4 \xB5\xC7\xBE\xFA\xC0\xBB \xBB\xD3\xC0\xCC\xB4\xD9.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "\xC0\xE5\xBA\xB4\xB1\xE2\xB8\xA6 \xB5\xE7 \xC1\xDF\xB0\xA9\xC0\xC7 \xB0\xC5\xC0\xCE, \xB1\xD7\xB8\xAE\xB0\xED \xB1\xD7\xC0\xC7 \xBE\xF3\xB1\xBC\xC0\xBB \xBE\xB4 \xB9\xAB\xBE\xF0\xB0\xA1. \xBF\xBE\xC0\xCC\xBE\xDF\xB1\xE2\xBF\xA1\xB4\xC2 \xB1\xD7\xB0\xA1 \xB5\xC8 \xB0\xCD\xC0\xBB \xBA\xCE\xB8\xA3\xB4\xC2 \xC0\xCC\xB8\xA7\xC0\xCC \xC0\xD6\xBE\xFA\xB4\xD9.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "\xB1\xD7\xB4\xC2 \xBE\xBE\xC1\xB7\xB0\xFA \xC0\xFD\xBF\xAC\xC7\xCF\xB0\xED \xB0\xF8\xC6\xF7\xC0\xC7 \xB1\xBA\xC1\xD6 \xBF\xDC\xBF\xA1\xB4\xC2 \xB4\xA9\xB1\xB8\xBF\xA1\xB0\xD4\xB5\xB5 \xB4\xE4\xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9. \xB0\xA1\xB1\xEE\xC0\xCC \xBA\xD9\xBE\xEE \xBA\xFC\xB8\xA3\xB0\xD4 \xB3\xA1\xB3\xBB\xB0\xED \xBB\xE7\xB6\xF3\xC1\xF8\xB4\xD9.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "\xB3\xAF\xB7\xC6\xC7\xCF\xB0\xED \xBD\xD6\xBC\xF6\xB8\xA6 \xBE\xB2\xB8\xE7, \xC4\xA1\xB1\xE2\xB4\xC2 \xBA\xFC\xB8\xA3\xB0\xED \xBB\xE7\xB6\xF3\xC1\xF6\xB1\xE2\xB4\xC2 \xB4\xF5 \xBA\xFC\xB8\xA3\xB4\xD9. \xC1\xA4\xC1\xA4\xB4\xE7\xB4\xE7\xC7\xD1 \xBD\xCE\xBF\xF2\xBF\xA1\xBC\xAD\xB4\xC2 \xBE\xE0\xC7\xCF\xB4\xD9 - \xB1\xD7\xB7\xA1\xBC\xAD \xB0\xE1\xC4\xDA \xB1\xD7\xB7\xB1 \xBD\xCE\xBF\xF2\xC0\xBB \xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "\xBB\xEA\xBC\xBA\xBF\xA1 \xB4\xE3\xB1\xD9 \xB9\xDF\xC5\xE9, \xB5\xEE \xB5\xDA\xBF\xA1\xBC\xAD \xB3\xA1\xB3\xBB\xB4\xC2 \xC0\xCF. \xB1\xD7\xB3\xE0\xBF\xA1\xB0\xD4\xB4\xC2 \xB0\xAA\xC0\xCC \xC0\xD6\xB0\xED, \xC1\xF6\xBB\xF3\xC0\xC7 \xB8\xF0\xB5\xE7 \xBF\xB5\xBF\xF5\xC0\xCC \xB5\xFC \xB1\xD7\xB8\xB8\xC5\xAD\xC0\xC7 \xB0\xAA\xBE\xEE\xC4\xA1\xB4\xD9.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "\xB1\xD7\xB3\xE0\xC0\xC7 \xB0\xA9\xBF\xCA\xC0\xCC \xB0\xF0 \xB9\xAB\xB1\xE2\xB4\xD9. \xB1\xD7\xB3\xE0\xBF\xA1\xB0\xD4 \xC8\xD6\xB5\xCE\xB8\xA3\xB4\xC2 \xB8\xDB\xC3\xBB\xC0\xCC\xB8\xB6\xB4\xD9 \xC1\xA6 \xC7\xCD\xC1\xD9\xC0\xBB \xB0\xA1\xBD\xC3\xBF\xA1 \xB0\xAE\xB4\xD9 \xB4\xED\xB4\xD9. \xBD\xC5\xC1\xDF\xC7\xD1 \xC0\xDA\xBF\xA1\xB0\xD4\xB4\xC2 \xBA\xFC\xB8\xA5 \xBC\xAE\xB1\xC3\xC0\xCC \xC0\xD6\xB4\xD9.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\xBB\xEE\xC0\xBA \xB4\xDC\xBC\xF8\xC7\xCF\xB4\xD9. \xB1\xD7\xB3\xE0\xB4\xC2 \xB1\xBA\xC1\xDF \xBC\xD3\xC0\xB8\xB7\xCE \xBA\xD2\xC0\xBB \xB4\xF8\xC1\xF6\xB0\xED \xB9\xAB\xBE\xF9\xC0\xCC \xB6\xD9\xC3\xC4\xB3\xAA\xBF\xC0\xB4\xC2\xC1\xF6 \xC1\xF6\xC4\xD1\xBA\xBB\xB4\xD9. \xB4\xEB\xB0\xB3\xB4\xC2 \xBA\xF1\xB8\xED\xC0\xBB \xC1\xF6\xB8\xA3\xB8\xE7 \xB6\xD9\xC3\xC4\xB3\xAA\xBF\xC2\xB4\xD9.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "\xB0\xC5\xB8\xAE\xB3\xA6 \xBE\xF8\xB4\xC2 \xC8\xFB, \xB1\xD7\xB8\xAE\xB0\xED \xB1\xD7\xB0\xCD\xC0\xBB \xB4\xD9\xBD\xBA\xB8\xB1 \xBB\xFD\xB0\xA2\xB5\xB5 \xBE\xF8\xB4\xD9. \xB1\xD7\xB4\xC2 \xBE\xE0\xC5\xBB\xC7\xCF\xB7\xC1\xB0\xED \xBD\xC0\xB0\xDD\xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9. \xB1\xD7\xB0\xCD\xC0\xCC \xB0\xF0 \xB1\xD7\xC0\xCC\xB1\xE2\xBF\xA1 \xBD\xC0\xB0\xDD\xC7\xD1\xB4\xD9.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "\xBA\xD0\xB3\xEB\xB4\xC2 \xB4\xC3 \xB0\xC5\xB1\xE2 \xC0\xD6\xBE\xFA\xB4\xD9. \xB0\xF8\xC6\xF7\xC0\xC7 \xB1\xBA\xC1\xD6\xB4\xC2 \xB1\xD7\xC0\xFA \xC2\xFC\xC0\xB8\xB6\xF3\xB4\xC2 \xBF\xE4\xB1\xB8\xB8\xA6 \xB8\xD8\xC3\xDF\xBE\xFA\xC0\xBB \xBB\xD3\xC0\xCC\xB4\xD9. \xB1\xD7\xB4\xC2 \xBC\xAD \xC0\xD6\xB4\xC2 \xB0\xCD\xC0\xCC \xBE\xF8\xC0\xBB \xB6\xA7\xB1\xEE\xC1\xF6 \xBD\xCE\xBF\xEE\xB4\xD9.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "\xB1\xD7\xB4\xC2 \xBB\xE7\xC7\xFC\xBC\xF6\xB0\xA1 \xB8\xB6\xC1\xF6\xB8\xB7\xC0\xB8\xB7\xCE \xBA\xBB \xBE\xF3\xB1\xBC\xC0\xCC\xBE\xFA\xB0\xED, \xC1\xA6 \xC0\xCF\xBF\xA1 \xB4\xC9\xC7\xDF\xB4\xD9. \xC1\xF6\xB1\xDD\xB5\xB5 \xB1\xD7\xB7\xB8\xB4\xD9. \xB4\xD9\xB8\xB8 \xC0\xCC\xC1\xA6 \xC6\xC7\xB0\xE1\xC0\xBA \xB1\xD7 \xC0\xDA\xBD\xC5\xC0\xC7 \xB0\xCD\xC0\xCC\xB4\xD9.";
-			case STR_1084_Druid_Description:
-				return "\xB1\xD7\xB4\xC2 \xBE\xDF\xBB\xFD\xBF\xA1 \xC0\xDA\xBD\xC5\xC0\xBB \xB3\xBB\xC1\xD6\xBE\xFA\xB0\xED \xBE\xDF\xBB\xFD\xC0\xBA \xB9\xAB\xBE\xF0\xB0\xA1\xB8\xA6 \xB5\xB9\xB7\xC1\xC1\xD6\xBE\xFA\xB4\xD9. \xC0\xCC\xC1\xA6 \xC0\xCE\xB0\xA3\xBA\xB8\xB4\xD9 \xC1\xFC\xBD\xC2\xBF\xA1 \xB0\xA1\xB1\xF5\xB0\xED, \xB1\xD7\xB7\xA1\xBC\xAD \xC8\xCE\xBE\xC0 \xC7\xE0\xBA\xB9\xC7\xCF\xB4\xD9.";
-			case STR_1085_Gladiatrix_Description:
-				return "\xC5\xF5\xB1\xE2\xC0\xE5\xC0\xBA \xB1\xBA\xC1\xDF\xC0\xCC \xB9\xAB\xBE\xF9\xBF\xA1\xB5\xE7 \xC8\xAF\xC8\xA3\xC7\xD1\xB4\xD9\xB4\xC2 \xB0\xCD\xC0\xBB \xB1\xD7\xB3\xE0\xBF\xA1\xB0\xD4 \xB0\xA1\xB8\xA3\xC3\xC6\xB4\xD9. \xB1\xD7\xB3\xE0\xB4\xC2 \xB1\xD7 \xBC\xD2\xB8\xAE\xB8\xA6 \xC0\xA7\xC7\xD8 \xC1\xD7\xC0\xCC\xB0\xED, \xB0\xF8\xC6\xF7\xC0\xC7 \xB1\xBA\xC1\xD6\xB4\xC2 \xB1\xD7\xB0\xCD\xC0\xBB \xBE\xC6\xB3\xA6\xBE\xF8\xC0\xCC \xB3\xBB\xBE\xEE\xC1\xD8\xB4\xD9.";
-			}
-		}
-		// (th4) Croatian: Dark Campaign villain descriptions, in Diablo's voice (meta atlas cells in TH4loc_hrv.mor).
-		// Class names match HR_Menu. Unlisted -> nullptr -> English.
-		if( GameLanguage == LANG_HR ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "Ratni hu\x9Aka\xE8i ne brane. Lome bojne redove, lome vrata i lome ljude iza njih. Kamo krenu, rat ide za njima.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Lovkinje odnose one koji zalutaju. Strijela iz mraka, tijelo koje nitko nikad ne na\xF0""e i ratna dru\x9Eina koja je svake no\xE6i sve ti\x9A""a.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Heretici \xE8itaju ono \x9Ato je Crkva spalila. Sile iza tih stranica rado odgovaraju -- a cijenu tra\x9E""e poslije.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Fanatici su odr\x9E""ali svaki zavjet osim jednoga. Stega im je neslomljena, odanost potpuna; promijenio se samo gospodar.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Otpadnice su prodale kartu, lozinku i ime svakog prijatelja. Ni za \xE8im ne \x9E""ale, a uvijek naplate.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Grubijanima ne treba ni cilj, ni stijeg, ni razlog. Poka\x9Ei im selo, a vri\x9Atanje \xE6""e obaviti ostalo.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "Prvak koji je uzeo novac Gospodara U\x9E""asa. Isto oru\x9Eje, ista taktika, ista vje\x9Atina blokiranja -- sve upereno u ljude koje je neko\xE6 \xE8uvao.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "I dalje vatrom progoni krivovjerje. Promijenila se samo definicija krivovjerja. Majstor elementarne \x9Atete i pitanja na koje nema pravog odgovora.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Zid od crnog \xE8""elika s ma\xE8""em, \xE8""eki\xE6""em i samostrelom. Vi\x9A""e ni\x9Ata ne \xE8uva -- jednostavno nikoga ne pu\x9Ata da pro\xF0""e.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Uzima ono \x9Ato nije njezino, iz daljine, i odlazi prije nego \x9Ato se tijelo ohladi. Brza \x9Ateta iz sigurnosti -- i bez svjedoka.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Danima prati dru\x9Einu prije prvog hica. Nema kriti\xE8nih pogodaka -- ali zbog njezinih elementarnih strijela \xE8""ekanje se isplati.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Jedan hitac, jedno ime precrtano s popisa. Spora, strpljiva, nenadma\x9Ane preciznosti, a njezini kriti\xE8ni pogoci zauvijek zavr\x9A""avaju svaku raspravu.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Ona ne goni. Pripremi teren i pusti junake da u njega u\xF0u. Zamke odrade posao; ona samo ubire.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "U\xE8""enjak zabranjenih stvari, vlada arkanskim znanjem kojem ne pou\xE8""ava nijedan priznati red. Ono \x9Ato zna ne mo\x9E""e se odu\xE8iti.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Potpisao je krvlju i ni jednom nije po\x9E""alio. Crna magija i kiselina odazivaju se njegovu zovu. Sveta magija ne.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Odrekao se svog reda, ne i svoje obuke. Brz, svestran, smrtonosan sa \x9Atapom -- i udara vi\x9A""e neprijatelja odjednom.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Pravi majstor o\x9Atrice koji vjeruje da je ubijanje umjetnost. Samo ga je prestalo zanimati tko mu je platno.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Div u te\x9Akom oklopu s motkastim oru\x9Ejem, i ne\x9Ato \x9Ato nosi njegovo lice. Stare pri\xE8""e imale su ime za ono \x9Ato je postao.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Raskinuo je sa svojim klanom i ne odgovara nikome osim Gospodaru U\x9E""asa. Pri\xF0""e blizu, brzo zavr\x9Ai i nestane.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Okretna, s dva oru\x9Eja, brza u napadu i jo\x9A br\x9E""a u nestajanju. Krhka u po\x9Atenoj borbi -- zato njezina borba nikad nije po\x9Atena.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Pand\x9E""e umo\xE8""ene u kiselinu, posao obavljen s le\xF0""a. Ima svoju cijenu, a svaki junak na povr\x9Aini vrijedi to\xE8no toliko.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Njezin oklop je oru\x9Eje. Svaka budala koja zamahne na nju sama si otvara \x9Eile na \x9Ailjcima. Brzi samostreli za one opreznije.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\x8Eivot je jednostavan. Baca vatru u gomilu i gleda \x9Ato \xE6""e istr\xE8""ati. Obi\xE8no istr\xE8i vri\x9Ate\xE6i.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "Snaga bez ko\xE8nica i bez ikakve \x9E""elje da ih stekne. Ne pusto\x9Ai radi plijena. Pusto\x9Ai jer je to ono \x9Ato jest.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "Bijes je oduvijek bio u njemu; Gospodar U\x9E""asa samo je prestao tra\x9Eiti da ga obuzdava. Bori se dok ni\x9Ata ne ostane stajati.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Bio je posljednje lice koje su osu\xF0""enici ikad vidjeli, i bio je dobar u svom poslu. I dalje jest. Samo su presude sada njegove.";
-			case STR_1084_Druid_Description:
-				return "Predao se divljini, a divljina mu je ne\x9Ato uzvratila. Sada je bli\x9Ei zvijeri nego \xE8ovjeku, i zbog toga daleko sretniji.";
-			case STR_1085_Gladiatrix_Description:
-				return "Arena ju je nau\xE8ila da \xE6""e gomila klicati bilo \xE8""emu. Ubija zbog buke, a Gospodar U\x9E""asa pobrine se da je bude napretek.";
-			}
-		}
-		// (th4) Czech: Dark Campaign villain descriptions, in Diablo's voice. Full CP1250 diacritics
-		// (meta atlas cells in TH4loc_cze.mor). Class names match CS_Menu. Unlisted -> nullptr -> English.
-		if( GameLanguage == LANG_CS ){
-			switch( strId ){
-			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-				return "\x8Atv\xE1\xE8i nikoho nebr\xE1n\xED. L\xE1mou \x9Aiky, l\xE1mou br\xE1ny a l\xE1mou mu\x9E""e za nimi. Kudy projdou, tam je n\xE1sleduje v\xE1lka.";
-			case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-				return "Lovci berou ty, kdo se zatoulaj\xED. \x8A\xEDp ze tmy, t\xEClo, kter\xE9 se nikdy nenajde, a v\xE1le\xE8n\xE1 dru\x9Eina, je\x9E je ka\x9E""dou noc\xED ti\x9A\x9A\xED.";
-			case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-				return "Kac\xED\xF8i \xE8tou, co C\xEDrkev sp\xE1lila. Moci za t\xECmi str\xE1nkami odpov\xED""daj\xED ochotn\xEC - a cenu si \xF8""eknou pozd\xECji.";
-			case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-				return "Fanatici dodr\x9E""eli v\x9A""echny sliby krom\xEC jednoho. Jejich k\xE1ze\xF2 je nezlomen\xE1, jejich oddanost naprost\xE1; zm\xECnil se jen p\xE1n.";
-			case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-				return "Reneg\xE1tky prodaly mapu, heslo i jm\xE9no ka\x9E""d\xE9ho p\xF8\xEDtele. Ni\xE8""eho nelituj\xED a v\x9E""dy dostanou zaplaceno.";
-			case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-				return "Surovci nepot\xF8""ebuj\xED ide\xE1ly, prapor ani d\xF9vod. Uka\x9E jim vesnici a o zbytek se postar\xE1 k\xF8ik.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-				return "\x8A""ampion, kter\xFD p\xF8ijal \x9Eold P\xE1na hr\xF9zy. Tyt\xE9\x9E zbran\xEC, t\xE1\x9E taktika, tot\xE9\x9E mistrovstv\xED v blokov\xE1n\xED - nam\xED\xF8""en\xE9 proti mu\x9E\xF9m, kter\xE9 kdysi chr\xE1nil.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-				return "St\xE1le st\xEDh\xE1 kac\xED\xF8stv\xED ohn\xECm. Zm\xECnila se jen definice kac\xED\xF8stv\xED. Mistr \x9Eiveln\xE9ho po\x9Akozen\xED a ot\xE1zky, na kterou nen\xED spr\xE1vn\xE1 odpov\xEC\xEF.";
-			case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-				return "Ze\xEF z \xE8""ern\xE9 oceli s me\xE8""em, kladivem a ku\x9A\xED. Nic u\x9E nest\xF8""e\x9E\xED - prost\xEC jen nikoho nepust\xED d\xE1l.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-				return "Bere, co j\xED nepat\xF8\xED, z d\xE1lky, a odch\xE1z\xED d\xF8\xEDv, ne\x9E t\xEClo vychladne. Rychl\xE9 po\x9Akozen\xED z bezpe\xE8\xED - a \x9E\xE1""dn\xED sv\xEC""dkov\xE9.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-				return "Sleduje dru\x9Einu cel\xE9 dny, ne\x9E poprv\xE9 vyst\xF8""el\xED. \x8E\xE1""dn\xE9 kritick\xE9 z\xE1sahy - ale d\xEDky jej\xEDm \x9Eiveln\xFDm \x9A\xEDp\xF9m se \xE8""ek\xE1n\xED vyplat\xED.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-				return "Jeden v\xFDst\xF8""el, jedno jm\xE9no \x9Akrtnut\xE9 ze seznamu. Pomal\xE1, trp\xECliv\xE1, v p\xF8""esnosti nep\xF8""ekonateln\xE1 a jej\xED kritick\xE9 z\xE1sahy ukon\xE8uj\xED spory natrvalo.";
-			case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-				return "Nepron\xE1sleduje. P\xF8iprav\xED ter\xE9n a nech\xE1 hrdiny, a\x9D do n\xECj vejdou. Pr\xE1""ci odvedou pasti; ona jen skl\xEDz\xED.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-				return "Znalec zak\xE1zan\xE9ho, vl\xE1""dne ark\xE1nov\xFDm v\xEC""d\xECn\xEDm, kter\xE9 nevyu\xE8uje \x9E\xE1""dn\xFD uznan\xFD \xF8\xE1""d. To, co zn\xE1, se ned\xE1 odnau\xE8it.";
-			case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-				return "Podepsal krv\xED a ani jednou toho nelitoval. \xC8""ern\xE1 magie a kyselina odpov\xED""daj\xED na jeho vol\xE1n\xED. Svat\xE1 magie ne.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-				return "Z\xF8""ekl se sv\xE9ho \xF8\xE1""du, ne sv\xE9ho v\xFD""cviku. Rychl\xFD, v\x9A""estrann\xFD, smrt\xED""c\xED s hol\xED - a zas\xE1hne n\xECkolik nep\xF8\xE1tel nar\xE1z.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-				return "Prav\xFD mistr \xE8""epele, kter\xFD v\xEC\xF8\xED, \x9E""e zab\xEDjen\xED je um\xECn\xED. Jen ho p\xF8""estalo zaj\xEDmat, kdo je pl\xE1tnem.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-				return "Obr v t\xEC\x9Ek\xE9 zbroji s d\xF8""evcovou zbran\xED - a n\xEC""co, co nos\xED jeho tv\xE1\xF8. Star\xE9 pov\xECsti m\xECly jm\xE9no pro to, \xE8\xEDm se stal.";
-			case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-				return "Odvrhl sv\xF9j klan a neodpov\xED""d\xE1 se nikomu krom\xEC P\xE1na hr\xF9zy. P\xF8ibl\xED\x9E\xED se, rychle to skoncuje a zmiz\xED.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-				return "Hbit\xE1, se dv\xECma zbran\xECmi, rychl\xE1 v \xFAtoku a je\x9At\xEC rychlej\x9A\xED v mizen\xED. V poctiv\xE9m souboji je k\xF8""ehk\xE1 - proto se do \x9E\xE1""dn\xE9ho nepou\x9At\xED.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-				return "Dr\xE1py namo\xE8""en\xE9 v kyselin\xEC, pr\xE1""ce odveden\xE1 zezadu. M\xE1 svou cenu a ka\x9E""d\xFD hrdina na povrchu stoj\xED p\xF8""esn\xEC tolik.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-				return "Jej\xED zbroj je zbran\xED. Ka\x9E""d\xFD hlup\xE1k, kter\xFD se po n\xED o\x9E""ene, si na bodc\xED""ch s\xE1m otev\xF8""e \x9E\xEDly. Na ty opatrn\xECj\x9A\xED m\xE1 rychl\xE9 ku\x9A""e.";
-			case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-				return "\x8Eivot je prost\xFD. H\xE1z\xED ohe\xF2 do davu a sleduje, co z n\xECj vyb\xEChne. Obvykle to vyb\xEChne s k\xF8ikem.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-				return "S\xEDla bez z\xE1""bran a nulov\xFD z\xE1jem n\xECjak\xE9 m\xEDt. Neplen\xED kv\xF9li ko\xF8isti. Plen\xED, proto\x9E""e takov\xFD prost\xEC je.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-				return "B\xECs v n\xECm byl odjak\x9Eiva; P\xE1n hr\xF9zy ho jen p\xF8""estal \x9E\xE1""dat, aby ho dr\x9E""el na uzd\xEC. Bojuje, dokud nic nez\xF9stane st\xE1t.";
-			case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-				return "Byl posledn\xED tv\xE1\xF8\xED, kterou odsouzenci kdy spat\xF8ili, a ve sv\xE9 pr\xE1""ci byl dobr\xFD. Po\xF8\xE1""d je. Jen rozsudky jsou te\xEF jeho vlastn\xED.";
-			case STR_1084_Druid_Description:
-				return "Oddal se divo\xE8in\xEC a divo\xE8ina mu n\xEC""co vr\xE1tila. Te\xEF m\xE1 bl\xED\x9E k \x9A""elm\xEC ne\x9E k \xE8lov\xECku - a je o to \x9A\x9D""astn\xECj\x9A\xED.";
-			case STR_1085_Gladiatrix_Description:
-				return "Ar\xE9na ji nau\xE8ila, \x9E""e dav bude j\xE1sat nad \xE8\xEDmkoli. Zab\xEDj\xED pro ten hluk a P\xE1n hr\xF9zy se postar\xE1, aby ho bylo dost.";
-			}
-		}
-		switch( strId ){
-		case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
-			return "Warmongers do not defend. They break lines, break gates, and break the men behind them. Where they walk, the war follows.";
-		case STR_1046_Classes_Descriptions_Start + PC_1_ARCHER:
-			return "Hunters take the ones who wander. A shaft from the dark, a body never found, and a war party that grows quieter each night.";
-		case STR_1046_Classes_Descriptions_Start + PC_2_MAGE:
-			return "Heretics read what the Church burned. The powers behind those pages answer gladly -- and ask their price later.";
-		case STR_1046_Classes_Descriptions_Start + PC_3_MONK:
-			return "Zealots kept every vow but one. Their discipline is unbroken, their devotion absolute; only the master has changed.";
-		case STR_1046_Classes_Descriptions_Start + PC_4_ROGUE:
-			return "Renegades sold the map, the watchword and the name of every friend. They regret nothing, and they are always paid.";
-		case STR_1046_Classes_Descriptions_Start + PC_5_SAVAGE:
-			return "Brutes need no cause, no banner and no reason. Point them at a village and the screaming does the rest.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:
-			return "A champion who took the Lord of Terror's coin. The same weapons, the same tactics, the same skill at blocking -- aimed at the men he once guarded.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_INQUISITOR:
-			return "He still hunts heresy with fire. Only the definition of heresy has changed. Master of elemental damage, and of the question that has no right answer.";
-		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_GUARDIAN:
-			return "A wall of black steel with sword, hammer and crossbow. He guards nothing now -- he simply refuses to let anyone past.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_ARCHER:
-			return "She takes what is not hers, from a distance, and leaves before the body is cold. Fast damage from safety -- and no witnesses.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SCOUT:
-			return "She follows a party for days before the first shot. No critical hits -- but her elemental arrows make the waiting worth it.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_SHARPSHOOTER:
-			return "One shot, one name struck from the list. Slow, patient, unmatched in accuracy, and her critical hits end arguments permanently.";
-		case STR_1056_Archers_Descriptions_Start + PSC_ARCHER_TRAPPER:
-			return "She does not chase. She prepares the ground and lets the heroes walk into it. The traps do the work; she only collects.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_MAGE:
-			return "A scholar of forbidden things, wielding the Arcane knowledge no sanctioned order will teach. What he knows cannot be unlearned.";
-		case STR_1060_Mages_Descriptions_Start + PSC_MAGE_WARLOCK:
-			return "He signed in blood and has never once regretted it. Black sorcery and acid answer his call. Holy magic will not.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_MONK:
-			return "He renounced his order, not his training. Fast, versatile, deadly with a staff -- and he strikes several enemies at once.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_KENSEI:
-			return "A true master of the blade who believes killing is an art form. He has simply stopped caring who the canvas is.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHUGOKI:
-			return "A giant in heavy armour with a polearm, and something wearing his face. The old stories had a name for what he has become.";
-		case STR_1064_Monks_Descriptions_Start + PSC_MONK_SHINOBI:
-			return "He broke with his clan and answers to no one but the Lord of Terror. Gets close, ends it quickly, and is gone.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ROGUE:
-			return "Nimble, dual-wielding, quick to strike and quicker to vanish. Fragile in a fair fight -- so she never has one.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_ASSASSIN:
-			return "Claws dipped in acid, work done from behind. She has a price, and every hero on the surface is worth exactly that much.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_IRON_MAIDEN:
-			return "Her armour is the weapon. Every fool who swings at her opens his own veins on the spikes. Fast crossbows for the cautious ones.";
-		case STR_1068_Rogues_Descriptions_Start + PSC_ROGUE_BOMBARDIER:
-			return "Life is simple. She throws fire into crowds and watches what runs out. Usually, it runs out screaming.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_SAVAGE:
-			return "Strength without restraint and no interest in acquiring any. He does not raid for plunder. He raids because it is what he is.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_BERSERKER:
-			return "The rage was always there; the Lord of Terror merely stopped asking him to hold it back. He fights until nothing is standing.";
-		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_EXECUTIONER:
-			return "He was the last face condemned men ever saw, and he was good at his work. He still is. The sentences are simply his own now.";
-		case STR_1084_Druid_Description:
-			return "He gave himself to the wild and the wild gave something back. Nearer the beast than the man now, and far happier for it.";
-		case STR_1085_Gladiatrix_Description:
-			return "The arena taught her that a crowd will cheer for anything. She kills for the noise, and the Lord of Terror provides a great deal of it.";
-		}
-	}
 
 	// (th4) Chinese: class, subclass and specialization descriptions.
 	// Real GB2312 bytes -- the dialog fonts carry the CJK grid sheet, so unlike LANG_ES
@@ -13290,8 +11861,6 @@ if( GameLanguage == LANG_BG ){
 		}
 	}
 	// (th4) Danish: class, subclass and specialization descriptions. ASCII-folded for the
-	// same reason as the Dark Campaign set above. 39 cases, as ES/DE. Note Druid (1084) and
-	// Gladiatrix (1085) are standalone ids, not base+offset like the other 37.
 	if( GameLanguage == LANG_DA ){
 		switch( strId ){
 		case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
@@ -13465,10 +12034,6 @@ if( GameLanguage == LANG_BG ){
 		}
 	}
 	// (th4) Dutch: class, subclass and specialization descriptions. ASCII-folded for the
-	// same reason as the Dark Campaign set above. 39 cases, as ES/DE/DA. Note Druid (1084)
-	// and Gladiatrix (1085) are standalone ids, not base+offset like the other 37.
-	// Class wording is kept identical to the NL_Menu / NL_Ui rows so the creation menu,
-	// the character panel and this dialog never disagree.
 	if( GameLanguage == LANG_NL ){
 		switch( strId ){
 		case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
@@ -14725,6 +13290,8 @@ if( GameLanguage == LANG_BG ){
 		case STR_1072_Savages_Descriptions_Start + PSC_SAVAGE_GLADIATOR:
 			return "\xA1\xAA\xA1\xB9\xA1\xBE\xA1\xBF\xA1\xC2\xA1\xA7 \xA1\xBF\xA1\xC0 \xA1\xAE\xA1\xA8\xA1\xB1\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xBE\xA1\xA8\xA1\xA9 \xA1\xA7\xA1\xBE\xA1\xBF\xA1\xA7\xA1\xB6\xA1\xC4\xA1\xA9\xA1\xCF \xA1\xC2\xA1\xC1\xA1\xBF \xA1\xA7\xA1\xBE\xA1\xA2\xA1\xC0 \xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB9\xA1\xBF\xA1\xBE\xA1\xC2\xA1\xC0 \xA1\xBF\xA1\xC1\xA1\xA7\xA1\xB1\xA1\xA7\xA1\xAA\xA1\xC1\xA1\xBF \xA1\xB6\xA1\xAF \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xAA\xA1\xC4 \xA1\xA7\xA1\xB3\xA1\xAA\xA1\xC2\xA1\xBE\xA1\xAA \xA1\xB9\xA1\xBE\xA1\xC3 \xA1\xAA\xA1\xB1\xA1\xC4\xA1\xB3\xA1\xAA\xA1\xB1\xA1\xA7\xA1\xBF.";
 		case STR_1076_Summoners_Descriptions_Start + PSCL_MAGE_SUMMONER_DEMONOLOGIST:
+	// same reason as the Dark Campaign set above. 39 cases, as ES/DE. Note Druid (1084) and
+	// Gladiatrix (1085) are standalone ids, not base+offset like the other 37.
 			return "\xA1\xAE\xA1\xA8\xA1\xC4\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0 \xA1\xC4\xA1\xB3\xA1\xAA\xA1\xAF\xA1\xB9\xA1\xC4 \xA1\xA7\xA1\xBE\xA1\xB4\xA1\xC4\xA1\xA7\xA1\xB7\xA1\xC4\xA1\xC0 \xA1\xBF\xA1\xC0 \xA1\xBD\xA1\xBE \xA1\xAF\xA1\xC2\xA1\xA7\xA1\xA6\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xAC\xA1\xAD\xA1\xC4\xA1\xBF \xA1\xBE\xA1\xAA\xA1\xA3\xA1\xAA\xA1\xBF\xA1\xB1 \xA1\xA8\xA1\xA3\xA1\xBF\xA1\xB1\xA1\xC1. \xA1\xC2\xA1\xA3\xA1\xAD\xA1\xA8 \xA1\xBF\xA1\xA7 \xA1\xA5\xA1\xBE\xA1\xC4\xA1\xC1 \xA1\xA3\xA1\xC0 \xA1\xC4\xA1\xB4\xA1\xA7\xA1\xC1\xA1\xAF \xA1\xA3\xA1\xAA\xA1\xA8\xA1\xA7\xA1\xB9\xA1\xC1 \xA1\xC4\xA1\xBF\xA1\xB2\xA1\xBC\xA1\xC2\xA1\xC0 \xA1\xBD\xA1\xBE \xA1\xBF\xA1\xA7 \xA1\xBB\xA1\xC4 \xA1\xB7\xA1\xB1\xA1\xC4\xA1\xBC\xA1\xC1\xA1\xBF.";
 		case STR_1076_Summoners_Descriptions_Start + PSCL_MAGE_SUMMONER_NECROMANCER:
 			return "\xA1\xBF\xA1\xB3\xA1\xAA\xA1\xAD\xA1\xB6\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB1\xA1\xC2\xA1\xA7\xA1\xAD \xA1\xBE\xA1\xBF \xA1\xC4\xA1\xA4\xA1\xB0 \xA1\xBD\xA1\xA7\xA1\xA6\xA1\xC0\xA1\xA7 \xA1\xAD\xA1\xC4\xA1\xA7 \xA1\xBC\xA1\xB7. \xA1\xBB\xA1\xBD\xA1\xBE \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xB0\xA1\xC3 \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xA3\xA1\xBE\xA1\xBF \xA1\xC2\xA1\xA7\xA1\xBE\xA1\xBF\xA1\xC2\xA1\xAA \xA1\xC4\xA1\xC2\xA1\xBC\xA1\xB9\xA1\xC1 \xA1\xB9\xA1\xC0\xA1\xC1 \xA1\xAC\xA1\xAD\xA1\xBB\xA1\xBE\xA1\xC1 \xA1\xA7\xA1\xBE\xA1\xB3\xA1\xA7\xA1\xAF\xA1\xC4 \xA1\xBF\xA1\xC0 \xA1\xA7\xA1\xBE\xA1\xA3\xA1\xAA\xA1\xA8\xA1\xA7\xA1\xB9 \xA1\xA7\xA1\xBE\xA1\xC1\xA1\xC4\xA1\xBD\xA1\xBE\xA1\xC4\xA1\xA9 \xA1\xBA\xA1\xC4\xA1\xB1 \xA1\xA7\xA1\xBE\xA1\xAD\xA1\xC4\xA1\xA9. \xA1\xA5\xA1\xC0\xA1\xC1\xA1\xA7 \xA1\xBF\xA1\xC1\xA1\xC0\xA1\xA9.";
@@ -14898,6 +13465,10 @@ if( GameLanguage == LANG_BG ){
 			return "\x8d\x80\x93\x97\x85\x8d\x88 \x8e\x92 \x8c\x88\x8d\x80\x8b\x88\x9f \x8e\x8f\x88\x92 \x8d\x80 \x80\x90\x85\x8d\x80\x92\x80, \x92\x85\x87\x88 \x8c\x9a\x86\x85 \x91\x85\x83\x80 \x88\x87\x8f\x8e\x8b\x87\x82\x80\x92 \x93\x8c\x85\x8d\x88\x9f\x92\x80 \x91\x88 \x91\x90\x85\x99\x93 \x84\x85\x8c\x8e\x8d\x88\x92\x85, \x87\x80\x82\x8b\x80\x84\x85\x8b\x88 \x92\x90\x88\x91\x92\x90\x80\x8c.";
 		case STR_1084_Druid_Description:
 			return "\x84\x90\x93\x88\x84\x9a\x92 \x8f\x90\x88\x85\x8c\x80 \x87\x82\x9f\x90\x91\x8a\x80\x92\x80 \x91\x88 \x91\x92\x90\x80\x8d\x80 \x88 \x8e\x81\x88\x97\x80 \x84\x80 \x91\x85 \x84\x8e\x81\x8b\x88\x86\x88 \x84\x8e \x97\x93\x84\x8e\x82\x88\x99\x80\x92\x80 \x88 \x84\x80 \x83\x88 \x90\x80\x87\x8a\x9a\x91\x80 \x8d\x80 \x8f\x80\x90\x97\x85\x92\x80. \x8c\x80\x8b\x8a\x8e \x8d\x85\x8c\x88\x92 \x88 \x82\x8e\x8d\x9f\x99, \x8d\x8e \x8d\x88\x8a\x8e\x89 \x8d\x85 \x91\x8c\x85\x85 \x84\x80 \x8c\x93 \x83\x8e \x8a\x80\x86\x85.";
+	// same reason as the Dark Campaign set above. 39 cases, as ES/DE/DA. Note Druid (1084)
+	// and Gladiatrix (1085) are standalone ids, not base+offset like the other 37.
+	// Class wording is kept identical to the NL_Menu / NL_Ui rows so the creation menu,
+	// the character panel and this dialog never disagree.
 		case STR_1076_Summoners_Descriptions_Start + PSCL_MAGE_SUMMONER_DEMONOLOGIST:
 			return "\x84\x85\x8c\x8e\x8d\x8e\x8b\x8e\x83\x9a\x92 \x8f\x90\x88\x87\x8e\x82\x80\x82\x80 \x84\x85\x8c\x8e\x8d\x88 \x8e\x92 \x82\x91\x88\x97\x8a\x88 \x8a\x90\x9a\x83\x8e\x82\x85 \x8d\x80 \x80\x84\x80 \x8d\x80 \x91\x82\x8e\x9f \x91\x8b\x93\x86\x81\x80. \x8d\x80\x89-\x8c\x8d\x8e\x83\x8e \x8e\x81\x88\x97\x80 \x84\x80 \x83\x8b\x85\x84\x80 \x8a\x80\x8a \x8f\x88\x92\x8e\x8c\x96\x88\x92\x85 \x8c\x93 \x90\x80\x87\x8a\x9a\x91\x82\x80\x92 \x82\x91\x88\x97\x8a\x8e \x8f\x8e \x8f\x9a\x92\x9f \x91\x88.";
 		case STR_1076_Summoners_Descriptions_Start + PSCL_MAGE_SUMMONER_NECROMANCER:
@@ -15448,11 +14019,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 				}
 			}else{
 				NewSaveInfo.GameMode = GameMode;
-				// (th4) Dark Campaign has no Game Changers. Checked BEFORE the SelectGameModeLater
-				// branch, which is true in the default config and would route into the GC screen.
-				if( GameMode == GM_DARK_CAMPAIGN ){
-					PostMessageA( hdlg, MSG_SELECT_CLASS, 0, 0 );
-				}else if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
 					PostMessageA( hdlg, MSG_GAME_CHANGERS, 0, 0 );
 				}else{
 					PostMessageA( hdlg, MSG_SELECT_CLASS, 0, 0 );
@@ -15466,17 +14033,9 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			if( !(SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu) ){
 				memset( &NewSaveInfo, 0, sizeof( NewSaveInfo ) );
 			}
-			// (th4) Dark Campaign never visits MSG_SELECT_GAME_MODE, which is the ONLY place
-			// that assigns NewSaveInfo.GameMode. Without this the save is stamped GM_NORMAL (0)
-			// and MSG_WTF's "GameMode = NewSaveInfo.GameMode" wipes the mode out at game start.
-			// Set after the memset above so it cannot be cleared.
-			if( GameMode == GM_DARK_CAMPAIGN ) NewSaveInfo.GameMode = GameMode;
 			ClassSelectionMode = CSM_CLASS;
-			// (th4) Dark Campaign uses its own class dialog (dark names); Classic and everything
-			// else keep theirs untouched.
 			const char* classDialogId = GameMode == GM_CLASSIC       ? "SELCLASS_CLASSIC_DIALOG"
-			                          : GameMode == GM_DARK_CAMPAIGN ? "SELCLASS_DIALOG_DARK"
-			                          :                                "SELCLASS_DIALOG3";
+			                          : "SELCLASS_DIALOG3";
 			int selClassResult = SDlgDialogBoxParam(HInstance, classDialogId, hdlg, DialogSelectClass, 0);
 			if( selClassResult == -1 || selClassResult == ID_EXIT_CANCEL_BUTTON ){
 				if( GameModeFilter > 0 && GameModeFilter & B(GameMode)
@@ -15526,19 +14085,6 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			}
 			else 
 			{
-				// (th4) DARK CAMPAIGN uses its own subclass dialogs: dark names, and the
-				// summoners / gladiators / Elementalist / Templar are not available.
-				if( GameMode == GM_DARK_CAMPAIGN ){
-					switch (NewSaveInfo.Class)
-					{
-						default:			dialogId = "SELSUBCLASS_DIALOG_WARRIOR_DARK"; break;
-						case PC_1_ARCHER:	dialogId = "SELSUBCLASS_DIALOG_ARCHER_DARK";  break;
-						case PC_2_MAGE:		dialogId = "SELSUBCLASS_DIALOG_MAGE_DARK";    break;
-						case PC_3_MONK:		dialogId = "SELSUBCLASS_DIALOG_MONK_DARK";    break;
-						case PC_4_ROGUE:	dialogId = "SELSUBCLASS_DIALOG_ROGUE_DARK";   break;
-						case PC_5_SAVAGE:	dialogId = "SELSUBCLASS_DIALOG_SAVAGE_DARK";  break;
-					}
-				}else
 				switch (NewSaveInfo.Class)
 				{
 					default:				dialogId = "SELSUBCLASS_DIALOG_WARRIOR"; break;
@@ -15615,13 +14161,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 0 );
                 }
             }else if( selTraitsResult == ID_TRAITS_CONTINUE ){
-				// (th4) Dark Campaign: straight to the name -- no Game Changers, and no game-mode
-				// screen (the mode is fixed by the menu). This test MUST come FIRST: the
-				// SelectGameModeLater condition below is true in the default config and would
-				// otherwise swallow the flow before the DC check was ever reached.
-				if( GameMode == GM_DARK_CAMPAIGN ){
-					PostMessageA( hdlg, MSG_ENTER_NAME, 0, 0 );
-				}else if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
+				if( SelectGameModeLater && ClassicInMainMenu && ColiseumInMainMenu ){
 					PostMessageA( hdlg, MSG_SELECT_GAME_MODE, 0, 0 );
 				}else{
 					PostMessageA( hdlg, MSG_GAME_CHANGERS, 0, 0 );
@@ -15688,14 +14228,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			}
 			else
 			{
-				// (th4) Cancelling the name step: Classic goes back to class select; Dark Campaign
-				// has neither Game Changers nor traits, so it steps back to the SUBCLASS screen --
-				// the last screen the player actually saw.
-				if( GameMode == GM_DARK_CAMPAIGN ){
-					PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 1 );
-				}else{
-					PostMessageA(hdlg, GameMode == GM_CLASSIC ? MSG_SELECT_CLASS : MSG_GAME_CHANGERS, 0, 1);
-				}
+				PostMessageA(hdlg, GameMode == GM_CLASSIC ? MSG_SELECT_CLASS : MSG_GAME_CHANGERS, 0, 1);
 			}
 			return 0;
 		}
@@ -15919,12 +14452,8 @@ void __fastcall MurderHeroMenu( HWND hdlg )
 		titleId = STR_35_Murder_multi;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_85_Murder_classic;
-		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_91_Murder_dark_campaign; // (th4)
 	}
 	LoadStringA( HInstance, titleId, title, 31 );
-	// (th4) Dark Campaign murder title via the LMenu overlay. NOTE: the other special modes
-	// (Coliseum/Classic/Outbreak) have never been localised here -- this only adds DC, it does
-	// not change their behaviour.
 	if( GameLanguage != LANG_EN && titleId == STR_91_Murder_dark_campaign ){
 		strncpy( title, LMenu("Murder Villain"), 31 );
 		title[31] = 0;
@@ -17601,21 +16130,13 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             constexpr int TITLE_BUF_LEN = 32;
             char titleBuf[ TITLE_BUF_LEN ];
 			LoadStringA( HInstance, CharSelectTitle(), titleBuf, TITLE_BUF_LEN - 1 );
-            // (th4) Widened from LANG_RU to all non-English. LMenu returns its input on
-            // a miss, so the English build is unchanged. titleBuf is char[TITLE_BUF_LEN]
-            // and strcpy is unbounded, so bound the copy.
-            // (th4) Dark Campaign caption also applies in English (the .rc text is static)
-            if( GameLanguage == LANG_EN && GameMode == GM_DARK_CAMPAIGN ){
-                SetWindowTextA( GetDlgItem( hdlg, ID_CAPTION ), "Select Villain" );
-            }
             if( GameLanguage != LANG_EN ){
                 // (th4) All six titles in one place; see CharSelectTitleText().
                 if( const char* t = CharSelectTitleText() ){
                     strncpy( titleBuf, t, TITLE_BUF_LEN - 1 );
                     titleBuf[ TITLE_BUF_LEN - 1 ] = 0;
                 }
-                // (th4) Dark Campaign: you pick a villain, not a hero
-                SetWindowTextA( GetDlgItem( hdlg, ID_CAPTION ), LMenu( GameMode == GM_DARK_CAMPAIGN ? "Select Villain" : "Select Hero" ) );
+                SetWindowTextA( GetDlgItem( hdlg, ID_CAPTION ), LMenu( "Select Hero" ) );
                 SetWindowTextA( GetDlgItem( hdlg, ID_OK_BUTTON ), LMenu("OK") );
                 SetWindowTextA( GetDlgItem( hdlg, ID_CANCEL_BUTTON ), LMenu("Cancel") );
                 SetWindowTextA( GetDlgItem( hdlg, ID_MURDER ), LMenu("Murder") );
@@ -17743,15 +16264,6 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 }
 
 //----- (200108E0) --------------------------------------------------------
-// (th4) The empty-slot row ("New Hero", or "New Villain" in Dark Campaign) is a
-// RESOURCE string, so it stayed English in every localization. It cannot simply be
-// translated at the source: CharSaveInfo::Name is char[16] and THREE sites compare a
-// loaded name against the resource text to detect the empty slot (see NewHeroStringId).
-// Translating the stored name would break that comparison, and would not fit anyway --
-// the Arabic and Japanese renderings exceed 15 bytes.
-//
-// So the name is translated HERE, at the one place a slot name reaches a button, and
-// only for display. Name itself is untouched, so every comparison keeps working.
 static const char* SlotDisplayName( const char* name )
 {
     if( !name || GameLanguage == LANG_EN ) return name;
@@ -19248,6 +17760,15 @@ LRESULT __stdcall ModemButtonProc( HWND button, unsigned int msg, WPARAM wParam,
 				} while( nextButtonId );
 				button_1 = button;
 			}
+// (th4) The empty-slot row ("New Hero", or "New Villain" in Dark Campaign) is a
+// RESOURCE string, so it stayed English in every localization. It cannot simply be
+// translated at the source: CharSaveInfo::Name is char[16] and THREE sites compare a
+// loaded name against the resource text to detect the empty slot (see NewHeroStringId).
+// Translating the stored name would break that comparison, and would not fit anyway --
+// the Arabic and Japanese renderings exceed 15 bytes.
+//
+// So the name is translated HERE, at the one place a slot name reaches a button, and
+// only for display. Name itself is untouched, so every comparison keeps working.
 			ResetButtonText( hDlga, ModemButtonList, 0, 1 );
 			hdlg_3 = GetParent( button_1 );
 			activeElem = (ModemWin *) GetFocus();

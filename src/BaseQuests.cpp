@@ -166,10 +166,10 @@ BaseDungeon Dungeons[DungeonCount] = {
 	{ DUN_115_VALOR_TOMB,			   DT_2_CATACOMB, DT_2_CATACOMB,  5, 1, "Valor Tomb"			   , "the Valor Tomb"			, 0 },
 	{ DUN_116_MINING_CAVES,			   DT_3_CAVE,	  DT_3_CAVE,	 10, 1, "Mining Caves"			   , "the Mining Caves"			, 0 },
 	{ DUN_117_DARKLORD_HIDEOUT,		   DT_1_CHURCH,	  DT_5_CRYPT,	  0, 1, "The Deep Sanctum"		   , "the Deep Sanctum"			, 0 },
-	{ DUN_118_POISONED_WATER_SUPPLY_DC, DT_3_CAVE,	  DT_3_CAVE,	 10, 1, "Poisoned Water Supply"	   , "the Poisoned Water Supply", 0 },	// (th4) DC mission 10
-	{ DUN_119_DEEPER_CAVES,             DT_3_CAVE,	  DT_3_CAVE,	 11, 1, "Deeper Caves"			   , "the Deeper Caves"			, 0 },	// (th4) DC mission 11
-	{ DUN_120_PANDEMONIUM_DC,           DT_4_HELL,	  DT_4_HELL,	 16, 1, "Pandemonium"			   , "Pandemonium"				, 0 },	// (th4) DC mission 12
-	{ DUN_121_UNHOLY_ALTAR_DC,          DT_1_CHURCH,  DT_1_CHURCH,	 15, 1, "Unholy Altar"		   , "Unholy Altar"				, 0 }	// (th4) DC mission 13
+	{ DUN_118_POISONED_WATER_SUPPLY_DC, DT_3_CAVE,	  DT_3_CAVE,	 10, 1, "Poisoned Water Supply"	   , "the Poisoned Water Supply", 0 },
+	{ DUN_119_DEEPER_CAVES,             DT_3_CAVE,	  DT_3_CAVE,	 11, 1, "Deeper Caves"			   , "the Deeper Caves"			, 0 },
+	{ DUN_120_PANDEMONIUM_DC,           DT_4_HELL,	  DT_4_HELL,	 16, 1, "Pandemonium"			   , "Pandemonium"				, 0 },
+	{ DUN_121_UNHOLY_ALTAR_DC,          DT_1_CHURCH,  DT_1_CHURCH,	 15, 1, "Unholy Altar"		   , "Unholy Altar"				, 0 }
 
 };
 

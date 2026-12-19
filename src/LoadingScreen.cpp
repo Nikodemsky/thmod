@@ -365,13 +365,6 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 			dungeon = Dungeon.prev;
 		}
 	case WM_1029_GOTO_QUEST_DUNGEON:
-		// (th4) DARK CAMPAIGN: every level reached this way -- the Deep Sanctum and every
-		// mission floor -- is entered through the red portal, so they all get the red-portal
-		// screen rather than whatever their vanilla destination case would pick.
-		if( GameMode == GM_DARK_CAMPAIGN ){
-			SetLoadingScreenImage("Gendata\\Cutportr.CEL", "Gendata\\Cutportr.pal", 1);
-			break;
-		}
 		switch( dungeon ){
 		case DUN_54_ABANDONED_FANE:
 		{

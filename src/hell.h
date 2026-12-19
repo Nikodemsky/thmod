@@ -72,10 +72,10 @@ enum STRING_TABLE
 	STR_86_New_hero_outbreak = 86,
 	STR_87_Outbreak_char = 87,
 	STR_88_Murder_outbreak = 88,
-	STR_89_New_hero_dark_campaign = 89,	// (th4) Dark Campaign
+	STR_89_New_hero_dark_campaign = 89,
 	STR_90_Dark_campaign_char = 90,		// (th4)
 	STR_91_Murder_dark_campaign = 91,	// (th4)
-	STR_92_New_villain = 92,			// (th4) Dark Campaign list entry
+	STR_92_New_villain = 92,
 
 	STR_1003_Horror_difficulty = 1003,
 	STR_1008_Enter_game_name = 1008,

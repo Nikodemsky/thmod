@@ -9,7 +9,7 @@ int gbSaveFileExists;
 const int SaveSignature         = 'HEL4'; // HELF - th1, HEL2 - th2, HEL3 - th3, HEL4 - th4
 const int SaveSignatureReverse  = '4LEH';
 
-char* SaveFolders[6] = { "th4_save_sp\\", "th4_save_mp\\", "th4_save_col\\", "th4_save_cls\\", "th4_save_ob\\", "th4_save_drk\\" }; // (th4) [5] = Dark Campaign
+char* SaveFolders[6] = { "th4_save_sp\\", "th4_save_mp\\", "th4_save_col\\", "th4_save_cls\\", "th4_save_ob\\", "th4_save_drk\\" };
 char SaveFile_Hero[]       = "hero";
 char SaveFile_Stash[]      = "stash";
 char SaveFile_DunTemp[]    = "templ%03d";
@@ -37,7 +37,6 @@ char* SaveFolderName()
 {
 	char* folder = SaveFolders[MaxCountOfPlayersInGame > 1];
 	if( ClassicSaveFolder  && GameMode == GM_CLASSIC  ) folder = SaveFolders[3];
-	if( DarkCampaignSaveFolder && GameMode == GM_DARK_CAMPAIGN ) folder = SaveFolders[5]; // (th4)
 	return folder;
 }
 
@@ -46,7 +45,6 @@ char* SaveArchiveName() // TODO: change to scan and parse by file extentions (no
 {
 	char* name = MaxCountOfPlayersInGame == 1 ? "%s%sth4sp_%d.ssv" : "%s%sth4mp_%d.msv";
 	if( GameMode == GM_CLASSIC  ) name = "%s%sth4cls_%d.ksv";
-	if( GameMode == GM_DARK_CAMPAIGN ) name = "%s%sth4drk_%d.dsv"; // (th4)
 	return name;
 }
 
@@ -56,7 +54,6 @@ char* SaveFileHero()
 	char* hero = SaveFile_Hero; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
     hero = MaxCountOfPlayersInGame == 1 ? "sphero" : "mphero";
 	if( GameMode == GM_CLASSIC  ) hero = "cphero";
-	if( GameMode == GM_DARK_CAMPAIGN ) hero = "drkhero"; // (th4)
 	return hero;
 }
 
@@ -66,7 +63,6 @@ char* SaveFileStash()
 	char* stash = SaveFile_Stash; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
 	stash = MaxCountOfPlayersInGame == 1 ? "spstash" : "mpstash";
 	if( GameMode == GM_CLASSIC  ) stash = "cpstash";
-	if( GameMode == GM_DARK_CAMPAIGN ) stash = "drkstash"; // (th4)
 	return stash;
 }
 
