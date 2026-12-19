@@ -213,6 +213,7 @@ void FreeAllSound()
 	DupSoundUpdate(1);
 	for( int i = 0; i < S_COUNT; i++ ) if( Sounds[i].buffer ) FreeSoundData(Sounds[i]);
 	FreeMonsterSounds();
+	GuardianSoundsFree(); // (thmod) the Guardian's own sounds (Player.cpp)
 	StopSpeech();
 	StopMusic();
 	StopAmbient();

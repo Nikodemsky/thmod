@@ -3964,10 +3964,13 @@ void ZeroCursorImageWidth()
 //----- (th2) -------------------------------------------------------------
 void __fastcall DrawMissile(Missile& mis, int mayBeIsExploding, int playerOffsetX, int playerOffsetY, int shiftY, int tileInCellIndex)
 {
-	if( mis.HasActSprite && mis.timeFrame >= mis.drawDelay && mis.MayBeIsExploding == mayBeIsExploding && mis.curAnimationPtr
+	// (thmod) a lifted projectile flying away from the viewer is drawn behind its caster while in his tile (Missile.cpp)
+	const int drawPass = MissileDrawnBehindCaster( mis ) ? 1 : mis.MayBeIsExploding;
+	if( mis.HasActSprite && mis.timeFrame >= mis.drawDelay && drawPass == mayBeIsExploding && mis.curAnimationPtr
 		&& mis.FrameIndex >= 1 && *(int*) mis.curAnimationPtr <= 100 && mis.FrameIndex <= *(int*) mis.curAnimationPtr ){
 		int x = playerOffsetX + mis.ColDisplacement - mis.animOffset; // here missile coord
 		int y = playerOffsetY + mis.RowDisplacement;
+		y -= MissileLift( int( &mis - Missiles ) ); // (thmod) MISSILE LIFT: drawn higher, e.g. from the Guardian's hand
 		switch(mis.BaseMissileIndex){
 		case MI_139_THROWING_KNIFE: y -= 35; break;
 		case MI_142_AURA_HIT_GFX: {
@@ -4406,6 +4409,9 @@ namespace {
 //----- (0046775B) --------------------------------------------------------
 void __fastcall DrawPlayer(int playerIndex, int row, int col, int rowOffset, int colOffset, char* currentAnimationPointer, int currentAnimationFrame, int pitch, int shiftY, int screenCellRow)
 {
+	// (thmod) GUARDIAN LOOK: a frame with extra rows below the feet is drawn that much lower (Player.cpp
+	// GuardianLookGrounds). Not in the LightSurface replay: it gets the position saved below, already moved.
+	if( !g_LightSurfaceOnlyPass ) colOffset += GuardianLookShiftY( playerIndex, currentAnimationPointer );
 	if( (FlagMap[ row ][ col ] & CF_64_VISIBLE_BY_CURSOR ||	Players[CurrentPlayerIndex].Infravision || !Dungeon->isQuest && Dungeon == DUN_0_TOWN )
 	 && currentAnimationPointer && currentAnimationFrame >= 1 && *(int*)currentAnimationPointer <= 50 && currentAnimationFrame <= *(int*)currentAnimationPointer ){
 		// Save player draw params for post-render LightSurface-only re-draw pass
