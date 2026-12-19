@@ -16,10 +16,11 @@
 //    single player game menu excluded),
 //  - the number of sessions: how many times the hero entered the game (Load Game inside a
 //    running session does not count),
+//  - the number of deaths of the hero (StartPlayerKill; Load Game after a death keeps it),
 //  - kills by type (bosses / champions / grunts); the total is the TH4 Player::totalKills,
 //    counted under the same rules (single player, not Coliseum, see CreditMonsterKill),
 //  - the length of the last finished attack and spell cast, in animation frames (see ActionEnd).
-// Playtime, session and kill counters are stored as their own entry in the hero archive, so the TH4 save
+// Playtime, session, death and kill counters are stored as their own entry in the hero archive, so the TH4 save
 // format itself is unchanged and a TH4 build without this code just ignores the entry.
 
 bool CharPanelMorePage = false;
@@ -51,7 +52,8 @@ struct CharStatsSave
 	uint	championKills;		// monster.ChampionNumber > 0
 	uint	gruntKills;			// everything else ("normal" on the panel), boss minions included
 	uint	sessionCount;		// how many times the hero entered the game (was reserved[0]: 0 in older entries)
-	uint	reserved[8];		// zero; room for more counters without a format change
+	uint	deaths;				// deaths of the hero (was reserved[1]: 0 in older entries)
+	uint	reserved[7];		// zero; room for more counters without a format change
 };
 static_assert( sizeof(CharStatsSave) == 64, "CharStatsSave is a part of the hero save" );
 
@@ -88,6 +90,14 @@ void CharStats_Tick()
 		SessionCounted = true;
 		if( CharStats.sessionCount < UINT_MAX ) ++CharStats.sessionCount;
 	}
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Called from StartPlayerKill for the current player, past its "already dead" check, so one death
+// counts once. Multiplayer deaths count too.
+void CharStats_AddDeath()
+{
+	if( CharStats.deaths < UINT_MAX ) ++CharStats.deaths;
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -185,8 +195,9 @@ static bool CharStats_ReadEntry( HANDLE save, CharStatsSave& stats )
 //----- (thmod) -----------------------------------------------------------
 // heroSelected: the hero was chosen in the menu (LoadCurrentPlayerInfo) -- everything is loaded
 // and a new session starts. Otherwise it is Load Game (ReadSaveFile): only the kill counters go
-// back to the saved state, the playtime and the session count keep what was really played
-// (Load Game inside a session is not a new session).
+// back to the saved state, the playtime, the session count and the deaths keep what was really
+// played (Load Game inside a session is not a new session, and loading after a death must not
+// take that death back).
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 {
 	CharStatsSave loaded;

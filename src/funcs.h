@@ -2669,6 +2669,7 @@ void CharPanelTabs_Tooltip();
 void CharPanel_PadCycle();
 void CharStats_Tick();
 void CharStats_AddKill( int monsterIndex );
+void CharStats_AddDeath();
 void CharStats_ActionStart( int playerIndex, int action );
 void CharStats_ActionEnd( int playerIndex, int action );
 void CharStats_WriteToSave();
