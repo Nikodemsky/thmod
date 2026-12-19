@@ -897,17 +897,9 @@ SELHERO_DIALOG DIALOGEX 0, 0, 256, 203
 STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
 FONT 13, "Times New Roman", 700, 0, 0x1
 BEGIN
-    RTEXT           "Strength:",ID_STRENGTH_LABEL,16,151,44,9
-    RTEXT           "Magic:",ID_MAGIC_LABEL,16,160,44,9
-    RTEXT           "Dexterity:",ID_DEXTERITY_LABEL,16,169,44,9
-    RTEXT           "Vitality:",ID_VITALITY_LABEL,16,178,44,9
-    CTEXT           "",ID_STRENGTH_VALUE,63,151,18,9
-    CTEXT           "",ID_MAGIC_VALUE,63,160,18,9
-    CTEXT           "",ID_DEXTERITY_VALUE,63,169,18,9
-    CTEXT           "",ID_VITALITY_VALUE,63,178,18,9
-    CTEXT           "",ID_HERO_GAME_MODE_VALUE,12,130,72,9
-    RTEXT           "Level:",ID_HERO_LEVEL_LABEL,16,140,44,9
-    CTEXT           "",ID_HERO_LEVEL_VALUE,64,140,16,9
+    // (thmod) the hero panel is one field (mode, class, playtime, counters, stats, modifiers),
+    // drawn by HeroInfo_Draw in Hell.cpp; it replaces the Level/Strength/... label + value pairs
+    LTEXT           "",ID_HERO_INFO,15,128,66,67,WS_DISABLED
     LTEXT           "",ID_CLASS_DESCRIPTION,14,130,68,62,WS_DISABLED
     CONTROL         "",ID_PLAYER_PORTRAIT,"Static",SS_BLACKFRAME | WS_DISABLED,12,89,72,32
     CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
@@ -950,6 +942,8 @@ BEGIN
     CTEXT           "Select Hero",ID_CAPTION,106,89,128,14,WS_DISABLED
     CONTROL         "",ID_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,234,103,10,75
     PUSHBUTTON      "Murder",ID_MURDER,146,180,48,15,BS_NOTIFY | WS_DISABLED | NOT WS_TABSTOP
+    // (thmod) scrollbar of the hero panel (ID_HERO_INFO on the parent), see HeroInfo_Draw
+    CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,85,130,10,62
 END
 
 SELLOAD_DIALOG DIALOGEX 0, 0, 256, 203

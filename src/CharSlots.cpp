@@ -389,6 +389,17 @@ int __stdcall LoadCharSlots(void( __stdcall *allocFunc )( CharSaveInfo* ))
 				}
 				if( LoadPlayerInfo(pi, 0, false) ){
 					InitCharData(Players[0], charInfo, CheckSavefileSignature(archiveHandle));
+					// (thmod) Select Hero panel: class name with the trait / game changer variants
+					// (Pistoleer, Barbarian...) and the thmod counters. GetFullClassName also looks
+					// at the global GameMode (Classic / Dark Campaign names), so it gets the hero's.
+					{
+						const GAME_MODE modeBefore = GameMode;
+						GameMode = Players[0].gameMode;
+						strncpy( charInfo.ClassName, GetFullClassName( 0 ), sizeof(charInfo.ClassName) - 1 );
+						charInfo.ClassName[ sizeof(charInfo.ClassName) - 1 ] = 0;
+						GameMode = modeBefore;
+						CharStats_PeekMenu( archiveHandle, charInfo );
+					}
 					if( OriginalMenu && ! LoadOnStart && allocFunc ){
 						allocFunc(&charInfo);
 					}

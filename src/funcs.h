@@ -2675,6 +2675,7 @@ void CharStats_ActionEnd( int playerIndex, int action );
 void CharStats_WriteToSave();
 void CharStats_WriteEmptyToSave();
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected );
+void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info ); // (thmod) Select Hero panel
 bool StashPanel_IsSharedStashSlot( int slotId ); // (thmod)
 bool StashPanel_IsLockedSlot( int slotId ); // (thmod)
 bool __fastcall CursorIntoStashButton(const DisplayObject& button);

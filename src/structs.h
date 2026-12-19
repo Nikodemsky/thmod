@@ -322,6 +322,12 @@ struct CharSaveInfo
 	i64			    GameChanger;
 	int				CurrentSeedRun;
 	int				currentSeedRun_reserved;
+	// (thmod) menu only (the left panel of the Select Hero screen), filled by LoadCharSlots.
+	// CharSaveInfo is never written to disk or sent over the network as a block.
+	char			ClassName[24];	// GetFullClassName of the hero (trait / game changer variants)
+	i64				PlaytimeUs;		// thmodcharstats entry of the hero archive, 0 without it
+	uint			Sessions;
+	uint			Deaths;
 };
 
 // sizeof 76 0x4C

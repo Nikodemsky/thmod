@@ -348,8 +348,11 @@ int PhoneTitleList[ 2 ] = { ID_CAPTION, 0 };
 int PhoneOkCancelList[ 3 ] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };
 int PhoneButtonList[ 7 ] = { ID_CREATE_GAME, ID_JOIN_GAME_OR_NEW_NUMBER, ID_PHONE_1, ID_PHONE_2, ID_PHONE_3, ID_PHONE_4, 0 };
 int TitleList[ 2 ] = { ID_CAPTION, 0 };
-int CharParamNameList[] = { ID_HERO_LEVEL_LABEL, ID_STRENGTH_LABEL, ID_MAGIC_LABEL, ID_DEXTERITY_LABEL, ID_VITALITY_LABEL, 0 };
-int CharParamValueList[] = { ID_HERO_GAME_MODE_VALUE, ID_HERO_LEVEL_VALUE, ID_STRENGTH_VALUE, ID_MAGIC_VALUE, ID_DEXTERITY_VALUE, ID_VITALITY_VALUE, 0 };
+// (thmod) the Level / Strength / ... label + value pairs are gone, the hero panel is the one field
+// ID_HERO_INFO (HeroInfo_Draw). The lists keep their names: Traits / GameModes / GameChangers hide
+// them while a description is shown in the same place.
+int CharParamNameList[] = { 0 };
+int CharParamValueList[] = { ID_HERO_INFO, 0 };
 int ClassDescriptionList[] = { ID_CLASS_DESCRIPTION, 0 };
 int IpxJoinSelectList[ 3 ] = { ID_CAPTION, ID_SUBCAPTION, 0 };
 int IxpDescTitleList[ 2 ] = { ID_SOME_LABEL, 0 };
@@ -11820,16 +11823,12 @@ void ShowWindowList( HWND hDlg, int* list, int nCmdShow )
     }
 }
 
+static void HeroInfo_Clear( HWND parent ); // (thmod) hero panel, defined above SetHeroInfoText
+
 //----- (2000D180) --------------------------------------------------------
 void __fastcall ClearHeroInfoText( HWND parent )
 {
 	SelectedHeroName[ 0 ] = 0;
-    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_HERO_GAME_MODE_VALUE ), GWL_USERDATA ), "" );
-	WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_HERO_LEVEL_VALUE ), GWL_USERDATA ), "--" );
-	WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_STRENGTH_VALUE ), GWL_USERDATA ), "--" );
-    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_MAGIC_VALUE ), GWL_USERDATA ), "--" );
-    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_DEXTERITY_VALUE ), GWL_USERDATA ), "--" );
-    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_VITALITY_VALUE ), GWL_USERDATA ), "--" );
 
     HWND portraitWin = GetDlgItem( parent, ID_PLAYER_PORTRAIT );
     struct tagRECT rect;
@@ -11842,12 +11841,10 @@ void __fastcall ClearHeroInfoText( HWND parent )
 	// have no true-colour strip: all five sites share ONE control, so a site that
 	// stays silent leaves the previous sheet on screen over its own art.
 	MenuPortrait_Set( portrait.pcx ? portrait.pcx->name : 0, portrait.id, portraitWin, portrait.pcx ? portrait.pcx->data : 0, portrait.pcx ? (int) portrait.pcx->size.cx : 0 );
-	DrawTextToElemList( parent, CharParamValueList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
 
-    ShowWindowList( parent, CharParamNameList, SW_SHOW );
     ShowWindowList( parent, CharParamValueList, SW_SHOW );
     ShowWindowList( parent, ClassDescriptionList, SW_HIDE );
-    DrawTextToElemList( parent, CharParamNameList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
+    HeroInfo_Clear( parent ); // (thmod) empty hero panel
 }
 
 //----- (th4) -------------------------------------------------------------
@@ -15090,6 +15087,481 @@ static void ClsDescUpdateScroll( HWND scrollDlg, TextWin* field, int totalLines 
 	}
 }
 
+//----------------------------------------------------------------------------------------------
+// (thmod) HERO PANEL of the Select Hero screen (left, under the portrait).
+//
+// The Level / Strength / Magic / Dexterity / Vitality label + value controls are gone: the whole
+// panel is ONE field, ID_HERO_INFO, holding
+//     Easy                                 <- game mode
+//     Elementalist, level 13               <- class (trait / game changer variants) + level
+//     Playtime: 12h 47m
+//     Sessions/Deaths: 23/4
+//     str/mag/dex/vit:
+//     10 / 80 / 15 / 20
+//     (6 px gap)
+//     Modifiers                            <- gold
+//     Traits: Gifted                       <- "-" when there are none
+//     Game changers: -
+// Labels are drawn silver as before, values brighter, the "Modifiers" header gold. The three
+// fonts are 14 px: they are BUILT here from the 16 px menu font that is loaded anyway (whatever
+// archive provides ui_art\\font16s.pcx / font16g.pcx, so the Polish / Czech / Croatian atlases
+// with their own letters are scaled too), see HeroInfo_BuildFont. No asset file is needed.
+// When everything does not fit (long class name, several traits / game changers) the panel
+// scrolls with the arrow scrollbar of the hero list (ID_DESC_SCROLL on SELLIST_DIALOG).
+//
+// The field text keeps the styles as control bytes, one per run: HI_LABEL / HI_VALUE / HI_HEADER,
+// and a paragraph that is only HI_GAP is the 6 px gap. Languages whose menu font cannot be drawn
+// this way -- the CJK / Arabic grid sheets and Cyrillic, whose font16s has no Cyrillic -- get the
+// same text without the control bytes through the stock DrawFontString (one font, no gap).
+//----------------------------------------------------------------------------------------------
+enum : char { HI_LABEL = 1, HI_VALUE = 2, HI_HEADER = 3, HI_GAP = 4 };
+static constexpr int HeroInfoFontH   = 14;	// px, the 16 px menu font scaled by 7/8
+static constexpr int HeroInfoLineGap = 3;	// px between lines (was ~5 with the 16 px font)
+static constexpr int HeroInfoGapH    = 6;	// px of the gap paragraph above "Modifiers"
+static constexpr int HeroInfoBright  = 180;	// % brightness of the value font
+
+static DiabloFont HeroInfoFonts[ 3 ];		// HI_LABEL, HI_VALUE, HI_HEADER - 1
+static char HeroInfoText[ MENU_TEXT_CAP ];	// the rich text of the shown hero
+static char HeroInfoShownName[ 16 ];		// whose text it is: the scroll resets on another hero
+static int  HeroInfoTop  = 0;				// first shown line
+static int  HeroInfoMax  = 0;				// last legal top
+static int  HeroInfoPage = 1;				// lines shown at once
+static HWND HeroInfoScrollDlg = 0;			// SELLIST_DIALOG while it is open
+
+//----- (thmod) -----------------------------------------------------------
+static void HeroInfo_FreeFont( DiabloFont& font )
+{
+	for( HANDLE& t: font.trans ){
+		if( t ){ STransDelete( t ); t = 0; }
+	}
+	font.fontLoaded = 0;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The 16 px font sheet `pcxName` (glyph c in rows c*16 .. c*16+15, colour 32 transparent, widths in
+// ui_art\\font16.bin) scaled to HeroInfoFontH: area average of the opaque pixels in the menu palette,
+// a pixel is kept when at least 110/255 of it is covered, its colour is the nearest of the colours
+// the sheet itself uses (so it stays an 8-bit menu font). brightPct > 100 first moves the light
+// and middle greys of the menu grey ramp (palette 224..239) up; the dark outline stays.
+static bool HeroInfo_BuildFont( DiabloFont& out, const char* pcxName, int brightPct )
+{
+	HeroInfo_FreeFont( out );
+	constexpr int TRANSP = 32;
+	uchar header[ 258 ];
+	HANDLE bin;
+	if( ! SFileOpenFile( "ui_art\\font16.bin", &bin ) ) return false;
+	DWORD read = 0;
+	const bool binOk = SFileReadFile( bin, header, sizeof(header), &read, 0 ) && read >= sizeof(header);
+	SFileCloseFile( bin );
+	const int srcH = header[ 1 ];
+	if( ! binOk || srcH <= 0 ) return false;
+
+	int w = 0, h = 0;
+	if( ! SBmpLoadImage( pcxName, 0, 0, 0, &w, &h, 0 ) || w <= 0 || h < srcH * 256 ) return false;
+	PALETTEENTRY pal[ 256 ];
+	uchar* src = (uchar*) SMemAlloc( w * h, __FILE__, __LINE__, 0 );
+	if( ! src ) return false;
+	if( ! SBmpLoadImage( pcxName, pal, src, w * h, 0, 0, 0 ) ){ SMemFree( src, __FILE__, __LINE__, 0 ); return false; }
+
+	if( brightPct > 100 ){
+		uchar lut[ 256 ];
+		for( int i = 0; i < 256; ++i ) lut[ i ] = (uchar) i;
+		for( int i = 224; i <= 239; ++i ){
+			const int v = pal[ i ].peRed;
+			if( v < 25 ) continue;							// the outline
+			const int target = std::min( 243, v * brightPct / 100 );
+			int best = i, bestD = 0x7FFFFFFF;
+			for( int k = 224; k <= 239; ++k ){
+				const int d = abs( pal[ k ].peRed - target );
+				if( d < bestD ){ bestD = d; best = k; }
+			}
+			lut[ i ] = (uchar) best;
+		}
+		for( int i = 0; i < w * h; ++i ) src[ i ] = lut[ src[ i ] ];
+	}
+	// colours to aim at: the ones the sheet really uses (a stray pixel or two is not one)
+	int count[ 256 ] = {};
+	for( int i = 0; i < w * h; ++i ) if( src[ i ] != TRANSP ) ++count[ src[ i ] ];
+	uchar aim[ 256 ]; int aimCount = 0;
+	for( int i = 0; i < 256; ++i ) if( count[ i ] >= 8 ) aim[ aimCount++ ] = (uchar) i;
+
+	const int dstH = HeroInfoFontH * 256;
+	uchar* dst = (uchar*) SMemAlloc( w * dstH, __FILE__, __LINE__, 0 );
+	if( ! dst || ! aimCount ){
+		if( dst ) SMemFree( dst, __FILE__, __LINE__, 0 );
+		SMemFree( src, __FILE__, __LINE__, 0 );
+		return false;
+	}
+	memset( dst, TRANSP, w * dstH );
+	out.height = HeroInfoFontH;
+	out.spaceWidth = (uchar) std::max( 1, ( header[ 0 ] * HeroInfoFontH + srcH / 2 ) / srcH );
+	for( int c = 0; c < 256; ++c ){
+		const int cw = std::min( (int) header[ 2 + c ], w );
+		out.charWidth[ c ] = 0;
+		if( ! cw ) continue;
+		const int nw = std::min( w, std::max( 1, ( cw * HeroInfoFontH + srcH / 2 ) / srcH ) );
+		out.charWidth[ c ] = (uchar) nw;
+		const double sx = (double) cw / nw, sy = (double) srcH / HeroInfoFontH;
+		for( int dy = 0; dy < HeroInfoFontH; ++dy ){
+			const double y0 = dy * sy, y1 = y0 + sy;
+			for( int dx = 0; dx < nw; ++dx ){
+				const double x0 = dx * sx, x1 = x0 + sx;
+				double cov = 0, r = 0, g = 0, b = 0;
+				for( int yy = (int) y0; yy < y1 && yy < srcH; ++yy ){
+					const double oy = std::min( y1, yy + 1.0 ) - std::max( y0, (double) yy );
+					for( int xx = (int) x0; xx < x1 && xx < cw; ++xx ){
+						const double ox = std::min( x1, xx + 1.0 ) - std::max( x0, (double) xx );
+						const uchar p = src[ ( c * srcH + yy ) * w + xx ];
+						if( p == TRANSP ) continue;
+						const double wt = ox * oy;
+						cov += wt; r += wt * pal[ p ].peRed; g += wt * pal[ p ].peGreen; b += wt * pal[ p ].peBlue;
+					}
+				}
+				if( cov < sx * sy * 110.0 / 255.0 ) continue;
+				// x1.12: the plain area average comes out darker than the eye expects of a
+				// smaller glyph (the offline preview used a sharper filter); this matches it
+				r = std::min( 255.0, r / cov * 1.12 ); g = std::min( 255.0, g / cov * 1.12 ); b = std::min( 255.0, b / cov * 1.12 );
+				int best = aim[ 0 ]; double bestD = 1e30;
+				for( int k = 0; k < aimCount; ++k ){
+					const PALETTEENTRY& e = pal[ aim[ k ] ];
+					const double d = ( e.peRed - r ) * ( e.peRed - r ) + ( e.peGreen - g ) * ( e.peGreen - g ) + ( e.peBlue - b ) * ( e.peBlue - b );
+					if( d < bestD ){ bestD = d; best = aim[ k ]; }
+				}
+				dst[ ( c * HeroInfoFontH + dy ) * w + dx ] = (uchar) best;
+			}
+		}
+	}
+	SMemFree( src, __FILE__, __LINE__, 0 );
+	// the same per-glyph trans objects LoadFont makes
+	for( int c = 0; c < 256; ++c ){
+		if( ! out.charWidth[ c ] ) continue;
+		TransSize transSize;
+		transSize.field_0 = 0;
+		transSize.width = HeroInfoFontH * c;						// top
+		transSize.height = out.charWidth[ c ];						// right
+		transSize.size = HeroInfoFontH * c + HeroInfoFontH - 1;	// bottom
+		STransCreate( dst, w, dstH, 8, &transSize, 0x1000020, &out.trans[ c ] );
+	}
+	SMemFree( dst, __FILE__, __LINE__, 0 );
+	out.fontLoaded = 1;
+	return true;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Called from DialogSelectHero (WM_INITDIALOG / WM_DESTROY)
+static void HeroInfo_LoadFonts()
+{
+	HeroInfo_BuildFont( HeroInfoFonts[ 0 ], "ui_art\\font16s.pcx", 100 );
+	HeroInfo_BuildFont( HeroInfoFonts[ 1 ], "ui_art\\font16s.pcx", HeroInfoBright );
+	HeroInfo_BuildFont( HeroInfoFonts[ 2 ], "ui_art\\font16g.pcx", 100 );
+}
+static void HeroInfo_FreeFonts()
+{
+	for( DiabloFont& f: HeroInfoFonts ) HeroInfo_FreeFont( f );
+}
+
+//----- (thmod) -----------------------------------------------------------
+static bool HeroInfo_Rich()
+{
+	return HeroInfoFonts[ 0 ].fontLoaded && HeroInfoFonts[ 1 ].fontLoaded && HeroInfoFonts[ 2 ].fontLoaded
+		&& ! Font16s.chiTrans && ! is( GameLanguage, LANG_RU, LANG_BG, LANG_UK );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Appends to HeroInfoText; a style byte starts a run
+static void HeroInfo_Add( char style, const char* text )
+{
+	size_t len = strlen( HeroInfoText );
+	if( len + 2 >= sizeof(HeroInfoText) ) return;
+	HeroInfoText[ len++ ] = style;
+	for( const char* p = text; *p && len + 1 < sizeof(HeroInfoText); ++p ){
+		if( (uchar) *p >= ' ' ) HeroInfoText[ len++ ] = *p;		// no stray control byte in a name
+	}
+	HeroInfoText[ len ] = 0;
+}
+static void HeroInfo_NewLine()
+{
+	size_t len = strlen( HeroInfoText );
+	if( len + 1 < sizeof(HeroInfoText) ){ HeroInfoText[ len ] = '\n'; HeroInfoText[ len + 1 ] = 0; }
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The text of one hero (SetHeroInfoText, classSelectionMode == CSM_NONE)
+static void HeroInfo_Set( CharSaveInfo* saveInfo )
+{
+	char buf[ 64 ];
+	HeroInfoText[ 0 ] = 0;
+	if( strncmp( HeroInfoShownName, saveInfo->Name, sizeof(HeroInfoShownName) ) != 0 ){
+		strncpy( HeroInfoShownName, saveInfo->Name, sizeof(HeroInfoShownName) - 1 );
+		HeroInfoShownName[ sizeof(HeroInfoShownName) - 1 ] = 0;
+		HeroInfoTop = 0;
+	}
+	HeroInfo_Add( HI_VALUE, getGameModeName( GAME_MODE( saveInfo->GameMode ), GAME_CHANGER( saveInfo->GameChanger ) ) );
+	HeroInfo_NewLine();
+
+	const char* className = saveInfo->ClassName;
+	if( ! className[ 0 ] ){ // a hero not from the hero list: the plain class name
+		const PLAYER_FULL_CLASS fc = GetPlayerFullClass( PLAYER_CLASS( saveInfo->Class ), PLAYER_SUBLASS( saveInfo->SubClass ), PLAYER_SPECIALIZATION( saveInfo->Specialization ) );
+		className = fc < PFC_COUNT ? FullPlayerClasses[ fc ].name : "";
+	}
+	HeroInfo_Add( HI_VALUE, className );
+	sprintf( buf, ", %s ", LMenu( "level" ) );
+	HeroInfo_Add( HI_LABEL, buf );
+	sprintf( buf, "%d", saveInfo->Level );
+	HeroInfo_Add( HI_VALUE, buf );
+	HeroInfo_NewLine();
+
+	const i64 minutes = saveInfo->PlaytimeUs / 60'000'000;
+	sprintf( buf, "%s ", LMenu( "Playtime:" ) );
+	HeroInfo_Add( HI_LABEL, buf );
+	sprintf( buf, "%lldh %02lldm", minutes / 60, minutes % 60 );
+	HeroInfo_Add( HI_VALUE, buf );
+	HeroInfo_NewLine();
+
+	sprintf( buf, "%s ", LMenu( "Sessions/Deaths:" ) );
+	HeroInfo_Add( HI_LABEL, buf );
+	sprintf( buf, "%u", saveInfo->Sessions );
+	HeroInfo_Add( HI_VALUE, buf );
+	HeroInfo_Add( HI_LABEL, "/" );
+	sprintf( buf, "%u", saveInfo->Deaths );
+	HeroInfo_Add( HI_VALUE, buf );
+	HeroInfo_NewLine();
+
+	HeroInfo_Add( HI_LABEL, LMenu( "str/mag/dex/vit:" ) );
+	HeroInfo_NewLine();
+	const int stats[ 4 ] = { saveInfo->Stats.Strength, saveInfo->Stats.Magic, saveInfo->Stats.Dexterity, saveInfo->Stats.Vitality };
+	for( int i = 0; i < 4; ++i ){
+		if( i ) HeroInfo_Add( HI_LABEL, " / " );
+		sprintf( buf, "%d", stats[ i ] );
+		HeroInfo_Add( HI_VALUE, buf );
+	}
+	HeroInfo_NewLine();
+
+	HeroInfo_Add( HI_GAP, "" );
+	HeroInfo_NewLine();
+	HeroInfo_Add( HI_HEADER, LMenu( "Modifiers" ) );
+	HeroInfo_NewLine();
+
+	sprintf( buf, "%s ", LMenu( "Traits:" ) );
+	HeroInfo_Add( HI_LABEL, buf );
+	bool any = false;
+	for( TraitId trait: saveInfo->Traits ){
+		if( trait == TraitId::NoTrait ) continue;
+		if( any ) HeroInfo_Add( HI_LABEL, ", " );
+		HeroInfo_Add( HI_VALUE, GetTraitName( trait ) );
+		any = true;
+	}
+	if( ! any ) HeroInfo_Add( HI_LABEL, "-" );
+	HeroInfo_NewLine();
+
+	sprintf( buf, "%s ", LMenu( "Game changers:" ) );
+	HeroInfo_Add( HI_LABEL, buf );
+	any = false;
+	for( int gc = GC_1_AUTO_SAVE; gc < GC_COUNT; ++gc ){
+		if( ! ( saveInfo->GameChanger & BIT( gc ) ) ) continue;
+		if( any ) HeroInfo_Add( HI_LABEL, ", " );
+		HeroInfo_Add( HI_VALUE, LMenu( GC_Names_InfoWindow[ gc ] ) );
+		any = true;
+	}
+	if( ! any ) HeroInfo_Add( HI_LABEL, "-" );
+}
+
+//----- (thmod) -----------------------------------------------------------
+struct HeroInfoLine { const char* begin; const char* end; char style; bool gap; };
+
+static int HeroInfo_CharW( const DiabloFont& f, uchar c )
+{
+	return ( c != ' ' && f.charWidth[ c ] ) ? f.charWidth[ c ] : f.spaceWidth;
+}
+
+// Lays the rich text out in lines of at most `width` px: words wrap, a run of style bytes has no
+// width, the style in force at the start of every line is kept so a line can be drawn on its own.
+static int HeroInfo_Layout( const char* text, int width, HeroInfoLine* lines, int maxLines )
+{
+	int n = 0;
+	char style = HI_LABEL;
+	const char* p = text;
+	while( *p && n < maxLines ){
+		const char* paraEnd = strchr( p, '\n' );
+		if( ! paraEnd ) paraEnd = p + strlen( p );
+		if( *p == HI_GAP ){
+			lines[ n++ ] = { p, p, style, true };
+		}else{
+			const char* lineBegin = p;
+			char lineStyle = style;
+			int x = 0;
+			const char* q = p;
+			while( q < paraEnd ){
+				// one word: up to the next space (style bytes belong to it)
+				const char* wordBegin = q;
+				char wordStartStyle = style;
+				int wordW = 0;
+				while( q < paraEnd && *q != ' ' ){
+					if( (uchar) *q < ' ' ) style = *q;
+					else wordW += HeroInfo_CharW( HeroInfoFonts[ style - 1 ], (uchar) *q );
+					++q;
+				}
+				if( x > 0 && x + wordW > width && n < maxLines ){
+					// the word goes to the next line; the spaces before it are dropped
+					const char* lineEnd = wordBegin;
+					while( lineEnd > lineBegin && lineEnd[ -1 ] == ' ' ) --lineEnd;
+					lines[ n++ ] = { lineBegin, lineEnd, lineStyle, false };
+					lineBegin = wordBegin;
+					lineStyle = wordStartStyle;
+					x = 0;
+				}
+				x += wordW;
+				// the spaces after it
+				while( q < paraEnd && *q == ' ' ){
+					x += HeroInfoFonts[ style - 1 ].spaceWidth;
+					++q;
+				}
+			}
+			if( n < maxLines ) lines[ n++ ] = { lineBegin, paraEnd, lineStyle, false };
+		}
+		p = *paraEnd ? paraEnd + 1 : paraEnd;
+	}
+	return n;
+}
+
+static int HeroInfo_LineH( const HeroInfoLine& line )
+{
+	return line.gap ? HeroInfoGapH : HeroInfoFontH + HeroInfoLineGap;
+}
+
+// Height used by lines [from, n): the last text line needs no gap under it
+static int HeroInfo_Height( const HeroInfoLine* lines, int from, int n )
+{
+	int h = 0;
+	for( int i = from; i < n; ++i ) h += HeroInfo_LineH( lines[ i ] );
+	if( n > from && ! lines[ n - 1 ].gap ) h -= HeroInfoLineGap;
+	return h;
+}
+
+//----- (thmod) -----------------------------------------------------------
+static void HeroInfo_UpdateScroll( HWND scrollDlg )
+{
+	if( HeroInfoTop > HeroInfoMax ) HeroInfoTop = HeroInfoMax;
+	if( HeroInfoTop < 0 ) HeroInfoTop = 0;
+	if( ! scrollDlg ) return;
+	const HWND scroll = GetDlgItem( scrollDlg, ID_DESC_SCROLL );
+	if( ! scroll ) return;
+	SetScrollOnElem( scrollDlg, ID_DESC_SCROLL, HeroInfoMax + 1, HeroInfoTop );
+	const bool want = HeroInfoMax > 0;
+	if( want != ( IsWindowVisible( scroll ) != 0 ) ){
+		ShowWindow( scroll, want ? SW_SHOW : SW_HIDE );
+		// (same as ClsDescUpdateScroll) hiding a control does not clear its pixels: repaint
+		const HWND parentDlg = GetParent( scrollDlg );
+		if( parentDlg ){ InvalidateRect( parentDlg, NULL, FALSE ); UpdateWindow( parentDlg ); }
+		InvalidateRect( scrollDlg, NULL, FALSE ); UpdateWindow( scrollDlg );
+	}
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Draws HeroInfoText into ID_HERO_INFO of `parent` (SELHERO_DIALOG) from line HeroInfoTop.
+// scrollDlg: SELLIST_DIALOG with the scrollbar, or 0 (then the panel shows its top only).
+static void HeroInfo_Draw( HWND parent, HWND scrollDlg )
+{
+	if( scrollDlg ) HeroInfoScrollDlg = scrollDlg;
+	const HWND elem = GetDlgItem( parent, ID_HERO_INFO );
+	TextWin* field = elem ? (TextWin*) GetWindowLongA( elem, GWL_USERDATA ) : nullptr;
+	if( ! field || ! field->surface ) return;
+	field->text[ 0 ] = 0;					// nothing for the stock text drawing to repeat
+	SetDialogBmpToElem( parent, elem );		// the background under the field
+
+	if( HeroInfo_Rich() ){
+		static HeroInfoLine lines[ 64 ];
+		const int n = HeroInfo_Layout( HeroInfoText, field->size.cx, lines, 64 );
+		HeroInfoMax = 0;
+		while( HeroInfoMax < n && HeroInfo_Height( lines, HeroInfoMax, n ) > field->size.cy ) ++HeroInfoMax;
+		if( HeroInfoTop > HeroInfoMax ) HeroInfoTop = HeroInfoMax;
+		HeroInfoPage = 0;
+		int y = 0;
+		for( int i = HeroInfoTop; i < n; ++i ){
+			const HeroInfoLine& line = lines[ i ];
+			if( ! line.gap ){
+				if( y + HeroInfoFontH > field->size.cy ) break;
+				int x = 0;
+				char style = line.style;
+				for( const char* q = line.begin; q < line.end; ++q ){
+					if( (uchar) *q < ' ' ){ style = *q; continue; }
+					const DiabloFont& f = HeroInfoFonts[ style - 1 ];
+					const uchar c = (uchar) *q;
+					if( c != ' ' && f.charWidth[ c ] && f.trans[ c ] ){
+						if( x + f.charWidth[ c ] <= field->size.cx ) STransBlt( field->surface, x, y, field->size.cx, f.trans[ c ] );
+						x += f.charWidth[ c ];
+					}else{
+						x += f.spaceWidth;
+					}
+				}
+			}
+			y += HeroInfo_LineH( line );
+			++HeroInfoPage;
+		}
+		if( HeroInfoPage < 1 ) HeroInfoPage = 1;
+	}else{
+		// the stock path: one font, the gap is an empty line
+		static char plain[ MENU_TEXT_CAP ];
+		size_t len = 0;
+		for( const char* p = HeroInfoText; *p && len + 1 < sizeof(plain); ++p ){
+			if( (uchar) *p >= ' ' || *p == '\n' ) plain[ len++ ] = *p;
+		}
+		plain[ len ] = 0;
+		SetCurFont( is( GameLanguage, LANG_RU, LANG_BG, LANG_UK ) ? 0 : 1 );
+		g_MenuTextSkipLines = HeroInfoTop;
+		DrawFontString( (uint8_t*) plain, field, 0, 0 );
+		g_MenuTextSkipLines = 0;
+		const int fontH = GetCurFontHeight() > 0 ? GetCurFontHeight() : 1;
+		HeroInfoPage = std::max( 1, (int) field->size.cy / fontH );
+		HeroInfoMax = std::max( 0, g_MenuTextLineCount - HeroInfoPage );
+	}
+	InvalidateRect( elem, 0, 0 );
+	HeroInfo_UpdateScroll( scrollDlg );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// No hero (the empty "New Hero" slot): an empty panel, no scrollbar
+static void HeroInfo_Clear( HWND parent )
+{
+	HeroInfoText[ 0 ] = 0;
+	HeroInfoShownName[ 0 ] = 0;
+	HeroInfoTop = HeroInfoMax = 0;
+	HeroInfo_Draw( parent, 0 );
+	if( HeroInfoScrollDlg && IsWindow( HeroInfoScrollDlg ) ) HeroInfo_UpdateScroll( HeroInfoScrollDlg );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// SELLIST_DIALOG (DialogSelectSave): the scrollbar of the panel
+static void HeroInfo_ScrollBy( HWND hDlg, int delta )
+{
+	int top = HeroInfoTop + delta;
+	if( top > HeroInfoMax ) top = HeroInfoMax;
+	if( top < 0 ) top = 0;
+	if( top == HeroInfoTop ) return;
+	HeroInfoTop = top;
+	PlaySoundTitleMove();
+	const HWND parentDlg = GetParent( hDlg );
+	HeroInfo_Draw( parentDlg, hDlg );
+	// (same as ClsDescScrollBy) these dialogs are painted from surfaces: push the change out
+	if( parentDlg ){ InvalidateRect( parentDlg, NULL, FALSE ); UpdateWindow( parentDlg ); }
+	InvalidateRect( hDlg, NULL, FALSE ); UpdateWindow( hDlg );
+}
+
+static bool HeroInfo_HandleScrollClick( HWND hDlg, int cursorX, int cursorY )
+{
+	const HWND scroll = GetDlgItem( hDlg, ID_DESC_SCROLL );
+	if( ! scroll || ! IsWindowVisible( scroll ) ) return false;
+	if( ! CheckCursorOnButton( hDlg, scroll, cursorX, cursorY ) ) return false;
+	switch( GetScrollAction( scroll, cursorX, cursorY ) ){
+		case 1: HeroInfo_ScrollBy( hDlg, -1 ); break;
+		case 2: HeroInfo_ScrollBy( hDlg, +1 ); break;
+		case 3: HeroInfo_ScrollBy( hDlg, -HeroInfoPage ); break;
+		case 4: HeroInfo_ScrollBy( hDlg, +HeroInfoPage ); break;
+		default: break;   // 5 = thumb drag, not supported (as the class description)
+	}
+	return true;
+}
+
 //----- (2000D2A0) --------------------------------------------------------
 void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELECTION_MODE classSelectionMode /*= CSM_NONE*/, HWND scrollDlg /*= nullptr*/ )
 {
@@ -15098,18 +15570,7 @@ void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELE
 		    strcpy( SelectedHeroName, saveInfo->Name );
             GameMode = saveInfo->GameMode;
             
-            strcpy( HeroGameModeStr, getGameModeName( GAME_MODE( saveInfo->GameMode ), GAME_CHANGER (saveInfo->GameChanger) ) );
-            WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_HERO_GAME_MODE_VALUE ), GWL_USERDATA ), HeroGameModeStr );
-		    sprintf( HeroLevelStr, "%d", saveInfo->Level );
-		    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_HERO_LEVEL_VALUE ), GWL_USERDATA ), HeroLevelStr );
-		    sprintf( HeroStrengthStr, "%d", saveInfo->Stats.Strength );
-		    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_STRENGTH_VALUE ), GWL_USERDATA ), HeroStrengthStr );
-		    sprintf( HeroMagicStr, "%d", saveInfo->Stats.Magic );
-		    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_MAGIC_VALUE ), GWL_USERDATA ), HeroMagicStr );
-		    sprintf( HeroDexterityStr, "%d", saveInfo->Stats.Dexterity );
-		    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_DEXTERITY_VALUE ), GWL_USERDATA ), HeroDexterityStr );
-		    sprintf( HeroVitalityStr, "%d", saveInfo->Stats.Vitality );
-		    WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( parent, ID_VITALITY_VALUE ), GWL_USERDATA ), HeroVitalityStr );
+            HeroInfo_Set( saveInfo ); // (thmod) hero panel text, drawn below (HeroInfo_Draw)
 
             ShowWindowList( parent, CharParamNameList, SW_SHOW );
             ShowWindowList( parent, CharParamValueList, SW_SHOW );
@@ -15184,8 +15645,7 @@ void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELE
 		// (th4) hand the true-colour overlay what is being shown; it re-reads the
 		// control each frame, so it stops by itself when the dialog closes.
 		MenuPortrait_Set( portrait.pcx ? portrait.pcx->name : 0, portrait.id, portraitWin, portrait.pcx ? portrait.pcx->data : 0, portrait.pcx ? (int) portrait.pcx->size.cx : 0 );
-		DrawTextToElemList( parent, CharParamValueList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
-        DrawTextToElemList( parent, CharParamNameList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
+		if( classSelectionMode == CSM_NONE ) HeroInfo_Draw( parent, scrollDlg ); // (thmod) hero panel
         // RU: font16s (fontIndex 1) has no Cyrillic glyphs; font16g (fontIndex 0)
         // is the same size and does. Use it so the description is visible.
         // (th4) The draw is told how many wrapped lines to skip and reports how many the
@@ -15341,13 +15801,8 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			}
 			InitTextElemList( hdlg, TitleList, 5 );
 			// (th4) widened from LANG_RU (English build returns input unchanged).
-			if( GameLanguage != LANG_EN ){
-				SetWindowTextA( GetDlgItem( hdlg, ID_HERO_LEVEL_LABEL ), LMenu("Level:") );
-				SetWindowTextA( GetDlgItem( hdlg, ID_STRENGTH_LABEL ), LMenu("Strength:") );
-				SetWindowTextA( GetDlgItem( hdlg, ID_MAGIC_LABEL ), LMenu("Magic:") );
-				SetWindowTextA( GetDlgItem( hdlg, ID_DEXTERITY_LABEL ), LMenu("Dexterity:") );
-				SetWindowTextA( GetDlgItem( hdlg, ID_VITALITY_LABEL ), LMenu("Vitality:") );
-			}
+			// (thmod) the Level / Strength / ... labels are part of the hero panel text now (HeroInfo_Set)
+			HeroInfo_LoadFonts();
 			InitTextElemList( hdlg, CharParamNameList, 1 );
 			InitTextElemList( hdlg, CharParamValueList, 1 );
             InitTextElemList( hdlg, ClassDescriptionList, 1 );
@@ -15360,6 +15815,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             DeleteElementListData( hdlg, ClassDescriptionList );
 			DeleteElementListData( hdlg, CharParamValueList );
 			DeleteElementListData( hdlg, CharParamNameList );
+			HeroInfo_FreeFonts(); // (thmod)
 			DeleteElementListData( hdlg, TitleList );
 			
 			CharSaveInfo* curSave = HeroSaveHead;
@@ -17562,7 +18018,7 @@ void SaveRefreshCurrentSaveInfo( HWND hdlg, int button )
                 }else{
                     ResetButtonText( hdlg, MurderButtonList, 5, 0 );
                 }
-                SetHeroInfoText( GetParent( hdlg ), saveInfo );
+                SetHeroInfoText( GetParent( hdlg ), saveInfo, CSM_NONE, hdlg ); // (thmod) hdlg holds the hero panel scrollbar
             }else{
                 ResetButtonText( hdlg, MurderButtonList, 5, 0 );
                 ClearHeroInfoText( GetParent( hdlg ) );
@@ -17645,6 +18101,9 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             {
                 ShowWindow( GetDlgItem( hdlg, ID_SCROLL ), 0 );
             }
+            InitScroll( hdlg, ID_DESC_SCROLL );                          // (thmod) hero panel scrollbar
+            ShowWindow( GetDlgItem( hdlg, ID_DESC_SCROLL ), SW_HIDE );   // shown by HeroInfo_Draw if needed
+            HeroInfoScrollDlg = hdlg;
             needToCallDefDialogProc = false;
 			result = 0;
 		    break;
@@ -17652,6 +18111,8 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
         case WM_DESTROY:
         {
             DeleteScroll( hdlg, ID_SCROLL );
+            DeleteScroll( hdlg, ID_DESC_SCROLL ); // (thmod)
+            HeroInfoScrollDlg = 0;
 			DeletePentagram();
 			DeleteElementListData( hdlg, SaveButtonList );
 			DeleteElementListData( hdlg, MurderButtonList );
@@ -17708,6 +18169,7 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
                     SDlgKillTimer( hdlg, 1 );
                     SDlgEndDialog( hdlg,  ID_MURDER );
                 }
+            }else if( HeroInfo_HandleScrollClick( hdlg, cursorX, cursorY ) ){ // (thmod) hero panel scrollbar
             }else if( CheckCursorOnButton( hdlg, GetDlgItem( hdlg, ID_SCROLL ), cursorX, cursorY ) ){
                 switch( GetScrollAction( GetDlgItem( hdlg, ID_SCROLL ), cursorX, cursorY ) ){
                 case 1:
@@ -17732,6 +18194,9 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
         {
 			if( CheckScrollPressAndRelease( GetDlgItem( hdlg, ID_SCROLL ) ) ){
 			    SaveRefreshScrollState( hdlg );
+			}
+			if( CheckScrollPressAndRelease( GetDlgItem( hdlg, ID_DESC_SCROLL ) ) ){ // (thmod) hero panel scrollbar
+			    SetScrollOnElem( hdlg, ID_DESC_SCROLL, HeroInfoMax + 1, HeroInfoTop );
 			}
             break;
         }

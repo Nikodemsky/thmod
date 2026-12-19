@@ -193,6 +193,18 @@ static bool CharStats_ReadEntry( HANDLE save, CharStatsSave& stats )
 }
 
 //----- (thmod) -----------------------------------------------------------
+// Hero list of the menu (LoadCharSlots, while the hero archive is open for reading): the counters
+// shown in the left panel of the Select Hero screen. Zero for a hero saved without this code.
+void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info )
+{
+	CharStatsSave stats;
+	CharStats_ReadEntry( save, stats ); // zeroed when there is no (valid) entry
+	info.PlaytimeUs = stats.playtimeUs;
+	info.Sessions = stats.sessionCount;
+	info.Deaths = stats.deaths;
+}
+
+//----- (thmod) -----------------------------------------------------------
 // heroSelected: the hero was chosen in the menu (LoadCurrentPlayerInfo) -- everything is loaded
 // and a new session starts. Otherwise it is Load Game (ReadSaveFile): only the kill counters go
 // back to the saved state, the playtime, the session count and the deaths keep what was really
