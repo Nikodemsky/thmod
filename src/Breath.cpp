@@ -102,7 +102,7 @@ const int FRONT_BAND_LO = 35;	// MOUTH_FRONT / _IF_WIDE search the body from thi
 //          most heads sit upright, so a snout far forward from the side (r 31) is only 3 px lower from the
 //          front;
 //   axis = the column of the body's axis (frame width / 2 for most; a few hold a weapon or lean).
-// Measured on frame 1 of the stand animation (the n file) from the extracted TH4data.mor / DIABDAT.MPQ:
+// Measured on frame 1 of the stand animation (the n file) from the extracted TH_base.mor / DIABDAT.MPQ:
 // the face in the W, S, E and N views, then checked by eye in all 8 directions and on walk frames.
 // Mark the MOUTH, not the middle of the face: on a snouted head it is at the bottom of the snout's tip,
 // below and in front of the eye -- for the goatmen "down the slope" of the skull. The five goat rows

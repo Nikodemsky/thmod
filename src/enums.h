@@ -20,7 +20,6 @@ enum MAIN_MENU
 	MM_5_CREDITS = 5,
 	MM_6_EXIT = 6,
 	//#if 0
-	MM_7_COLISEUM = 7,
 	MM_8_CLASSIC = 8,
 	MM_9_OUTBREAK = 9
 	//#endif
@@ -8426,10 +8425,12 @@ enum GAME_MODE : char
 	GM_SURVIVAL,
     GM_HARD,
     GM_SPEEDRUN,
-	GM_COLISEUM,
-	GM_CLASSIC,
-	GM_OUTBREAK,
-	GM_DARK_CAMPAIGN, // (th4) Dark Campaign: SP-only story mode from the monsters' side
+	// (thmod) 8..11 were Coliseum, Classic, Outbreak and Dark Campaign. The modes are removed;
+	// the values stay reserved because GameMode is stored in hero saves and sent over the net.
+	GM_REMOVED_8,
+	GM_REMOVED_9,
+	GM_REMOVED_10,
+	GM_REMOVED_11,
 	GM_count
 };
 
@@ -8473,7 +8474,7 @@ enum GAME_CHANGER : uint
 
 enum class GAME_MODE_TYPE
 {
-    NORMAL = 0,  // GM_EASY, GM_NORMAL, GM_HARD, GM_CLASSIC, GM_COLISEUM
+    NORMAL = 0,  // GM_EASY, GM_NORMAL, GM_HARD
     IRON,        // GM_IRONMAN, GM_SURVIVAL
     HARDCORE,
     NIGHTMARE

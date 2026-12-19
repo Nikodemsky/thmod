@@ -266,7 +266,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_HERE_AND_NOW:				available = (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
-		case PERK_EDUCATED:					available = (GameMode != GM_IRONMAN) && (GameMode != GM_OUTBREAK)
+		case PERK_EDUCATED:					available = (GameMode != GM_IRONMAN)
 											&& (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
@@ -284,16 +284,13 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_BLOODSURGE:				available = (!(HasTrait(playerIndex, TraitId::Barbarian)))
 											&& (!(HasTrait(playerIndex, TraitId::Ranger))) 
 											&& (!(HasTrait(playerIndex, TraitId::Pistoleer)))
-											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
-											&& GameMode != GM_COLISEUM; break;
+											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))); break;
 		case PERK_HEAVY_DRINKER:			available = (!(HasTrait(playerIndex, TraitId::Barbarian, TraitId::Mamluk)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_OBSESSION:				available = (!HasTrait(playerIndex, TraitId::Barbarian))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
@@ -306,20 +303,17 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_COLD_INSENSITIVITY:		available = HasTrait(playerIndex, TraitId::Barbarian); break;
 		case PERK_BLOOD_DRUNK:
 		case PERK_REHABILITATION:			available = (!(HasTrait(playerIndex, TraitId::Adrenaline, TraitId::DarkPact, TraitId::GrimDeal, TraitId::Barbarism, TraitId::Psion)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_22_BLACK_DEATH)))
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_HOT_TEMPERED:				available = !(player.gameChanger & BIT(GC_12_MY_SECRET))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
-		case PERK_SERENITY:					available = (GameModeType() == GAME_MODE_TYPE::NORMAL) && (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
-											&& GameMode != GM_COLISEUM; break;
+		case PERK_SERENITY:					available = (GameModeType() == GAME_MODE_TYPE::NORMAL) && (!(player.gameChanger & BIT(GC_13_NO_REGENS))); break;
 		case PERK_AMPLIFY_DAMAGE:
 		case PERK_PSYCHOKINESIS:			available = HasTrait(playerIndex, TraitId::Psion); break;
 		case PERK_RAISE_THE_BAR:			available = HasTrait(playerIndex, TraitId::BendTheRules); break;
 		case PERK_FOCUS:					available = (!(player.gameChanger & BIT(GC_13_NO_REGENS))) && (!HasTrait(playerIndex, TraitId::Mamluk))
-											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
-											&& GameMode != GM_COLISEUM; break;
+											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_QUICK_RECOVERY:
 		case PERK_FORTITUDE:
 		case PERK_WILL_TO_LIVE:
@@ -327,11 +321,11 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_GIVE_THEM_NOTHING:
 		case PERK_PATH_OF_BLOOD:
 		case PERK_FIGHTING_STANCE:
-		case PERK_TRANQUILITY:				available = (!(player.gameChanger& BIT(GC_13_NO_REGENS))) && GameMode != GM_COLISEUM
+		case PERK_TRANQUILITY:				available = (!(player.gameChanger& BIT(GC_13_NO_REGENS)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_GOLD_FEVER:
 		case PERK_ADVANCED_USER:			available = !(player.gameChanger & BIT(GC_9_NIGHT_KIN)); break;
-		case PERK_AUGMENTED_HEALING:		available = !(player.gameChanger & BIT(GC_9_NIGHT_KIN)) && GameMode != GM_COLISEUM
+		case PERK_AUGMENTED_HEALING:		available = !(player.gameChanger & BIT(GC_9_NIGHT_KIN))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_CONSERVATOR:				available = !(player.gameChanger & BIT(GC_9_NIGHT_KIN)) 
 											&& (player.ClassID != PC_2_MAGE || (player.fullClassId == PFC_ELEMENTALIST && HasTrait(playerIndex, TraitId::Mamluk))) ; break;
@@ -346,13 +340,12 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_SHIELD_PARRY:
 		case PERK_RECOUP:
 		case PERK_COUNTERBALANCE:			available = (!HasTrait(playerIndex, TraitId::Fechtmeister))
-											&& (!HasTrait(playerIndex, TraitId::Ranger)) && GameMode != GM_COLISEUM; break;
+											&& (!HasTrait(playerIndex, TraitId::Ranger)); break;
 		case PERK_FROM_THE_SHADOWS:			available = MaxCountOfPlayersInGame == 1; break;
 		case PERK_FIND_ITEM:				available = (
 											( (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SPEEDRUN, GM_SURVIVAL))											
 											|| (MaxCountOfPlayersInGame != 1) || (player.gameChanger & BIT(GC_1_AUTO_SAVE)) )
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS))) 
-											&& GameMode != GM_COLISEUM
 											); break;
 		case PERK_CROSSBOW_MASTERY:			available = HasTrait(playerIndex, TraitId::CrossbowTraining); break;
 		case PERK_BRAVADO:					available = HasTrait(playerIndex, TraitId::Rudiarius); break;
@@ -361,11 +354,11 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_DEADLY_PURPOSE:			available = HasTrait(playerIndex, TraitId::Kamikaze) && HasTrait(playerIndex, TraitId::HeavyHanded); break;
 		case PERK_EMERGE_UNSCATHED:			available = HasTrait(playerIndex, TraitId::Kamikaze) && HasTrait(playerIndex, TraitId::RatelHide); break;
 		case PERK_VANDALISM:				available = HasTrait(playerIndex, TraitId::Kamikaze) && HasTrait(playerIndex, TraitId::Zealot) && (!HasTrait(playerIndex, TraitId::Pistoleer)); break;
-		case PERK_STONEWALL:				available = !HasTrait(playerIndex, TraitId::Juggernaut) && GameMode != GM_COLISEUM
+		case PERK_STONEWALL:				available = !HasTrait(playerIndex, TraitId::Juggernaut)
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
 											&& (player.fullClassId != PFC_ELEMENTALIST || HasTrait(playerIndex, TraitId::Mamluk)); break;
 		case PERK_STONING_MASTERY:			available = HasTrait(playerIndex, TraitId::BreakerOfStones) || HasTrait(playerIndex, TraitId::Petrifier); break;
-		case PERK_SUMMONING:				available = (!(HasTrait(playerIndex, TraitId::Hydramancer, TraitId::Mamluk))) && GameMode != GM_COLISEUM; break;
+		case PERK_SUMMONING:				available = (!(HasTrait(playerIndex, TraitId::Hydramancer, TraitId::Mamluk))); break;
 		case PERK_CONJURATION:				
 		case PERK_RETENTION:				available = HasTrait(playerIndex, TraitId::Hydramancer); break;
 		case PERK_HEAVE_HO:					available = HasTrait(playerIndex, TraitId::BendTheRules); break;
@@ -380,8 +373,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_UNDEAD_HUNTER:
 		case PERK_CONCUSSIVE_BLOWS:
 		case PERK_VAMPYRISM:				available = !HasTrait(playerIndex, TraitId::Ranger) 
-											&& !HasTrait(playerIndex, TraitId::Pistoleer) 
-											&& GameMode != GM_COLISEUM; break;
+											&& !HasTrait(playerIndex, TraitId::Pistoleer); break;
 		case PERK_FIRE_MASTERY:
 		case PERK_COLD_MASTERY:
 		case PERK_LIGHTNING_MASTERY:
@@ -391,7 +383,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_WILLPOWER:
 		case PERK_MASTER_CASTER:			available = !HasTrait(playerIndex, TraitId::Mamluk) && (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case PERK_GOLEM_RESISTANCE:
-		case PERK_EXTRA_GOLEMS:				available = !HasTrait(playerIndex, TraitId::Mamluk) && GameMode != GM_COLISEUM && MaxCountOfPlayersInGame == 1; break;
+		case PERK_EXTRA_GOLEMS:				available = !HasTrait(playerIndex, TraitId::Mamluk) && MaxCountOfPlayersInGame == 1; break;
 		case PERK_FOOTWORK:
 		case PERK_CRIPPLING_STRIKES:
 		case PERK_TEMPEST:
@@ -404,7 +396,6 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 											&& (!(player.gameChanger & BIT(GC_5_LOTL))); break;
 		case PERK_ABSOLUTION:				available = /* (GameModeType() == GAME_MODE_TYPE::NORMAL) */ 
 											(!(HasTrait(playerIndex, TraitId::Barbarism, TraitId::Insensitive, TraitId::Paladin)))
-											&& GameMode != GM_COLISEUM 
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
 											&& (!(player.gameChanger & BIT(GC_22_BLACK_DEATH))) 
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
@@ -412,7 +403,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_HOLY_CAUSE:				available = !HasTrait(playerIndex, TraitId::Paladin); break;
 		case PERK_INSULATION:				available = !HasTrait(playerIndex, TraitId::Mamluk); break;
 		case PERK_HIT_DEFLECTION:			available = !HasTrait(playerIndex, TraitId::Sandman); break;
-		case PERK_HALF_SWORDING:			available = !HasTrait(playerIndex, TraitId::Pistoleer) && GameMode != GM_COLISEUM; break;
+		case PERK_HALF_SWORDING:			available = !HasTrait(playerIndex, TraitId::Pistoleer); break;
 		case PERK_PIERCING_BULLETS:
 		case PERK_MARKSMAN:					available = HasTrait(playerIndex, TraitId::Pistoleer)
 											&& (!(player.gameChanger & BIT(GC_28_SUPERMUTANT)))
@@ -422,8 +413,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 											&& (!HasTrait(playerIndex, TraitId::ChromaticSkin)); break;
 		case PERK_LETHALITY:
 		case PERK_PURGE:
-		case PERK_EXORCISM:					available = (player.ClassID == PC_1_ARCHER || HasTrait(playerIndex, TraitId::Ranger))
-											&& GameMode != GM_COLISEUM; break;
+		case PERK_EXORCISM:					available = (player.ClassID == PC_1_ARCHER || HasTrait(playerIndex, TraitId::Ranger)); break;
 		case PERK_SIXTH_SENSE:
 		case PERK_LIGHT_STEP:
 		case PERK_AWARENESS:
@@ -438,7 +428,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_WINE_FROM_TEARS:
 		case PERK_CRUSHING_BLOWS:
 		case PERK_GOLEM_MASTERY:
-		case PERK_SPELL_DEFLECTION:			available = GameMode != GM_COLISEUM; break;
+		case PERK_SPELL_DEFLECTION:			available = true; break;
 		case PERK_FESTINA_LENTE:			available = !HasTrait(playerIndex, TraitId::Crupellarius); break;
 		case PERK_CASTING_POWERS:			available = player.gameChanger & BIT(GC_9_NIGHT_KIN); break;
 		case PERK_TARGETING_MATRIX:
@@ -467,34 +457,29 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_WILL_TO_ENDURE:		available = (!(HasTrait(playerIndex, TraitId::Barbarian, TraitId::Mamluk))) 
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
-		case SYNERGY_CYCLE_OF_FURY:			available = (!(HasTrait(playerIndex, TraitId::GrimDeal, TraitId::Barbarism))) && GameMode != GM_COLISEUM
+		case SYNERGY_CYCLE_OF_FURY:			available = (!(HasTrait(playerIndex, TraitId::GrimDeal, TraitId::Barbarism)))
 											&& (!(player.gameChanger & BIT(GC_12_MY_SECRET))) && (!(player.gameChanger & BIT(GC_13_NO_REGENS))); break;
 		case SYNERGY_BLOOD_THIEVERY:		available = (!(HasTrait(playerIndex, TraitId::Adrenaline, TraitId::GrimDeal, TraitId::Barbarism, TraitId::Bloodless, TraitId::Ranger, TraitId::Pistoleer)))
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))); break;
 		case SYNERGY_INEXORABILITY:			available = (!(HasTrait(playerIndex, TraitId::Ranger, TraitId::Pistoleer)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))); break;
 		case SYNERGY_IRON_BULWARK:			available = (!HasTrait(playerIndex, TraitId::Barbarian)) 
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
-											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
-											&& GameMode != GM_COLISEUM; break;
+											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case SYNERGY_ONSET:					available = (!(HasTrait(playerIndex, TraitId::Black_Witchery)))
 											&& (!(HasTrait(playerIndex, TraitId::Paladin))) 
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))) ; break;
 		case SYNERGY_HARDENED_STEEL:		available = (!(HasTrait(playerIndex, TraitId::Sandman, TraitId::Barbarian))) && (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))); break;
-		case SYNERGY_STOICISM:				available = (!(HasTrait(playerIndex, TraitId::Juggernaut, TraitId::BigFrame))) && GameMode != GM_COLISEUM; break;
+		case SYNERGY_STOICISM:				available = (!(HasTrait(playerIndex, TraitId::Juggernaut, TraitId::BigFrame))); break;
 		case SYNERGY_LONGEVITY:
 		case SYNERGY_INTREPIDITY:			available = !(player.gameChanger & BIT(GC_13_NO_REGENS)) 
-											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
-											&& GameMode != GM_COLISEUM; break;
+											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case SYNERGY_AWAKENING:
 		case SYNERGY_SAPIENCE:				available = (!(player.gameChanger & BIT(GC_13_NO_REGENS))) && (!HasTrait(playerIndex, TraitId::Mamluk)) 
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case SYNERGY_RESUMPTION:			available = (!(HasTrait(playerIndex, TraitId::Adrenaline, TraitId::DarkPact, TraitId::GrimDeal, TraitId::Barbarism, TraitId::Psion, TraitId::Barbarian)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS))); break;
 		case SYNERGY_HEAVY_HITTER:			available = HasTrait(playerIndex, TraitId::HeavyHanded); break;
 		case SYNERGY_GLAD_DISCIPLINE:		available = HasTrait(playerIndex, TraitId::HeavyHanded) 
@@ -516,15 +501,13 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_THAUMATURGY:			available = HasTrait(playerIndex, TraitId::Paladin) && (!(HasTrait(playerIndex, TraitId::BendTheRules))); break;
 		case SYNERGY_CAREFUL_MENDING:		available = ((MaxCountOfPlayersInGame != 1) || (player.gameChanger & BIT(GC_1_AUTO_SAVE)) || (player.gameChanger & BIT(GC_26_ASCETICISM))); break;
 		case SYNERGY_RESTORATION:			available = (!(player.gameChanger & BIT(GC_13_NO_REGENS))) 
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
 											&& (!HasTrait(playerIndex, TraitId::Mamluk)); break;
 		case SYNERGY_GOLDEN_SUNS:			available = (!HasTrait(playerIndex, TraitId::Barbarian))
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
-		case SYNERGY_HIGHER_EDUCATION:		available = GameMode != GM_IRONMAN && GameMode != GM_COLISEUM && GameMode != GM_OUTBREAK
+		case SYNERGY_HIGHER_EDUCATION:		available = GameMode != GM_IRONMAN
 											&& (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(HasTrait(playerIndex, TraitId::Barbarian, TraitId::Mamluk)))
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))
@@ -534,11 +517,10 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_FATAL_IMPACTS:			available = !HasTrait(playerIndex, TraitId::Tormentor)
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
 		case SYNERGY_REJUVENATION:			available = (!HasTrait(playerIndex, TraitId::Barbarian, TraitId::Pistoleer))
-											&& GameMode != GM_COLISEUM 
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS))); break;
 		case SYNERGY_MANA_FLOW:				available = (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
-											&& (!HasTrait(playerIndex, TraitId::Ranger, TraitId::Pistoleer)) && GameMode != GM_COLISEUM; break;
+											&& (!HasTrait(playerIndex, TraitId::Ranger, TraitId::Pistoleer)); break;
 		case SYNERGY_NEGATION:
 		case SYNERGY_BOLSTER:
 		case SYNERGY_GRACE:
@@ -563,31 +545,28 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_TRADER:				available = (!(HasTrait(playerIndex, TraitId::Barbarian, TraitId::Leper)))
 											&& (!(player.gameChanger & BIT(GC_5_LOTL)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
 		case SYNERGY_OSTENTATION:			available = (!HasTrait(playerIndex, TraitId::Sisyphean))
-											&& GameMode != GM_COLISEUM
 											&& (!HasTrait(playerIndex, TraitId::Barbarian))
 											&& (!HasTrait(playerIndex, TraitId::BendTheRules))
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR)))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
-		case SYNERGY_SNOWBALL_EFFECT:		available = (!HasTrait(playerIndex, TraitId::Barbarian)) && GameMode != GM_COLISEUM; break;
+		case SYNERGY_SNOWBALL_EFFECT:		available = (!HasTrait(playerIndex, TraitId::Barbarian)); break;
 		case SYNERGY_DAZZLING_LIGHT:		available = !HasTrait(playerIndex, TraitId::Paladin); break;
 		case SYNERGY_PICK_UP_THE_PACE:		available = (is(GameMode, GM_NIGHTMARE, GM_IRONMAN, GM_SPEEDRUN/*, GM_SURVIVAL*/))
 											&& (!(HasTrait(playerIndex, TraitId::Sisyphean, TraitId::Adrenaline, TraitId::DarkPact, TraitId::GrimDeal, TraitId::Barbarism, TraitId::Psion)))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_22_BLACK_DEATH)))
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS))); break;
-		case SYNERGY_CORNERED_BEAST:		available = !(player.gameChanger & BIT(GC_13_NO_REGENS)) && GameMode != GM_COLISEUM; break;
+		case SYNERGY_CORNERED_BEAST:		available = !(player.gameChanger & BIT(GC_13_NO_REGENS)); break;
 		case SYNERGY_ELEM_BARRIER:			available = !HasTrait(playerIndex, TraitId::Barbarism); break;
 		case SYNERGY_OVERWHELM:				available = (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SPEEDRUN)); break;
 		case SYNERGY_PAINKILLER:			available = (!(HasTrait(playerIndex, TraitId::Adrenaline, TraitId::DarkPact, TraitId::GrimDeal, TraitId::Barbarism, TraitId::Psion)))
-											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_22_BLACK_DEATH)))
 											&& (!(player.gameChanger & BIT(GC_13_NO_REGENS)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
@@ -603,8 +582,8 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_VERSATILITY:
 		case SYNERGY_REBOUND:
 		case SYNERGY_LIGHT_FINGERED:		
-		case SYNERGY_LAST_STAND:			available = GameMode != GM_COLISEUM; break;
-		case SYNERGY_INVINCIBLE:			available = GameMode != GM_COLISEUM; break; 
+		case SYNERGY_LAST_STAND:			available = true; break;
+		case SYNERGY_INVINCIBLE:			available = true; break; 
 		case SYNERGY_STRONGER_QUENCHING:	available = (!HasTrait(playerIndex, TraitId::Leper, TraitId::Barbarian))
 											&& (player.ClassID != PC_2_MAGE || (player.fullClassId == PFC_ELEMENTALIST && HasTrait(playerIndex, TraitId::Mamluk)))
 											&& GameMode != GM_IRONMAN && GameMode != GM_SPEEDRUN && GameMode != GM_NIGHTMARE
@@ -899,7 +878,6 @@ void LimitPlayerPerks( int playerIndex )
 //----- (th2) ------------------------------------------------------------
 int getPlayerPerksPointsLeft(PERK_TYPE perkType /*= PERK_TYPE_COMMON*/)
 {
-	if( GameMode == GM_CLASSIC ) return 0;
 	int clvl = Players[CurrentPlayerIndex].CharLevel;
 
 	Player& player = Players[CurrentPlayerIndex];
@@ -977,7 +955,7 @@ const char* getSpellName_en( int spell )
 		return spell == PS_52_LESSER_SUMMON ? "Bombardier" : "Trapper";
 	}else if( spell >= PS_52_LESSER_SUMMON && spell <= PS_54_GREATER_SUMMON && fc >= PFC_DEMONOLOGIST && fc <= PFC_BEASTMASTER ){
 		return SummonerSpellsNames[fc - PFC_DEMONOLOGIST][spell - PS_52_LESSER_SUMMON];
-	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex ) || GameMode == GM_CLASSIC) ){
+	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex )) ){
 		return "Chain Lightning";
 	}else if (spell == PS_13_HYDRA && fc == PFC_ELEMENTALIST) {
 		return "Guardian of Ice";
@@ -986,18 +964,7 @@ const char* getSpellName_en( int spell )
 	}
 	else if (spell == PS_22_FURY && is(fc, PFC_KENSEI) && MaxCountOfPlayersInGame == 1) {
 		return "Battle Trance";
-	}else if (spell == PS_12_FIREBLAST && GameMode == GM_CLASSIC){
-		return "Fire Ball";
-	}
-	else if (spell == PS_13_HYDRA && GameMode == GM_CLASSIC) {
-		return "Guardian";
-	}
-	else if (spell == PS_20_INCINERATE && GameMode == GM_CLASSIC) {
-		return "Inferno";
-	}
-	else if (spell == PS_35_ARCANE_STAR && GameMode == GM_CLASSIC) {
-		return "Blood Star";
-	}else{
+	}else {
 		return Spells[spell].Name;
 	}
 }
@@ -1015,7 +982,7 @@ int getSpellIcon( int spell )
 	}
 	else if( spell >= PS_52_LESSER_SUMMON && spell <= PS_54_GREATER_SUMMON && fc >= PFC_DEMONOLOGIST && fc <= PFC_BEASTMASTER ){
 		return SummonerSpellIconIndexes[fc - PFC_DEMONOLOGIST][spell - PS_52_LESSER_SUMMON];
-	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex ) || GameMode == GM_CLASSIC) ){
+	}else if( spell == PS_3_LIGHTNING && (PerkValue(PERK_CHAIN_LIGHTNING, CurrentPlayerIndex )) ){
 		return 16;
 	}else if (spell == PS_22_FURY && is(fc, PFC_ELEMENTALIST, PFC_MAGE, PFC_DEMONOLOGIST, PFC_NECROMANCER, PFC_BEASTMASTER, PFC_WARLOCK)) {
 		return 100;

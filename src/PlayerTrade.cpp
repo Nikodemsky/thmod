@@ -142,10 +142,7 @@ int ShopQlvl(const Player& player)
 {
     int itemQualityLevel = 0;
 
-    if (GameMode == GM_COLISEUM) {
-        itemQualityLevel = player.CharLevel * 2;
-    }
-    else if( MaxCountOfPlayersInGame > 1 || is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_SPEEDRUN, GM_NIGHTMARE) ){
+    if( MaxCountOfPlayersInGame > 1 || is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_SPEEDRUN, GM_NIGHTMARE) ){
         itemQualityLevel = player.CharLevel / 2;
     }
     else{
@@ -156,10 +153,9 @@ int ShopQlvl(const Player& player)
         //}
         itemQualityLevel = player.CharLevel;
     }
-    itemQualityLevel += GameMode == GM_COLISEUM ? 5 : 2;
+    itemQualityLevel += 2;
     // mor: might be a good time to re-arrnage max limit here after adding new items. remember to exclude elixirs!
     int max_qlvl_limit = 16;
-    if (GameMode == GM_COLISEUM ) { max_qlvl_limit = 312; }
     LimitToRange(itemQualityLevel, 6, max_qlvl_limit); // TODO: review to new clvl
 
     return itemQualityLevel;
@@ -572,7 +568,7 @@ void GriswoldMainMenu()
     if( CanGrind() ){
         SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Craft, true, "Crafting / Socketing", C_0_White, true);
     }
-	if( (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM))) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN))) && GameMode != GM_CLASSIC){
+	if( (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM))) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))){
 		SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Quench, true, "Quench Items", C_0_White, true); 
 	}
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_1_BlacksmithMain_Leave, true, "Leave the shop", C_0_White, true);
@@ -1054,7 +1050,7 @@ void __fastcall AddItemToRepairList( Item* linkOfItemSlot, int inventoryItemInde
 void WitchAdriaMenu()
 {
     Player& player = Players[CurrentPlayerIndex];
-    if (GameMode != GM_COLISEUM && GameMode != GM_CLASSIC && !(player.gameChanger & BIT(GC_27_TERMINATOR))) {
+    if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
         if (player.CurMana != player.MaxCurMana) {
             PlayGlobalSound(S_88_CAST9);
         }
@@ -1067,7 +1063,7 @@ void WitchAdriaMenu()
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_ActionLabel, true, "Would you like to:", C_3_Gold, false);
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Talk, true, "Talk to Adria", C_1_Blue, true);
     SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Trade, true, "Trade / Recharge", C_0_White, true);
-    if( GameMode != GM_COLISEUM && GameMode != GM_CLASSIC && !HasTrait(CurrentPlayerIndex, TraitId::Barbarian) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))
+    if( !HasTrait(CurrentPlayerIndex, TraitId::Barbarian) && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN)))
         && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM)))){
         SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_5_WitchMain_Enchant, true, "Enchant Items", C_0_White, true); 
     }
@@ -1427,7 +1423,7 @@ void WirtMainMenu()
     Player& player = Players[CurrentPlayerIndex];
     bool allowPowerups = true;
 
-    if (GameMode == GM_COLISEUM || GameMode == GM_CLASSIC || player.gameChanger & BIT(GC_27_TERMINATOR)) { 
+    if (player.gameChanger & BIT(GC_27_TERMINATOR)) { 
         allowPowerups = false; 
     }
    // if (player.gameChanger & BIT(GC_5_LOTL)) allowPowerups = false;
@@ -1489,7 +1485,7 @@ void WirtSellMenu()
 void PepinMainMenu()
 {
     Player& player = Players[CurrentPlayerIndex];
-    if (GameMode != GM_COLISEUM /*&& GameMode != GM_CLASSIC*/ && !(player.gameChanger & BIT(GC_27_TERMINATOR))) {
+    if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
         if (player.CurLife != player.MaxCurLife) {// (rt) healing
             PlayGlobalSound(S_88_CAST9);
         }
@@ -1814,40 +1810,6 @@ void FarnhamMainMenu()
     DialogRowsCount = PT_DialogRows_20_SmallDialog_RowsCount;
 }
 
-void ColiseumMainMenu()
-{
-    IsBigMenuBox = false;
-    DialogHasScroolBox = false;
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumMain_Logo, true, "Coliseum", C_3_Gold, false);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumMain_ActionLabel, true, "Would you like to:", C_3_Gold, false);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumMain_Talk, true, "Fight on the arena", C_1_Blue, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumMain_Leave, true, "Say Goodbye", C_0_White, true);
-    SetDialogLine(PT_DialogRows_5_SmallDialog_Separator);
-    DialogRowsCount = PT_DialogRows_20_SmallDialog_RowsCount;
-}
-
-void ColiseumDifficultyMenu()
-{
-    IsBigMenuBox = false;
-    DialogHasScroolBox = false;
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_Logo, true, "Coliseum", C_3_Gold, false);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_ActionLabel, true, "Ready?", C_3_Gold, false);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_5, true, "Step Inside", C_0_White, true);
-   /* SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_1, true, "1 - 5", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_2, true, "6 - 10", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_3, true, "11 - 15", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_4, true, "16 - 20", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_5, true, "21 - 25", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_6, true, "26 - 30", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_7, true, "31 - 35", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_8, true, "36 - 40", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_9, true, "41 - 45", C_0_White, true);
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_10, true,"46 - 50", C_0_White, true);*/
-    SetDialogRow(PT_DialogRows_NoIndent, PT_DialogRows_ColiseumDiff_Leave, true, "Back", C_0_White, true);
-    SetDialogLine(PT_DialogRows_5_SmallDialog_Separator);
-    DialogRowsCount = PT_DialogRows_20_SmallDialog_RowsCount;
-}
-
 int DialogBackIndex = -1;
 //----- (0046F23E) --------------------------------------------------------
 void __fastcall ChangeTownerDialog(PLAYER_DIALOG dialogIndex)
@@ -1894,8 +1856,6 @@ void __fastcall ChangeTownerDialog(PLAYER_DIALOG dialogIndex)
 	case PD_24_BlacksmithMagicalRestock: GriswoldRestockMenu(dialogIndex);               break;
 	case PD_25_MessageLog              : ShowMessageLog(FirstVisibleItem);               break;
 	case PD_26_AdriaRestock            : AdriaRestockMenu();                             break;
-	case PD_28_ColiseumMain            : ColiseumMainMenu();                             break;
-	case PD_29_ColiseumDiff            : ColiseumDifficultyMenu();                       break;
     }
 
     int selectedDialogRow;
@@ -2043,13 +2003,6 @@ void PrevTownerDialog()
             ChangeTownerDialog(ConfirmationCaller);
             SelectedDialogRow = SelectedDialogRowInPrevDialog;
             FirstVisibleItem = ScrolledItemsCountInPrevDialog;
-            break;
-        case PD_28_ColiseumMain:
-            CurrentDialogIndex = PD_0_None;
-            break;
-        case PD_29_ColiseumDiff:
-            ChangeTownerDialog(ConfirmationCaller);
-            SelectedDialogRow = SelectedDialogRowInPrevDialog;
             break;
     }
 }
@@ -3238,46 +3191,6 @@ void HandleFarnhamMainMenu ()
     }
 }
 
-void HandleColiseumMainMenu() 
-{
-    if (SelectedDialogRow == PT_DialogRows_ColiseumMain_Talk) {
-        SelectedDialogRowInPrevDialog = PT_DialogRows_ColiseumMain_Talk;
-        CurrentTowner = TI_14_COLISEUM;
-        ConfirmationCaller = PD_28_ColiseumMain;
-       /* StartIndexOfGossibSpeechByCurrentCityzen = SP_201;
-        EndIndexOfGossibSpeechByCurrentCityzen = SP_211;*/
-        /*InitRandomSeed(Towners[CurrentTowner].seed);
-        StartSpeech(RandFromRange(StartIndexOfGossibSpeechByCurrentCityzen, EndIndexOfGossibSpeechByCurrentCityzen));
-        return;*/
-        ChangeTownerDialog(PD_29_ColiseumDiff);
-    }
-    else if (SelectedDialogRow == PT_DialogRows_ColiseumMain_Leave) {
-        CurrentDialogIndex = PD_0_None;
-    }
-}
-
-void HandleColiseumDiff()
-{
-    if (SelectedDialogRow >= PT_DialogRows_ColiseumDiff_1 && SelectedDialogRow <= PT_DialogRows_ColiseumDiff_10) {
-        SelectedDialogRowInPrevDialog = PT_DialogRows_ColiseumMain_Talk;
-        CurrentTowner = TI_14_COLISEUM;
-        ConfirmationCaller = PD_28_ColiseumMain;
-
-        StartNewLvl(CurrentPlayerIndex, WM_1029_GOTO_QUEST_DUNGEON, DUN_46_COLISEUM);
-        CurrentDialogIndex = PD_0_None;
-        /*StartIndexOfGossibSpeechByCurrentCityzen = SP_201;
-        EndIndexOfGossibSpeechByCurrentCityzen = SP_211;
-        InitRandomSeed(Towners[CurrentTowner].seed);
-        StartSpeech(RandFromRange(StartIndexOfGossibSpeechByCurrentCityzen, EndIndexOfGossibSpeechByCurrentCityzen));*/
-
-       // ChangeTownerDialog(PD_29_ColiseumDiff);
-    }
-    else if (SelectedDialogRow == PT_DialogRows_ColiseumDiff_Leave) {
-        ChangeTownerDialog(ConfirmationCaller);
-        SelectedDialogRow = SelectedDialogRowInPrevDialog;
-    }
-}
-
 //----- (00471198) --------------------------------------------------------
 void HandleTownersMenu()
 {
@@ -3325,8 +3238,6 @@ void HandleTownersMenu()
         case PD_10_NoRoom:				HandleNoGoldOrRoomMenu();				return;
         case PD_11_Confirm:				HandleConfirmMenu();					return;
         case PD_19_Talk:				HandleTalkMenu();						return;
-        case PD_28_ColiseumMain:        HandleColiseumMainMenu();               return;
-        case PD_29_ColiseumDiff:        HandleColiseumDiff();               return;
     }
 }
 

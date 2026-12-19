@@ -127,40 +127,22 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 	int slvl = PlayerSpellLevel(CurrentPlayerIndex, minionTypeSpell);
 
 	if (minionTypeSpell == PS_21_GOLEM) {
-		if (GameMode == GM_CLASSIC) {
-			minLife = 2 * owner.MaxCurMana / 3 + ((10 * slvl) << 6);
-			maxLife = minLife;
-			minArmor = 25;
-			maxArmor = minArmor;
-			minAccuracyFirst = 40 + 2 * clvl + 5 * slvl;
-			maxAccuracyFirst = minAccuracyFirst;
-			minMinDamageFirst = 8 + 2 * slvl;
-			maxMinDamageFirst = minMinDamageFirst;
-			minMaxDamageFirst = 16 + 2 * slvl;
-			maxMaxDamageFirst = minMaxDamageFirst;
-				// the rest is not used but i'll leave it here just because
-			//toHitSecond = slvl + 2 * clvl;
-			//minDamageSecond = 2 * (slvl + 1);
-			//maxDamageSecond = 4 * (slvl + 10); 
-		}
-		else {
-			minLife = (((owner.CurMagic * clvl) / 10) << 6) + ((clvl * clvl) << 6) + 6400 + owner.MaxCurMana;
-			maxLife = minLife + ((10 * clvl) << 6);
-			minAccuracyFirst = slvl + 2 * clvl;
-			maxAccuracyFirst = minAccuracyFirst;
-			minAccuracySecond = slvl + 2 * clvl;
-			maxAccuracySecond = minAccuracySecond;
-			minMinDamageFirst = owner.CurMagic * clvl / 1000 + clvl / 2 + 1 + slvl;
-			maxMinDamageFirst = minMinDamageFirst + (clvl / 5) + 2;
-			minMaxDamageFirst = owner.CurMagic * clvl / 500 + 3 + clvl / 2 + slvl;
-			maxMaxDamageFirst = minMaxDamageFirst + (clvl / 3) + 2;
-			minMinDamgeSecond = 2 * (slvl + 1);
-			maxMinDamageSecond = minMinDamgeSecond;
-			minMaxDamageSecond = 4 * (slvl + 10);
-			maxMaxDamageSecond = minMaxDamageSecond;
-			minArmor = owner.CurMagic * clvl / 500 + (clvl / 2) + slvl;
-			maxArmor = minArmor + (clvl / 10) + 2;
-		}
+		minLife = (((owner.CurMagic * clvl) / 10) << 6) + ((clvl * clvl) << 6) + 6400 + owner.MaxCurMana;
+		maxLife = minLife + ((10 * clvl) << 6);
+		minAccuracyFirst = slvl + 2 * clvl;
+		maxAccuracyFirst = minAccuracyFirst;
+		minAccuracySecond = slvl + 2 * clvl;
+		maxAccuracySecond = minAccuracySecond;
+		minMinDamageFirst = owner.CurMagic * clvl / 1000 + clvl / 2 + 1 + slvl;
+		maxMinDamageFirst = minMinDamageFirst + (clvl / 5) + 2;
+		minMaxDamageFirst = owner.CurMagic * clvl / 500 + 3 + clvl / 2 + slvl;
+		maxMaxDamageFirst = minMaxDamageFirst + (clvl / 3) + 2;
+		minMinDamgeSecond = 2 * (slvl + 1);
+		maxMinDamageSecond = minMinDamgeSecond;
+		minMaxDamageSecond = 4 * (slvl + 10);
+		maxMaxDamageSecond = minMaxDamageSecond;
+		minArmor = owner.CurMagic * clvl / 500 + (clvl / 2) + slvl;
+		maxArmor = minArmor + (clvl / 10) + 2;
 
 		sprintf(InfoPanelBuffer, L("creates a golem"));
 		drawLine(InfoPanelBuffer);
@@ -206,7 +188,7 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 					maxAccuracySecond = minAccuracySecond;
 					minMinDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 8) : (clvl / 4)) + slvl / 2 + 2;
 					maxMinDamageFirst = minMinDamageFirst + (clvl / 5) + 2;
-					minMaxDamageFirst = owner.CurMagic * clvl / 400 + (GameMode == GM_HARD ? (clvl / 8) : (clvl / 4)) + slvl / 2 + (is(GameMode, GM_EASY, GM_CLASSIC) ? 7 : 6);
+					minMaxDamageFirst = owner.CurMagic * clvl / 400 + (GameMode == GM_HARD ? (clvl / 8) : (clvl / 4)) + slvl / 2 + (is(GameMode, GM_EASY) ? 7 : 6);
 					maxMaxDamageFirst = minMaxDamageFirst + (clvl / 4) + 3;
 					minMinDamgeSecond = owner.CurMagic * clvl / 337 + clvl / 2 + slvl;
 					maxMinDamageSecond = minMinDamgeSecond + (clvl / 5) + 2; 
@@ -228,7 +210,7 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 						maxAccuracySecond = minAccuracySecond;
 						minMinDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 4) : (clvl / 2)) + slvl / 3 + 4;
 						maxMinDamageFirst = minMinDamageFirst + (clvl / 5) + 3;
-						minMaxDamageFirst = owner.CurMagic * clvl / 400 + (GameMode == GM_HARD ? (clvl / 4) : (clvl / 2)) + slvl / 3 + (is(GameMode, GM_EASY, GM_CLASSIC) ? 15 : 13);
+						minMaxDamageFirst = owner.CurMagic * clvl / 400 + (GameMode == GM_HARD ? (clvl / 4) : (clvl / 2)) + slvl / 3 + (is(GameMode, GM_EASY) ? 15 : 13);
 						maxMaxDamageFirst = minMaxDamageFirst + (clvl / 8) + 4;
 						minMinDamgeSecond = owner.CurMagic * clvl / 260 + clvl / 2 + slvl;
 						maxMinDamageSecond = minMinDamgeSecond + (clvl / 5) + 2;
@@ -273,7 +255,7 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 						maxAccuracyFirst = minAccuracyFirst + (clvl / 10) + 6;
 						minAccuracySecond = (3 * slvl / 2) + 3 * clvl / 2;
 						maxAccuracySecond = minAccuracySecond;
-						minMinDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3)) + (slvl / 2) + (is(GameMode, GM_EASY, GM_CLASSIC) ? 6 : 5);
+						minMinDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3)) + (slvl / 2) + (is(GameMode, GM_EASY) ? 6 : 5);
 						maxMinDamageFirst = minMinDamageFirst + ((clvl / 10) + 1);
 						minMaxDamageFirst = owner.CurMagic * clvl / 400 + (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3)) + (slvl / 2) + 8;
 						maxMaxDamageFirst = minMaxDamageFirst + (clvl / 7) + 4;
@@ -295,9 +277,9 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 						maxAccuracyFirst = minAccuracyFirst + (clvl / 10) + 6;
 						minAccuracySecond = (3 * slvl / 2) + 3 * clvl / 2;
 						maxAccuracySecond = minAccuracySecond;
-						minMinDamageFirst = owner.CurMagic * clvl / 666 + (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2)) + slvl / 2 + (is(GameMode, GM_EASY, GM_CLASSIC) ? 8 : 7);
+						minMinDamageFirst = owner.CurMagic * clvl / 666 + (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2)) + slvl / 2 + (is(GameMode, GM_EASY) ? 8 : 7);
 						maxMinDamageFirst = minMinDamageFirst + (clvl / 5) + 5;
-						minMaxDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2)) + slvl / 2 + (is(GameMode, GM_EASY, GM_CLASSIC) ? 16 : 14);
+						minMaxDamageFirst = owner.CurMagic * clvl / 500 + (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2)) + slvl / 2 + (is(GameMode, GM_EASY) ? 16 : 14);
 						maxMaxDamageFirst = minMaxDamageFirst + (clvl / 8) + 4;
 						minMinDamgeSecond = owner.CurMagic * clvl / 260 + clvl / 2 + slvl;
 						maxMinDamageSecond = minMinDamgeSecond + (clvl / 5) + 2;
@@ -1093,10 +1075,8 @@ void DrawSpellBook()
 			drawLine(InfoPanelBuffer);
 			sprintf(InfoPanelBuffer, L("that damages undead"));
 			drawLine(InfoPanelBuffer);
-			if (GameMode != GM_CLASSIC) {
-				sprintf(InfoPanelBuffer, L("and knocks them back"));
-				drawLine(InfoPanelBuffer);
-			}
+			sprintf(InfoPanelBuffer, L("and knocks them back"));
+			drawLine(InfoPanelBuffer);
 			sprintf(InfoPanelBuffer, " ");
 			drawLine(InfoPanelBuffer);
 		}
@@ -1115,10 +1095,8 @@ void DrawSpellBook()
 			drawLine(InfoPanelBuffer);
 			sprintf(InfoPanelBuffer, L("to stone form"));
 			drawLine(InfoPanelBuffer);
-			if (GameMode != GM_CLASSIC) {
-				sprintf(InfoPanelBuffer, L("making them invulnerable"));
-				drawLine(InfoPanelBuffer);			
-			}
+			sprintf(InfoPanelBuffer, L("making them invulnerable"));
+			drawLine(InfoPanelBuffer);			
 			sprintf(InfoPanelBuffer, L("for some time"));
 			drawLine(InfoPanelBuffer);
 		}
@@ -1156,10 +1134,8 @@ void DrawSpellBook()
 			drawLine(InfoPanelBuffer);
 			sprintf(InfoPanelBuffer, L("(does physical damage)"));
 			drawLine(InfoPanelBuffer);
-			if (GameMode != GM_CLASSIC) {
-				sprintf(InfoPanelBuffer, L("(knocks target back)"));
-				drawLine(InfoPanelBuffer);
-			}
+			sprintf(InfoPanelBuffer, L("(knocks target back)"));
+			drawLine(InfoPanelBuffer);
 			sprintf(InfoPanelBuffer, " ");
 			drawLine(InfoPanelBuffer);
 		}

@@ -240,8 +240,7 @@ std::string BuildGameActivity()
 	const char* mode = ( GameMode == GM_IRONMAN && ( player.gameChanger & BIT(GC_24_RUTHLESS) ) )
 		? "Ruthless Iron" : getGameModeNameEnglish( GameMode );
 	char state[192];
-	if( GameMode == GM_COLISEUM ) sprintf_s( state, "%s | %s", location, mode ); // no difficulty there
-	else sprintf_s( state, "%s | %s | %s", location, DifNameEnglish(), mode );
+	sprintf_s( state, "%s | %s | %s", location, DifNameEnglish(), mode );
 
 	std::string out = "{\"details\":";
 	AppendJsonString( out, details );

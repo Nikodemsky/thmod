@@ -236,11 +236,11 @@ __forceinline void FormatedOutputRelicString(int currentSpellNumber, int help = 
 	}
 
 	if (help) {
-		sprintf(InfoPanelBuffer, isSelfRepair ? L("Self-Repair Module") : RelixToScrolls || GameMode == GM_CLASSIC ? L("Scroll of %s") : L("Relict of %s"), getSpellName(currentSpellNumber));
+		sprintf(InfoPanelBuffer, isSelfRepair ? L("Self-Repair Module") : RelixToScrolls ? L("Scroll of %s") : L("Relict of %s"), getSpellName(currentSpellNumber));
 		InfoPanel_AddLine(InfoPanelBuffer, true);
 	}
 	else {
-		sprintf(InfoPanelHeader, isSelfRepair ? L("Self-Repair Module") : RelixToScrolls || GameMode == GM_CLASSIC ? L("Scroll of %s") : L("Relict of %s"), getSpellName(currentSpellNumber));
+		sprintf(InfoPanelHeader, isSelfRepair ? L("Self-Repair Module") : RelixToScrolls ? L("Scroll of %s") : L("Relict of %s"), getSpellName(currentSpellNumber));
 	}
 
 	int numberOfRelicWithCurrentSpell = GetNumberOfRelicWithCurrentSpell(currentSpellNumber);
@@ -248,10 +248,10 @@ __forceinline void FormatedOutputRelicString(int currentSpellNumber, int help = 
 	// table but were never looked up. Scroll/Module keys fall back to English until
 	// translators add them.
 	if (numberOfRelicWithCurrentSpell == 1) {
-		strcpy(InfoPanelBuffer, isSelfRepair ? L("1 Module") : RelixToScrolls || GameMode == GM_CLASSIC ? L("1 Scroll") : L("1 Relict"));
+		strcpy(InfoPanelBuffer, isSelfRepair ? L("1 Module") : RelixToScrolls ? L("1 Scroll") : L("1 Relict"));
 	}
 	else {
-		sprintf(InfoPanelBuffer, isSelfRepair ? L("%i Modules") : RelixToScrolls || GameMode == GM_CLASSIC ? L("%i Scrolls") : L("%i Relicts"), numberOfRelicWithCurrentSpell);
+		sprintf(InfoPanelBuffer, isSelfRepair ? L("%i Modules") : RelixToScrolls ? L("%i Scrolls") : L("%i Relicts"), numberOfRelicWithCurrentSpell);
 	}
 	InfoPanel_AddLine(InfoPanelBuffer, true);
 }
@@ -335,11 +335,6 @@ __forceinline char GetLetterColor(uchar mask, int colorIndex)
 //----- (00403A2C) --------------------------------------------------------
 void __fastcall DrawSpellIcon(int surfaceX, int surfaceY, char* iconCel, int iconIndex, int size, int spellType /* = 0 */)
 {
-	//#if CHEATS
-	if (GameMode == GM_CLASSIC) {
-		if (iconCel == Data_SpelIconCEL && iconIndex > 61) iconCel = Data_SpelIconCEL_2;
-		else if (iconCel == Data_SpellI2CEL && iconIndex > 52) iconCel = Data_SpellI2CEL_2;
-	}
 	//#endif
 
 	uchar* trans/* = spellType == SO_4_DISABLE ? IconColorsDisabled : IconColors*/;
@@ -1105,16 +1100,15 @@ void MayBeViewInit()
 		FreeMemZero(colorTable);
 	}
 	Data_CharCEL = (char*)LoadFile("Data\\Char.CEL");
-	CharPanelMore_LoadGfx(); // (thmod) More page background (TH_ns_assets.mor, optional)
+	CharPanelMore_LoadGfx(); // (thmod) More page background (Sanctuary.mor, optional)
 	InfoWindow_Init();
 	Data_HotkeyIconsCEL = (char*)LoadFile("Data\\HotkeyIcons.CEL");
-	Data_SpelIconCEL = (char*)LoadFile(GameMode == GM_CLASSIC ? "Data\\SpelIconOL.CEL" : "Data\\SpelIcon.CEL");
-	Data_SpelIconCEL_2 = (char*)LoadFile(GameMode != GM_CLASSIC ? "Data\\SpelIconOL.CEL" : "Data\\SpelIcon.CEL");
+	Data_SpelIconCEL = (char*)LoadFile("Data\\SpelIcon.CEL");
+	Data_SpelIconCEL_2 = (char*)LoadFile("Data\\SpelIconOL.CEL");
 	DrawSpellColor(0);
 	bool iceage = Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && (!UserPotionB) && (!UserPanelB);
 	char* currentCELFilePtr = (char*)LoadFile((char*)("CtrlPan\\"s + (
-		GameMode == GM_CLASSIC ? "panel8" // classic Diablo panel - crimson life & blue mana
-		: UserPanelB ? "front_panel_mana_blue" // red life & blue mana
+		UserPanelB ? "front_panel_mana_blue" // red life & blue mana
 		: iceage ? "front_panel_mana_black_iceage" // blue life & black mana
 		: "front_panel_mana_black") + ".cel").c_str()); // red life & black mana
 	ParseCELFile(MainPanelImage, 0, 143, GUI_Width, currentCELFilePtr, 1, GUI_Width);
@@ -1161,11 +1155,10 @@ void MayBeViewInit()
 	SelectCurSpellMode = 0;
 	Data_SpellBkCEL = (char*)LoadFile("Data\\SpellBk_newX.CEL");
 	Data_SpellBkBCEL = (char*)LoadFile("Data\\SpellBkB_new.CEL");
-	Data_SpellI2CEL = (char*)LoadFile(GameMode == GM_CLASSIC ? "Data\\Spelli2OL.CEL" : "Data\\SpellI2.CEL");
-	Data_SpellI2CEL_2 = (char*)LoadFile(GameMode != GM_CLASSIC ? "Data\\Spelli2OL.CEL" : "Data\\SpellI2.CEL");
+	Data_SpellI2CEL = (char*)LoadFile("Data\\SpellI2.CEL");
+	Data_SpellI2CEL_2 = (char*)LoadFile("Data\\Spelli2OL.CEL");
 
 	uchar* colorTable = (uchar*)LoadFile(UserPanelB ? "X\\other\\UnActBlue.trn" : "X\\other\\UnActBlack.trn");
-	if (GameMode == GM_CLASSIC) { colorTable = (uchar*)LoadFile("X\\other\\UnActBlueCL.trn"); }
 	memcpy(IconColorsDisabled, colorTable, 256);
 	FreeMemZero(colorTable);
 
@@ -1174,22 +1167,18 @@ void MayBeViewInit()
 	FreeMemZero(colorTable);
 
 	colorTable = (uchar*)LoadFile(UserPanelB ? "X\\other\\ActBlue.trn" : "X\\other\\ActBlack.trn");
-	if (GameMode == GM_CLASSIC) { colorTable = (uchar*)LoadFile("X\\other\\ActBlueCL.trn"); }
 	memcpy(IconColorsSpell, colorTable, 256);
 	FreeMemZero(colorTable);
 
 	colorTable = (uchar*)LoadFile("X\\other\\Crimzon.trn");
-	if (GameMode == GM_CLASSIC) { colorTable = (uchar*)LoadFile("X\\other\\CrimzonCL.trn"); }
 	memcpy(IconColorsRelict, colorTable, 256);
 	FreeMemZero(colorTable);
 
 	colorTable = (uchar*)LoadFile("X\\other\\Beige.trn");
-	if (GameMode == GM_CLASSIC) { colorTable = (uchar*)LoadFile("X\\other\\BeigeCL.trn"); }
 	memcpy(IconColorsSkill, colorTable, 256);
 	FreeMemZero(colorTable);
 
 	colorTable = (uchar*)LoadFile("X\\other\\Orange.trn");
-	if (GameMode == GM_CLASSIC) { colorTable = (uchar*)LoadFile("X\\other\\OrangeCL.trn"); }
 	memcpy(IconColorsCharges, colorTable, 256);
 	FreeMemZero(colorTable);
 
@@ -1401,14 +1390,6 @@ void InitPanelButtons()
 	CtrlPan_TalkButtCEL = (char*)LoadFile("CtrlPan\\TalkButt.CEL");
 	CtrlPan_LogButtonCEL = (char*)LoadFile("data\\logbutton.cel");
 	Buttons = ModButtons;
-	if (GameMode == GM_CLASSIC) for (Button& b : Buttons) {
-		switch (b.id) {
-		case B_CHAR: b.cel = &CtrlPan_Panel8buCEL; b.x = 9; b.y = 361; b.w = 71; b.h = 19; b.pic[0] = -1; b.pic[1] = 1; b.yPicOfs = 0; break;
-		case B_QUEST: b.cel = &CtrlPan_Panel8buCEL; b.x = 9; b.y = 387; b.w = 71; b.h = 19; b.pic[0] = -1; b.pic[1] = 2; b.yPicOfs = 0; break;
-		case B_AUTOMAP: b.cel = &CtrlPan_Panel8buCEL; b.x = 9; b.y = 427; b.w = 71; b.h = 19; b.pic[0] = -1; b.pic[1] = 3; b.yPicOfs = 0; break;
-		case B_MENU: b.cel = &CtrlPan_Panel8buCEL; b.x = 9; b.y = 453; b.w = 71; b.h = 19; b.pic[0] = -1; b.pic[1] = 4; b.yPicOfs = 0; break;
-		}
-	}
 	MainPanelButtonFlag = 0;
 	for (auto& b : Buttons) {
 		b.pressed = 0;
@@ -1705,14 +1686,12 @@ void TogglePerkTypePanel(PERK_TYPE panel)
 
 void TogglePerksPanel()
 {
-	if (GameMode == GM_CLASSIC) return;
 	//if (HasTrait(CurrentPlayerIndex, TraitId::RawPower) && Players[CurrentPlayerIndex].fullClassId == PFC_GLADIATRIX) return;
 	TogglePerkTypePanel(PERK_TYPE_COMMON);
 }
 
 void ToggleSynergyPanel()
 {
-	if (GameMode == GM_CLASSIC) return;
 	//if (HasTrait(CurrentPlayerIndex, TraitId::RawPower) && Players[CurrentPlayerIndex].fullClassId == PFC_GLADIATRIX) return;
 	TogglePerkTypePanel((Players[CurrentPlayerIndex].gameChanger & BIT(GC_22_BLACK_DEATH)) ? PERK_TYPE_SYMPTOM : PERK_TYPE_SYNERGY);
 }
@@ -1763,7 +1742,7 @@ void  TogglePvP()
 //----- (th3) -------------------------------------------------------------
 bool PlayerFriendly()
 {
-	return IsPlayerFriendly && GameMode != GM_COLISEUM;
+	return IsPlayerFriendly;
 }
 
 //----- (00405408) -------------------------------------------------------- interface
@@ -1951,12 +1930,7 @@ void DrawInfoPanel()
 					strcpy(InfoPanelHeader, monster.Name);
 				}
 				InfoPanel_ClearBody();
-				// (th4) DARK CAMPAIGN HUB: kin are NPCs -- show the name only, no HP line and
-				// no type/resist/immunity readout. Header is already set above.
-				if (Dungeon == DUN_117_DARKLORD_HIDEOUT) {
-					CurFontColor = C_3_Gold;
-				}
-				else if (Monsters[monsterIndex].newBossId) {
+				if (Monsters[monsterIndex].newBossId) {
 					CurFontColor = C_3_Gold;
 					ShowBossHP();
 				}

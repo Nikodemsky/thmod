@@ -416,16 +416,14 @@ void __fastcall InitObjects()
 		}
 
 		//------------ remove sarchophagi and barrels in Oubreak
-		if (GameMode != GM_OUTBREAK) {
-			AddSomeTwoTilesSizeObjectOnMap(10, 15, BO_48_SARCOPHAGUS);
-			if (Dungeon->graphType == DT_5_CRYPT) {
-				AddCryptDoors(0, 0, 112, 112);
-			}
-			else {
-				AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
-			}
-			AddSomeBarrelsOnLevel();
+		AddSomeTwoTilesSizeObjectOnMap(10, 15, BO_48_SARCOPHAGUS);
+		if (Dungeon->graphType == DT_5_CRYPT) {
+			AddCryptDoors(0, 0, 112, 112);
 		}
+		else {
+			AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
+		}
+		AddSomeBarrelsOnLevel();
 		//-------------------
 
 	}
@@ -450,7 +448,7 @@ void __fastcall InitObjects()
 
 			Quests[Q_8_HALLS_OF_THE_BLIND].speechIndex = speech;
 			AddQuestBookThatChangeMap(112, 112, CurPattern.row, CurPattern.col, CurPattern.sizeRow + CurPattern.row + 1, CurPattern.sizeCol + CurPattern.col + 1, speech);
-			uchar* blind = (uchar*) LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blind2_cl.DUN" : "Levels\\L2Data\\Blind2.DUN");
+			uchar* blind = (uchar*) LoadFile("Levels\\L2Data\\Blind2.DUN");
 			LoadMapObjects(blind, 2 * CurPattern.row, 2 * CurPattern.col);
 			FreeMem(blind);
 		}
@@ -522,7 +520,7 @@ void __fastcall InitObjects()
 
 			Quests[Q_11_WARLORD_OF_BLOOD].speechIndex = speech;
 			AddQuestBookThatChangeMap(112, 112, CurPattern.row, CurPattern.col, CurPattern.row + CurPattern.sizeRow, CurPattern.col + CurPattern.sizeCol, speech);
-			uchar* warlord = (uchar*) LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\Warlord_CL.DUN" : "Levels\\L4Data\\Warlord.DUN");
+			uchar* warlord = (uchar*) LoadFile("Levels\\L4Data\\Warlord.DUN");
 			LoadMapObjects(warlord, 2 * CurPattern.row, 2 * CurPattern.col);
 			FreeMem(warlord);
 		}
@@ -1100,15 +1098,15 @@ void AddDiabloLevelObjects() // AddDiabObjs
 	char* v3; // esi@1
 	int v4;   // eax@1
 	char* v5; // esi@1
-	v0 = (int)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab1_cl.DUN" : "Levels\\L4Data\\diab1.DUN");
+	v0 = (int)LoadFile("Levels\\L4Data\\diab1.DUN");
 	v1 = (char*)v0;
 	AddDiabloDunObject(v0, 2 * DiabloQuad1row, 2 * DiabloQuad1col, DiabloQuad2row, DiabloQuad2col, 11, 12, 1);
 	FreeMem(v1);
-	v2 = (int)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab2a_cl.DUN" : "Levels\\L4Data\\diab2a.DUN");
+	v2 = (int)LoadFile("Levels\\L4Data\\diab2a.DUN");
 	v3 = (char*)v2;
 	AddDiabloDunObject(v2, 2 * DiabloQuad2row, 2 * DiabloQuad2col, DiabloQuad3row, DiabloQuad3col, 11, 11, 2);
 	FreeMem(v3);
-	v4 = (int)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab3a_cl.DUN" : "Levels\\L4Data\\diab3a.DUN");
+	v4 = (int)LoadFile("Levels\\L4Data\\diab3a.DUN");
 	v5 = (char*)v4;
 	AddDiabloDunObject(v4, 2 * DiabloQuad3row, 2 * DiabloQuad3col, DiabloQuad4row, DiabloQuad4col, 9, 9, 3);
 	FreeMem(v5);
@@ -3591,7 +3589,7 @@ void __fastcall DisarmTrapFix( int playerIndex, int objectIndex )
 BASE_ITEM __fastcall FindBaseItemWithMagicCode( int findableMagicCode )
 {
 	uint baseItemIndex;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( baseItemIndex = 0; baseItemIndex < count_BaseItems; baseItemIndex++ ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( baseItem.mode + 1 & mode && baseItem.ChanceToDrop > 0 && baseItem.MagicCode == findableMagicCode ){
@@ -3887,7 +3885,6 @@ void __fastcall ActivateAncientTomeOrBookOfVileness( int playerIndex, int object
 		if (HasTrait(playerIndex, TraitId::Mamluk)) {
 			spellindex = PS_22_FURY;
 		}
-		if (GameMode == GM_CLASSIC) { spellindex = PS_13_HYDRA; }
 		if (player.gameChanger & BIT(GC_27_TERMINATOR)) { spellindex = PS_7_TOWN_PORTAL; }
 
 		currentPlayer.AvailableSpellMask |= 1i64 << (spellindex - 1);
@@ -4010,7 +4007,6 @@ void __fastcall ActivateQuestBook( int playerIndex, int objectIndex )
 		}
 		if( baseObjectIndex == BO_71_BOOK_OF_THE_BLIND ){
 			int currentBlindReward = blindRewards[Difficulty];
-			if (GameMode == GM_CLASSIC) { currentBlindReward = 4680 + Difficulty; }
 			SpawnUnique(currentBlindReward, Convert40to112(CurPattern.row) + 5, Convert40to112(CurPattern.col) + 5);
 			int wallTransparentIndex = TransValue;
 			TransValue = 9;
@@ -4106,7 +4102,7 @@ void __fastcall ActivateChest( int playerIndex, int objectIndex, int isCurrentIn
 	if( deltaload ){
 		return;
 	}
-	if (isCurrentIndex && GameMode != GM_CLASSIC) {
+	if (isCurrentIndex) {
 		AddPlayerExperience(playerIndex, GetXpForOpeningChest(playerIndex), player.Row, player.Col);
 	}
 	SetRndSeed(object.Seed);
@@ -4528,13 +4524,13 @@ void __fastcall ActivatePedestalOfBlood( int playerIndex, int objectIndex )
 			// unguarded ChangeLightPos steals the player's torch and blacks out the screen
 			// until the player moves.
 			if (!Monsters[i].LightIndex) continue;
-			int bossy = GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor;
+			int bossy = UM_677_Guardian_of_Valor;
 			if (Monsters[i].newBossId - 1 == bossy) {
 				ChangeLightPos(Monsters[i].LightIndex, Monsters[i].Row, Monsters[i].Col);
 			}
 		}
 
-		uchar* dunFilePtr = (uchar*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood2_cls.DUN" : "Levels\\L2Data\\Blood2.DUN");
+		uchar* dunFilePtr = (uchar*)LoadFile("Levels\\L2Data\\Blood2.DUN");
 		for (int r = 0; r < 112; r++)
 		{
 			for (int c = 0; c < 112; c++)
@@ -5518,7 +5514,7 @@ void __fastcall ApplyShrineEffect( int playerIndex, int objectIndex, int soundIn
 		if( deltaload || playerIndex != CurrentPlayerIndex ){
 			return;
 		}
-		if (GameMode == GM_NIGHTMARE || GameMode == GM_SPEEDRUN || GameMode == GM_DARK_CAMPAIGN) { // (th4) DC bans Town Portal -- elixirs instead
+		if (GameMode == GM_NIGHTMARE || GameMode == GM_SPEEDRUN) {
 			CreateItemIgnoringDungeonLevel(object.Row, object.Col, 0, IC_0_OTHER, MC_10_ELIXIR_OF_STRENGTH + RNG(4), 1);
 			CreateItemIgnoringDungeonLevel(object.Row, object.Col, 0, IC_0_OTHER, MC_10_ELIXIR_OF_STRENGTH + RNG(4), 1);
 			AddOnScreenMessage(OM_69_Portal_Shrine_Nightmare);
@@ -5656,7 +5652,7 @@ void __fastcall ActivateBookcase( int playerIndex, int objectIndex, uchar isCurr
 	CreateTypeItem(object.Row, object.Col, 0, 0, MC_24_BOOKS, isCurrentPlayer, 0);
 	if( IsQuestOnLevel(Q_3_ZHAR_THE_MAD) ){
 		Monster& monster = Monsters[SummonMonsters_Count];
-		if( strcmp(monster.Name, UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_870_ZHAR_THE_MAD : UM_2_Zhar_the_Mad].NamePtr) == 0 ){
+		if( strcmp(monster.Name, UniqueMonsters[UM_2_Zhar_the_Mad].NamePtr) == 0 ){
 			if( monster.ActivationCounter == 255 && monster.CurrentLife > 0){
 				monster.speechIndex = SP_149;
 				FixMonsterPosition(0, monster.Orientation);
@@ -5772,17 +5768,6 @@ void __fastcall ActivateArmorRack( int playerIndex, int objectIndex, uchar isCur
 				}
 			}
 		}
-		else if (GameMode == GM_CLASSIC){
-			if (Difficulty < 1) {
-				if (Dungeon->level < 6) { itemCode = IC_6_LIGHT_ARMOR; }
-				else if (Dungeon->level < 10) { itemCode = IC_8_MID_ARMOR; }
-				else { itemCode = IC_9_HEAVY_ARMOR; }
-			}
-			else { 
-				itemCode = IC_9_HEAVY_ARMOR; 
-			}
-			
-		}
 		else {
 			switch (Difficulty) {
 			default:
@@ -5870,27 +5855,15 @@ void __fastcall ActivateFountain( int playerIndex, int objectIndex )
 		}
 		if( player.CurLife < player.MaxCurLife ){
 			PlayLocalSound( S_115_FOUNTAIN, object.Row, object.Col );
-			if (GameMode == GM_CLASSIC){
-				if (player.CurLife < player.MaxCurLife) {
-					player.BaseLife += 64;
-					player.CurLife += 64;
-				}
+			if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
+				int curLife = player.CurLife;
+				int lifeDelta = uint(player.MaxCurLife - curLife) >> 5; // (rt) possibly an error; a negative BaseLife was registered
+				if (lifeDelta < 64) lifeDelta = 64;
+				player.CurLife = lifeDelta + curLife;
+				player.BaseLife += lifeDelta;
 				if (player.CurLife > player.MaxCurLife) {
 					player.CurLife = player.MaxCurLife;
 					player.BaseLife = player.MaxBaseLife;
-				}
-			}
-			else {
-				if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
-					int curLife = player.CurLife;
-					int lifeDelta = uint(player.MaxCurLife - curLife) >> 5; // (rt) possibly an error; a negative BaseLife was registered
-					if (lifeDelta < 64) lifeDelta = 64;
-					player.CurLife = lifeDelta + curLife;
-					player.BaseLife += lifeDelta;
-					if (player.CurLife > player.MaxCurLife) {
-						player.CurLife = player.MaxCurLife;
-						player.BaseLife = player.MaxBaseLife;
-					}
 				}
 			}
 		}else{
@@ -5911,28 +5884,16 @@ void __fastcall ActivateFountain( int playerIndex, int objectIndex )
 		}
 		if( player.CurMana < player.MaxCurMana ){
 			PlayLocalSound( S_115_FOUNTAIN, object.Row, object.Col );
-			if (GameMode == GM_CLASSIC) {
-				if (player.CurMana < player.MaxCurMana) {
-					player.BaseMana += 64;
-					player.CurMana += 64;
-				}
+			if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
+
+				int curMana = player.CurMana;
+				int manaDelta = uint(player.MaxCurMana - curMana) >> 5;
+				if (manaDelta < 64) manaDelta = 64;
+				player.CurMana = manaDelta + curMana;
+				player.BaseMana += manaDelta;
 				if (player.CurMana > player.MaxCurMana) {
 					player.CurMana = player.MaxCurMana;
 					player.BaseMana = player.MaxBaseMana;
-				}
-			}
-			else {
-				if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
-
-					int curMana = player.CurMana;
-					int manaDelta = uint(player.MaxCurMana - curMana) >> 5;
-					if (manaDelta < 64) manaDelta = 64;
-					player.CurMana = manaDelta + curMana;
-					player.BaseMana += manaDelta;
-					if (player.CurMana > player.MaxCurMana) {
-						player.CurMana = player.MaxCurMana;
-						player.BaseMana = player.MaxBaseMana;
-					}
 				}
 			}
 		}else{
@@ -5966,8 +5927,7 @@ void __fastcall ActivateWeaponRack( int playerIndex, int objectIndex, int isCurr
 		// if( MaxCountOfPlayersInGame == 1) // MP smart drop
 		if( deltaload ) return;
 		const Player& player = Players[CurrentPlayerIndex];
-		if (GameMode == GM_CLASSIC) { itemCode = RngFrom(IC_1_SWORD, IC_4_MACE, IC_10_STAFF, IC_2_AXE, IC_3_BOW); }
-		else if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) || player.gameChanger & BIT(GC_9_NIGHT_KIN)) {
+		if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) || player.gameChanger & BIT(GC_9_NIGHT_KIN)) {
 			itemCode = IC_11_GOLD;
 		}
 		else if (is(player.fullClassId, PFC_WARRIOR, PFC_INQUISITOR)) {
@@ -6737,7 +6697,7 @@ void __fastcall WithPedestalOfBlood(int objectIndex)
 	}
 	if( object.maybeFrameIndex == 3 ){
 		ChangeMapRectAfterScriptEvent2(object.startRow40, object.startCol40, object.endRow40, object.endCol40);
-		uchar* blood = (uchar*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood2_cls.DUN" : "Levels\\L2Data\\Blood2.DUN");
+		uchar* blood = (uchar*)LoadFile("Levels\\L2Data\\Blood2.DUN");
 		LoadMapObjects(blood, 2 * CurPattern.row, 2 * CurPattern.col);
 		FreeMem(blood);
 	}
@@ -6862,7 +6822,7 @@ void __fastcall IdentifyObjectOnMapInFocus(int objectIndex)
 		break;
 	case BO_59_SHRINE:
 	case BO_60_SHRINE_2: // (rt) shrine names are hidden in game mode
-		if( (DevelopMode && IsGodMode) || GameMode == GM_CLASSIC ) sprintf(InfoPanelHeader, L("%s Shrine"), L(ShrineNamesPtr[objectOnMap.ShrineIndex])); else
+		if( (DevelopMode && IsGodMode) ) sprintf(InfoPanelHeader, L("%s Shrine"), L(ShrineNamesPtr[objectOnMap.ShrineIndex])); else
 		strcpy(InfoPanelHeader, L("Shrine"));
 		break;
 	case BO_61_ANCIENT_TOME:		strcpy(InfoPanelHeader, L("Ancient Tome"));		break;

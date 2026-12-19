@@ -115,9 +115,7 @@ void __fastcall CastMonsterCritSplash( int monsterIndex, int deadlyStrike, int p
 					variation = CritAnimationsIndexTable[ critSplashIndex + 3 ];
 				}
 			}
-			if (GameMode != GM_CLASSIC) {
-				CastMissile(Monsters[monsterIndex].Row, Monsters[monsterIndex].Col, variation, 0, 0, critSplashIndex + MI_17_BLOOD, 1, monsterIndex, 0, 0, 0);
-			}
+			CastMissile(Monsters[monsterIndex].Row, Monsters[monsterIndex].Col, variation, 0, 0, critSplashIndex + MI_17_BLOOD, 1, monsterIndex, 0, 0, 0);
 		}
 	}
 }
@@ -134,19 +132,6 @@ void InitMonsterSlots() // InitLevelMonsters
 	MonsterArraySize = Monsters_Max_Count; // this value gets further restricted later on
 	for( int i = 0; i < Monsters_Max_Count; ++i ) MonsterIndexes[i] = i; // active monsters list
 	BossLightIndex = 0;
-	// (th4) Dark Campaign scene latches belong to a level, not to the process. Without this
-	// they survive from one loaded game into the next within a single run of the executable:
-	// finish mission 26 once, load again, and the Dark Lord's portal never fires a second
-	// time because DarkCampaignEndArrived is still set from the previous session. The saved
-	// state is elsewhere -- the Butcher's freed flag and the closing speech both live in
-	// quest data -- so nothing persistent is lost by clearing these here.
-	DarkCampaignEndArrived = false;
-	DarkCampaignEndLordDelay = 0;
-	DarkCampaignEndWalkSteps = 0;
-	DarkCampaignEndTalkWanted = false;
-	DarkCampaignButcherTalkWanted = false;
-	DarkCampaignButcherJoinPending = false;
-	DarkCampaignButcherNeedsArrival = false;
 }
 
 //----- (0043A95E) --------------------------------------------------------
@@ -268,9 +253,6 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 		AddMonsterTypeToDungeon(BM_162_CORRUPT_PALADIN, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_188_HELL_CLAN, MPF_2_DONT);
 		{
-			if (GameMode == GM_CLASSIC) {
-				AddMonsterTypeToDungeon(BM_C_389_DIABLO, MPF_4_UNIQ);
-			}
 		}
 		break;
 	case DUN_17_ABYSS_1:
@@ -329,7 +311,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	if( Dungeon->isQuest ){
 
 		if( Dungeon == DUN_25_KING_LEORICS_TOMB ){
-			AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_391_LEORIC : BM_50_SKELETON_LORD, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon(BM_50_SKELETON_LORD, MPF_4_UNIQ);
 		}
 		else if (Dungeon == DUN_26_BONE_CHAMBER) {
 			AddMonsterTypeToDungeon(BM_242_REANIMATED_HORROR, MPF_2_DONT); // mor: i add undead summoners to Chamber and they should revive this monster type
@@ -373,30 +355,30 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	}
 
 	if( IsQuestOnLevel(Q_6_THE_BUTCHER) ){
-		AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_390_BUTCHER : BM_51_THE_BUTCHER, MPF_2_DONT);
+		AddMonsterTypeToDungeon(BM_51_THE_BUTCHER, MPF_2_DONT);
 	}
 	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_0_Gharbad_the_Weak].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_3_ZHAR_THE_MAD) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_870_ZHAR_THE_MAD : UM_2_Zhar_the_Mad].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_2_Zhar_the_Mad].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_7_OGDENS_SIGN) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_829_SNOTSPILL : UM_3_Snotspill].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_3_Snotspill].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_4_LACHDANAN) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_865_LACHDANAN : UM_7_Lachdanan].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_7_Lachdanan].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	if( IsQuestOnLevel(Q_11_WARLORD_OF_BLOOD) ){
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_862_WARLORD : UM_8_Warlord_of_Blood].BaseMonsterIndex, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_8_Warlord_of_Blood].BaseMonsterIndex, MPF_4_UNIQ);
 	}
 	//if (IsQuestOnLevel(Q_8_HALLS_OF_THE_BLIND)) { // looks like this was not needed, turned off for now
 	//	AddMonsterTypeToDungeon(UniqueMonsters[UM_676_HOTB_Boss].BaseMonsterIndexMPF_,_ 4);
 	//}
 
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	if( MaxCountOfPlayersInGame != 1 && Dungeon == Quests[Q_12_THE_CURSE_OF_KING_LEORIC].dungeonStart ){
-		AddMonsterTypeToDungeon(GameMode == GM_CLASSIC ? BM_C_391_LEORIC : BM_50_SKELETON_LORD, MPF_4_UNIQ);
+		AddMonsterTypeToDungeon(BM_50_SKELETON_LORD, MPF_4_UNIQ);
 		int countOfSkeletons = 0;
 		int skeletonsIndexes[50];
 		for( int baseMonsterIndex = BM_8_BONE_CREEPER; baseMonsterIndex <= BM_27_HORROR; baseMonsterIndex++ ){
@@ -521,8 +503,7 @@ void __fastcall LoadMonsterAnimation(int monsterSpriteIndex)
 		FreeMemZero(monsterSprite.colorTable);
 	// (th4) Classic must look like vanilla Diablo, and there the golem wears no TRN at all --
 	// the red one is a TH addition.
-	} else if( baseMonster.HasColorTranslationFile
-	        && !(GameMode == GM_CLASSIC && baseMonsterIndex == BM_109_GOLEM) ){
+	} else if( baseMonster.HasColorTranslationFile){
 		monsterSprite.colorTable = (uchar*)LoadFile(baseMonster.ColorTranslationFilePtr);
 		ColorMonsterSprite(monsterSpriteIndex, baseMonster.HasSecondAttack);
 		FreeMemZero(monsterSprite.colorTable);
@@ -591,9 +572,6 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 	// walk offset. These were never cleared here, and Monsters[] slots are reused across
 	// levels, so a monster inherited whatever pixel offset the previous occupant of its slot
 	// was left mid-stride with. Ordinary monsters hid it -- the first AI tick overwrites the
-	// offset -- but the Dark Campaign hub kin are frozen (ActivationCounter 0, CurAction
-	// A_0_STAY) and never take one, so a vendor kept the stale offset for good and drew a
-	// tile away from where it stood, inside the wall behind it.
 	monster.DeltaX = 0;
 	monster.DeltaY = 0;
 	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest && (char*)sprite->baseMonsterPtr->IceAgeNamePtr) {
@@ -607,6 +585,9 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 	monster.curAnimation = &sprite->animation[ANIM_0_STAY].oriented[direction];
 	int animDelay = sprite->animation[ANIM_0_STAY].animationDelay;
 	monster.AnimationDelayFrameCount = animDelay;
+	// offset -- but the Dark Campaign hub kin are frozen (ActivationCounter 0, CurAction
+	// A_0_STAY) and never take one, so a vendor kept the stale offset for good and drew a
+	// tile away from where it stood, inside the wall behind it.
 	monster.AnimationDelayIndex = RNG(animDelay - 1);
 	int frameCount = sprite->animation[ANIM_0_STAY].frameCount;
 	monster.animFrameCount = frameCount;
@@ -693,186 +674,119 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 		monster[i].mArmorClass += 80;
 		monster[i].mMagicRes = monst->MData->mMagicRes2;
 	}*/
-	if (GameMode == GM_CLASSIC) {
-		if (Difficulty == 1) {
-			int life = (monster.BaseLife * 3) + (((MaxCountOfPlayersInGame != 1) ? 100 : 50) << 6); //2 * (((MaxCountOfPlayersInGame != 1 ? 100 : 50) * 128) + monster.BaseLife) + 16'000;
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15;
-			monster.Xp = 2 * monster.Xp + 2'000;
-			monster.ToHit += 85;
-			monster.MinDamage += monster.MinDamage + 4;
-			monster.MaxDamage += monster.MaxDamage + 4;
-			monster.SecondToHit += 85;
-			monster.SecondMinDamage += monster.SecondMinDamage + 4;
-			monster.SecondMaxDamage += monster.SecondMaxDamage + 4;
-			monster.ArmorClass += 50;
-		}
-		if (Difficulty == 2) {
-			int life = (monster.BaseLife * 4) + (((MaxCountOfPlayersInGame != 1) ? 200 : 100) << 6); //2 * (((MaxCountOfPlayersInGame != 1 ? 100 : 50) * 128) + monster.BaseLife) + 16'000;
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 30;
-			monster.Xp = 4 * monster.Xp + 4'000;
-			monster.ToHit += 120;
-			monster.MinDamage += monster.MinDamage * 3 + 6;
-			monster.MaxDamage += monster.MaxDamage * 3 + 6;
-			monster.SecondToHit += 120;
-			monster.SecondMinDamage += monster.SecondMinDamage * 3 + 6;
-			monster.SecondMaxDamage += monster.SecondMaxDamage * 3 + 6;
-			monster.ArmorClass += 80;
-			monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
-		}
-	}
-	else {
-		if (Difficulty == DL_1_PURGATORY) {
-			int life = 2 * (((MaxCountOfPlayersInGame != 1 ? 250 : 125) * 128) + monster.BaseLife) + 16'000;
-			switch (baseMonster) {
-				case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
-					or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
-					or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT or BM_181_ADVOCATE or BM_199_HELL_CLAN or BM_202_SUCCUBUS
-					or BM_200_CABALIST or BM_201_ADEPT or BM_212_CACODEMON or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
-					or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST or BM_124_GLOOM_CLAN
-					or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_143_DOOM_TAIL or BM_147_FIEND or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-					or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE
-					// (th4) Dark Campaign heroes: casters and archers, same as any other ranged monster
-					or BM_H_393_SORC_L_T or BM_H_396_SORC_L_T or BM_H_400_SORC_M_T or BM_H_413_SOR_H_T or BM_H_418_SOR_H_T_SORC_ELITE
-					or BM_H_394_ROG_L_B or BM_H_397_ROG_L_B or BM_H_403_ROG_M_B or BM_H_406_SCOUT or BM_H_411_ROG_H_B
-					or BM_H_415_ROG_H_B_ELITE_ARCHER or BM_H_419_ROG_H_B_SS_ELITE or BM_H_423_ROG_H_B_BLACK_ARCHER:
-					life /= 2;
+	if (Difficulty == DL_1_PURGATORY) {
+		int life = 2 * (((MaxCountOfPlayersInGame != 1 ? 250 : 125) * 128) + monster.BaseLife) + 16'000;
+		switch (baseMonster) {
+			case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
+				or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
+				or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT or BM_181_ADVOCATE or BM_199_HELL_CLAN or BM_202_SUCCUBUS
+				or BM_200_CABALIST or BM_201_ADEPT or BM_212_CACODEMON or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
+				or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST or BM_124_GLOOM_CLAN
+				or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_143_DOOM_TAIL or BM_147_FIEND or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+				or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
+				life /= 2;
+				break;
+				case BM_4_GREMLIN or BM_219_FROST_BONE or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER
+					or BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_29_HIDDEN or BM_30_SHADOW
+					or BM_31_UNSEEN or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM or BM_92_ILLUSION_WEAVER
+					or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER or BM_150_FELLTWIN or BM_151_HYBRID
+					or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY or BM_237_CONTAMINATOR
+				or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
+					life -= life / 4;
 					break;
-					case BM_4_GREMLIN or BM_219_FROST_BONE or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER
-						or BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_29_HIDDEN or BM_30_SHADOW
-						or BM_31_UNSEEN or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM or BM_92_ILLUSION_WEAVER
-						or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER or BM_150_FELLTWIN or BM_151_HYBRID
-						or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY or BM_237_CONTAMINATOR
-					or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED
-					or BM_H_405_SOR_M_T_HYBRID:	// (th4) DC hybrid Battle Mage -- fights in melee too, so only a quarter off
-						life -= life / 4;
-						break;
-					case BM_208_WARPED_ONE or BM_253_EXPLODER:
-						life /= 4;
-						break;
-			}
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15;
-			monster.Xp = 3 * (monster.Xp + 700) + RNG(101);
-			monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			int minDmg = 65 * Difficulty, maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty);
-			if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
-				minDmg -= 2 * minDmg / 5;
-				maxDmg -= 2 * maxDmg / 5;
-				LimitToMin(maxDmg, minDmg);
-			}
-			monster.MinDamage += minDmg;
-			monster.MaxDamage += maxDmg;
-			monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			monster.SecondMinDamage += 70 * Difficulty;
-			monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty);
-			monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty);
-		}
-		else if (Difficulty >= DL_2_DOOM) {
-			int diff_modifier = Difficulty * 2;
-			int flat_addons = by(Difficulty, 0, 0, 4'000, 12'000, 24'000, 36'000, 48'000, 60'000, 72'000);
-			if (MaxCountOfPlayersInGame == 1) {
-				flat_addons /= 2;
-			}
-			int life = (monster.BaseLife * diff_modifier) + (flat_addons * 64);
-
-			switch (baseMonster) {
-				case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
-					or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
-					or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_101_DARK_MISTRESS or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
-					or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST
-					or BM_124_GLOOM_CLAN or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT
-					or BM_181_ADVOCATE or BM_198_HORN_CLAN or BM_199_HELL_CLAN or BM_202_SUCCUBUS or BM_200_CABALIST or BM_206_ACID_SPITTER or BM_143_DOOM_TAIL
-					or BM_147_FIEND or BM_201_ADEPT or BM_212_CACODEMON or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-					or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE
-					// (th4) Dark Campaign heroes: casters and archers, same as any other ranged monster
-					or BM_H_393_SORC_L_T or BM_H_396_SORC_L_T or BM_H_400_SORC_M_T or BM_H_413_SOR_H_T or BM_H_418_SOR_H_T_SORC_ELITE
-					or BM_H_394_ROG_L_B or BM_H_397_ROG_L_B or BM_H_403_ROG_M_B or BM_H_406_SCOUT or BM_H_411_ROG_H_B
-					or BM_H_415_ROG_H_B_ELITE_ARCHER or BM_H_419_ROG_H_B_SS_ELITE or BM_H_423_ROG_H_B_BLACK_ARCHER:
-					life /= 2;
+				case BM_208_WARPED_ONE or BM_253_EXPLODER:
+					life /= 4;
 					break;
-					case BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_4_GREMLIN or BM_219_FROST_BONE
-						or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER or BM_29_HIDDEN or BM_30_SHADOW or BM_31_UNSEEN
-						or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM
-						or BM_92_ILLUSION_WEAVER or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER
-						or BM_150_FELLTWIN or BM_151_HYBRID or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY
-					or BM_237_CONTAMINATOR or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED
-					or BM_H_405_SOR_M_T_HYBRID:	// (th4) DC hybrid Battle Mage -- fights in melee too, so only a quarter off
-						life -= life / 4;
-						break;
-					case BM_208_WARPED_ONE or BM_253_EXPLODER:
-						life /= 4;
-						break;
-			}
-			monster.BaseLife = life;
-			monster.CurrentLife = life;
-			monster.MonsterLevel += 15 * Difficulty;
-			// old XP formula (for TH3 v0.469), leaving it here in case it needs to be restored
-			//monster.Xp = (2 * Difficulty) * (monster.Xp * Difficulty + ( (90 * Difficulty) * (Difficulty * 5) ) );
-
-			// new XP formula (TH4 v0.125+)
-			int xp_multiplier = by(Difficulty, 1, 1, 30, 300, 1'200, 1'500, 2'000, 2'400, 2'800);
-			int xp_flat_addon = by(Difficulty, 0, 0, 6'000, 65'000, 600'000, 2'410'000, 5'290'000, 9'140'000, 13'900'000);
-			monster.Xp = monster.Xp * xp_multiplier + xp_flat_addon;
-
-			int addups = 0;
-			//if (Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;
-			switch (Difficulty) {
-			case DL_1_PURGATORY:	addups = Dungeon->level / 6; break;// +(0 - 4)
-			case DL_2_DOOM:			addups = 4 + Dungeon->level / 3; break;// +(4 - 12)
-			case DL_3_CRUCIBLE:		addups = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
-			case DL_4_TORMENT:		addups = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
-			case DL_5_AGONY:		addups = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
-			case DL_6_TERROR:		addups = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
-			case DL_7_DESTRUCTION:	addups = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
-			case DL_8_INFERNO:		addups = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
-			}
-			// temporarily cancelled addups, until sigils and powerups are added
-			//addups = 0;
-			monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			int minDmg = 65 * Difficulty + addups;
-			int maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
-				minDmg -= 2 * minDmg / 5;
-				maxDmg -= 2 * maxDmg / 5;
-				LimitToMin(maxDmg, minDmg);
-			}
-			monster.MinDamage += minDmg;
-			monster.MaxDamage += maxDmg;
-			monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.SecondMinDamage += 70 * Difficulty + addups;
-			monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
-			monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
 		}
+		monster.BaseLife = life;
+		monster.CurrentLife = life;
+		monster.MonsterLevel += 15;
+		monster.Xp = 3 * (monster.Xp + 700) + RNG(101);
+		monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		int minDmg = 65 * Difficulty, maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty);
+		if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
+			minDmg -= 2 * minDmg / 5;
+			maxDmg -= 2 * maxDmg / 5;
+			LimitToMin(maxDmg, minDmg);
+		}
+		monster.MinDamage += minDmg;
+		monster.MaxDamage += maxDmg;
+		monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		monster.SecondMinDamage += 70 * Difficulty;
+		monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty);
+		monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty);
 	}
-	// -----------special manual monster boosts:---------------
-	if (GameMode == GM_DARK_CAMPAIGN) {
-		if (Dungeon == DUN_72_NECROPOLIS) {
-			monster.MonsterLevel += 20;
-			monster.Xp += 3'400;
-			monster.BaseLife += monster.BaseLife / 2;
-			monster.CurrentLife = monster.BaseLife;
-			monster.ToHit += 14;
-			monster.MinDamage += 19;
-			monster.MaxDamage += 22;
-			monster.ArmorClass += 25;
+	else if (Difficulty >= DL_2_DOOM) {
+		int diff_modifier = Difficulty * 2;
+		int flat_addons = by(Difficulty, 0, 0, 4'000, 12'000, 24'000, 36'000, 48'000, 60'000, 72'000);
+		if (MaxCountOfPlayersInGame == 1) {
+			flat_addons /= 2;
 		}
-		// (th4) DC mission 26: the cadavers the Risen Blacksmith brought up with him.
-		if (Dungeon == DUN_44_RAVENHOLM && baseMonster == BM_215_CADAVER) {
-			monster.MonsterLevel += 42;
-			monster.Xp += 3'500;
-			monster.BaseLife += 1'000 << 6;
-			monster.CurrentLife = monster.BaseLife;
-			monster.ToHit += 20;
-			monster.MinDamage += 30;
-			monster.MaxDamage += 30;
-			monster.ArmorClass += 58;
+		int life = (monster.BaseLife * diff_modifier) + (flat_addons * 64);
+
+		switch (baseMonster) {
+			case BM_3_FAMILIAR or BM_14_SOUL_HUNTER or BM_20_RISEN_SKELETON or BM_21_SKELETON_WARRIOR or BM_22_BURNING_DEAD or BM_23_MALICE
+				or BM_40_QUASIT or BM_41_DARK_SERAPH or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_48_ACID_BAT
+				or BM_54_BEHOLDER or BM_98_IMMORTAL or BM_101_DARK_MISTRESS or BM_102_SUCCUBUS or BM_103_BLOOD_WITCH or BM_104_DARK_WITCH or BM_105_IMP_ROGUE
+				or BM_106_CORRUPT_ORDER or BM_107_DARK_MAGE or BM_108_MAGISTRATE or BM_114_FROZEN_HORROR or BM_117_STINGER or BM_119_DARK_GHOST
+				or BM_124_GLOOM_CLAN or BM_129_LICH or BM_131_FIRE_BAT or BM_133_SOUL_BURNER or BM_156_IMP_ROGUE or BM_165_APOCALYPSE_CLAN or BM_168_HELL_BAT
+				or BM_181_ADVOCATE or BM_198_HORN_CLAN or BM_199_HELL_CLAN or BM_202_SUCCUBUS or BM_200_CABALIST or BM_206_ACID_SPITTER or BM_143_DOOM_TAIL
+				or BM_147_FIEND or BM_201_ADEPT or BM_212_CACODEMON or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+				or BM_279_FLOATER or BM_280_FLOATER_X2 or BM_281_FALLEN_BOW or BM_282_GREMLIN_BOW or BM_284_SIN_SPAWN or BM_220_SNOW_LICH or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE:
+				life /= 2;
+				break;
+				case BM_49_BILE_SPITTER or BM_155_FALLEN_ONE or BM_172_SPITTING_TERROR or BM_177_PHASE_DEMON or BM_182_BLINK_DEMON or BM_4_GREMLIN or BM_219_FROST_BONE
+					or BM_5_FALLEN_ONE or BM_8_BONE_CREEPER or BM_12_IMP or BM_13_DARK_ONE or BM_17_SCAVENGER or BM_19_RAVAGER or BM_29_HIDDEN or BM_30_SHADOW or BM_31_UNSEEN
+					or BM_38_UNDEAD_WEREWOLF or BM_39_WARPING_DEMON or BM_53_HELL_HOUND or BM_80_DEVIL_KIN or BM_83_LASH_WORM
+					or BM_92_ILLUSION_WEAVER or BM_94_LURKER or BM_116_IMP_BRUTE or BM_128_GREATER_IMP or BM_138_SHADOW_BEAST or BM_139_BONE_GASHER or BM_149_THRESHER
+					or BM_150_FELLTWIN or BM_151_HYBRID or BM_157_YELLOW_ONE or BM_183_STALKER or BM_184_REALITY_WEAVER or BM_232_ABYSSAL_SUCCUBUS or BM_235_STYGIAN_FURY
+				or BM_237_CONTAMINATOR or BM_241_ACID_TERROR or BM_248_SALAMANDER or BM_257_SHROUDED:
+					life -= life / 4;
+					break;
+				case BM_208_WARPED_ONE or BM_253_EXPLODER:
+					life /= 4;
+					break;
 		}
+		monster.BaseLife = life;
+		monster.CurrentLife = life;
+		monster.MonsterLevel += 15 * Difficulty;
+		// old XP formula (for TH3 v0.469), leaving it here in case it needs to be restored
+		//monster.Xp = (2 * Difficulty) * (monster.Xp * Difficulty + ( (90 * Difficulty) * (Difficulty * 5) ) );
+
+		// new XP formula (TH4 v0.125+)
+		int xp_multiplier = by(Difficulty, 1, 1, 30, 300, 1'200, 1'500, 2'000, 2'400, 2'800);
+		int xp_flat_addon = by(Difficulty, 0, 0, 6'000, 65'000, 600'000, 2'410'000, 5'290'000, 9'140'000, 13'900'000);
+		monster.Xp = monster.Xp * xp_multiplier + xp_flat_addon;
+
+		int addups = 0;
+		//if (Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;
+		switch (Difficulty) {
+		case DL_1_PURGATORY:	addups = Dungeon->level / 6; break;// +(0 - 4)
+		case DL_2_DOOM:			addups = 4 + Dungeon->level / 3; break;// +(4 - 12)
+		case DL_3_CRUCIBLE:		addups = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
+		case DL_4_TORMENT:		addups = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
+		case DL_5_AGONY:		addups = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
+		case DL_6_TERROR:		addups = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
+		case DL_7_DESTRUCTION:	addups = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
+		case DL_8_INFERNO:		addups = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+		}
+		// temporarily cancelled addups, until sigils and powerups are added
+		//addups = 0;
+		monster.ToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		int minDmg = 65 * Difficulty + addups;
+		int maxDmg = 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		if (is(baseMonster, BM_117_STINGER, BM_277_SPIDERLING, BM_143_DOOM_TAIL)) {
+			minDmg -= 2 * minDmg / 5;
+			maxDmg -= 2 * maxDmg / 5;
+			LimitToMin(maxDmg, minDmg);
+		}
+		monster.MinDamage += minDmg;
+		monster.MaxDamage += maxDmg;
+		monster.SecondToHit += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.SecondMinDamage += 70 * Difficulty + addups;
+		monster.SecondMaxDamage += 90 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.ArmorClass += 85 * Difficulty + RNG(2 + 2 * Difficulty) + addups;
+		monster.ResistImmune = sprite->baseMonsterPtr->ResistOn3Difficulty;
 	}
 	if (Dungeon == DUN_108_ARCANE_PRISON) {
 		switch (baseMonster) {
@@ -914,34 +828,32 @@ void __fastcall CreateMonster(int monsterIndex, int direction, int monsterSprite
 		monster.BaseLife *= 3;
 		monster.CurrentLife = monster.BaseLife;
 	}
-	if (GameMode != GM_CLASSIC) {
-		monster.canFly = (baseMonster == BM_82_GARGOYLE && Dungeon == DUN_112_STILL_SPRINGS)
-			|| (is(baseMonster,
-				BM_3_FAMILIAR,
-				BM_40_QUASIT,
-				BM_41_DARK_SERAPH,
-				BM_48_ACID_BAT,
-				BM_54_BEHOLDER,
-				BM_98_IMMORTAL,
-				BM_100_TORTURED_SPIRIT,
-				BM_119_DARK_GHOST,
-				BM_121_SPECTRE,
-				BM_129_LICH,
-				BM_131_FIRE_BAT,
-				BM_147_FIEND,
-				BM_168_HELL_BAT,
-				BM_170_LICH,
-				BM_192_UNRAVELLER,
-				BM_212_CACODEMON,
-				BM_235_STYGIAN_FURY,
-				BM_237_CONTAMINATOR,
-				BM_273_FLAME_FIEND,
-				BM_223_DEMONOLOG_SUMMON_1,
-				BM_279_FLOATER,
-				BM_280_FLOATER_X2
-			))
-			|| (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE));
-	}
+	monster.canFly = (baseMonster == BM_82_GARGOYLE && Dungeon == DUN_112_STILL_SPRINGS)
+		|| (is(baseMonster,
+			BM_3_FAMILIAR,
+			BM_40_QUASIT,
+			BM_41_DARK_SERAPH,
+			BM_48_ACID_BAT,
+			BM_54_BEHOLDER,
+			BM_98_IMMORTAL,
+			BM_100_TORTURED_SPIRIT,
+			BM_119_DARK_GHOST,
+			BM_121_SPECTRE,
+			BM_129_LICH,
+			BM_131_FIRE_BAT,
+			BM_147_FIEND,
+			BM_168_HELL_BAT,
+			BM_170_LICH,
+			BM_192_UNRAVELLER,
+			BM_212_CACODEMON,
+			BM_235_STYGIAN_FURY,
+			BM_237_CONTAMINATOR,
+			BM_273_FLAME_FIEND,
+			BM_223_DEMONOLOG_SUMMON_1,
+			BM_279_FLOATER,
+			BM_280_FLOATER_X2
+		))
+		|| (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE));
 }
 
 //----- (0043B554) --------------------------------------------------------
@@ -1031,16 +943,16 @@ void OpenWeakUber()
 //----- (0043B6E5) --------------------------------------------------------
 void AddMonstersToPandemonium() // LoadDiabMonsts
 {
-	ushort* d1 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab1_cl.DUN" : "Levels\\L4Data\\diab1.DUN" );
+	ushort* d1 = (ushort*)LoadFile("Levels\\L4Data\\diab1.DUN" );
 	AddQuestMonsters(d1, 2 * DiabloQuad1row, 2 * DiabloQuad1col);
 	FreeMem(d1);
-	ushort* d2 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab2a_cl.DUN" : "Levels\\L4Data\\diab2a.DUN");
+	ushort* d2 = (ushort*)LoadFile("Levels\\L4Data\\diab2a.DUN");
 	AddQuestMonsters(d2, 2 * DiabloQuad2row, 2 * DiabloQuad2col);
 	FreeMem(d2);
-	ushort* d3 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab3a_cl.DUN" : "Levels\\L4Data\\diab3a.DUN");
+	ushort* d3 = (ushort*)LoadFile("Levels\\L4Data\\diab3a.DUN");
 	AddQuestMonsters(d3, 2 * DiabloQuad3row, 2 * DiabloQuad3col);
 	FreeMem(d3);
-	ushort* d4 = (ushort*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab4a_cl.DUN" : "Levels\\L4Data\\diab4a.DUN");
+	ushort* d4 = (ushort*)LoadFile("Levels\\L4Data\\diab4a.DUN");
 	AddQuestMonsters(d4, 2 * DiabloQuad4row, 2 * DiabloQuad4col);
 	FreeMem(d4);
 }
@@ -1049,14 +961,10 @@ void AddMonstersToPandemonium() // LoadDiabMonsts
 void InitMonsters()
 {
 	#if MULTI_PLAYER_DEBUG_CHECK
-	if( MaxCountOfPlayersInGame != 1 && GameMode != GM_COLISEUM){
+	if( MaxCountOfPlayersInGame != 1){
 		CheckMonsterAndPlayerMapsClearForMultiplayer(); // Disable this to enter MP quest area without crash.  This may create other issues...
 	}
 	#endif
-	// (rt) Outbreak: don't generate procedural monsters
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		return;
-	}
 	
 	if( !Dungeon->isQuest ){
 	    if( !SummonMonstersAdded ){
@@ -1157,7 +1065,7 @@ void InitMonsters()
 //----- (0043B9B0) --------------------------------------------------------
 void LoadBossesOnLevel()
 {
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( UniqueMonster& boss: UniqueMonsters ){
 		if( !(boss.avail & mode) || boss.DungeonLevel != Dungeon->level ) continue; // TODO: check for DUNGEON id needing instead of level
 		bool isNeedCreateBoss = false;
@@ -1168,29 +1076,15 @@ void LoadBossesOnLevel()
 				break;
 			}
 		}
-		if (GameMode == GM_CLASSIC) {
-			switch (boss.id) {
-			case UM_C_849_GHARBAD: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
-			case UM_C_870_ZHAR_THE_MAD: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
-			case UM_C_829_SNOTSPILL: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
-			case UM_C_902_RAGEHORN: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
-			//case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
-			case UM_C_865_LACHDANAN: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
-			case UM_C_871_HAZEWEAVER: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
-			case UM_C_862_WARLORD: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
-			}
-		}
-		else {
-			switch (boss.id) {
-			case UM_0_Gharbad_the_Weak: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
-			case UM_2_Zhar_the_Mad: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
-			case UM_3_Snotspill: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
-			case UM_677_Guardian_of_Valor: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
-			case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
-			case UM_7_Lachdanan: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
-			case UM_676_Hazeweaver: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
-			case UM_8_Warlord_of_Blood: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
-			}
+		switch (boss.id) {
+		case UM_0_Gharbad_the_Weak: if (!Quests[Q_2_GHARBAD_THE_WEAK].status) isNeedCreateBoss = false; break;
+		case UM_2_Zhar_the_Mad: if (!Quests[Q_3_ZHAR_THE_MAD].status) isNeedCreateBoss = false; break;
+		case UM_3_Snotspill: if (!Quests[Q_7_OGDENS_SIGN].status) isNeedCreateBoss = false; break;
+		case UM_677_Guardian_of_Valor: if (!Quests[Q_9_VALOR].status) isNeedCreateBoss = false; break;
+		case UM_678_Warden_of_Anger: if (!Quests[Q_10_ANVIL_OF_FURY].status) isNeedCreateBoss = false; break;
+		case UM_7_Lachdanan: if (!Quests[Q_4_LACHDANAN].status) isNeedCreateBoss = false; break;
+		case UM_676_Hazeweaver: if (!Quests[Q_8_HALLS_OF_THE_BLIND].status) isNeedCreateBoss = false; break;
+		case UM_8_Warlord_of_Blood: if (!Quests[Q_11_WARLORD_OF_BLOOD].status) isNeedCreateBoss = false; break;
 		}
 		if( isNeedCreateBoss ){
 			int packCount;
@@ -1228,532 +1122,12 @@ void LoadBossesOnLevel()
 	}
 }
 
-// (th4) How far the escort may drift from the player before closing the gap. Small enough
-// that they stay useful, large enough that they are not glued to the player's back.
-const int DC_ESCORT_FOLLOW_GAP = 3;
-
-// (th4) DARK CAMPAIGN mission 10 escort. The Dark Lord lends the player his two succubi --
-// Red Vex and Dark Jade -- for the return to the water supply. They are the real hub uniques,
-// not summons: the summon slot machinery (Monsters[0..SummonMonsters_Count]) derives its
-// owner from the slot index and carries no unique identity, so putting them there would
-// strip their names and TRNs. Instead they spawn as normal uniques flagged MF_6_FRIENDLY and
-// get an explicit follow-the-owner step in ProcessMonsters.
-//
-// State is derived, not saved: the escort is active exactly while mission 10 is briefed and
-// not yet complete, which is already persisted in DarkMissionState[].
-bool DarkCampaignEscortActive()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	const int mission10 = 9;	// index into DarkMissions[] / DarkMissionState[]
-	if( mission10 >= DARK_MISSION_MAX_50 ) return false;
-	return DarkMissionState[mission10] == DCM_1_BRIEFED;
-}
-
-// (th4) DC mission 13: the Dark Lord sends the girls ahead to Lazarus the moment mission
-// 12 is done, so they are missing from the hub until 13 is complete. Indices into
-// DarkMissionState[] are 0-based, so mission 12 is 11 and mission 13 is 12 -- named rather
-// than written inline, because getting one of them off by one silently misaims the feature.
-bool DarkCampaignEscortAwayAtLazarus()
-{
-	const int DC_MISSION_12_INDEX = 11;
-	const int DC_MISSION_13_INDEX = 12;
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	if( DC_MISSION_13_INDEX >= DARK_MISSION_MAX_50 ) return false;
-	return DarkMissionState[DC_MISSION_12_INDEX] == DCM_2_COMPLETE
-	    && DarkMissionState[DC_MISSION_13_INDEX] != DCM_2_COMPLETE;
-}
-
-// (th4) DC mission 15. Index of the living armorer on this level, or -1.
-int DarkCampaignHephastoIndex()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_43_HEPHASTO ) return -1;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		const Monster& m = Monsters[mi];
-		if( m.newBossId && m.newBossId - 1 == UM_587_Hephasto_the_Armorer ) return mi;
-	}
-	return -1;
-}
-
-// (th4) DC mission 15, Doom and above: the armorer takes 80 % less damage from monsters, on top of every other reduction
-// (Mordor, 2026-10-12: players reported the hero force killing him there -- the mission fails and the campaign cannot go
-// on). Monsters are the only thing that can hurt him -- the player and his summons never target him (his clause in
-// IsPlayerSideMonster) -- and a monster hurts a monster through the two monster-vs-monster functions, which both apply
-// this: MvM_Melee (this file) and MvM_Ranged (Missile.cpp).
-bool DarkCampaignHephastoShielded( int monsterIndex )
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_43_HEPHASTO || Difficulty < DL_2_DOOM ) return false;
-	const Monster& m = Monsters[ monsterIndex ];
-	return m.newBossId && m.newBossId - 1 == UM_587_Hephasto_the_Armorer;
-}
-
-// (th4) DC mission 15: is every hero on this level dead? Same arithmetic the mission
-// completion uses -- whatever is left is a player summon or Hephasto himself, and
-// DarkCampaignEscortCountInLevel() discounts him.
-bool DarkCampaignHellforgeClear()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_43_HEPHASTO ) return false;
-	return MonstersCount - DarkCampaignEscortCountInLevel() <= SummonMonsters_Count;
-}
-
-// (th4) DC mission 13. Index of the living Arch-Bishop on this level, or -1.
-int DarkCampaignLazarusIndex()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_121_UNHOLY_ALTAR_DC ) return -1;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		const Monster& m = Monsters[mi];
-		if( m.newBossId && m.newBossId - 1 == UM_4_ArchBishop_Lazarus ) return mi;
-	}
-	return -1;
-}
-
-// (th4) DC mission 13: is every hero on this level dead? Same arithmetic the mission
-// completion uses -- everything left is either a player summon or one of the three
-// friendlies, both of which DarkCampaignEscortCountInLevel() discounts.
-bool DarkCampaignLazarusLairClear()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_121_UNHOLY_ALTAR_DC ) return false;
-	return MonstersCount - DarkCampaignEscortCountInLevel() <= SummonMonsters_Count;
-}
-
-// (th4) DC mission 25. Index of the living Butcher on this level, or -1. He is the vanilla
-// UM_9_The_Butcher reused, spawned friendly and parked in his cell until the player frees him.
-int DarkCampaignButcherIndex()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_111_CHURCH_SACRISTY ) return -1;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		const Monster& m = Monsters[mi];
-		if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;	// dead is not found
-		return mi;
-	}
-	return -1;
-}
-
-// (th4) DC mission 25: same search as above but on any level -- the one above is deliberately
-// Sacristy-only, because the mark, the click and the talk are all Sacristy business.
-int DarkCampaignButcherAnywhereIndex()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return -1;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		const Monster& m = Monsters[mi];
-		if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;
-		return mi;
-	}
-	return -1;
-}
-
-// (th4) DC mission 25: has the player spoken to the Butcher and let him out?
-//
-// Stored in QUEST data rather than in a global, because quests are written to the savegame
-// and globals are not: without this he came back caged after every save/load, mark and all.
-// The Dark Campaign runs none of the ordinary quests, so the Quest array is free there.
-//
-// status5 of his own quest, NOT status2: TownMap.cpp already uses Q_6's status2 for the
-// wounded townsman's dialogue. Unreachable in DC -- there is no town -- but sharing a field
-// with live vanilla code is asking for the two to meet later. status5 is touched nowhere for
-// this quest. Once set it stays set for the rest of the campaign, hub and mission 26 included.
-enum { DC_BUTCHER_FREED = 1 };
-
-bool DarkCampaignButcherIsFreed()
-{
-	return GameMode == GM_DARK_CAMPAIGN
-	    && Quests[Q_6_THE_BUTCHER].status5 == DC_BUTCHER_FREED;
-}
-
-void DarkCampaignSetButcherFreed()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return;
-	Quests[Q_6_THE_BUTCHER].status5 = DC_BUTCHER_FREED;
-}
-
-// (th4) DC mission 25: he follows the player only once he has been spoken to. Before that he
-// stands in his cell, which is what the parked branch in ProcessMonsters relies on.
-bool DarkCampaignButcherEscorting()
-{
-	return DarkCampaignButcherIsFreed();
-}
-
-// (th4) DC mission 25: put the Butcher on this level if he belongs here and is not already
-// standing on it. Needed because a level the player has already visited is restored by
-// LoadLevel(), which replaces the whole monster array with the saved set -- so a Butcher
-// created during generation is thrown away on every hub visit after the first. Called at the
-// end of the level load, once that restore has happened.
-// (th4) DC mission 25: put the Butcher's colours back into his LightTable row.
-//
-// uniqTrans is only an INDEX; the row contents are runtime state that CreateBoss fills.
-// Generation refills the rows of the monsters IT creates, so every boss that was placed by
-// AddQuestMonsters comes back correctly -- but the Butcher is added after generation, so on
-// a reload his row is whatever was left in it. Empty row means he draws solid black.
-void DarkCampaignRefreshButcherTrn()
-{
-	int bi = DarkCampaignButcherAnywhereIndex();
-	if( bi < 0 ) return;
-	const Monster& b = Monsters[bi];
-	const UniqueMonster& um = UniqueMonsters[UM_9_The_Butcher];
-	// Same path selection CreateBoss uses, so he matches every other boss on the level.
-	const char* trn = MaxCountOfPlayersInGame == 1
-		? (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) ? "CF\\ICEAGE\\%s.TRN" : by(Difficulty, "CF\\SH\\%s.TRN", "CF\\SP\\%s.TRN", "CF\\SD\\%s.TRN"))
-		: by( Difficulty, "Monsters\\Monsters\\%s.TRN", "CF\\MP\\%s.TRN", "CF\\MD\\%s.TRN" );
-	char trnFileName[64];
-	sprintf(trnFileName, trn, um.ColorTranslationFile);
-	if( b.uniqTrans >= LightTable_BossRowCount ) return;	// uchar field, never negative
-	LoadFileWithMem( trnFileName, &LightTable[256 * (b.uniqTrans + LightTable_BossRowFirst)] );
-}
-
-// (th4) A monster created by CreateBoss AFTER level generation needs its slot put back into
-// the live half of MonsterIndexes.
-//
-// CreateBoss appends at Monsters[MonstersCount] and increments MonstersCount, which is right
-// only while MonsterIndexes is still the identity mapping it starts life as. RemoveKilledMonsters
-// breaks that: it swaps each corpse's entry to the back and drops MonstersCount, so after any
-// death the live monsters are MonsterIndexes[0..MonstersCount) in arbitrary order. The freshly
-// appended slot is then sitting in the dead half -- the monster exists in the array but nothing
-// iterates it, so it is never processed, never drawn and never found by an index lookup.
-//
-// Call this straight after CreateBoss for anything spawned mid-level.
-void DarkCampaignFixupAppendedMonster()
-{
-	if( MonstersCount <= 0 || MonstersCount > Monsters_Max_Count ) return;
-	const int newIndex = MonstersCount - 1;	// the slot CreateBoss just wrote
-	if( MonsterIndexes[newIndex] == newIndex ) return;	// already live, nothing to do
-	for( int i = 0; i < Monsters_Max_Count; ++i ){
-		if( MonsterIndexes[i] != newIndex ) continue;
-		MonsterIndexes[i] = MonsterIndexes[newIndex];
-		MonsterIndexes[newIndex] = newIndex;
-		return;
-	}
-}
-
-// (th4) DC mission 26: is the Dark Lord's closing speech on screen right now?
-//
-// In QUEST data, not a global, so that saving mid-speech still ends the run when the panel is
-// dismissed after the reload. status4 of Q_36_CLEAR_WATER: the Dark Campaign runs none of the
-// ordinary quests, and that quest touches only status, status2, status3 and talkToFlag, so
-// the field is dead space here and in normal play alike.
-enum { DC_END_SPEAKING = 1 };
-
-bool DarkCampaignEndIsPending()
-{
-	return GameMode == GM_DARK_CAMPAIGN
-	    && Quests[Q_36_CLEAR_WATER].status4 == DC_END_SPEAKING;
-}
-
-void DarkCampaignEndSetPending( bool on )
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return;
-	Quests[Q_36_CLEAR_WATER].status4 = on ? DC_END_SPEAKING : 0;
-}
-
-// (th4) DC mission 26: put the Dark Lord's colours back into his LightTable row. Exactly the
-// problem DarkCampaignRefreshButcherTrn solves: uniqTrans is only an index, the row contents
-// are runtime state that CreateBoss fills, and he is created after level generation -- so on
-// a reload nothing refills his row and he draws solid black.
-void DarkCampaignRefreshEndLordTrn()
-{
-	int li = DarkCampaignEndLordIndex();
-	if( li < 0 ) return;
-	const Monster& b = Monsters[li];
-	const UniqueMonster& um = UniqueMonsters[UM_773_The_Dark_Lord];
-	const char* trn = MaxCountOfPlayersInGame == 1
-		? (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) ? "CF\\ICEAGE\\%s.TRN" : by(Difficulty, "CF\\SH\\%s.TRN", "CF\\SP\\%s.TRN", "CF\\SD\\%s.TRN"))
-		: by( Difficulty, "Monsters\\Monsters\\%s.TRN", "CF\\MP\\%s.TRN", "CF\\MD\\%s.TRN" );
-	char trnFileName[64];
-	sprintf(trnFileName, trn, um.ColorTranslationFile);
-	if( b.uniqTrans >= LightTable_BossRowCount ) return;
-	LoadFileWithMem( trnFileName, &LightTable[256 * (b.uniqTrans + LightTable_BossRowFirst)] );
-}
-
-// (th4) DC mission 26: index of the Dark Lord standing in the ruins of Ravenholm, or -1.
-int DarkCampaignEndLordIndex()
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_44_RAVENHOLM ) return -1;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		const Monster& m = Monsters[mi];
-		if( !m.newBossId || m.newBossId - 1 != UM_773_The_Dark_Lord ) continue;
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;
-		return mi;
-	}
-	return -1;
-}
-
-// (th4) DC mission 26: Ravenholm is clear, so the Dark Lord comes through the portal himself
-// to close the campaign. He is spawned exactly like the hub kin -- friendly, chase cleared,
-// no service -- and given no AI at all in ProcessMonsters, so he simply stands there with the
-// mark over his head until the player walks up and speaks to him.
-static void __fastcall DisplaceMonsterFromCell(int occupantIndex, int row, int col);	// defined below
-
-void DarkCampaignEndSpawnLord( int row, int col )
-{
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_44_RAVENHOLM ) return;
-	if( DarkCampaignEndLordIndex() >= 0 ) return;	// already here
-	if( AddMonsterTypeToDungeon( UniqueMonsters[UM_773_The_Dark_Lord].BaseMonsterIndex, MPF_4_UNIQ ) < 0 ) return;
-	CreateBoss( UM_773_The_Dark_Lord, 0, 0 );
-	DarkCampaignFixupAppendedMonster();	// spawned mid-level, after monsters have died
-	for( int i = 0; i < MonstersCount; ++i ){
-		const int li = MonsterIndexes[i];
-		Monster& m = Monsters[ li ];
-		if( !m.newBossId || m.newBossId - 1 != UM_773_The_Dark_Lord ) continue;
-
-		// Put him on the portal tile by hand. BossRow/BossCol cannot do it: CreateBoss reads
-		// them on the first pass of its placement loop, clears them, then validates the tile
-		// with IsCellFreeForMonster -- which rejects anything flagged CF_2_VISIBLE_BY_PLAYER.
-		// The portal is in plain sight by design, so the check fails, the loop spins again
-		// with the override already spent, and he lands on a random RNG(80)+16 tile instead.
-		ClearMonsterOnMap( li );
-		if( In112(row, col) && MonsterMap[row][col] > 0 && MonsterMap[row][col] - 1 != li ){
-			DisplaceMonsterFromCell( MonsterMap[row][col] - 1, row, col );
-		}
-		MonsterMap[row][col] = li + 1;
-		m.Row = m.NextRow = m.PrevRow = row;
-		m.Col = m.NextCol = m.PrevCol = col;
-		FixMonsterPosition( li, DIR_0_D );
-		m.flag |= MF_6_FRIENDLY;
-		m.flag &= ~(MF_9_CHASE_TARGET | MF_1_INVISIBLE);
-		m.speechIndex = 0;
-		m.ActivationCounter = 255;
-		// He walks out of the portal rather than being teleported clear of it, so the player
-		// sees him arrive. The steps are counted down in his branch of ProcessMonsters, one
-		// per landing; StartMonsterWalk is used directly because the anti-cornering in
-		// MonsterWalksTowardsTarget would second-guess a scripted step. When the count runs
-		// out he has no AI at all and simply holds the tile facing DIR_0_D.
-		m.Orientation = DIR_0_D;
-		m.curAnimation = &m.SpritePtr->animation[ANIM_0_STAY].oriented[DIR_0_D];
-		DarkCampaignEndWalkSteps = DC_END_LORD_STEPS;
-	}
-	DarkCampaignEndArrived = true;
-}
-
-// (th4) DC: the levels the freed Butcher comes along to. The Sacristy is not in the list --
-// he is placed there by the mission's own spawn block, in his cell, before he is freed.
-bool DarkCampaignButcherFollowsHere()
-{
-	return DarkCampaignButcherJoined()
-	    && is( (DUNGEON)Dungeon, DUN_117_DARKLORD_HIDEOUT, DUN_44_RAVENHOLM );
-}
-
-void DarkCampaignSpawnButcherIfMissing()
-{
-	if( !DarkCampaignButcherFollowsHere() ) return;
-	if( DarkCampaignButcherAnywhereIndex() >= 0 ) return;	// already here
-	if( AddMonsterTypeToDungeon( UniqueMonsters[UM_9_The_Butcher].BaseMonsterIndex, MPF_4_UNIQ ) < 0 ) return;
-	CreateBoss( UM_9_The_Butcher, 0, 0 );
-	DarkCampaignFixupAppendedMonster();	// spawned after LoadLevel, same reason
-	DarkCampaignButcherNeedsArrival = true;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		if( mi < 0 || mi >= Monsters_Max_Count ) continue;
-		Monster& m = Monsters[ mi ];
-		if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-		// (th4) Skip a Butcher who is already dead or retired. The guard above only
-		// returns early on a LIVE one, so a corpse -- the player killed him, or
-		// DarkCampaignCollapseDuplicateButchers retired him -- still sits in the array
-		// and this loop would otherwise re-apply the boosts to it. Worse, CurrentLife =
-		// BaseLife below would give it full life while it is still flagged MF_15_KILLED,
-		// and anything testing life without testing the flag would read it as alive.
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;
-		m.flag |= MF_6_FRIENDLY;
-		m.flag &= ~MF_9_CHASE_TARGET;
-		m.speechIndex = 0;
-		m.ActivationCounter = 255;
-		// (th4) The escort boosts. This path used to set the flags and nothing else, so a
-		// Butcher who arrived through it was a raw UM_9 -- around a hundred life instead
-		// of twenty thousand, which is what a player saw when a duplicate appeared.
-		// Copied from the DUN_44_RAVENHOLM branch of AddQuestMonsters; keep the two in
-		// step. NOTE the DUN_117_DARKLORD_HIDEOUT branch there sets the flags WITHOUT
-		// these boosts, so this helper does boost him in the hub where generation would
-		// not -- deliberate and harmless, since nothing fights in the hub.
-		m.BaseLife += 5'800 << 6;
-		m.CurrentLife = m.BaseLife;
-		m.MinDamage += 92;
-		m.MaxDamage += 186;
-		m.ArmorClass += 103;
-		m.MonsterLevel += 50;
-		m.ToHit += 120;
-	}
-}
-
-// (th4) DC mission 25: collapse duplicate Butchers down to one.
-//
-// Reported from the last mission: after reloading a save the player had TWO, one with the
-// full escort life and one with about a hundred. He can be created by two independent
-// paths -- AddQuestMonsters when DUN_44/DUN_117 are generated, and
-// DarkCampaignSpawnButcherIfMissing after a level or savegame restore -- and the second
-// one only stands down if its "is he already here" scan sees the first. That scan walks
-// MonsterIndexes[0..MonstersCount-1], and both of those are rewritten from the savegame
-// partway through LoadGame, so it is not reliable at the moment it runs.
-//
-// Rather than chase the ordering, this collapses whatever ended up in the level. Cheap,
-// runs once per load, and correct no matter which path produced the extra.
-//
-// The keeper is the one with the MOST life, which is always a fully boosted Butcher --
-// never the raw copy.
-//
-// EXTRAS ARE REMOVED FROM THE LIVE SET, not merely flagged. An earlier draft only set
-// MF_15_KILLED and left the slot in MonsterIndexes. That does not work in this engine:
-// ProcessMonsters does not skip MF_15_KILLED -- its ghost guard REQUIRES the flag to be
-// clear, so a flagged monster falls straight through to the AI dispatch. There the
-// FRIENDLY+Butcher branch still matched him, ran Ai_DarkCampaignButcher, and its
-// arrival step (TeleportSummonToOwner) put him straight back onto MonsterMap -- and
-// rendering is map-driven, so the duplicate simply reappeared.
-//
-// So this does what DelMonster does: swap the tail of MonsterIndexes into the freed
-// position and shrink MonstersCount. That moves POSITIONS in MonsterIndexes only; every
-// monster keeps its own index into Monsters[], which is what the rest of the level
-// holds, so nothing is invalidated. DelMonster itself is not called because it also
-// plays the quest-done sound and runs the Ironman clear check -- both wrong on a load.
-// The loop walks BACKWARDS so the entry swapped into a freed position has already
-// been examined. The freed slot keeps MF_15_KILLED and zero life so any stale
-// TargetIndex pointing at it reads as an invalid target.
-void DarkCampaignCollapseDuplicateButchers()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return;
-	int keep = -1;
-	int found = 0;
-	for( int i = 0; i < MonstersCount; ++i ){
-		int mi = MonsterIndexes[i];
-		// (th4) Bounds first, as RepairMonsterMap does. This runs while MonstersCount and
-		// MonsterIndexes are half-rewritten from a savegame -- the very condition that
-		// makes the duplicate possible -- so a stale entry here is exactly the case to
-		// survive, not to index Monsters[] with.
-		if( mi < 0 || mi >= Monsters_Max_Count ) continue;
-		const Monster& m = Monsters[mi];
-		if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;
-		++found;
-		if( keep < 0 || m.BaseLife > Monsters[keep].BaseLife ) keep = mi;
-	}
-	if( found < 2 ) return;				// nothing to do, the normal case
-	for( int i = MonstersCount - 1; i >= 0; --i ){	// backwards: see the header comment
-		int mi = MonsterIndexes[i];
-		if( mi < 0 || mi >= Monsters_Max_Count ) continue;
-		Monster& m = Monsters[mi];
-		if( mi == keep ) continue;
-		if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-		if( (m.flag & MF_15_KILLED) || m.CurAction == A_6_DEATH ) continue;
-		// Take him off the map the way the engine does everywhere else. NOT a bare
-		// "MonsterMap[Row][Col] = 0": a duplicate is placed by CreateBoss, which stomps
-		// the cell when DisplaceMonsterFromCell cannot find room, so the entry there may
-		// belong to ANOTHER monster -- clearing it blind orphans that one (still drawn,
-		// still alive, but off MonsterMap, so nothing can click or hit it, which is a
-		// stuck kill counter and no exit portal -- see RepairMonsterMap).
-		// ClearMonsterOnMap sweeps the 3x3 around Prev* and matches BOTH signs, since a
-		// cell may hold -index-1 as well as +index+1; the second clear catches the case
-		// where Row/Col have already diverged from Prev*. In112 bounds both -- Row/Col
-		// are only ever range-checked through it, and an unchecked write here would land
-		// outside a [112][112] array.
-		ClearMonsterOnMap( mi );
-		if( In112(m.Row, m.Col) && MonsterMap[m.Row][m.Col] == mi + 1 ){
-			MonsterMap[m.Row][m.Col] = 0;
-		}
-		m.flag |= MF_15_KILLED;
-		m.CurrentLife = 0;
-		// Out of the live set -- DelMonster's swap, without its sound and Ironman side
-		// effects. The slot itself stays in the pool for AddMonster to reuse, as always.
-		--MonstersCount;
-		MonsterIndexes[i] = MonsterIndexes[MonstersCount];
-		MonsterIndexes[MonstersCount] = mi;
-	}
-}
-
-// (th4) DC mission 25: is the Butcher with the player from here on? Read from the SAVED
-// saved quest flag, so it survives a reload and holds for the rest of the campaign.
-bool DarkCampaignButcherJoined()
-{
-	return DarkCampaignButcherIsFreed();
-}
-
-// (th4) True for the two succubi while they are acting as the player's escort.
-// NB: use || here, not `or` -- in this codebase `or` is a case-fallthrough macro
-// (common.h: #define or : [[fallthrough]]; case), not the boolean operator.
-bool DarkCampaignIsEscortBoss( int bossId )
-{
-	return bossId == UM_5_Red_Vex || bossId == UM_6_Dark_Jade;
-}
-
-// (th4) The escort's post in the Deep Sanctum -- where they stand when not on a mission.
-// Kept in one place because both the spawn switch and the walk-home step need them.
-bool DarkCampaignEscortHubPost( int bossId, int& row, int& col )
-{
-	if( bossId == UM_5_Red_Vex ){ row = 20; col = 17; return true; }
-	if( bossId == UM_6_Dark_Jade ){ row = 17; col = 20; return true; }
-	return false;
-}
-
-// (th4) Set while the succubi are walking back to their posts after mission 10. They come
-// through the portal with the player rather than being standing in place, so for the length
-// of that walk they are exempt from the hub's kin freeze (see ProcessMonsters). Deliberately
-// not saved: on a reload the hub simply places them at their posts, already home.
-bool DarkCampaignEscortWalkingHome = false;
-
-// (th4) Set together with the latch above and cleared on the first hub tick, once the
-// escort has been moved next to the player. It cannot be done at spawn time: the hub
-// generator never assigns PlayerRowPos/PlayerColPos (FixTPandStairEntryPoint settles the
-// arrival tile only AFTER generation), so reading them in CreateBoss gave a stale position
-// -- which is why the two of them turned up at their posts instead of walking in with him.
-bool DarkCampaignEscortNeedsArrival = false;
-
-// (th4) True for anything on the player's side that a left-click must never attack. Own
-// summons qualify by living below SummonMonsters_Count; the Dark Campaign escort are friendly
-// uniques sitting above it, so they have to be named explicitly.
+// (th4) True for anything on the player's side that a left-click must never attack: own
+// summons, which live below SummonMonsters_Count.
 bool IsPlayerSideMonster( int monsterIndex )
 {
 	if( monsterIndex < 0 || monsterIndex >= Monsters_Max_Count ) return false;
-	if( monsterIndex < SummonMonsters_Count ) return true;
-	const Monster& m = Monsters[monsterIndex];
-	if( GameMode != GM_DARK_CAMPAIGN || !(m.flag & MF_6_FRIENDLY) || !m.newBossId ) return false;
-	if( DarkCampaignIsEscortBoss( m.newBossId - 1 ) ) return true;
-	// (th4) DC mission 13: Lazarus fights on the player's side in his own lair. Kept as a
-	// separate clause rather than widening DarkCampaignIsEscortBoss, which drives the hub
-	// posts and the walk-home route and has nothing to do with him.
-	if( Dungeon == DUN_121_UNHOLY_ALTAR_DC
-	 && m.newBossId - 1 == UM_4_ArchBishop_Lazarus ) return true;
-	// (th4) DC mission 15: the armorer is not a target either. Same clause, same reasons --
-	// the cursor must offer to walk to him rather than swing, and nothing the player or his
-	// summons throw may touch him.
-	if( Dungeon == DUN_43_HEPHASTO
-	 && m.newBossId - 1 == UM_587_Hephasto_the_Armorer ) return true;
-	// (th4) DC mission 25: the Butcher, same again -- caged, then following. No dungeon test:
-	// he stays with the player from the Sacristy onwards, hub included.
-	if( m.newBossId - 1 == UM_9_The_Butcher ) return true;
-	// (th4) DC mission 26: and the Dark Lord, standing in the ruins at the end of it all.
-	return Dungeon == DUN_44_RAVENHOLM
-	    && m.newBossId - 1 == UM_773_The_Dark_Lord;
-}
-
-// (th4) How many of the escort are currently standing in this level. They are real monsters,
-// so they inflate every "how much is left to kill" count -- including the one that decides a
-// mission is finished, which is why a cleared level could sit at "2 heroes left" and never
-// open the way home. Anything counting quarry subtracts this.
-int DarkCampaignEscortCountInLevel()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return 0;
-	int count = 0;
-	for( int i = 0; i < MonstersCount; ++i ){
-		const Monster& m = Monsters[ MonsterIndexes[i] ];
-		if( m.newBossId && DarkCampaignIsEscortBoss( m.newBossId - 1 ) ) ++count;
-		// (th4) DC mission 25: the Butcher is on the player's side from the moment he is
-		// spawned, so he must never be counted as quarry -- otherwise the cleared cellar
-		// sits at "1 hero left" and the way home never opens. Holds on every level he
-		// follows the player to, not just the Sacristy.
-		else if( m.newBossId && m.newBossId - 1 == UM_9_The_Butcher ) ++count;
-		// (th4) DC mission 13: Lazarus is on the player's side too, so he must be discounted
-		// exactly like the girls. Otherwise a cleared lair sits at "1 hero left" for ever and
-		// the way home never appears. Deliberately NOT written as IsPlayerSideMonster(), which
-		// also returns true for summons -- the caller accounts for those separately.
-		else if( m.newBossId && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-		      && m.newBossId - 1 == UM_4_ArchBishop_Lazarus ) ++count;
-		// (th4) DC mission 15: and the armorer, for exactly the same reason -- he is the
-		// thing being defended, not a hero left standing.
-		else if( m.newBossId && Dungeon == DUN_43_HEPHASTO
-		      && m.newBossId - 1 == UM_587_Hephasto_the_Armorer ) ++count;
-	}
-	return count;
+	return monsterIndex < SummonMonsters_Count;
 }
 
 int BossRow = -1, BossCol = -1;
@@ -1846,10 +1220,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	boss = &Monsters[MonstersCount];
 	// (th4) One LightTable row per boss, from LightTable_BossRowFirst up -- Monster::uniqTrans
 	// stores the offset. The range used to be 8 rows, so the 9th boss on a level was rejected
-	// outright (that is why Torvatus/Gloomshredder/Salinus never appeared in the DC hub) and
-	// the hub worked around it by making all 13 uniques share row 19, which is why every
-	// vendor rendered wearing whichever TRN happened to load last. The range is now 21 rows,
-	// so the hub fits and the workaround is gone; the cap applies uniformly to every level.
 	if( BossLightIndex >= LightTable_BossRowCount ){
 		return;
 	}
@@ -1967,33 +1337,19 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_582_Izual:					row = 18;	col = 18;	break;
 		case UM_585_Fleshdoom:				row = 22;	col = 83;	break;
 		case UM_586_Wielder_of_Shadowfang:	row = 22;	col = 83;	break;
-		case UM_587_Hephasto_the_Armorer:	row = 22;	col = (GameMode == GM_DARK_CAMPAIGN) ? 88 : 83;	break;	// (th4) DC m15 forge tile
-		case UM_583_Lich_King:				if (Dungeon == DUN_72_NECROPOLIS && GameMode == GM_DARK_CAMPAIGN) { row = 85;	col = 22; }	// (th4) DC mission 19
-									else { row = 60;	col = 53; }
+		case UM_587_Hephasto_the_Armorer:	row = 22;	col = 83;	break;
+		case UM_583_Lich_King:				{ row = 60;	col = 53; }
 									break;
-		case UM_674_Guardian_of_Bones:		if (GameMode != GM_CLASSIC)					   { row = 24;	col = 38; }	break;
-		case UM_675_PWS_Boss:				if (Difficulty >= DL_1_PURGATORY && GameMode != GM_CLASSIC && GameMode != GM_DARK_CAMPAIGN) { 
+		case UM_674_Guardian_of_Bones:		{ row = 24;	col = 38; }	break;
+		case UM_675_PWS_Boss:				if (Difficulty >= DL_1_PURGATORY) { 
 												row = 19;	col = 19; 
 											} break;
-		case UM_906_DC_LORD_ANTONIUS:		if (Dungeon == DUN_28_POISONED_WATER_SUPPLY && GameMode == GM_DARK_CAMPAIGN) { row = 20; col = 30; } break;
 		case UM_584_Mordessa:				row = 30;	col = 30;	break;
 		case UM_5_Red_Vex or UM_C_868_RED_VEX:					// (th4) hub entourage; elsewhere unchanged
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-				// (th4) Returning from mission 10 they arrive with the player and walk to
-				// their post; otherwise they are simply standing at it.
-				row = 20; col = 17;	// (th4) arrival beside the player is done on the first hub tick
-			}
-			else if( Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC ){ row = 33; col = 82; }	// (th4) DC m10 escort, beside the entry
-			else if( Dungeon == DUN_121_UNHOLY_ALTAR_DC ){ row = 39; col = 44; }	// (th4) DC m13
-			else									 { row = 40; col = 45; }
+			row = 40; col = 45;
 			break;
 		case UM_6_Dark_Jade or UM_C_869_BLACKJADE:				// (th4) hub entourage; elsewhere unchanged
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-				row = 17; col = 20;	// (th4) arrival beside the player is done on the first hub tick
-			}
-			else if( Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC ){ row = 34; col = 83; }	// (th4) DC m10 escort, beside the entry
-			else if( Dungeon == DUN_121_UNHOLY_ALTAR_DC ){ row = 39; col = 49; }	// (th4) DC m13
-			else									 { row = 38; col = 49; }
+			row = 38; col = 49;
 			break;
 		case UM_1_Skeleton_King or UM_C_872_SKING:
 		{
@@ -2028,7 +1384,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_724_Silkstrider:			row = 20;	col = 65;	break;
 		case UM_725_Web_Queen:				row = 31;	col = 82;	break;
 		case UM_726_Apparition_of_Arkaine:	row = 48;	col = 44;	break;
-		case UM_915_DC_SIR_CABBOT:			row = 49;	col = 46;	break;	// (th4) DC mission 6
 		case UM_740_Don_Carnage:			row = 24;	col = 46;	break;
 		case UM_741_Gloom_Prowler:			row = 23;	col = 36;	break;
 		case UM_742_Ironhoof:				if (Dungeon == DUN_61_CURSED_SANCTUM) { row = 81;	col = 25; }	break;
@@ -2072,41 +1427,21 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_63_Doomgaze:				if (Dungeon == DUN_76_DEN_OF_EVIL) { row = 18 + 44;	col = 87 - 3; }	break;
 		case UM_427_Deathpus_the_Uninterred:if (Dungeon == DUN_77_VILE_TUNNELS) { row = 84;	col = 79 - 21; }	break;
 		case UM_628_Moltenstorm_the_Grim:	if (Dungeon == DUN_77_VILE_TUNNELS) { row = 84;	col = 79 - 22; }	break;
-		case UM_752_Deathcaller:			if (Dungeon == DUN_72_NECROPOLIS && GameMode == GM_DARK_CAMPAIGN) { row = 86;	col = 87; }	// (th4) DC mission 19
-									else { row = 18 + 28;	col = 57 - 30; }
+		case UM_752_Deathcaller:			{ row = 18 + 28;	col = 57 - 30; }
 									break;
 		case UM_629_Nightburn_the_Mad:		if (Dungeon == DUN_79_COLONNADE) { row = 24 + 1;	col = 57; }break;
 		case UM_753_Sister_Priscilla: { row = 24 + 2;	col = 57; }break;
 		case UM_754_Madame_Pompadour: { row = 24 + 3;	col = 57; }break;
 		case UM_384_Lionsteel_the_Bent:		if (Dungeon == DUN_79_COLONNADE) { row = 24 + 4;	col = 57; }break;
 		case UM_169_Urzul_the_Trampler:		if (Dungeon == DUN_80_HELL_GATE) { row = 23;	col = 43; } break;
-		case UM_940_DC_Darius_the_Ronin:	if (Dungeon == DUN_80_HELL_GATE) { row = 88;	col = 24; } break;	// (th4) DC mission 18
-		case UM_941_DC_Lord_Tenabris:		if (Dungeon == DUN_69_GIBBET) { row = 80;	col = 34; } break;	// (th4) DC mission 20
-		case UM_942_DC_Venturius_the_Inquisitor:	if (Dungeon == DUN_67_SEPULCHER) { row = 40;	col = 40; } break;	// (th4) DC mission 21
-		case UM_943_DC_Paladin_Orphius:		if (Dungeon == DUN_65_RUINED_TEMPLE) { row = 81;	col = 51; } break;	// (th4) DC mission 22
-		case UM_944_DC_Knight_Grimald:		if (Dungeon == DUN_65_RUINED_TEMPLE) { row = 53;	col = 48; } break;	// (th4) DC mission 22
-		case UM_945_DC_Prophetess_Lyssia:	if (Dungeon == DUN_65_RUINED_TEMPLE) { row = 64;	col = 62; } break;	// (th4) DC mission 22
-		case UM_946_DC_Cleric_Dwaynor:		if (Dungeon == DUN_62_DIM_UNDERCROFT) { row = 75;	col = 37; } break;	// (th4) DC mission 23
-		case UM_947_DC_High_Exemplar_Kastor:	if (Dungeon == DUN_60_HAUNTED_LABYRINTH) { row = 85;	col = 49; } break;	// (th4) DC mission 24
-		case UM_9_The_Butcher:			if (GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY) { row = 67;	col = 53; } break;	// (th4) DC mission 25: his cell
-		case UM_948_DC_Warden_Gaspax:		if (Dungeon == DUN_111_CHURCH_SACRISTY) { row = 26;	col = 44; } break;	// (th4) DC mission 25
-		case UM_949_DC_Paladin_Godfrey:		if (Dungeon == DUN_44_RAVENHOLM) { row = 77;	col = 19; } break;	// (th4) DC mission 26
-		case UM_950_DC_Captain_Dorian:		if (Dungeon == DUN_44_RAVENHOLM) { row = 89;	col = 57; } break;	// (th4) DC mission 26
-		case UM_951_DC_Grand_Justicar_Rosalind:	if (Dungeon == DUN_44_RAVENHOLM) { row = 51;	col = 60; } break;	// (th4) DC mission 26
-		case UM_952_DC_Elara_Longshot:		if (Dungeon == DUN_44_RAVENHOLM) { row = 21;	col = 70; } break;	// (th4) DC mission 26
-		case UM_953_DC_Grandmaster_Ortus:	if (Dungeon == DUN_44_RAVENHOLM) { row = 65;	col = 84; } break;	// (th4) DC mission 26
-		case UM_905_DC_Griswold:			if (Dungeon == DUN_44_RAVENHOLM) { row = 88;	col = 88; } break;	// (th4) DC mission 26
+		case UM_9_The_Butcher:			 break;
 		case UM_544_Darkhoof:				if (Dungeon == DUN_81_UNDERWORLD) { row = 27;	col = 23; } break;
 		case UM_633_Fleshvenom_the_Toxic:	if (Dungeon == DUN_81_UNDERWORLD) { row = 27;	col = 24; } break;
-		case UM_19_Jaldabaoth:				if (Dungeon == DUN_81_UNDERWORLD) { row = 27;	col = 25; }
-											else if (Dungeon == DUN_117_DARKLORD_HIDEOUT) { row = 48; col = 17; } // (th4) hub powerups vendor
+		case UM_19_Jaldabaoth:				if (Dungeon == DUN_81_UNDERWORLD) { row = 27;	col = 25; } // (th4) hub powerups vendor
 											break;
 		case UM_755_Redbark_Elderroot: { row = 88;	col = 74; } break;
 		case UM_49_Oozeshredder:			if (Dungeon == DUN_82_HALLS_OF_SUFFERING) { row = 87;	col = 74; } break;
 		case UM_55_Gutooze_the_Foul:		if (Dungeon == DUN_82_HALLS_OF_SUFFERING) { row = 86;	col = 74; } break;
-		case UM_932_DC_Malachar_the_Warden:	if (Dungeon == DUN_83_BLOOD_KEEP) { row = 54;	col = 36; } break;	// (th4) DC mission 14
-		case UM_933_DC_Zerath_the_Sage:		if (Dungeon == DUN_83_BLOOD_KEEP) { row = 19;	col = 45; } break;	// (th4) DC mission 14
-		case UM_934_DC_Faldir_the_Keeper:	if (Dungeon == DUN_83_BLOOD_KEEP) { row = 30;	col = 87; } break;	// (th4) DC mission 14
 		case UM_613_Rotwound_the_Dark:		if (Dungeon == DUN_83_BLOOD_KEEP) { row = 25;	col = 23; } break;
 		case UM_151_Bloodfury:				if (Dungeon == DUN_83_BLOOD_KEEP) { row = 25;	col = 22; } break;
 		case UM_624_Nightclaw_the_Sharp:	if (Dungeon == DUN_83_BLOOD_KEEP) { row = 25;	col = 24; } break;
@@ -2165,12 +1500,10 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_504_Grimblood_the_Frenzied:	if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 85 - 40 + 27 + 14;		col = 27 + 16 + 30 - 13; } break;
 		case UM_670_Drilmog:				if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 85 - 40 + 27 + 14 - 22;	col = 27 + 16 + 30 - 13 - 32; } break;
 		case UM_766_Zhar_the_Mad_AR:		if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 55 - 30;	col = 24 + 19; } break;
-		case UM_89_Alystar:					if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 55 - 30 + 15;	col = 24 + 31; }
-										else if (Dungeon == DUN_117_DARKLORD_HIDEOUT) { row = 45; col = 44; } // (th4) hub identify
+		case UM_89_Alystar:					if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 55 - 30 + 15;	col = 24 + 31; } // (th4) hub identify
 										break;
 		case UM_488_Firespawn:				if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 55 - 30 + 15;	col = 24 + 19 - 14; } break;
-		case UM_124_Torvatus:				if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 54;	col = 30; }
-										else if (Dungeon == DUN_117_DARKLORD_HIDEOUT) { row = 27; col = 31; } // (th4) hub witch
+		case UM_124_Torvatus:				if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 54;	col = 30; } // (th4) hub witch
 										break;
 		case UM_210_Tombstone_the_Evil:		if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 68;	col = 30; } break;
 		case UM_102_Gorestone:				if (Dungeon == DUN_100_HORADRIM_TREASURY) { row = 68 + 17;	col = 30; } break;
@@ -2181,9 +1514,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 			{
 				if (Dungeon == DUN_101_VOID_CHAMBERS) { 
 					row = 18 + 1;	col = 19 + 29; 
-				}
-				else if (Dungeon == DUN_121_UNHOLY_ALTAR_DC) {	// (th4) DC m13
-					row = 32;	col = 46;
 				}
 				else { // standard level 15 quest location
 					row = 32;	col = 46;
@@ -2220,8 +1550,7 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_513_Duskshroud:				if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 83;	col = 27; } break;
 		case UM_316_Burzul:					if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 89;	col = 21; } break;
 		case UM_199_Grimstomp:				if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 89;	col = 89; } break;
-		case UM_94_Setebos:					if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 83;	col = 83; }
-										else if (Dungeon == DUN_117_DARKLORD_HIDEOUT) { row = 17; col = 34; } // (th4) hub enchanter
+		case UM_94_Setebos:					if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 83;	col = 83; } // (th4) hub enchanter
 										break;
 		case UM_623_Griefburn_the_Destroyer:if (Dungeon == DUN_106_BASTION_OF_NIGHT) { row = 27;	col = 83; } break;
 		case UM_201_Blackstorm:				if (Dungeon == DUN_107_DREAD_SANCTUARY) { row = 66;	col = 26; } break;
@@ -2229,30 +1558,20 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_109_Stoneburn_the_Crusher:	if (Dungeon == DUN_107_DREAD_SANCTUARY) { row = 50;	col = 58; } break;
 		case UM_197_Blacktongue_Deathbite:	if (Dungeon == DUN_107_DREAD_SANCTUARY) { row = 68;	col = 58; } break;
 		case UM_772_Vexaroth:				if (Dungeon == DUN_107_DREAD_SANCTUARY) { row = 88;	col = 78; } break;
-		case UM_773_The_Dark_Lord:			// (th4) Dark Campaign hub places him at his throne; Arcane Prison keeps the old spot
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 17; col = 17; }
-			// (th4) DC mission 26: Ravenholm places him itself, after CreateBoss returns --
-			// see DarkCampaignEndSpawnLord. Whatever this switch picks is overwritten there.
-			else if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM ){ /* set later */ }
-			else									 { row = 81; col = 21; }
+		case UM_773_The_Dark_Lord:
+			row = 81; col = 21;
 			break;
-		case UM_0_Gharbad_the_Weak:			// (th4) Dark Campaign hub blacksmith; elsewhere he keeps his quest placement
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 45; col = 27; }
+		case UM_0_Gharbad_the_Weak:
 			break;
-		case UM_30_Boilrot:					// (th4) Dark Campaign hub stash
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 28; col = 17; }
+		case UM_30_Boilrot:
 			break;
-		case UM_48_Molianta_the_Copperwing:	// (th4) Dark Campaign hub quench
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 37; col = 25; }
+		case UM_48_Molianta_the_Copperwing:
 			break;
-		case UM_51_Galahad_the_Bonewhite:	// (th4) Dark Campaign hub crafting
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 37; col = 35; }
+		case UM_51_Galahad_the_Bonewhite:
 			break;
-		case UM_126_Gloomshredder:			// (th4) Dark Campaign hub transmute
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 29; col = 44; }
+		case UM_126_Gloomshredder:
 			break;
-		case UM_792_Salinus_the_Salt_King:	// (th4) Dark Campaign hub healer
-			if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ row = 37; col = 50; }
+		case UM_792_Salinus_the_Salt_King:
 			break;
 		case UM_774_Swarmbringer:			row = 28;	col = 64; break;
 		case UM_788_Grimgar_the_Fallen:		row = 24;	col = 38; break;
@@ -2262,40 +1581,11 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_805_Festerus:				if (Dungeon == DUN_112_STILL_SPRINGS) { row = 29;	col = 31; } break;
 		case UM_806_Obfuscus:				if (Dungeon == DUN_112_STILL_SPRINGS) { row = 78;	col = 78; } break;
 		case UM_807_Stormire:				if (Dungeon == DUN_112_STILL_SPRINGS) { row = 30;	col = 74; } break;
-		case UM_907_DC_ZYPHERYS:			if (Dungeon == DUN_112_STILL_SPRINGS) { row = 30;	col = 74; } break;	// (th4) DC: takes Stormire's spot
-		case UM_908_DC_LORD_KINDRETT:		if (Dungeon == DUN_114_LOWER_SCRIPTORIUM) { row = 59;	col = 30; } break;	// (th4) DC
-		case UM_909_DC_SCRIBE_VABIUS:		if (Dungeon == DUN_114_LOWER_SCRIPTORIUM) { row = 23;	col = 41; } break;	// (th4) DC
-		case UM_910_DC_AZDOG:				if (Dungeon == DUN_64_MAUSOLEUM) { row = 46;	col = 32; } break;	// (th4) DC
-		case UM_911_DC_COMMANDER_ALDRIC:	if (Dungeon == DUN_70_CITADEL) { row = 74;	col = 37; } break;	// (th4) DC
-		case UM_912_DC_CAPTAIN_ILSE:		if (Dungeon == DUN_70_CITADEL) { row = 32;	col = 41; } break;	// (th4) DC
-		case UM_913_DC_MAGISTER_CORVANE:	if (Dungeon == DUN_70_CITADEL) { row = 66;	col = 66; } break;	// (th4) DC
-		case UM_914_DC_BROTHER_SILAS:		if (Dungeon == DUN_70_CITADEL) { row = 38;	col = 66; } break;	// (th4) DC
-		case UM_916_DC_PALADIN_LOXLEY:		if (Dungeon == DUN_66_SEWERS)  { row = 36;	col = 36; } break;	// (th4) DC mission 7
-		case UM_917_DC_PRIEST_GWIDEON:		if (Dungeon == DUN_66_SEWERS)  { row = 65;	col = 63; } break;	// (th4) DC mission 7
-		case UM_918_DC_MADAME_PERESIDE:		if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 87;	col = 51; } break;	// (th4) DC mission 8
-		case UM_919_DC_Archimandrite_Bozu:	if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 48;	col = 79; } break;	// (th4) DC mission 8
-		case UM_920_DC_Bishop_Lucian:		if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 45;	col = 32; } break;	// (th4) DC mission 8
-		case UM_921_DC_Deacon_Raduel:		if (Dungeon == DUN_99_ANCIENT_CRYPTS) { row = 25;	col = 51; } break;	// (th4) DC mission 8
-		case UM_922_DC_Donna_Paloosa:		if (Dungeon == DUN_47_DARK_NEST) { row = 20;	col = 20; } break;	// (th4) DC mission 9
-		case UM_923_DC_Abbot_Hirosh:		if (Dungeon == DUN_47_DARK_NEST) { row = 43;	col = 31; } break;	// (th4) DC mission 9
-		case UM_924_DC_Commander_Latham:	if (Dungeon == DUN_47_DARK_NEST) { row = 75;	col = 23; } break;	// (th4) DC mission 9
-		case UM_925_DC_Abbot_Balatt:		if (Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC) { row = 20;	col = 33; } break;	// (th4) DC mission 10
-		case UM_931_DC_Madame_Sarbine:	if (Dungeon == DUN_121_UNHOLY_ALTAR_DC) { row = 35; col = 58; } break;	// (th4) DC mission 13
-		case UM_935_DC_Captain_Nagvot:	if (Dungeon == DUN_43_HEPHASTO) { row = 28; col = 53; } break;	// (th4) DC mission 15
-		case UM_926_DC_Black_Hawk:			if (Dungeon == DUN_119_DEEPER_CAVES) { row = 47;	col = 83; } break;	// (th4) DC mission 11
-		case UM_928_DC_Darkmoor:			if (Dungeon == DUN_120_PANDEMONIUM_DC) { row = 75;	col = 73; } break;	// (th4) DC mission 12
-		case UM_929_DC_Moonrose:			if (Dungeon == DUN_120_PANDEMONIUM_DC) { row = 33;	col = 33; } break;	// (th4) DC mission 12
-		case UM_930_DC_Commander_Degroe:	if (Dungeon == DUN_120_PANDEMONIUM_DC) { row = 33;	col = 75; } break;	// (th4) DC mission 12
-		case UM_927_DC_General_Carnabus:	if (Dungeon == DUN_120_PANDEMONIUM_DC) { row = 77;	col = 31; } break;	// (th4) DC mission 12
 		case UM_808_Winggore:				if (Dungeon == DUN_112_STILL_SPRINGS) { row = 85;	col = 48; } break;
 		case UM_809_Borosteron:				if (Dungeon == DUN_113_THE_MAZE)	  { row = 87;	col = 23; } break;
 		case UM_903_AZGOR:					if (Dungeon == DUN_116_MINING_CAVES) { row = 77;	col = 20; } break;
 		case UM_904_DOBAZZU:				if (Dungeon == DUN_116_MINING_CAVES) { row = 80;	col = 20; } break;
-		case UM_938_DC_Lord_Tiberius:		if (Dungeon == DUN_116_MINING_CAVES) { row = 77;	col = 20; } break;	// (th4) DC mission 17
-		case UM_939_DC_Ravenshot:			if (Dungeon == DUN_116_MINING_CAVES) { row = 80;	col = 20; } break;	// (th4) DC mission 17
-		case UM_936_DC_Ludwig_the_Paranoid:	if (Dungeon == DUN_51_FETID_CAVERN) { row = 33;	col = 51; } break;	// (th4) DC mission 16
-		case UM_937_DC_Lord_Voss:			if (Dungeon == DUN_51_FETID_CAVERN) { row = 23;	col = 51; } break;	// (th4) DC mission 16
-		case UM_644:						if (Dungeon == DUN_72_NECROPOLIS && GameMode == GM_DARK_CAMPAIGN) { row = 20;	col = 88; } break;	// (th4) DC mission 19
+		case UM_644:						 break;
 		}
 	}else{ // MP
 		switch( bossId ){
@@ -2312,11 +1602,11 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_582_Izual:					row = 18;	col = 18;	break;
 		case UM_585_Fleshdoom:				row = 22;	col = 83;	break;
 		case UM_586_Wielder_of_Shadowfang:	row = 22;	col = 83;	break;
-		case UM_587_Hephasto_the_Armorer:	row = 22;	col = (GameMode == GM_DARK_CAMPAIGN) ? 88 : 83;	break;	// (th4) DC m15 forge tile
+		case UM_587_Hephasto_the_Armorer:	row = 22;	col = 83;	break;
 		case UM_583_Lich_King:				row = 60;	col = 53;	break;
-		case UM_674_Guardian_of_Bones:		if (GameMode != GM_CLASSIC)					   { row = 24;	col = 38; }	break;
+		case UM_674_Guardian_of_Bones:		{ row = 24;	col = 38; }	break;
 		case UM_584_Mordessa:				row = 30;	col = 30;	break;
-		case UM_675_PWS_Boss:				if (Difficulty >= 1 && GameMode != GM_CLASSIC) { row = 19;	col = 19; }	break;
+		case UM_675_PWS_Boss:				if (Difficulty >= 1) { row = 19;	col = 19; }	break;
 		case UM_702_Grimjaw:				row = 23;	col = 90;	break;
 		case UM_703_Hive_Mother:			row = 18;	col = 18;	break;
 		case UM_704_Borje_the_Ogre:			row = 71;	col = 31;	break;
@@ -2351,12 +1641,8 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	}
 	int mine = 0;
 	switch( bossId ){
-	// (th4) DC mission 25: the Butcher is placed by the switch above -- on his cell tile in
-	// the Sacristy, beside the player everywhere else. This search puts him on map tile 367,
-	// the butcher's room from the vanilla rnd7.DUN quest pattern, which no Dark Campaign map
-	// contains: it found nothing and left row/col at 112, off the map entirely.
 	case UM_9_The_Butcher or UM_C_822_The_Butcher:
-		if( GameMode != GM_DARK_CAMPAIGN ) mine = 367;
+		mine = 367;
 		break;
 	case UM_80_Hissabal:	mine = 317; break;
 	case UM_32_Lothamaarg:	mine = 319; break;
@@ -2444,38 +1730,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		break;
 	}
 	CreateBossBaseMonster(MonstersCount, spriteIndex, row, col);
-	// (th4) DARK CAMPAIGN HUB: kin hold a fixed heading instead of CreateBossBaseMonster's
-	// random RNG(8). Orientation AND curAnimation are set as a pair, exactly as CreateMonster
-	// does -- setting orientation alone would leave the sprite drawing its old heading.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		// (th4) Some hub kin inherit MF_1_INVISIBLE from their BASE MONSTER row -- it is baked
-		// into BaseMonster.cpp for the whole Hidden family (BM_32_INVISIBLE_ONE etc), not set
-		// by AI, so CreateMonster copies it at spawn and the hub's AI gate never gets a chance
-		// to clear it. Invisible means both undrawn (Draw.cpp) and unclickable (Main.cpp), so
-		// a vendor with that flag is unusable. Hub kin never ambush anyone; strip it.
-		boss->flag &= ~MF_1_INVISIBLE;
-
-		int hubFacing = -1;
-		switch( bossId ){
-		case UM_773_The_Dark_Lord:				hubFacing = DIR_0_D;	break;	// south
-		case UM_0_Gharbad_the_Weak:				hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_19_Jaldabaoth:					hubFacing = DIR_1_DL;	break;	// south-west
-		case UM_30_Boilrot:						hubFacing = DIR_1_DL;	break;	// south-west
-		case UM_48_Molianta_the_Copperwing:		hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_51_Galahad_the_Bonewhite:		hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_89_Alystar:						hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_94_Setebos:						hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_124_Torvatus:					hubFacing = DIR_1_DL;	break;	// south-west
-		case UM_126_Gloomshredder:				hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_792_Salinus_the_Salt_King:		hubFacing = DIR_7_DR;	break;	// south-east
-		case UM_6_Dark_Jade:					hubFacing = DIR_0_D;	break;	// south
-		case UM_5_Red_Vex:						hubFacing = DIR_0_D;	break;	// south
-		}
-		if( hubFacing >= 0 ){
-			boss->Orientation = hubFacing;
-			boss->curAnimation = &boss->SpritePtr->animation[ANIM_0_STAY].oriented[hubFacing];
-		}
-	}
 	boss->newBossId = bossId + 1;// (rt) (5) boss number extension 0043BCD9
 	boss->MonsterLevel += 4 + 3 * Difficulty / 4;
 	//boss->Xp *= 2;
@@ -2524,28 +1778,6 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	if( MaxCountOfPlayersInGame != 1 && boss->ai == AI_29_RedVex ){ // Ai_29_Redvex / MAI_LazarusHelp
 		boss->speechIndex = 0;
 	}
-	// (rt) second part of the Lazarus patch from D1 1.07-1.09
-	// (th4) DARK CAMPAIGN escort: Red Vex and Dark Jade carry Lazarus' SpecialSound, so the
-	// speechIndex test below would park them on MG_6_TALK -- standing still and reciting the
-	// "abandon your foolish quest" line when clicked. While they are serving as the player's
-	// escort they are soldiers, not NPCs: drop the speech and send them down the MG_1_ATTACK
-	// path (same escape the Void Chambers Lazarus uses).
-	if( GameMode == GM_DARK_CAMPAIGN && DarkCampaignIsEscortBoss( bossId )
-	 && (DarkCampaignEscortActive() || DarkCampaignEscortWalkingHome) ){
-		boss->speechIndex = 0;
-		goto OTAKE;
-	}
-	// (th4) DC mission 13: Lazarus carries the same SpecialSound (35) as the girls, so
-	// without this he parks on MG_6_TALK and recites the "abandon your foolish quest"
-	// line when clicked -- and AI_28_Lazarus then runs the vanilla lair script when the
-	// audio ends, which blits an AltMap this dungeon never loads. Drop the speech and
-	// send him down the same path the escort takes, so he simply behaves like them.
-	// The line itself is played once on arrival instead, from the DUN_121 spawn block.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-	 && bossId == UM_4_ArchBishop_Lazarus ){
-		boss->speechIndex = 0;
-		goto OTAKE;
-	}
 	if( MaxCountOfPlayersInGame == 1
 	 || boss->ai != AI_28_Lazarus
 	 || Quests[Q_15_ARCHBISHOP_LAZARUS].status2 <= QS_3_COMPLETE ){
@@ -2568,6 +1800,10 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 
 	/* ORIG:
 	if (gnDifficulty == D_NIGHTMARE) {
+	// outright (that is why Torvatus/Gloomshredder/Salinus never appeared in the DC hub) and
+	// the hub worked around it by making all 13 uniques share row 19, which is why every
+	// vendor rendered wearing whichever TRN happened to load last. The range is now 21 rows,
+	// so the hub fits and the workaround is gone; the cap applies uniformly to every level.
 		Monst->_mmaxhp = (Monst->_mmaxhp * 3) + (((gbMaxPlayers == 1) ? 50 : 100) << HP_SHIFT);
 		Monst->_mhitpoints = Monst->_mmaxhp;
 		Monst->mLevel += 15;
@@ -2589,398 +1825,374 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	}
 	*/
 
-	if (GameMode == GM_CLASSIC) {
-		if (Difficulty == 1) {
-			boss->Xp *= 2; boss->Xp += 2'000;
-			life = (MaxCountOfPlayersInGame == 1 ? 50 : 100) << 6;
-			boss->BaseLife = boss->BaseLife * 3 + life;
-			boss->CurrentLife = boss->CurrentLife * 3 + life;
-			boss->MinDamage = boss->MinDamage * 2 + 4;
-			boss->MaxDamage = boss->MaxDamage * 2 + 4;
-			boss->SecondMinDamage = boss->SecondMinDamage * 2 + 4;
-			boss->SecondMaxDamage = boss->SecondMaxDamage * 2 + 4;
+	switch (Difficulty) {
+	case DL_0_HORROR:
+		boss->Xp *= 2;
+		switch (bossId) {
+		case UM_9_The_Butcher:
+			life = (MaxCountOfPlayersInGame == 1 ? 200 : 400) << 6;
+			boss->BaseLife = life;
+			boss->CurrentLife = life;
+			boss->MinDamage = 8;
+			boss->MaxDamage = 14;
+			boss->ArmorClass = 17;
+			boss->Xp = RngFromRange(700, 900);
+			boss->MonsterLevel = 15;
+			boss->ToHit = 2;
+			break;
+		case UM_674_Guardian_of_Bones:
+			if (MaxCountOfPlayersInGame != 1) {
+				boss->ToHit += 20;
+				boss->ArmorClass += 10;
+				boss->MonsterLevel += 5;
+				boss->MinDamage += 6;
+				boss->MaxDamage += 12;
+				boss->SecondMinDamage += 6;
+				boss->SecondMaxDamage += 12;
+			}
+			break;
+		case UM_678_Warden_of_Anger:
+			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN)) {
+				//life = (MaxCountOfPlayersInGame == 1 ? 2000 : 4000) << 6;
+				//boss->BaseLife = life;
+				//boss->CurrentLife = life;
+				boss->MinDamage = 33;
+				boss->MaxDamage = 35;
+			}
+			break;
+		case UM_1_Skeleton_King:
+			if (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS) {
+				boss->BaseLife = 500 * 64;
+				boss->CurrentLife = 500 * 64;
+				boss->MinDamage = 16;
+				boss->MaxDamage = 23;
+				boss->ArmorClass = 36;
+				boss->Xp = RngFromRange(1800, 2200);
+				boss->MonsterLevel = 25;
+				boss->ToHit = 5;
+			}
+			break;
+		case UM_8_Warlord_of_Blood:
+			boss->BaseLife = 4400 * 64;
+			boss->CurrentLife = 4400 * 64;
+			boss->MonsterLevel = 50;
+			boss->ToHit = 45;
+			boss->MinDamage = 60;
+			boss->MaxDamage = 62;
+			boss->ArmorClass = 75;
+			break;
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (1) did
+			boss->MonsterLevel = 59;		boss->ToHit = 75;	boss->ArmorClass = 70;	break;
+		case UM_3_Snotspill:				boss->ToHit = 38;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit = 38;							break;
+		case UM_65_Malantor:				boss->ToHit = 57;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit = 59;							break;
+		case UM_97_Baal:					boss->ToHit = 54;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit = 49;							break;
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit = 45;	boss->ArmorClass = 44;	break;
+		case UM_157_Warlord_of_Blood:		boss->ToHit = 30;	boss->ArmorClass = 73;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit = 32;	boss->ArmorClass = 22;	break;
+		case UM_256_Thundercharge:			boss->ToHit = 68;							break;
+		case UM_321_Magnate:					boss->ToHit = 53;							break;
+		case UM_384_Lionsteel_the_Bent:						boss->ArmorClass = 71;	break;
+		case UM_403_Black_Marquis:			boss->ToHit = 45;	boss->ArmorClass = 66;	break;
+		case UM_418_Arcturus:				boss->ToHit = 50;	boss->ArmorClass = 34;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_585_Fleshdoom:				boss->ToHit += 15;	boss->ArmorClass += 10;	break;
+		case UM_703_Hive_Mother:
+		case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_708_Grimwing:				boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 30;
+			boss->ArmorClass += 20;
+			boss->MinDamage += 10;
+			boss->MaxDamage += 15;
+			break;
+		case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 5;	boss->ArmorClass += 10; boss->MaxDamage += 10;	break;
 		}
-		else if (Difficulty == 2) {
-			boss->Xp *= 4; boss->Xp += 4'000;
-			life = (MaxCountOfPlayersInGame == 1 ? 100 : 200) << 6;
-			boss->BaseLife = boss->BaseLife * 4 + life;
-			boss->CurrentLife = boss->CurrentLife * 4 + life;
-			boss->MinDamage = boss->MinDamage * 4 + 6;
-			boss->MaxDamage = boss->MaxDamage * 4 + 6;
-			boss->SecondMinDamage = boss->SecondMinDamage * 4 + 6;
-			boss->SecondMaxDamage = boss->SecondMaxDamage * 4 + 6;
+		break;
+	case DL_1_PURGATORY:
+		netLife = MaxCountOfPlayersInGame == 1 ? 0 : 125;
+		baseMonsterIndex = uniqMonster->BaseMonsterIndex;
+		if (is(baseMonsterIndex, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_391_LEORIC, BM_C_390_BUTCHER)) {
+			boss->MonsterLevel += 15;
 		}
-	}
-	else {
-		switch (Difficulty) {
-		case DL_0_HORROR:
-			boss->Xp *= 2;
-			switch (bossId) {
-			case UM_9_The_Butcher:
-				life = (MaxCountOfPlayersInGame == 1 ? 200 : 400) << 6;
+		else if (is(baseMonsterIndex, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE)) {
+			boss->MonsterLevel += 10;
+		}
+		baseLife = 2 * (boss->BaseLife + 500 * 64) + ((netLife + 125) << 10);
+		boss->BaseLife = baseLife;
+		boss->CurrentLife = baseLife;
+		boss->Xp *= 3;// 3 * (boss->Xp + 1400);
+		boss->MinDamage += 75;
+		boss->MaxDamage += 90;
+		boss->SecondMinDamage += 80;
+		boss->SecondMaxDamage += 100;
+		switch (bossId) {
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (2) did
+			boss->MonsterLevel = 90;		boss->ToHit = 170; boss->ArmorClass = 170;	break;
+		case UM_3_Snotspill:				boss->ToHit += 20;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_8_Warlord_of_Blood:			boss->ToHit += 40; boss->ArmorClass += 20;	break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
+		case UM_65_Malantor:				boss->ToHit += 40;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
+		case UM_97_Baal:					boss->ToHit += 20;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
+		case UM_675_PWS_Boss:
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25; boss->ArmorClass += 20;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_157_Warlord_of_Blood:		boss->ToHit += 15; boss->ArmorClass += 15;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15; boss->ArmorClass += 5;	break;
+		case UM_256_Thundercharge:			boss->ToHit += 40;							break;
+		case UM_321_Magnate:					boss->ToHit += 15;							break;
+		case UM_384_Lionsteel_the_Bent:					   boss->ArmorClass += 25;	break;
+		case UM_403_Black_Marquis:			boss->ToHit += 30; boss->ArmorClass += 20;	break;
+		case UM_418_Arcturus:				boss->ToHit += 25; boss->ArmorClass += 15;	break;
+		case UM_585_Fleshdoom:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_703_Hive_Mother:
+		case UM_708_Grimwing:
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 40;
+			boss->ArmorClass += 30;
+			boss->MinDamage += 20;
+			boss->MaxDamage += 30;
+			break;
+		case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 10;	boss->ArmorClass += 15; boss->MaxDamage += 20;	break;
+		case UM_674_Guardian_of_Bones:
+			if (MaxCountOfPlayersInGame != 1) {
+				boss->ToHit += 25;
+				boss->ArmorClass += 15;
+				boss->MonsterLevel += 7;
+				boss->MinDamage += 8;
+				boss->MaxDamage += 16;
+				boss->SecondMinDamage += 8;
+				boss->SecondMaxDamage += 16;
+			}
+			break;
+		case UM_9_The_Butcher:
+			if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
+				life = (MaxCountOfPlayersInGame == 1 ? 4500 : 9000) << 6;
 				boss->BaseLife = life;
 				boss->CurrentLife = life;
-				boss->MinDamage = 8;
-				boss->MaxDamage = 14;
-				boss->ArmorClass = 17;
-				boss->Xp = RngFromRange(700, 900);
-				boss->MonsterLevel = 15;
-				boss->ToHit = 2;
-				break;
-			case UM_674_Guardian_of_Bones:
-				if (MaxCountOfPlayersInGame != 1) {
-					boss->ToHit += 20;
-					boss->ArmorClass += 10;
-					boss->MonsterLevel += 5;
-					boss->MinDamage += 6;
-					boss->MaxDamage += 12;
-					boss->SecondMinDamage += 6;
-					boss->SecondMaxDamage += 12;
-				}
-				break;
-			case UM_678_Warden_of_Anger:
-				if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN)) {
-					//life = (MaxCountOfPlayersInGame == 1 ? 2000 : 4000) << 6;
-					//boss->BaseLife = life;
-					//boss->CurrentLife = life;
-					boss->MinDamage = 33;
-					boss->MaxDamage = 35;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS) {
-					boss->BaseLife = 500 * 64;
-					boss->CurrentLife = 500 * 64;
-					boss->MinDamage = 16;
-					boss->MaxDamage = 23;
-					boss->ArmorClass = 36;
-					boss->Xp = RngFromRange(1800, 2200);
-					boss->MonsterLevel = 25;
-					boss->ToHit = 5;
-				}
-				break;
-			case UM_8_Warlord_of_Blood:
-				boss->BaseLife = 4400 * 64;
-				boss->CurrentLife = 4400 * 64;
-				boss->MonsterLevel = 50;
-				boss->ToHit = 45;
-				boss->MinDamage = 60;
-				boss->MaxDamage = 62;
-				boss->ArmorClass = 75;
-				break;
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (1) did
-				boss->MonsterLevel = 59;		boss->ToHit = 75;	boss->ArmorClass = 70;	break;
-			case UM_3_Snotspill:				boss->ToHit = 38;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit = 38;							break;
-			case UM_65_Malantor:				boss->ToHit = 57;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit = 59;							break;
-			case UM_97_Baal:					boss->ToHit = 54;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit = 49;							break;
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit = 45;	boss->ArmorClass = 44;	break;
-			case UM_157_Warlord_of_Blood:		boss->ToHit = 30;	boss->ArmorClass = 73;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit = 32;	boss->ArmorClass = 22;	break;
-			case UM_256_Thundercharge:			boss->ToHit = 68;							break;
-			case UM_321_Magnate:					boss->ToHit = 53;							break;
-			case UM_384_Lionsteel_the_Bent:						boss->ArmorClass = 71;	break;
-			case UM_403_Black_Marquis:			boss->ToHit = 45;	boss->ArmorClass = 66;	break;
-			case UM_418_Arcturus:				boss->ToHit = 50;	boss->ArmorClass = 34;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_585_Fleshdoom:				boss->ToHit += 15;	boss->ArmorClass += 10;	break;
-			case UM_703_Hive_Mother:
-			case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_708_Grimwing:				boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 30;
-				boss->ArmorClass += 20;
-				boss->MinDamage += 10;
-				boss->MaxDamage += 15;
-				break;
-			case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 5;	boss->ArmorClass += 10; boss->MaxDamage += 10;	break;
+				boss->MinDamage = 69;
+				boss->MaxDamage = 86;
+				boss->ArmorClass = 100;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 37;
+				boss->ToHit = 101;
 			}
 			break;
-		case DL_1_PURGATORY:
-			netLife = MaxCountOfPlayersInGame == 1 ? 0 : 125;
-			baseMonsterIndex = uniqMonster->BaseMonsterIndex;
-			if (is(baseMonsterIndex, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_391_LEORIC, BM_C_390_BUTCHER)) {
-				boss->MonsterLevel += 15;
+		case UM_1_Skeleton_King:
+			if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
+				&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
+				life = 6000 << 6;
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 80;
+				boss->MaxDamage = 104;
+				boss->ArmorClass = 113;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 43;
+				boss->ToHit = 125;
 			}
-			else if (is(baseMonsterIndex, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE)) {
-				boss->MonsterLevel += 10;
-			}
-			baseLife = 2 * (boss->BaseLife + 500 * 64) + ((netLife + 125) << 10);
-			boss->BaseLife = baseLife;
-			boss->CurrentLife = baseLife;
-			boss->Xp *= 3;// 3 * (boss->Xp + 1400);
-			boss->MinDamage += 75;
-			boss->MaxDamage += 90;
-			boss->SecondMinDamage += 80;
-			boss->SecondMaxDamage += 100;
-			switch (bossId) {
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (2) did
-				boss->MonsterLevel = 90;		boss->ToHit = 170; boss->ArmorClass = 170;	break;
-			case UM_3_Snotspill:				boss->ToHit += 20;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_8_Warlord_of_Blood:			boss->ToHit += 40; boss->ArmorClass += 20;	break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
-			case UM_65_Malantor:				boss->ToHit += 40;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
-			case UM_97_Baal:					boss->ToHit += 20;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
-			case UM_675_PWS_Boss:
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25; boss->ArmorClass += 20;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_157_Warlord_of_Blood:		boss->ToHit += 15; boss->ArmorClass += 15;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15; boss->ArmorClass += 5;	break;
-			case UM_256_Thundercharge:			boss->ToHit += 40;							break;
-			case UM_321_Magnate:					boss->ToHit += 15;							break;
-			case UM_384_Lionsteel_the_Bent:					   boss->ArmorClass += 25;	break;
-			case UM_403_Black_Marquis:			boss->ToHit += 30; boss->ArmorClass += 20;	break;
-			case UM_418_Arcturus:				boss->ToHit += 25; boss->ArmorClass += 15;	break;
-			case UM_585_Fleshdoom:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_703_Hive_Mother:
-			case UM_708_Grimwing:
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_586_Wielder_of_Shadowfang:	boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 40;
-				boss->ArmorClass += 30;
-				boss->MinDamage += 20;
-				boss->MaxDamage += 30;
-				break;
-			case UM_707_Lichen_Axe_the_Fungal:	boss->ToHit += 10;	boss->ArmorClass += 15; boss->MaxDamage += 20;	break;
-			case UM_674_Guardian_of_Bones:
-				if (MaxCountOfPlayersInGame != 1) {
-					boss->ToHit += 25;
-					boss->ArmorClass += 15;
-					boss->MonsterLevel += 7;
-					boss->MinDamage += 8;
-					boss->MaxDamage += 16;
-					boss->SecondMinDamage += 8;
-					boss->SecondMaxDamage += 16;
-				}
-				break;
-			case UM_9_The_Butcher:
-				if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
-					life = (MaxCountOfPlayersInGame == 1 ? 4500 : 9000) << 6;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 69;
-					boss->MaxDamage = 86;
-					boss->ArmorClass = 100;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 37;
-					boss->ToHit = 101;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
-					&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
-					life = 6000 << 6;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 80;
-					boss->MaxDamage = 104;
-					boss->ArmorClass = 113;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 43;
-					boss->ToHit = 125;
-				}
-				break;
-			}
-			break;// case DL_1_PURGATORY
-		case DL_2_DOOM:
-		case DL_3_CRUCIBLE:
-		case DL_4_TORMENT:
-		case DL_5_AGONY:
-		case DL_6_TERROR:
-		case DL_7_DESTRUCTION:
-		case DL_8_INFERNO:
+			break;
+		}
+		break;// case DL_1_PURGATORY
+	case DL_2_DOOM:
+	case DL_3_CRUCIBLE:
+	case DL_4_TORMENT:
+	case DL_5_AGONY:
+	case DL_6_TERROR:
+	case DL_7_DESTRUCTION:
+	case DL_8_INFERNO:
 
-			// ------------- special extra monster level boosts -------------
-			bm = uniqMonster->BaseMonsterIndex;
-			if (is(bm, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_390_BUTCHER, BM_C_391_LEORIC)) {
-				boss->MonsterLevel += (15 * Difficulty);
-			}
-			else if (is(bm, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE, BM_193_ABATAN, BM_195_UBER_BUTCHER, BM_197_CEROMORTH)) {
-				boss->MonsterLevel += (10 * Difficulty);
-			}
-			else if (bm == BM_205_PINKY) {
-				boss->MonsterLevel += (12 * Difficulty);
-			}
+		// ------------- special extra monster level boosts -------------
+		bm = uniqMonster->BaseMonsterIndex;
+		if (is(bm, BM_1_OBLIVION_KNIGHT, BM_50_SKELETON_LORD, BM_51_THE_BUTCHER, BM_58_DEFILER, BM_110_DIABLO, BM_137_UBER_DIABLO, BM_C_390_BUTCHER, BM_C_391_LEORIC)) {
+			boss->MonsterLevel += (15 * Difficulty);
+		}
+		else if (is(bm, BM_99_CLEAVER_BOSS, BM_57_HELL_CLAN, BM_148_TURBAK_THE_DEUCE, BM_193_ABATAN, BM_195_UBER_BUTCHER, BM_197_CEROMORTH)) {
+			boss->MonsterLevel += (10 * Difficulty);
+		}
+		else if (bm == BM_205_PINKY) {
+			boss->MonsterLevel += (12 * Difficulty);
+		}
 
-			//----------------------------- boss HP ----------------------------
-			int internal_hp_multiplier = 64 * (2 * Difficulty - 1);
-			baseLife = (5 * Difficulty / 2) // was * 3 before. *2 gave not enough difference in HP as compared to minions (not alway above 200%), 250% is okayish
-				* (boss->BaseLife + ((MaxCountOfPlayersInGame != 1 ? 1000 : 500) * internal_hp_multiplier))
-				+ (250 * 64 * Difficulty);
-			boss->BaseLife = baseLife;
-			boss->CurrentLife = baseLife;
+		//----------------------------- boss HP ----------------------------
+		int internal_hp_multiplier = 64 * (2 * Difficulty - 1);
+		baseLife = (5 * Difficulty / 2) // was * 3 before. *2 gave not enough difference in HP as compared to minions (not alway above 200%), 250% is okayish
+			* (boss->BaseLife + ((MaxCountOfPlayersInGame != 1 ? 1000 : 500) * internal_hp_multiplier))
+			+ (250 * 64 * Difficulty);
+		boss->BaseLife = baseLife;
+		boss->CurrentLife = baseLife;
 
-			// ------------------- boss XP formula (TH3 v0.662+) --------------------------
-			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
-				switch (Difficulty) {
-				case 0:
-				case 1:
-				case 2: boss->Xp += boss->Xp * 4;		break;// 5x
-				case 3: boss->Xp += boss->Xp * 3;		break;// 4x
-				case 4: boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
-				case 5: boss->Xp += boss->Xp * 2;		break;// 3x
-				case 6: boss->Xp += 3 * boss->Xp / 2;	break;// 2,5x
-				case 7: boss->Xp += boss->Xp;			break;// 2x
-				case 8: boss->Xp += boss->Xp / 2;		break;// 1,5x: max XP = 15'000 (Uber). turns into 80M on Inferno. x15 (1,5-2B) on boosted XP in these modes. Near the limit
-				}
-			}
-			else {
-				switch (Difficulty) {
-				case 0:
-				case 1:
-				case 2:	boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
-				case 3:	boss->Xp += 3 * boss->Xp;		break;// 4x
-				case 4:	boss->Xp += 7 * boss->Xp / 2;	break;// 4,5x
-				case 5:	boss->Xp += 4 * boss->Xp;		break;// 5x
-				case 6:	boss->Xp += 9 * boss->Xp / 2;	break;// 5,5x
-				case 7:	boss->Xp += 5 * boss->Xp;		break;// 6x
-				case 8:	boss->Xp += 11 * boss->Xp / 2;	break;// 6,5x
-				}
-			}
-
-			//int addups_boss = Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;// old addon
-			// ADDUPS
-			int addups_boss = 0;			
+		// ------------------- boss XP formula (TH3 v0.662+) --------------------------
+		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 			switch (Difficulty) {
-			case DL_1_PURGATORY:	addups_boss = Dungeon->level / 6; break;// +(0 - 4)
-			case DL_2_DOOM:			addups_boss = 4 + Dungeon->level / 3; break;// +(4 - 12)
-			case DL_3_CRUCIBLE:		addups_boss = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
-			case DL_4_TORMENT:		addups_boss = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
-			case DL_5_AGONY:		addups_boss = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
-			case DL_6_TERROR:		addups_boss = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
-			case DL_7_DESTRUCTION:	addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
-			case DL_8_INFERNO:		addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+			case 0:
+			case 1:
+			case 2: boss->Xp += boss->Xp * 4;		break;// 5x
+			case 3: boss->Xp += boss->Xp * 3;		break;// 4x
+			case 4: boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
+			case 5: boss->Xp += boss->Xp * 2;		break;// 3x
+			case 6: boss->Xp += 3 * boss->Xp / 2;	break;// 2,5x
+			case 7: boss->Xp += boss->Xp;			break;// 2x
+			case 8: boss->Xp += boss->Xp / 2;		break;// 1,5x: max XP = 15'000 (Uber). turns into 80M on Inferno. x15 (1,5-2B) on boosted XP in these modes. Near the limit
 			}
-			// cancelling addups until sigils and powerups are added
-			//addups_boss = 0;
+		}
+		else {
+			switch (Difficulty) {
+			case 0:
+			case 1:
+			case 2:	boss->Xp += 5 * boss->Xp / 2;	break;// 3,5x
+			case 3:	boss->Xp += 3 * boss->Xp;		break;// 4x
+			case 4:	boss->Xp += 7 * boss->Xp / 2;	break;// 4,5x
+			case 5:	boss->Xp += 4 * boss->Xp;		break;// 5x
+			case 6:	boss->Xp += 9 * boss->Xp / 2;	break;// 5,5x
+			case 7:	boss->Xp += 5 * boss->Xp;		break;// 6x
+			case 8:	boss->Xp += 11 * boss->Xp / 2;	break;// 6,5x
+			}
+		}
 
-			boss->MinDamage += 75 * Difficulty + addups_boss;
-			boss->MaxDamage += 90 * Difficulty + addups_boss;
-			boss->SecondMinDamage += 80 * Difficulty + addups_boss;
-			boss->SecondMaxDamage += 100 * Difficulty + addups_boss;
-			switch (bossId) {
-			case UM_587_Hephasto_the_Armorer: // hephasto fix (3) did
-				boss->MonsterLevel = 60 + (30 * Difficulty);
-				boss->ToHit = 100 + (80 * Difficulty);
-				boss->ArmorClass = 100 + (80 * Difficulty); break;
-			case UM_3_Snotspill:				boss->ToHit += 20;							break;
-			case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
-			case UM_8_Warlord_of_Blood:			boss->ToHit += 45;	boss->ArmorClass += 20;	break;
-			case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
-			case UM_65_Malantor:				boss->ToHit += 40;							break;
-			case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
-			case UM_97_Baal:					boss->ToHit += 20;							break;
-			case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
-			case UM_675_PWS_Boss:
-			case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25;	boss->ArmorClass += 20;	break;
-			case UM_702_Grimjaw:
-			case UM_706_Mudsnout:
-			case UM_157_Warlord_of_Blood:		boss->ToHit += 15;	boss->ArmorClass += 15;	break;
-			case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15;	boss->ArmorClass += 5;	break;
-			case UM_256_Thundercharge:			boss->ToHit += 40;							break;
-			case UM_321_Magnate:					boss->ToHit += 15;							break;
-			case UM_384_Lionsteel_the_Bent:						boss->ArmorClass += 25;	break;
-			case UM_713_Sir_Valon:
-			case UM_714_Sir_Darion:
-			case UM_403_Black_Marquis:			boss->ToHit += 30;	boss->ArmorClass += 20;	break;
-			case UM_418_Arcturus:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
-			case UM_585_Fleshdoom:				boss->ToHit += 35;	boss->ArmorClass += 25;	break;
-			case UM_707_Lichen_Axe_the_Fungal:
-				boss->ToHit += 5 + Difficulty * 5;
-				boss->ArmorClass += 10 + Difficulty * 5;
-				boss->MaxDamage += 10 + Difficulty * 10;
-				break;
-			case UM_703_Hive_Mother:
-			case UM_708_Grimwing:
-			case UM_586_Wielder_of_Shadowfang:
-				boss->ToHit += 40;
-				boss->ArmorClass += 30;
-				boss->MinDamage += 15;
-				boss->MaxDamage += 30;
-				break;
-			case UM_725_Web_Queen:
-			case UM_723_The_Infester:
-			case UM_705_Bloodhoof_Twinaxe:
-			case UM_764_Lord_Nysallor:
-			case UM_765_Duke_of_Abyss:
-				boss->ToHit += 30 + 10 * Difficulty;
-				boss->ArmorClass += 20 + 10 * Difficulty;
-				boss->MinDamage += 10 + 10 * Difficulty;
-				boss->MaxDamage += 15 + 15 * Difficulty;
-				break;
-			case UM_674_Guardian_of_Bones:
-				boss->ToHit += 30;
-				boss->ArmorClass += 20;
-				boss->MonsterLevel += 10;
-				boss->MinDamage += 10;
-				boss->MaxDamage += 20;
-				boss->SecondMinDamage += 10;
-				boss->SecondMaxDamage += 20;
-				break;
-			case UM_9_The_Butcher:
-				if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
-					int butch_hp = (by(Difficulty, 200, 7'000, 17'000, 38'000, 67'000, 95'000, 130'000, 170'000, 220'000)) << 6;
-					life = MaxCountOfPlayersInGame == 1 ? butch_hp : (butch_hp * 2);
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 131 + ((Difficulty - 2) * 75) + addups_boss;
-					boss->MaxDamage = 164 + ((Difficulty - 2) * 90) + addups_boss;
-					boss->ArmorClass = 200 + ((Difficulty - 2) * 80) + addups_boss;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 49 + ((Difficulty - 2) * 25);
-					boss->ToHit = 208 + ((Difficulty - 2) * 85) + addups_boss;
-				}
-				break;
-			case UM_1_Skeleton_King:
-				if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
-					&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
-					life = (by(Difficulty, 300, 8'000, 20'000, 41'000, 72'000, 105'000, 145'000, 180'000, 230'000)) << 6;;
-					boss->BaseLife = life;
-					boss->CurrentLife = life;
-					boss->MinDamage = 152 + ((Difficulty - 2) * 75) + addups_boss;
-					boss->MaxDamage = 194 + ((Difficulty - 2) * 90) + addups_boss;
-					boss->ArmorClass = 217 + ((Difficulty - 2) * 80) + addups_boss;
-					//boss->Xp = 50000;
-					boss->MonsterLevel = 56 + ((Difficulty - 2) * 25);
-					boss->ToHit = 237 + ((Difficulty - 2) * 85) + addups_boss;
-				}
-				break;
-			case UM_12_Uber_Diablo:
-			case UM_773_The_Dark_Lord:
-				boss->Xp *= 2;
-				break;
+		//int addups_boss = Difficulty == DL_8_INFERNO ? (Dungeon->level * 2) : 0;// old addon
+		// ADDUPS
+		int addups_boss = 0;			
+		switch (Difficulty) {
+		case DL_1_PURGATORY:	addups_boss = Dungeon->level / 6; break;// +(0 - 4)
+		case DL_2_DOOM:			addups_boss = 4 + Dungeon->level / 3; break;// +(4 - 12)
+		case DL_3_CRUCIBLE:		addups_boss = 4 + 8 + Dungeon->level / 2; break;// +(12 - 24)
+		case DL_4_TORMENT:		addups_boss = 4 + 8 + 12 + Dungeon->level / 2; break;// +(24 - 36)
+		case DL_5_AGONY:		addups_boss = 4 + 8 + 12 + 12 + Dungeon->level / 2; break;// +(36 - 48)
+		case DL_6_TERROR:		addups_boss = 4 + 8 + 12 + 12 + 12 + Dungeon->level / 2; break;// +(48 - 60)
+		case DL_7_DESTRUCTION:	addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + Dungeon->level;	  break;// +(60 - 84)
+		case DL_8_INFERNO:		addups_boss = 4 + 8 + 12 + 12 + 12 + 12 + 24 + 2 * Dungeon->level; break;// +(84 - 132)
+		}
+		// cancelling addups until sigils and powerups are added
+		//addups_boss = 0;
+
+		boss->MinDamage += 75 * Difficulty + addups_boss;
+		boss->MaxDamage += 90 * Difficulty + addups_boss;
+		boss->SecondMinDamage += 80 * Difficulty + addups_boss;
+		boss->SecondMaxDamage += 100 * Difficulty + addups_boss;
+		switch (bossId) {
+		case UM_587_Hephasto_the_Armorer: // hephasto fix (3) did
+			boss->MonsterLevel = 60 + (30 * Difficulty);
+			boss->ToHit = 100 + (80 * Difficulty);
+			boss->ArmorClass = 100 + (80 * Difficulty); break;
+		case UM_3_Snotspill:				boss->ToHit += 20;							break;
+		case UM_227_Bullseye_Dogmaster:		boss->ToHit += 25;							break;
+		case UM_8_Warlord_of_Blood:			boss->ToHit += 45;	boss->ArmorClass += 20;	break;
+		case UM_27_Goreskin_the_Striker:	boss->ToHit += 20;							break;
+		case UM_65_Malantor:				boss->ToHit += 40;							break;
+		case UM_77_Stonelava_Bashfist:		boss->ToHit += 25;							break;
+		case UM_97_Baal:					boss->ToHit += 20;							break;
+		case UM_99_Belial_the_Disemboweler: boss->ToHit += 15;							break;
+		case UM_675_PWS_Boss:
+		case UM_122_Tahu_the_Dangerous:		boss->ToHit += 25;	boss->ArmorClass += 20;	break;
+		case UM_702_Grimjaw:
+		case UM_706_Mudsnout:
+		case UM_157_Warlord_of_Blood:		boss->ToHit += 15;	boss->ArmorClass += 15;	break;
+		case UM_211_Shadowclaw_the_Eater:	boss->ToHit += 15;	boss->ArmorClass += 5;	break;
+		case UM_256_Thundercharge:			boss->ToHit += 40;							break;
+		case UM_321_Magnate:					boss->ToHit += 15;							break;
+		case UM_384_Lionsteel_the_Bent:						boss->ArmorClass += 25;	break;
+		case UM_713_Sir_Valon:
+		case UM_714_Sir_Darion:
+		case UM_403_Black_Marquis:			boss->ToHit += 30;	boss->ArmorClass += 20;	break;
+		case UM_418_Arcturus:				boss->ToHit += 25;	boss->ArmorClass += 15;	break;
+		case UM_585_Fleshdoom:				boss->ToHit += 35;	boss->ArmorClass += 25;	break;
+		case UM_707_Lichen_Axe_the_Fungal:
+			boss->ToHit += 5 + Difficulty * 5;
+			boss->ArmorClass += 10 + Difficulty * 5;
+			boss->MaxDamage += 10 + Difficulty * 10;
+			break;
+		case UM_703_Hive_Mother:
+		case UM_708_Grimwing:
+		case UM_586_Wielder_of_Shadowfang:
+			boss->ToHit += 40;
+			boss->ArmorClass += 30;
+			boss->MinDamage += 15;
+			boss->MaxDamage += 30;
+			break;
+		case UM_725_Web_Queen:
+		case UM_723_The_Infester:
+		case UM_705_Bloodhoof_Twinaxe:
+		case UM_764_Lord_Nysallor:
+		case UM_765_Duke_of_Abyss:
+			boss->ToHit += 30 + 10 * Difficulty;
+			boss->ArmorClass += 20 + 10 * Difficulty;
+			boss->MinDamage += 10 + 10 * Difficulty;
+			boss->MaxDamage += 15 + 15 * Difficulty;
+			break;
+		case UM_674_Guardian_of_Bones:
+			boss->ToHit += 30;
+			boss->ArmorClass += 20;
+			boss->MonsterLevel += 10;
+			boss->MinDamage += 10;
+			boss->MaxDamage += 20;
+			boss->SecondMinDamage += 10;
+			boss->SecondMaxDamage += 20;
+			break;
+		case UM_9_The_Butcher:
+			if (is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY)) {
+				int butch_hp = (by(Difficulty, 200, 7'000, 17'000, 38'000, 67'000, 95'000, 130'000, 170'000, 220'000)) << 6;
+				life = MaxCountOfPlayersInGame == 1 ? butch_hp : (butch_hp * 2);
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 131 + ((Difficulty - 2) * 75) + addups_boss;
+				boss->MaxDamage = 164 + ((Difficulty - 2) * 90) + addups_boss;
+				boss->ArmorClass = 200 + ((Difficulty - 2) * 80) + addups_boss;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 49 + ((Difficulty - 2) * 25);
+				boss->ToHit = 208 + ((Difficulty - 2) * 85) + addups_boss;
 			}
 			break;
-		}
-
-		// other (universal, not per-difficulty) boosts
-		switch (bossId) {
+		case UM_1_Skeleton_King:
+			if ((is(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON) || is(GameMode, GM_HARDCORE, GM_EASY))
+				&& (MaxCountOfPlayersInGame == 1 && Dungeon != DUN_99_ANCIENT_CRYPTS)) {
+				life = (by(Difficulty, 300, 8'000, 20'000, 41'000, 72'000, 105'000, 145'000, 180'000, 230'000)) << 6;;
+				boss->BaseLife = life;
+				boss->CurrentLife = life;
+				boss->MinDamage = 152 + ((Difficulty - 2) * 75) + addups_boss;
+				boss->MaxDamage = 194 + ((Difficulty - 2) * 90) + addups_boss;
+				boss->ArmorClass = 217 + ((Difficulty - 2) * 80) + addups_boss;
+				//boss->Xp = 50000;
+				boss->MonsterLevel = 56 + ((Difficulty - 2) * 25);
+				boss->ToHit = 237 + ((Difficulty - 2) * 85) + addups_boss;
+			}
+			break;
 		case UM_12_Uber_Diablo:
-			boss->ToHit += 10 + Difficulty * 10;
-			boss->ArmorClass += 15 + Difficulty * 10;
-			boss->MinDamage += 10 + Difficulty * 10;
-			boss->MaxDamage += 15 + Difficulty * 15;
+		case UM_773_The_Dark_Lord:
+			boss->Xp *= 2;
+			break;
 		}
+		break;
+	}
+
+	// other (universal, not per-difficulty) boosts
+	switch (bossId) {
+	case UM_12_Uber_Diablo:
+		boss->ToHit += 10 + Difficulty * 10;
+		boss->ArmorClass += 15 + Difficulty * 10;
+		boss->MinDamage += 10 + Difficulty * 10;
+		boss->MaxDamage += 15 + Difficulty * 15;
 	}
 	//--------------------------------------------------------------------------------------------------------------------
 
@@ -3351,32 +2563,11 @@ void MoveMonstersOffBlockingObjects()
 	}
 }
 
-//----- (th4) -------------------------------------------------------------
-// (th4) Put one of the escort back on her post, map bookkeeping and all. Used both when the
-// walk home times out and when the hub notices one standing somewhere she should not be --
-// after a save/reload, for instance, where monster positions come back from the delta and
-// the walk-home latch (deliberately unsaved) is gone, so nothing would otherwise move her.
-// (th4) DC mission 15: the forge tile the armorer belongs on.
-const int DC_HEPHASTO_POST_ROW = 22;
-const int DC_HEPHASTO_POST_COL = 88;
-
 // (th4) Ticks spent walking home. Reset when he arrives and when the level generates --
 // see the DUN_43 block in AddQuestMonsters, which is why this is a file static rather
 // than a function-local one.
 static int gHephastoWalkHomeTicks = 0;
 
-// (th4) Distance-to-forge field, in steps, for every tile on the level. DC_HOME_UNREACHED means
-// "not reachable" (or not built yet). Built lazily by the BFS below and thrown away when
-// the level regenerates, alongside the walk-home timer.
-//
-// Why this exists: FindPath() is an A* capped at MaxPathStep_25, and at the cap it does not
-// return a shortened route -- it fails outright ("if( maxDistance == 25 ) return 0"). The
-// forge room is wide enough that from most of it the armorer is over 24 steps from his post,
-// so MakeMonsterPath() refused every single tick and he fell through to the straight-line
-// fallback, which knows nothing about walls. He would walk face-first into one and stay
-// there until the 50s give-up teleported him. A flood fill from the post has no range limit
-// and encodes the whole room's geometry, so stepping downhill on it walks him around walls.
-const unsigned short DC_HOME_UNREACHED = 0xFFFF;
 static unsigned short gHephastoHomeDist[112][112];
 static bool gHephastoHomeDistBuilt = false;
 
@@ -3392,247 +2583,7 @@ static int gHephastoHomeDistSeed = 0;
 // jittering between two tiles. Cleared with the rest of the walk-home state.
 static int gHephastoLastStepOrient = -1;
 
-// (th4) Would terrain and scenery let him stand here? IsCellBlocking() alone is NOT enough:
-// it only consults TileBlockWalking, so it happily reports an open floor tile that has a
-// blocking object sitting on it. The fill believed those tiles were walkable, sent him
-// straight at one, MayMoveMonsterToDirection() refused the step, and with no other downhill
-// neighbour he simply stood there -- the corner he was found stuck in.
-static bool DarkCampaignHomeTileOpen( int row, int col, uchar canFly )
-{
-	if( !In112(row, col) ) return false;
-	if( IsCellBlocking(row, col, canFly) ) return false;
-	const int objNum = ObjectsMap[row][col];
-	if( objNum ){
-		const int objIndex = objNum <= 0 ? -1 - objNum : objNum - 1;
-		if( Objects[objIndex].isBlockWalking ) return false;
-	}
-	return true;
-}
 
-void DarkCampaignResetHephastoWalkHome()
-{
-	gHephastoWalkHomeTicks = 0;
-	gHephastoHomeDistBuilt = false;	// geometry is per-level: rebuild on the next walk home
-	gHephastoHomeDistDungeon = DungeonCount;
-	gHephastoHomeDistSeed = 0;
-	gHephastoLastStepOrient = -1;
-}
-
-// (th4) Flood fill outward from the forge tile over ground the armorer could stand on.
-// Terrain and scenery only -- monsters, players and missiles move, and baking them in would
-// freeze a snapshot of them into the field. Those are checked against the live world by
-// MayMoveMonsterToDirection() at the point of use instead.
-static void DarkCampaignBuildHephastoHomeDist( uchar canFly )
-{
-	gHephastoHomeDistDungeon = (DUNGEON)Dungeon;	// CurDungeon deletes operator int on purpose -- go through DUNGEON
-	gHephastoHomeDistSeed = DungeonRandSeed[(DUNGEON)Dungeon];
-	for( int r = 0; r < 112; ++r ){
-		for( int c = 0; c < 112; ++c ){
-			gHephastoHomeDist[r][c] = DC_HOME_UNREACHED;
-		}
-	}
-
-	static short queue[112 * 112][2];	// static: 50KB is too much for the stack
-	int head = 0, tail = 0;
-
-	gHephastoHomeDist[DC_HEPHASTO_POST_ROW][DC_HEPHASTO_POST_COL] = 0;
-	queue[tail][0] = (short)DC_HEPHASTO_POST_ROW;
-	queue[tail][1] = (short)DC_HEPHASTO_POST_COL;
-	++tail;
-
-	while( head < tail ){
-		const int r = queue[head][0], c = queue[head][1];
-		++head;
-		const unsigned short next = (unsigned short)(gHephastoHomeDist[r][c] + 1);
-
-		fori( 8 ){
-			const int nr = r + RowDelta[i];
-			const int nc = c + ColDelta[i];
-			if( !In112(nr, nc) ) continue;
-			if( gHephastoHomeDist[nr][nc] != DC_HOME_UNREACHED ) continue;	// already reached, and BFS got there first with a shorter count
-			if( !DarkCampaignHomeTileOpen(nr, nc, canFly) ) continue;
-			gHephastoHomeDist[nr][nc] = next;
-			queue[tail][0] = (short)nr;
-			queue[tail][1] = (short)nc;
-			++tail;
-		}
-	}
-	gHephastoHomeDistBuilt = true;
-}
-
-// (th4) One step downhill on the field. Returns false when he is walled in for the moment --
-// a corpse or another monster on the only good tile, say -- in which case the caller simply
-// tries again next tick.
-static bool DarkCampaignStepHephastoHome( int mi )
-{
-	// (th4) Defence in depth. Every caller is already inside a
-	// GM_DARK_CAMPAIGN && DUN_43_HEPHASTO branch, but the field is a 25KB global that must
-	// never be built or consulted outside mission 15 -- the forge post below is a DC-only
-	// coordinate and would be meaningless anywhere else.
-	if( GameMode != GM_DARK_CAMPAIGN || Dungeon != DUN_43_HEPHASTO ) return false;
-
-	Monster& m = Monsters[mi];
-	if( !gHephastoHomeDistBuilt
-	 || gHephastoHomeDistDungeon != (DUNGEON)Dungeon
-	 || gHephastoHomeDistSeed != DungeonRandSeed[(DUNGEON)Dungeon] ){
-		DarkCampaignBuildHephastoHomeDist( m.canFly );
-	}
-	if( !In112(m.Row, m.Col) ) return false;
-	const unsigned short here = gHephastoHomeDist[m.Row][m.Col];
-	if( here == 0 ) return false;	// already home
-
-	// Pick the reachable neighbour with the lowest distance -- the lowest, not the first
-	// improvement, so he does not zig-zag around pillars. RowDelta/ColDelta are indexed by
-	// orientation, so the loop counter IS the direction to walk.
-	//
-	// "here" is the bar to beat normally. But when he is standing OFF the field entirely
-	// (DC_HOME_UNREACHED -- pushed into a nook the fill considers closed, which is possible
-	// since the fill is terrain+scenery and the shove that put him there was not) there is
-	// nothing to beat, so accept any field tile at all and let him rejoin it.
-	const bool offField = ( here == DC_HOME_UNREACHED );
-	int bestOrient = -1;
-	unsigned short bestDist = here;
-	fori( 8 ){
-		const int nr = m.Row + RowDelta[i];
-		const int nc = m.Col + ColDelta[i];
-		if( !In112(nr, nc) ) continue;
-		const unsigned short there = gHephastoHomeDist[nr][nc];
-		if( there == DC_HOME_UNREACHED ) continue;
-		if( !offField && there >= bestDist ) continue;
-		if( offField && bestOrient >= 0 && there >= bestDist ) continue;
-		if( !MayMoveMonsterToDirection( mi, i ) ) continue;	// live check: something is standing there
-		bestDist = there;
-		bestOrient = i;
-	}
-
-	// Nothing downhill was free. Rather than stand and wait -- which is what left him wedged
-	// in a corner -- slide to the best sideways-or-slightly-worse tile that IS free and try
-	// again from there. Never straight back the way he came, or he would oscillate forever.
-	if( bestOrient < 0 && !offField ){
-		unsigned short sideDist = DC_HOME_UNREACHED;
-		fori( 8 ){
-			if( gHephastoLastStepOrient >= 0 && i == OrientInverted[gHephastoLastStepOrient] ) continue;
-			const int nr = m.Row + RowDelta[i];
-			const int nc = m.Col + ColDelta[i];
-			if( !In112(nr, nc) ) continue;
-			const unsigned short there = gHephastoHomeDist[nr][nc];
-			if( there == DC_HOME_UNREACHED || there >= sideDist ) continue;
-			if( !MayMoveMonsterToDirection( mi, i ) ) continue;
-			sideDist = there;
-			bestOrient = i;
-		}
-	}
-	if( bestOrient < 0 ) return false;
-
-	gHephastoLastStepOrient = bestOrient;
-	StartMonsterWalk( mi, bestOrient );	// direct: the anti-cornering in MonsterWalksTowardsTarget would second-guess the field
-	return true;
-}
-
-// (th4) Is he actually standing at his anvil? The talk and the "!" mark both wait on this,
-// so he cannot be spoken to while he is still crossing the room.
-bool DarkCampaignHephastoAtForge()
-{
-	int mi = DarkCampaignHephastoIndex();
-	if( mi < 0 ) return false;
-	const Monster& m = Monsters[mi];
-	return m.Row == DC_HEPHASTO_POST_ROW && m.Col == DC_HEPHASTO_POST_COL;
-}
-
-// (th4) Walk the armorer back to his forge once the fighting is over.
-//
-// He WALKS -- same mechanism Ai_DarkCampaignEscort uses to close on the player: set
-// TargetRow/TargetCol and let MakeMonsterPath do the routing, with a single step toward
-// the target as the fallback when a path is refused. None of that needs his combat AI,
-// which is what the guard on this level withholds.
-//
-// The give-up timer is the same idea as the escort's: a route can be blocked by a corpse
-// pile or simply refused for length, and the mission cannot be completed until he is home,
-// so something has to guarantee he gets there. Only ticks while he is walking -- the
-// caller invokes this only when nothing is left to fight.
-static void DarkCampaignReturnHephastoToForge( int mi )
-{
-	const int postRow = DC_HEPHASTO_POST_ROW, postCol = DC_HEPHASTO_POST_COL;
-	if( mi < 0 || mi >= Monsters_Max_Count ) return;
-	Monster& m = Monsters[mi];
-	if( !m.SpritePtr ) return;
-
-	if( m.Row == postRow && m.Col == postCol ){
-		gHephastoWalkHomeTicks = 0;
-		gHephastoLastStepOrient = -1;	// arrived: nothing for a later trip to inherit
-		if( m.Orientation != DIR_7_DR ) FixMonsterPosition( mi, DIR_7_DR );	// home: face the forge
-		return;
-	}
-
-	const int GiveUp = 1000;	// ~50s at 20 ticks/s
-	if( ++gHephastoWalkHomeTicks > GiveUp ){
-		// Safety net: put him on the tile outright rather than leave the mission stuck.
-		gHephastoWalkHomeTicks = 0;
-		int destRow = postRow, destCol = postCol;
-		if( In112(destRow, destCol) && MonsterMap[destRow][destCol]
-		 && MonsterMap[destRow][destCol] != mi + 1 ){
-			if( !FindNearestFreeCellForMonster(postRow, postCol, destRow, destCol) ){
-				destRow = m.Row; destCol = m.Col;	// nowhere at all: stay put
-			}
-		}
-		if( destRow != m.Row || destCol != m.Col ){
-			ClearMonsterOnMap( mi );
-			if( In112(m.Row, m.Col) && MonsterMap[m.Row][m.Col] == mi + 1 ){
-				MonsterMap[m.Row][m.Col] = 0;
-			}
-			m.Row = m.NextRow = m.PrevRow = destRow;
-			m.Col = m.NextCol = m.PrevCol = destCol;
-			MonsterMap[destRow][destCol] = mi + 1;
-			CheckMonsterUnderArch( mi );
-		}
-		FixMonsterPosition( mi, DIR_7_DR );
-		return;
-	}
-
-	if( m.CurAction != A_0_STAY ) return;	// mid-step: let it finish first
-
-	m.TargetRow = (char)postRow;	// char fields, coords are <= 111
-	m.TargetCol = (char)postCol;
-	if( MakeMonsterPath( mi ) ) return;	// short enough for A*: it handles live obstacles best
-	// Refused -- almost always because the post is past FindPath's 25-step cap. Walk the
-	// flood fill instead. Only if that is blocked too do we resort to the straight line,
-	// which is now just a last-gasp nudge rather than the main mechanism.
-	if( DarkCampaignStepHephastoHome( mi ) ) return;
-	MonsterWalksTowardsTarget( mi, OrientationToTarget( m.Row, m.Col, postRow, postCol ) );
-}
-
-
-static void DarkCampaignSnapEscortToPost( int ki )
-{
-	if( ki < 0 || ki >= Monsters_Max_Count ) return;
-	Monster& kin = Monsters[ki];
-	if( !kin.SpritePtr || !kin.newBossId ) return;
-	int postRow = 0, postCol = 0;
-	if( !DarkCampaignEscortHubPost( kin.newBossId - 1, postRow, postCol ) ) return;
-	if( kin.Row == postRow && kin.Col == postCol ){
-		FixMonsterPosition( ki, DIR_0_D );
-		return;
-	}
-	int destRow = postRow, destCol = postCol;
-	if( In112(destRow, destCol) && MonsterMap[destRow][destCol]
-	 && MonsterMap[destRow][destCol] != ki + 1 ){
-		// post taken (the other one overshot onto it): settle for the next best tile
-		if( !FindNearestFreeCellForMonster(postRow, postCol, destRow, destCol) ){
-			destRow = kin.Row; destCol = kin.Col;	// nowhere at all: stay put
-		}
-	}
-	if( destRow != kin.Row || destCol != kin.Col ){
-		ClearMonsterOnMap( ki );
-		if( In112(kin.Row, kin.Col) && MonsterMap[kin.Row][kin.Col] == ki + 1 ){
-			MonsterMap[kin.Row][kin.Col] = 0;
-		}
-		kin.Row = kin.NextRow = kin.PrevRow = destRow;
-		kin.Col = kin.NextCol = kin.PrevCol = destCol;
-		MonsterMap[destRow][destCol] = ki + 1;
-		CheckMonsterUnderArch( ki );
-	}
-	FixMonsterPosition( ki, DIR_0_D );	// stop walking, face south
-}
 
 //----- (new by th4) ------------------------------------------------------
 // (th4) Claim a cell for a boss and create it there.
@@ -3728,7 +2679,7 @@ void PlaceQuestMonsters()
 		if( Dungeon != DUN_25_KING_LEORICS_TOMB ){ // TODO: clean up by original
 			return;
 		}
-		boss_id = GameMode == GM_CLASSIC ? UM_C_872_SKING : UM_1_Skeleton_King;
+		boss_id = UM_1_Skeleton_King;
 		goto LABEL_47;
 	}
 	if( IsPinkyOnLevel() ){
@@ -3767,7 +2718,7 @@ void PlaceQuestMonsters()
 		RestoreCurPattern();
 	}
 	if( IsQuestOnLevel(Q_6_THE_BUTCHER) && SetCurPattern(Q_6_THE_BUTCHER) ){
-		CreateBoss( GameMode == GM_CLASSIC ? UM_C_822_The_Butcher : UM_9_The_Butcher, 0, 0 );
+		CreateBoss( UM_9_The_Butcher, 0, 0 );
 		RestoreCurPattern();
 	}
 	if( Dungeon == Quests[ Q_12_THE_CURSE_OF_KING_LEORIC ].dungeonStart && MaxCountOfPlayersInGame != 1 ){
@@ -3805,12 +2756,11 @@ void PlaceQuestMonsters()
 			"Levels\\L1Data\\Bannerdm.DUN", 
 			"Levels\\L1Data\\Bannerdm.DUN", 
 			"Levels\\L1Data\\Bannerdm.DUN") );
-		if (GameMode == GM_CLASSIC) ogdens_sign_dun = LoadFile("Levels\\L1Data\\Banner_classique.DUN");
 		AddQuestMonsters( (ushort*) ogdens_sign_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( ogdens_sign_dun );
 	}
 	if( IsQuestOnLevel( Q_9_VALOR ) ){
-		valor_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood2_cls.DUN" : "Levels\\L2Data\\Blood2.DUN" );
+		valor_dun = LoadFile("Levels\\L2Data\\Blood2.DUN" );
 		AddQuestMonsters( (ushort*) valor_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( valor_dun );
 	}
@@ -3820,26 +2770,21 @@ void PlaceQuestMonsters()
 		FreeMem(valorMP_dun);
 	}
 	if( IsQuestOnLevel( Q_8_HALLS_OF_THE_BLIND ) ){
-		hotb_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blind2_cl.DUN" : "Levels\\L2Data\\Blind2.DUN" );
+		hotb_dun = LoadFile("Levels\\L2Data\\Blind2.DUN" );
 		AddQuestMonsters( (ushort*) hotb_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( hotb_dun );
 	}
 	if( IsQuestOnLevel( Q_10_ANVIL_OF_FURY ) ){
-		if (GameMode == GM_CLASSIC) {
-			anvil_dun = LoadFile("Levels\\L3Data\\Anvil_cl.DUN");
-		}
-		else {
-			anvil_dun = LoadFile(by(Difficulty,
-				"Levels\\L3Data\\Anvil.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN",
-				"Levels\\L3Data\\Anvil2.DUN"));
-		}
+		anvil_dun = LoadFile(by(Difficulty,
+			"Levels\\L3Data\\Anvil.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN",
+			"Levels\\L3Data\\Anvil2.DUN"));
 		AddQuestMonsters( (ushort*) anvil_dun, 2 * CurPattern.row + 2, 2 * CurPattern.col + 2 );
 		FreeMem( anvil_dun );
 	}else if( IsQuestOnLevel( Q_20_SUNLESS_SEA ) ){
@@ -3867,24 +2812,24 @@ void PlaceQuestMonsters()
 	}
 
 	if( IsQuestOnLevel( Q_11_WARLORD_OF_BLOOD ) ){
-		wob_dun = LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\Warlord_CL.DUN" : "Levels\\L4Data\\Warlord.DUN");
+		wob_dun = LoadFile("Levels\\L4Data\\Warlord.DUN");
 		AddQuestMonsters( (ushort*) wob_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( wob_dun );
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_862_WARLORD : UM_8_Warlord_of_Blood ].BaseMonsterIndex, MPF_1_SCATTER );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_8_Warlord_of_Blood ].BaseMonsterIndex, MPF_1_SCATTER );
 	}
 	if( IsQuestOnLevel( Q_4_LACHDANAN ) ){
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_865_LACHDANAN : UM_7_Lachdanan ].BaseMonsterIndex, MPF_1_SCATTER );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_7_Lachdanan ].BaseMonsterIndex, MPF_1_SCATTER );
 		Quests[Q_4_LACHDANAN].status4 = 0;
 	}
 	if( IsQuestOnLevel( Q_3_ZHAR_THE_MAD ) && ZharTheMadRoomIndex == -1 ){
 		Quests[ Q_3_ZHAR_THE_MAD ].status = QS_0_NO;
 	}
 	if( Dungeon == Quests[ Q_15_ARCHBISHOP_LAZARUS ].dungeonStart && MaxCountOfPlayersInGame != 1 ){
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus ].BaseMonsterIndex, MPF_4_UNIQ );
-		AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex ].BaseMonsterIndex, MPF_4_UNIQ );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus, 0, 0 );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex, 0, 0 );
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_869_BLACKJADE : UM_6_Dark_Jade, 0, 0 );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_4_ArchBishop_Lazarus ].BaseMonsterIndex, MPF_4_UNIQ );
+		AddMonsterTypeToDungeon( UniqueMonsters[UM_5_Red_Vex ].BaseMonsterIndex, MPF_4_UNIQ );
+		CreateBoss(UM_4_ArchBishop_Lazarus, 0, 0 );
+		CreateBoss(UM_5_Red_Vex, 0, 0 );
+		CreateBoss(UM_6_Dark_Jade, 0, 0 );
 		lazarus_entry_dun = LoadFile( "Levels\\L4Data\\Vile1.DUN" );
 		AddQuestMonsters( (ushort*) lazarus_entry_dun, 2 * CurPattern.row, 2 * CurPattern.col );
 		FreeMem( lazarus_entry_dun );
@@ -4071,210 +3016,38 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
     }
 
 	if (Dungeon == DUN_5_CATACOMB_1 && !Dungeon->isQuest) {
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor].BaseMonsterIndex, MPF_4_UNIQ);
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor, 0, 0);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_677_Guardian_of_Valor].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_677_Guardian_of_Valor, 0, 0);
 	}
 	if (Dungeon == DUN_7_CATACOMB_3 && !Dungeon->isQuest) {
-		AddMonsterTypeToDungeon(UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_871_HAZEWEAVER : UM_676_Hazeweaver].BaseMonsterIndex, MPF_4_UNIQ);
-		CreateBoss(GameMode == GM_CLASSIC ? UM_C_871_HAZEWEAVER : UM_676_Hazeweaver, 0, 0);
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_676_Hazeweaver].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_676_Hazeweaver, 0, 0);
 	}
 	if (Dungeon == DUN_10_CAVE_2 && !Dungeon->isQuest) {
-		if (GameMode != GM_CLASSIC) {
-			AddMonsterTypeToDungeon(UniqueMonsters[UM_678_Warden_of_Anger].BaseMonsterIndex, MPF_4_UNIQ);
-			CreateBoss(UM_678_Warden_of_Anger, 0, 0);
-		}
+		AddMonsterTypeToDungeon(UniqueMonsters[UM_678_Warden_of_Anger].BaseMonsterIndex, MPF_4_UNIQ);
+		CreateBoss(UM_678_Warden_of_Anger, 0, 0);
 	}
 
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		auto ob_Monsters = {
-					BM_0_BURNED_CORPSE, BM_147_FIEND, BM_5_FALLEN_ONE, //wave 1
-					BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER, BM_281_FALLEN_BOW, // wave 2
-					BM_140_GHOUL, BM_126_PLAGUE_EATER, BM_189_CARVER, // wave 3-4
-					BM_30_SHADOW, BM_33_MOON_CLAN, BM_42_NIGHT_CLAN, // wave 5-7
-					BM_56_PIT_DEMON, BM_76_DEATH_CLAW, BM_18_VORTEX_ROGUE, // wave 8-10
-					BM_90_CAVE_SNAKE, BM_106_CORRUPT_ORDER, BM_156_IMP_ROGUE, // wave 11-13
-					BM_284_SIN_SPAWN, BM_122_BLOOD_SPECTRE, BM_299_TENTACLIST2, // wave 14-16
-					BM_278_LEAPER, BM_135_GROTESQUE, BM_260_ARMAGEDDON_WALKER, // wave 17-20
-					BM_234_STEEL_LORD, BM_85_BALOR, BM_73_DEATH_ANGEL // wave 21-24
-		};
-
-		for (int i : ob_Monsters) {
-			AddMonsterTypeToDungeon(i, MPF_2_DONT);
-		}
-	}
 
 	// quest dungeons
 	if( Dungeon->isQuest ){
 		if( Dungeon == DUN_29_ARCHBISHOP_LAZARUS_LAIR ){
-			AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus].BaseMonsterIndex, MPF_4_UNIQ);
-			AddMonsterTypeToDungeon( UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex].BaseMonsterIndex, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon( UniqueMonsters[UM_4_ArchBishop_Lazarus].BaseMonsterIndex, MPF_4_UNIQ);
+			AddMonsterTypeToDungeon( UniqueMonsters[UM_5_Red_Vex].BaseMonsterIndex, MPF_4_UNIQ);
 			//AddMonsterTypeToDungeon( UniqueMonsters[UM_6_Dark_Jade].BaseMonsterIndex, MPF_4_UNIQ);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus, 0, 0);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_868_RED_VEX : UM_5_Red_Vex, 0, 0);
-			CreateBoss(GameMode == GM_CLASSIC ? UM_C_869_BLACKJADE : UM_6_Dark_Jade, 0, 0);
+			CreateBoss(UM_4_ArchBishop_Lazarus, 0, 0);
+			CreateBoss(UM_5_Red_Vex, 0, 0);
+			CreateBoss(UM_6_Dark_Jade, 0, 0);
 		}
 		else if( Dungeon == DUN_31_ANDARIELS_THRONE ){
 			AddMonsterTypeToDungeon( UniqueMonsters[ UM_579_Andariel ].BaseMonsterIndex, MPF_4_UNIQ );
 			CreateBoss( UM_579_Andariel, 0, 0 );
-		}
-		else if (Dungeon == DUN_47_DARK_NEST && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DARK CAMPAIGN mission 9: the hero expedition in the Dark Nest. Grimjaw does
-			// not spawn in DC (see the boss switch below) -- this level gets its own packs.
-			BossPack dun47BossesDC[] = {
-				{ UM_922_DC_Donna_Paloosa,    BM_H_406_SCOUT,     9, UN_1_PACK },
-				{ UM_923_DC_Abbot_Hirosh,     BM_H_406_SCOUT,    10, UN_1_PACK },
-				{ UM_924_DC_Commander_Latham, BM_H_408_WAR_M_SS, 14, UN_1_PACK },
-			};
-			for (auto& i : dun47BossesDC) {
-				AddBossPack(i);
-			}
-		}
-		else if (Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) The escort's monster TYPE is registered UNCONDITIONALLY, before anything
-			// else on this level, and must stay that way. Monster::SpriteIndex is an index
-			// into MonsterSprites[], and that table is rebuilt from scratch every time the
-			// level is generated -- including on load, BEFORE the saved monsters are read
-			// back over the generated ones. DarkCampaignEscortActive() goes false the moment
-			// mission 10 is marked complete, so a save taken after clearing the level used to
-			// regenerate WITHOUT the succubus type: every type registered after it shifted
-			// down one slot, and the saved succubi came back wearing the next sprite in the
-			// table -- the hero monk from dun118BossesDC below. Registering the type in both
-			// states keeps the table identical; only the CreateBoss part is conditional.
-			const int escorts[] = { UM_5_Red_Vex, UM_6_Dark_Jade };
-			for (int e : escorts) {
-				AddMonsterTypeToDungeon(UniqueMonsters[e].BaseMonsterIndex, MPF_4_UNIQ);
-			}
-			// (th4) DC mission 10: the Dark Lord's two succubi come along. Spawn them as real
-			// uniques (keeps their names/TRNs) and flag them friendly so they fight the heroes
-			// and the heroes fight them. CreateBoss appends at MonstersCount-1, which is how we
-			// get hold of the index to flag. Placement comes from the switch in CreateBoss.
-			if (DarkCampaignEscortActive()) {
-				for (int e : escorts) {
-					AddBossTypeToQuestLoc(e);
-					if (MonstersCount > 0) {
-						Monster& succubus = Monsters[MonstersCount - 1];
-						if (succubus.newBossId - 1 == e) {
-							succubus.flag |= MF_6_FRIENDLY;
-							succubus.ActivationCounter = 1;	// awake, so the AI runs for them
-						}
-					}
-				}
-			}
-			// (th4) The hero defenders holding the water supply.
-			BossPack dun118BossesDC[] = {
-				{ UM_925_DC_Abbot_Balatt, BM_H_409_MONK_H_T, 19, UN_1_PACK },
-			};
-			for (auto& i : dun118BossesDC) {
-				AddBossPack(i);
-			}
-		}
-		else if (Dungeon == DUN_121_UNHOLY_ALTAR_DC && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 13: three friendlies. Tiles come from the CreateBoss switch
-			// above; MF_6_FRIENDLY and the facing are set here because CreateBoss does not
-			// take either. NW/SE are read as the isometric screen directions UL and DR.
-			struct { int uniq; int orient; } dun121Friendly[] = {
-				{ UM_5_Red_Vex,              DIR_3_UL },	// 39, 44
-				{ UM_6_Dark_Jade,            DIR_3_UL },	// 39, 49
-				{ UM_4_ArchBishop_Lazarus,   DIR_7_DR },	// 32, 46
-			};
-			// (th4) Reset the mission 13 talk latches on every generation of this level.
-			// They are plain globals: nothing clears them between runs, so a Thanked left
-			// true by an earlier attempt made the completion gate pass the moment the last
-			// hero fell -- the portal appearing without Lazarus ever being spoken to.
-			// Safe to clear unconditionally: once the talk has really happened the mission
-			// is DCM_2_COMPLETE, which is saved, and the gate accepts that on its own.
-			DarkCampaignLazarusTalkWanted = false;
-			DarkCampaignLazarusRewardPending = false;
-			DarkCampaignLazarusThanked = false;
-
-			// (th4) Lazarus' own line, SP_35 ("Abandon your foolish quest..." / S_960_M_LAZ01).
-			// He no longer says it on click, so it is delivered once as the player walks in.
-			StartSpeech( SP_35 );
-
-			// (th4) DC mission 13: the hero strike force sent to storm the lair.
-			BossPack dun121BossesDC[] = {
-				{ UM_931_DC_Madame_Sarbine, BM_H_411_ROG_H_B, 14, UN_1_PACK },
-			};
-			for (auto& i : dun121BossesDC) {
-				AddBossPack(i);
-			}
-
-			for (auto& f : dun121Friendly) {
-				AddMonsterTypeToDungeon(UniqueMonsters[f.uniq].BaseMonsterIndex, MPF_4_UNIQ);
-				int firstIndex = MonstersCount;
-				CreateBoss(f.uniq, 0, 0);
-				for (int i = firstIndex; i < MonstersCount; ++i) {
-					Monster& m = Monsters[i];
-					if (m.newBossId && m.newBossId - 1 == f.uniq) {
-						m.flag |= MF_6_FRIENDLY;
-						m.ActivationCounter = 1;	// awake, so the AI runs for them
-						m.goal = MG_1_ATTACK;
-						m.speechIndex = 0;
-						m.Orientation = f.orient;
-						// (th4) AI_28_Lazarus is a bespoke AI that walks straight at the player,
-						// never consults the generic target picker (the one that honours
-						// MF_6_FRIENDLY), and on speech end runs the vanilla lair script. So he
-						// cannot keep it here. AI_25_Advocate (whose handler is Ai_25_Mage) is what
-						// his own AI delegates to for combat anyway -- it reads monster.intel to
-						// pick the missile, and his
-						// UniqueMonsters row already sets intel 3, which is MonsterMissiles[3] =
-						// MI_6_FIREBLAST. It is also the AI that calls Monster_Fade_In/Out, so
-						// the phase animation comes back with it. DC-only: everywhere else he is
-						// still the hostile Arch-Bishop with his own AI.
-						if (f.uniq == UM_4_ArchBishop_Lazarus) m.ai = AI_25_Advocate;	// -> Ai_25_Mage
-					}
-				}
-			}
-		}
-		else if (Dungeon == DUN_119_DEEPER_CAVES && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 11: the squad hauling the Anvil of Fury out of the caves.
-			// Black Hawk leads; his escort is a rogue pack, not his own base type.
-			BossPack dun119BossesDC[] = {
-				{ UM_926_DC_Black_Hawk, BM_H_411_ROG_H_B, 17, UN_1_PACK },
-			};
-			for (auto& i : dun119BossesDC) {
-				AddBossPack(i);
-			}
-		}
-		else if (Dungeon == DUN_51_FETID_CAVERN && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 16: the troops sent into the cavern.
-			BossPack dun51BossesDC[] = {
-				{ UM_936_DC_Ludwig_the_Paranoid, BM_H_414_WAR_H_MS, 24, UN_3_LEAD },
-				{ UM_937_DC_Lord_Voss,           BM_H_411_ROG_H_B,  13, UN_1_PACK },
-			};
-			for (auto& i : dun51BossesDC) {
-				AddBossPack(i);
-			}
-		}
-		else if (Dungeon == DUN_120_PANDEMONIUM_DC && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 12: the new general's squad, waiting at the four corners.
-			// Darkmoor, Moonrose and Carnabus each lead their own base type; Degroe leads
-			// rogues rather than Executioners, the way Black Hawk did in mission 11.
-			BossPack dun120BossesDC[] = {
-				{ UM_928_DC_Darkmoor,          BM_H_410_MONK_H_SS,    29, UN_1_PACK },
-				{ UM_929_DC_Moonrose,          BM_H_411_ROG_H_B,      29, UN_1_PACK },
-				{ UM_930_DC_Commander_Degroe,  BM_H_411_ROG_H_B,      34, UN_1_PACK },
-				{ UM_927_DC_General_Carnabus,  BM_H_412_WAR_H_X_EXEC, 49, UN_1_PACK },
-			};
-			for (auto& i : dun120BossesDC) {
-				AddBossPack(i);
-			}
 		}
 		else if (Dungeon == DUN_54_ABANDONED_FANE) {
 			auto dun54Bosses = { UM_717_Priestess_Varna, UM_713_Sir_Valon, UM_714_Sir_Darion, UM_715_Bishop_Zenda, UM_716_Bishop_Zamal };
 			for (int i : dun54Bosses) {
 				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
 				CreateBoss(i, 0, 0);
-			}
-		}
-		else if (Dungeon == DUN_60_HAUNTED_LABYRINTH && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 24. Don Carnage and Gloom Prowler below are NOT spawned here --
-			// this branch replaces them rather than adding to them.
-			BossPack dun60BossesDC[] = {
-				{ UM_947_DC_High_Exemplar_Kastor, BM_H_417_WAR_H_SS_WARRIOR_ELITE, 14, UN_1_PACK },
-			};
-			for (auto& i : dun60BossesDC) {
-				AddBossPack(i);
 			}
 		}
 		else if (Dungeon == DUN_60_HAUNTED_LABYRINTH) {
@@ -4286,16 +3059,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 		else if (Dungeon == DUN_61_CURSED_SANCTUM) {
 			AddMonsterTypeToDungeon(UniqueMonsters[UM_742_Ironhoof].BaseMonsterIndex, MPF_4_UNIQ);
 			CreateBoss(UM_742_Ironhoof, 0, 0);
-		}
-		else if (Dungeon == DUN_62_DIM_UNDERCROFT && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 23. Undertaker and Dustwing below are NOT spawned here --
-			// this branch replaces them rather than adding to them.
-			BossPack dun62BossesDC[] = {
-				{ UM_946_DC_Cleric_Dwaynor, BM_H_418_SOR_H_T_SORC_ELITE, 9, UN_3_LEAD },
-			};
-			for (auto& i : dun62BossesDC) {
-				AddBossPack(i);
-			}
 		}
 		else if (Dungeon == DUN_62_DIM_UNDERCROFT) {
 			AddMonsterTypeToDungeon(UniqueMonsters[UM_743_Undertaker].BaseMonsterIndex, MPF_4_UNIQ);
@@ -4311,35 +3074,10 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_64_MAUSOLEUM) {
-			// (th4) DARK CAMPAIGN runs its own scenario here: Az'Dog alone. None of the vanilla
-			// Mausoleum bosses belong to it, and each would keep MonstersCount above the clear
-			// threshold. CreateBoss(i, 0, 0) is the no-pack form -- packCount 0 and Az'Dog's
-			// PackTrigger is 0, so nothing is summoned around him.
-			auto dun64BossesDC = { UM_910_DC_AZDOG };
 			auto dun64Bosses   = { UM_239_Plaguefist_Blackheart, UM_220_Blackwillow, UM_34_Pukerat_the_Unclean };
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				for (int i : dun64BossesDC) {
-					AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
-					CreateBoss(i, 0, 0);
-				}
-			}
-			else {
-				for (int i : dun64Bosses) {
-					AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
-					CreateBoss(i, 0, 0);
-				}
-			}
-		}
-		else if (Dungeon == DUN_65_RUINED_TEMPLE && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 22. Kobal and Shadowcrow are NOT spawned here -- this branch
-			// replaces them rather than adding to them.
-			BossPack dun65BossesDC[] = {
-				{ UM_943_DC_Paladin_Orphius,    BM_H_419_ROG_H_B_SS_ELITE,   19, UN_1_PACK },
-				{ UM_944_DC_Knight_Grimald,     BM_H_418_SOR_H_T_SORC_ELITE, 19, UN_1_PACK },
-				{ UM_945_DC_Prophetess_Lyssia,  BM_H_419_ROG_H_B_SS_ELITE,   19, UN_1_PACK },
-			};
-			for (auto& i : dun65BossesDC) {
-				AddBossPack(i);
+			for (int i : dun64Bosses) {
+				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
+				CreateBoss(i, 0, 0);
 			}
 		}
 		else if (Dungeon == DUN_65_RUINED_TEMPLE) {
@@ -4350,36 +3088,10 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_66_SEWERS) {
-			// (th4) DARK CAMPAIGN mission 7: the cornered knight squad. Paladin Loxley (placement
-			// 36,36) leads a company of 39 Templars (BM_H_404_WAR_M_MS); Priest Gwideon (placement
-			// 65,63) leads 7 of his own kin (BM_H_405_SOR_M_T_HYBRID) with UN_3_LEAD so they cling
-			// to him. The three regular Sewers bosses do not spawn in DC -- this is a hero last
-			// stand, not the usual dungeon.
-			BossPack dun66BossesDC[] = {
-				{ UM_916_DC_PALADIN_LOXLEY,  BM_H_404_WAR_M_MS,       39, UN_1_PACK },
-				{ UM_917_DC_PRIEST_GWIDEON,  BM_H_405_SOR_M_T_HYBRID,  7, UN_3_LEAD },
-			};
 			auto dun66Bosses = { UM_380_Duskstone, UM_237_Meatchop_the_Flayer, UM_368_Goredrool };
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				for (auto& i : dun66BossesDC) {
-					AddBossPack(i);
-				}
-			}
-			else {
-				for (int i : dun66Bosses) {
-					AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
-					CreateBoss(i, 0, 0);
-				}
-			}
-		}
-		else if (Dungeon == DUN_67_SEPULCHER && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 21. Deathpuke and Viletouch below are NOT spawned here --
-			// this branch replaces them rather than adding to them.
-			BossPack dun67BossesDC[] = {
-				{ UM_942_DC_Venturius_the_Inquisitor, BM_H_418_SOR_H_T_SORC_ELITE, 29, UN_3_LEAD },
-			};
-			for (auto& i : dun67BossesDC) {
-				AddBossPack(i);
+			for (int i : dun66Bosses) {
+				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
+				CreateBoss(i, 0, 0);
 			}
 		}
 		else if (Dungeon == DUN_67_SEPULCHER) {
@@ -4396,15 +3108,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 				CreateBoss(i, 0, 0);
 			}
 		}
-		else if (Dungeon == DUN_69_GIBBET && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 20: the barracks commander.
-			BossPack dun69BossesDC[] = {
-				{ UM_941_DC_Lord_Tenabris, BM_H_415_ROG_H_B_ELITE_ARCHER, 24, UN_1_PACK },
-			};
-			for (auto& i : dun69BossesDC) {
-				AddBossPack(i);
-			}
-		}
 		else if (Dungeon == DUN_69_GIBBET) {
 			auto dun69Bosses = { UM_746_Snarlak, UM_747_Tronzug };
 			for (int i : dun69Bosses) {
@@ -4413,27 +3116,10 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_70_CITADEL) {
-			// (th4) DARK CAMPAIGN: the war council. Four captains, one per quadrant, each
-			// leading a company of a DIFFERENT troop type than his own -- so the pack base
-			// deliberately does not match the boss's. UN_1_PACK keeps each mob on its own
-			// ai/intF (it is also the default when packFlag is 0 and PackTrigger is 0).
-			BossPack dun70BossesDC[] = {
-				{ UM_911_DC_COMMANDER_ALDRIC,  BM_H_400_SORC_M_T,  19, UN_1_PACK },
-				{ UM_912_DC_CAPTAIN_ILSE,      BM_H_402_BERS_M_X,  19, UN_1_PACK },
-				{ UM_913_DC_MAGISTER_CORVANE,  BM_H_401_MONK_M_MS, 19, UN_1_PACK },
-				{ UM_914_DC_BROTHER_SILAS,     BM_H_403_ROG_M_B,   19, UN_1_PACK },
-			};
 			auto dun70Bosses = { UM_748_Fangscar, UM_440_Painwraps, UM_377_Blazeshock };
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				for (auto& i : dun70BossesDC) {
-					AddBossPack(i);
-				}
-			}
-			else {
-				for (int i : dun70Bosses) {
-					AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
-					CreateBoss(i, 0, 0);
-				}
+			for (int i : dun70Bosses) {
+				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
+				CreateBoss(i, 0, 0);
 			}
 		}
 		else if (Dungeon == DUN_71_GRIM_VAULTS) {
@@ -4448,16 +3134,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			for (int i : dun72Bosses) {
 				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
 				CreateBoss(i, 0, 0);
-			}
-			if (GameMode == GM_DARK_CAMPAIGN) {	// (th4) DC mission 19: added on top of the level's own bosses, not instead of them
-				BossPack dun72BossesDC[] = {
-					{ UM_644, BM_242_REANIMATED_HORROR, 19, UN_1_PACK },	// his own base: keeps the table's minions, PackSpecials and AI
-					{ UM_752_Deathcaller, BM_23_MALICE, 19, UN_1_PACK },
-					{ UM_583_Lich_King, BM_23_MALICE, 29, UN_1_PACK },
-				};
-				for (auto& i : dun72BossesDC) {
-					AddBossPack(i);
-				}
 			}
 		}
 		else if (Dungeon == DUN_73_LAVA_PITS) {
@@ -4520,15 +3196,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 				CreateBoss(i, 0, 0);
 			}
 		}
-		else if (Dungeon == DUN_80_HELL_GATE && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 18: the human resistance squad holding the gate.
-			BossPack dun80BossesDC[] = {
-				{ UM_940_DC_Darius_the_Ronin, BM_H_416_MON_H_MS, 34, UN_1_PACK },
-			};
-			for (auto& i : dun80BossesDC) {
-				AddBossPack(i);
-			}
-		}
 		else if (Dungeon == DUN_80_HELL_GATE) {
 			auto dun80Bosses = { UM_169_Urzul_the_Trampler };
 			for (int i : dun80Bosses) {
@@ -4553,29 +3220,8 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 		else if (Dungeon == DUN_83_BLOOD_KEEP) {
 			auto dun83Bosses = { UM_613_Rotwound_the_Dark, UM_151_Bloodfury, UM_624_Nightclaw_the_Sharp };
 			for (int i : dun83Bosses) {
-				// (th4) DC mission 14 reuses this level with its own roster, so the Alternative
-				// Route bosses are not created here. The monster TYPE is still registered either
-				// way: MonsterSprites[] is rebuilt on every generation INCLUDING on load, before
-				// the saved monsters are read back, so a table that differed between modes would
-				// shift every later sprite index and bring saved monsters back wearing the wrong
-				// graphics -- exactly the bug that turned the hub succubi into Salinus.
 				AddMonsterTypeToDungeon(UniqueMonsters[i].BaseMonsterIndex, MPF_4_UNIQ);
-				if (GameMode != GM_DARK_CAMPAIGN) {
-					CreateBoss(i, 0, 0);
-				}
-			}
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				// (th4) DC mission 14: the three arrogant Sorcerers. Malachar leads
-				// Executioners; the other two lead their own kind, and Faldir's stick to him
-				// and take over his attack (UN_3_LEAD = UN_1_PACK | UN_2_STICK).
-				BossPack dun83BossesDC[] = {
-					{ UM_932_DC_Malachar_the_Warden, BM_H_412_WAR_H_X_EXEC, 14, UN_1_PACK },
-					{ UM_933_DC_Zerath_the_Sage,     BM_H_413_SOR_H_T,      19, UN_1_PACK },
-					{ UM_934_DC_Faldir_the_Keeper,   BM_H_413_SOR_H_T,      19, UN_3_LEAD },
-				};
-				for (auto& i : dun83BossesDC) {
-					AddBossPack(i);
-				}
+				CreateBoss(i, 0, 0);
 			}
 		}
 		else if (Dungeon == DUN_84_ARMORIES_OF_HELL) {
@@ -4723,34 +3369,17 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_99_ANCIENT_CRYPTS) {
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				// (th4) DARK CAMPAIGN mission 8: the regular Ancient Crypts bosses (see the else
-				// branch) do NOT spawn -- this is a hero-storming mission, not the usual dungeon.
-				// DC-only boss packs (Loxley/Gwideon pattern: rows here, placement cases in the
-				// switch above, the loop spawns them).
-				BossPack dun99BossesDC[] = {
-					{ UM_918_DC_MADAME_PERESIDE, BM_H_406_SCOUT, 15, UN_1_PACK },
-					{ UM_919_DC_Archimandrite_Bozu, BM_H_407_MONK_M_X, 15, UN_1_PACK },
-					{ UM_920_DC_Bishop_Lucian, BM_H_405_SOR_M_T_HYBRID, 15, UN_1_PACK },
-					{ UM_921_DC_Deacon_Raduel, BM_H_404_WAR_M_MS, 14, UN_1_PACK },
-				};
-				for (auto& i : dun99BossesDC) {
-					AddBossPack(i);
-				}
-			}
-			else {
-				BossPack dun99Bosses[] = {
-					{ UM_1_Skeleton_King, BM_64_DEATH_GUARDIAN, 9, 3 },
-					{ UM_554_Gloomshank, BM_204_SHADOW_CLAN, 11, 1 },
-					{ UM_577_Gorefear, BM_208_WARPED_ONE, 8, 1 },
-					{ UM_76_Sether, BM_39_WARPING_DEMON, 12, 1 },
-					{ UM_81_Uriel, BM_84_DEATH_WING, 9, 1 },
-					{ UM_504_Grimblood_the_Frenzied, BM_179_FILTH_DEMON, 10, 1 },
-					{ UM_670_Drilmog, BM_256_RAGE_CLAN, 17, 1 }
-				};
-				for (auto& i : dun99Bosses) {
-					AddBossPack(i);
-				}
+			BossPack dun99Bosses[] = {
+				{ UM_1_Skeleton_King, BM_64_DEATH_GUARDIAN, 9, 3 },
+				{ UM_554_Gloomshank, BM_204_SHADOW_CLAN, 11, 1 },
+				{ UM_577_Gorefear, BM_208_WARPED_ONE, 8, 1 },
+				{ UM_76_Sether, BM_39_WARPING_DEMON, 12, 1 },
+				{ UM_81_Uriel, BM_84_DEATH_WING, 9, 1 },
+				{ UM_504_Grimblood_the_Frenzied, BM_179_FILTH_DEMON, 10, 1 },
+				{ UM_670_Drilmog, BM_256_RAGE_CLAN, 17, 1 }
+			};
+			for (auto& i : dun99Bosses) {
+				AddBossPack(i);
 			}
 		}
 		else if (Dungeon == DUN_100_HORADRIM_TREASURY) {
@@ -4868,73 +3497,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 
-		else if (Dungeon == DUN_117_DARKLORD_HIDEOUT) { // (th4) Dark Campaign hub: the Dark Lord and his vendor kin, no packs
-			// (th4) If the player just came back from mission 10, the two succubi return with
-			// him rather than being found at their posts. Latch it before the packs are built,
-			// because the placement switch in CreateBoss reads this to decide where to put them.
-			DarkCampaignEscortWalkingHome =
-				Dungeon.prev == DUN_118_POISONED_WATER_SUPPLY_DC
-				&& DarkMissionState[9] == DCM_2_COMPLETE;
-			DarkCampaignEscortNeedsArrival = DarkCampaignEscortWalkingHome;
-			BossPack dun117Bosses[] = {
-				{ UM_773_The_Dark_Lord,             BM_240_DEMON_PRIEST,      0, 1 },
-				{ UM_0_Gharbad_the_Weak,            BM_173_GHARBAD_BASEMNSTR, 0, 1 },	// hub blacksmith
-				{ UM_19_Jaldabaoth,                 BM_136_BLOOD_SLAYER,      0, 1 },	// hub powerups
-				{ UM_30_Boilrot,                    BM_2_ROTTING_CARCASS,     0, 1 },	// hub stash
-				{ UM_48_Molianta_the_Copperwing,    BM_82_GARGOYLE,           0, 1 },	// hub quench
-				{ UM_51_Galahad_the_Bonewhite,      BM_101_DARK_MISTRESS,     0, 1 },	// hub crafting
-				{ UM_89_Alystar,                    BM_107_DARK_MAGE,         0, 1 },	// hub identify
-				{ UM_94_Setebos,                    BM_125_GOLD_GOLEM,        0, 1 },	// hub enchant
-				{ UM_124_Torvatus,                  BM_98_IMMORTAL,           0, 1 },	// hub witch trade
-				{ UM_126_Gloomshredder,             BM_32_INVISIBLE_ONE,      0, 1 },	// hub transmute
-				{ UM_792_Salinus_the_Salt_King,     BM_286_BRINE_CORPSE,      0, 1 },		// hub healer trade
-				{ UM_6_Dark_Jade,                   BM_103_BLOOD_WITCH,       0, 1 },	// entourage, no service
-				{ UM_5_Red_Vex,                     BM_103_BLOOD_WITCH,       0, 1 }		// entourage, no service
-			};
-			for (auto& i : dun117Bosses) {
-				if( DarkCampaignEscortAwayAtLazarus() && DarkCampaignIsEscortBoss( i.uniq ) ){
-					// (th4) DC mission 13: they are away at Lazarus' lair, so do NOT create
-					// them here -- but DO register their monster TYPE anyway. This is the
-					// Salinus bug: simply skipping AddBossPack left BM_103_BLOOD_WITCH out of
-					// MonsterSprites[], every type registered after it shifted down a slot,
-					// and saved hub monsters came back wearing the wrong sprite. The two
-					// AddMonsterTypeToDungeon calls below are exactly the pair AddBossPack
-					// makes before CreateBoss, so the table stays byte-identical either way.
-					const UniqueMonster& um = UniqueMonsters[i.uniq];
-					AddMonsterTypeToDungeon( um.PackSpecials > 0 ? um.PackSpecials : um.BaseMonsterIndex, MPF_4_UNIQ );
-					AddMonsterTypeToDungeon( i.base, MPF_2_DONT );
-					continue;
-				}
-				AddBossPack(i);
-			}
-
-			// (th4) DC mission 25: once freed, the Butcher comes home with the player and
-			// stays with him for the rest of the campaign.
-			//
-			// His TYPE is registered unconditionally, and AFTER the vendor kin -- this is the
-			// Salinus bug again. MonsterSprites[] is built in call order and saved hub
-			// monsters store a sprite INDEX into it, so registering him only on the runs
-			// where he is present, or registering him ahead of the vendors, makes the table
-			// differ between visits. Every index then points a slot off and the whole Sanctum
-			// comes back wearing the wrong sprites -- the Dark Lord as a Butcher, the succubi
-			// as Hidden. Appending is also safe for hubs saved before he existed.
-			AddMonsterTypeToDungeon(UniqueMonsters[UM_9_The_Butcher].BaseMonsterIndex, MPF_4_UNIQ);
-			if( DarkCampaignButcherJoined() ){
-				CreateBoss(UM_9_The_Butcher, 0, 0);
-				DarkCampaignButcherNeedsArrival = true;
-				for( int i = 0; i < MonstersCount; ++i ){
-					Monster& m = Monsters[ MonsterIndexes[i] ];
-					if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-					m.flag |= MF_6_FRIENDLY;
-					m.flag &= ~MF_9_CHASE_TARGET;
-					m.speechIndex = 0;
-					m.ActivationCounter = 255;
-				}
-			}
-		}
-
-		//----------------------------------------------end of AR duns----------------
-
 		else if (Dungeon == DUN_27_THE_INFESTED_CELLAR) {
 			BossPack dun_27_Boss_Pack[] = {
 				{ UM_774_Swarmbringer, BM_91_GOLD_SERPENT, 7, 1 }
@@ -4944,7 +3506,7 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 
-		else if (Dungeon == DUN_109_HALL_OF_HEROES && GameMode != GM_CLASSIC) {
+		else if (Dungeon == DUN_109_HALL_OF_HEROES) {
 			BossPack dun_109_Bosses[] = {
 				{ UM_788_Grimgar_the_Fallen, BM_27_HORROR, 7, 1 },
 				{ UM_789_Bonecrunch_the_Risen, BM_27_HORROR, 7, 1 }
@@ -4963,86 +3525,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 
-		else if (Dungeon == DUN_44_RAVENHOLM && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 26, the last one.
-			BossPack dun44BossesDC[] = {
-				{ UM_949_DC_Paladin_Godfrey,          BM_H_422_WAR_H_ROYAL_GUARD,    24, UN_1_PACK },
-				{ UM_950_DC_Captain_Dorian,           BM_H_423_ROG_H_B_BLACK_ARCHER, 24, UN_1_PACK },
-				{ UM_951_DC_Grand_Justicar_Rosalind,  BM_H_423_ROG_H_B_BLACK_ARCHER, 24, UN_1_PACK },
-				{ UM_952_DC_Elara_Longshot,           BM_H_422_WAR_H_ROYAL_GUARD,    24, UN_1_PACK },
-				{ UM_953_DC_Grandmaster_Ortus,        BM_H_418_SOR_H_T_SORC_ELITE,   24, UN_1_PACK },
-				{ UM_905_DC_Griswold,                 BM_215_CADAVER,                44, UN_3_LEAD },
-			};
-			for (auto& i : dun44BossesDC) {
-				AddBossPack(i);
-			}
-
-			// The Butcher comes with the player if he was freed in mission 25 -- his type is
-			// registered either way, so the sprite table is the same on every visit and saved
-			// monsters keep their indices.
-			AddMonsterTypeToDungeon(UniqueMonsters[UM_9_The_Butcher].BaseMonsterIndex, MPF_4_UNIQ);
-			if( DarkCampaignButcherJoined() ){
-				CreateBoss(UM_9_The_Butcher, 0, 0);
-				DarkCampaignButcherNeedsArrival = true;
-				for( int i = 0; i < MonstersCount; ++i ){
-					Monster& m = Monsters[ MonsterIndexes[i] ];
-					if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-					m.flag |= MF_6_FRIENDLY;
-					m.flag &= ~MF_9_CHASE_TARGET;
-					m.speechIndex = 0;
-					m.ActivationCounter = 255;
-					m.BaseLife += 5'800 << 6;	// same boosts as his cell in the Sacristy
-					m.CurrentLife = m.BaseLife;
-					m.MinDamage += 92;
-					m.MaxDamage += 186;
-					m.ArmorClass += 103;
-					m.MonsterLevel += 50;
-					m.ToHit += 120;
-				}
-			}
-		}
-		else if (Dungeon == DUN_111_CHURCH_SACRISTY && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 25. Festergnaw below is NOT spawned here -- this branch
-			// replaces him. The heroes hold the Butcher in a cell: he is the vanilla
-			// UM_9_The_Butcher, spawned friendly and parked on his tile until the player
-			// opens the room and speaks to him.
-			AddMonsterTypeToDungeon(UniqueMonsters[UM_9_The_Butcher].BaseMonsterIndex, MPF_4_UNIQ);
-			CreateBoss(UM_9_The_Butcher, 0, 0);
-
-			BossPack dun111BossesDC[] = {
-				{ UM_948_DC_Warden_Gaspax, BM_H_421_WAR_H_X_EXEC_ELITE, 24, UN_1_PACK },
-			};
-			for (auto& i : dun111BossesDC) {
-				AddBossPack(i);
-			}
-
-			// Transient click latches only. The freed state itself lives in quest data and
-			// is deliberately NOT cleared here -- it has to outlive both this generation and
-			// the savegame.
-			DarkCampaignButcherTalkWanted = false;
-			DarkCampaignButcherJoinPending = false;
-			for( int i = 0; i < MonstersCount; ++i ){
-				Monster& m = Monsters[ MonsterIndexes[i] ];
-				if( !m.newBossId || m.newBossId - 1 != UM_9_The_Butcher ) continue;
-				m.flag |= MF_6_FRIENDLY;        // never targets the player, see IsPlayerSideMonster
-				m.flag &= ~MF_9_CHASE_TARGET;   // ...and MonsterChangeTarget cannot walk him out
-				m.speechIndex = 0;              // no line on approach -- the talk is scripted
-				m.ActivationCounter = 255;      // awake, so he can answer a hero that attacks him
-				// Orientation AND curAnimation as a pair, exactly as CreateMonster does --
-				// setting the heading alone leaves the sprite drawing its old one.
-				m.Orientation = DIR_7_DR;       // facing down-right, in his cell
-				m.curAnimation = &m.SpritePtr->animation[ANIM_0_STAY].oriented[DIR_7_DR];
-				// (th4) DC only: he fights on the player's side, so he is boosted well past
-				// the quest boss. Life is stored as HP << 6, so the raw figure is shifted.
-				m.BaseLife += 5'800 << 6;
-				m.CurrentLife = m.BaseLife;
-				m.MinDamage += 92;
-				m.MaxDamage += 186;
-				m.ArmorClass += 103;
-				m.MonsterLevel += 50;
-				m.ToHit += 120;
-			}
-		}
 		else if (Dungeon == DUN_111_CHURCH_SACRISTY) {
 			BossPack dun_111_Boss[] = {
 				{ UM_791_Festergnaw, BM_138_SHADOW_BEAST, 11, 1 },
@@ -5052,27 +3534,14 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_112_STILL_SPRINGS) {
-			// (th4) DARK CAMPAIGN runs its own scenario here: the four vanilla Still Springs
-			// bosses are replaced by Deacon Zypherys, who takes Stormire's spot (30,74) and
-			// leads a pack of Savages instead of Storm Demons.
-			BossPack dun112BossesDC[] = {
-				{ UM_907_DC_ZYPHERYS, BM_H_398_WAR_L_X, 7, 1 }
-			};
 			BossPack dun112Bosses[] = {
 				{ UM_805_Festerus, BM_199_HELL_CLAN, 15, 1 },
 				{ UM_806_Obfuscus, BM_288_EARTH_GOLEM, 13, 3 },
 				{ UM_807_Stormire, BM_77_STORM_DEMON, 6, 3 },
 				{ UM_808_Winggore, BM_82_GARGOYLE, 11, 3 }
 			};
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				for (auto& i : dun112BossesDC) {
-					AddBossPack(i);
-				}
-			}
-			else {
-				for (auto& i : dun112Bosses) {
-					AddBossPack(i);
-				}
+			for (auto& i : dun112Bosses) {
+				AddBossPack(i);
 			}
 		}
 		else if (Dungeon == DUN_113_THE_MAZE) {
@@ -5084,34 +3553,10 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			}
 		}
 		else if (Dungeon == DUN_114_LOWER_SCRIPTORIUM) {
-			// (th4) DARK CAMPAIGN runs its own scenario here -- Snotspill and his pack belong to
-			// the vanilla Ogden's Sign quest and have no place in it. Pack flag UN_1_PACK keeps
-			// each mob on its OWN ai/intF; UN_3_LEAD would make them inherit the boss's.
-			BossPack dun114BossesDC[] = {
-				{ UM_908_DC_LORD_KINDRETT, BM_H_397_ROG_L_B,  14, UN_1_PACK },
-				{ UM_909_DC_SCRIBE_VABIUS, BM_H_399_WAR_L_SS, 21, UN_1_PACK },
-			};
 			BossPack dun114Bosses[] = {
 				{ UM_821_Snotspill_MP, BM_5_FALLEN_ONE, 19, 3 },
 			};
-			if (GameMode == GM_DARK_CAMPAIGN) {
-				for (auto& i : dun114BossesDC) {
-					AddBossPack(i);
-				}
-			}
-			else {
-				for (auto& i : dun114Bosses) {
-					AddBossPack(i);
-				}
-			}
-		}
-		else if (Dungeon == DUN_116_MINING_CAVES && GameMode == GM_DARK_CAMPAIGN) {
-			// (th4) DC mission 17: the elite archer squad, on the two Azgor/Dobazzu spots.
-			BossPack dun116BossesDC[] = {
-				{ UM_938_DC_Lord_Tiberius, BM_H_414_WAR_H_MS,             24, UN_1_PACK },
-				{ UM_939_DC_Ravenshot,     BM_H_415_ROG_H_B_ELITE_ARCHER, 24, UN_1_PACK },
-			};
-			for (auto& i : dun116BossesDC) {
+			for (auto& i : dun114Bosses) {
 				AddBossPack(i);
 			}
 		}
@@ -5140,29 +3585,17 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
             }
 			AddBossTypeToQuestLoc( UM_595_The_Cerberus );
 		}
-		// (th4) DARK CAMPAIGN mission 6: the one who came to wear Arkaine's Valor. Sir Cabbot
-		// leads a company of 14 Sharpshooters (BM_H_403_ROG_M_B). Placement is set in CreateBoss
-		// (row 49, col 46). Normal Valor play / Valor Tomb are untouched -- they keep the
-		// Apparition of Arkaine via the generic switch below.
-		else if( Dungeon == DUN_59_HALL_OF_FIRE && GameMode == GM_DARK_CAMPAIGN ){
-			BossPack dun59BossDC = { UM_915_DC_SIR_CABBOT, BM_H_403_ROG_M_B, 14, UN_1_PACK };
-			AddBossPack( dun59BossDC );
-		}else{
+		else {
 			int boss = -1;
 			switch( (DUNGEON)Dungeon ){
 			case DUN_26_BONE_CHAMBER:
 			{
-				if (GameMode != GM_CLASSIC) {
-					boss = UM_674_Guardian_of_Bones;
-				}
+				boss = UM_674_Guardian_of_Bones;
 			} break;
 			case DUN_28_POISONED_WATER_SUPPLY: 
 			{
-				if (Difficulty >= DL_1_PURGATORY && GameMode != GM_CLASSIC && GameMode != GM_DARK_CAMPAIGN) {
+				if (Difficulty >= DL_1_PURGATORY) {
 					boss = UM_675_PWS_Boss;
-				}
-				else if (GameMode == GM_DARK_CAMPAIGN){ 
-					boss = UM_906_DC_LORD_ANTONIUS; 
 				}
 			} break;
 			case DUN_33_SUMMONING_ROOMS: boss = UM_580_NaKrul; break;
@@ -5173,11 +3606,11 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 			case DUN_41_FLESHDOOM: boss = UM_585_Fleshdoom; break;
 			case DUN_42_WIELDER: boss = UM_586_Wielder_of_Shadowfang; break;
 			case DUN_43_HEPHASTO: boss = UM_587_Hephasto_the_Armorer; break;
-			case DUN_47_DARK_NEST: if (GameMode != GM_DARK_CAMPAIGN) { boss = UM_702_Grimjaw; } break;	// (th4) DC mission 9 uses its own boss packs
+			case DUN_47_DARK_NEST: { boss = UM_702_Grimjaw; } break;
 			case DUN_48_BLOOD_HIVE: boss = UM_703_Hive_Mother; break;
 			case DUN_49_SICK_VILLAGERS_BASEMENT: boss = UM_704_Borje_the_Ogre; break;
 			case DUN_50_TEMPLE_OF_SUNSET: boss = UM_705_Bloodhoof_Twinaxe; break;
-			case DUN_51_FETID_CAVERN: if (GameMode != GM_DARK_CAMPAIGN) { boss = UM_706_Mudsnout; } break;	// (th4) DC mission 16 gets its own boss
+			case DUN_51_FETID_CAVERN: { boss = UM_706_Mudsnout; } break;
 			case DUN_52_MOSSY_GROTTO: boss = UM_707_Lichen_Axe_the_Fungal; break;
 			case DUN_53_VAULTKEEP: boss = UM_708_Grimwing; break;
 			case DUN_35_PASSAGE_OF_FIRE: boss = UM_718_Guardian_of_Flames; break;
@@ -5223,40 +3656,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 		}
 	}
 
-	// (th4) DC mission 15: Hephasto is at his forge, not fighting. This must run AFTER the
-	// whole placement chain above, NOT as another branch inside it -- that chain ends in the
-	// else that holds the generic boss switch, so a DUN_43 branch of its own would claim the
-	// dungeon and the switch would never create him at all.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO ){
-		// (th4) DC mission 15: the hero strike force sent against the forge -- the armored
-		// knights the briefing warns about. Created BEFORE the loop below, which walks the
-		// living-monster list looking for Hephasto; adding to that list mid-scan would be
-		// asking for trouble.
-		BossPack dun43BossesDC[] = {
-			{ UM_935_DC_Captain_Nagvot, BM_H_414_WAR_H_MS, 7, UN_1_PACK },
-		};
-		for (auto& i : dun43BossesDC) {
-			AddBossPack(i);
-		}
-
-		// Reset the talk latches on every generation of this level: they are plain globals,
-		// and a Thanked left true by an earlier attempt would open the way home the moment
-		// the last hero fell. Safe to clear -- a real talk leaves the mission COMPLETE,
-		// which is saved, and the gate accepts that on its own.
-		DarkCampaignHephastoTalkWanted = false;
-		DarkCampaignHephastoRewardPending = false;
-		DarkCampaignHephastoThanked = false;
-		DarkCampaignResetHephastoWalkHome();
-		for( int i = 0; i < MonstersCount; ++i ){
-			Monster& m = Monsters[ MonsterIndexes[i] ];
-			if( !m.newBossId || m.newBossId - 1 != UM_587_Hephasto_the_Armorer ) continue;
-			m.flag |= MF_6_FRIENDLY;        // never targets the player, and see IsPlayerSideMonster
-			m.flag &= ~MF_9_CHASE_TARGET;   // ...and MonsterChangeTarget cannot walk him off
-			m.speechIndex = 0;              // no line on approach
-			m.ActivationCounter = 255;      // awake, so he can answer a hero that attacks him
-			m.Orientation = DIR_7_DR;       // facing down-right, at the forge
-		}
-	}
 
 	// (th4) Last thing after every placement: put back anything a forced placement orphaned.
 	// See RepairMonsterMap -- an orphan is invisible to the cursor and to every attack, which
@@ -5600,29 +3999,7 @@ void __fastcall MonsterLookAround(int monsterIndex)
 		    continue;
         }
 
-		// (th4) DC mission 13, Lazarus' lair. Two extra rejections for the three friendlies:
-		//  - A_6_DEATH. The life test at the top of this loop is (CurrentLife & -64) <= 0,
-		//    which a hero playing his death animation does not always satisfy yet -- so he
-		//    stayed a legal target and they kept swinging at the body.
-		//  - IsPlayerSideMonster. Belt and braces over the friendly-vs-friendly test just
-		//    above, so the player's Golem and any other summon can never be picked.
-		// Scoped to this level; every other monster selects targets exactly as before.
-		if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-		 && (monster.flag & MF_6_FRIENDLY)
-		 && ( targetMonster.CurAction == A_6_DEATH || IsPlayerSideMonster( targetMonsterIndex ) ) ){
-			continue;
-		}
 
-		// (th4) DC mission 15: the armorer only fights what he can actually SEE. Without
-		// this he picks heroes through the forge walls and sets off across the level after
-		// them -- and since he is meant to hold his ground, that reads as him wandering off
-		// for no reason. CheckCastInSight walks the line with IsCellNotBlockSight, the same
-		// test the game uses to decide whether a spell may be cast at a spot.
-		if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-		 && monster.newBossId && monster.newBossId - 1 == UM_587_Hephasto_the_Armorer
-		 && !CheckCastInSight( monster.Row, monster.Col, targetMonster.Row, targetMonster.Col ) ){
-			continue;
-		}
         
         // Forbid summons from targeting non activated targets
 		if( isSummon && targetMonster.ActivationCounter == 0 ){
@@ -5688,7 +4065,7 @@ void __fastcall MonsterLookAround(int monsterIndex)
 		 bool canHitStoneCursed = false;
 		 if (monsterIndex < SummonMonsters_Count) {
 			 const int ownerIndex = monsterIndex / SummonMonstersPerPlayer_Count;
-			 if (HasTrait(ownerIndex, TraitId::BreakerOfStones) || GameMode == GM_CLASSIC) {
+			 if (HasTrait(ownerIndex, TraitId::BreakerOfStones)) {
 				 canHitStoneCursed = true;
 			 }
 		 }
@@ -5865,7 +4242,6 @@ void __fastcall KnockbackMonster(int monsterIndex, int orientation, int range ) 
 	auto _1  = [&](int range){ return RNG(range) == 1; }; // more range = less knockback
 	auto _n2 = [&](int range){ return RNG(range) != 2; }; // more range = more knockback
 	bool kb = true; // monster can be knockbacked
-	if (GameMode == GM_CLASSIC) goto SKIPPE; // skip all kb rez in Classic
 	if( MaxCountOfPlayersInGame == 1 ){ // single
 		switch( bm ){
 		case BM_0_BURNED_CORPSE or BM_2_ROTTING_CARCASS or BM_6_GRAVE_DIGGER or BM_15_TOMB_SLAVE or BM_57_HELL_CLAN or BM_113_ASH_GOLEM 
@@ -5879,13 +4255,12 @@ void __fastcall KnockbackMonster(int monsterIndex, int orientation, int range ) 
 		case BM_251_WENDIGO or BM_275_BEHEMOTH: kb = _1(20); break;
 		case BM_244_HORADRIM_ANCIENT or BM_246_GREATER_MUMMY or BM_272_SPIDER_QUEEN or BM_288_EARTH_GOLEM or BM_292_BUGBEAR: kb = _1(3); break;
 		case BM_215_CADAVER or BM_297_OROG: kb = _1(5); break;
-		case BM_259_WATER_WYRM or BM_263_RED_WYRM or BM_269_BOG_CRAWLER or BM_270_MUD_CRAWLER or BM_271_THORNED_HULK or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE or BM_NPC_420_GRISWOLD: kb = 0; break; // wyrm cant be KB'ed
+		case BM_259_WATER_WYRM or BM_263_RED_WYRM or BM_269_BOG_CRAWLER or BM_270_MUD_CRAWLER or BM_271_THORNED_HULK or BM_289_FUNGAL_ROOT or BM_290_FUNGAL_ROOT_LITE: kb = 0; break; // wyrm cant be KB'ed
 		case BM_283_FROST_WARDEN or BM_260_ARMAGEDDON_WALKER or BM_261_SKELETAL_KNIGHT or BM_286_BRINE_CORPSE: kb = _1(6); break; // armageddon walker: 83% rez
 		case BM_265_CROC or BM_266_CROC_BERS or BM_287_ARMORED_SKELETON or BM_298_TENTACLIST_BOSS: kb = _n2(3); break;
 		case BM_285_PHANTOM_KNIGHT: kb = _n2(4); break;
 		case BM_267_BONE_BLADE or BM_268_BONE_BLADE_2: kb = _1(14); break;
 		case BM_274_FLESH_DEVOURER: kb = _1(2); break;
-		case BM_H_412_WAR_H_X_EXEC or BM_H_421_WAR_H_X_EXEC_ELITE or BM_H_422_WAR_H_ROYAL_GUARD: kb = _1(5); break; // (th4) Executioner: 80% KB rez
 		}
 	}else{ // multi
 		// if( bm <= 218 ){ kb = _1(2); }else // exclusive show-stopper, may be error, commented now
@@ -6074,6 +4449,12 @@ void __fastcall KillMonsterByPlayer(uint monsterIndex, int playerIndex)
 	}
 
 	if( CurrentPlayerIndex == playerIndex ){
+				// (th4) DC mission 14 reuses this level with its own roster, so the Alternative
+				// Route bosses are not created here. The monster TYPE is still registered either
+				// way: MonsterSprites[] is rebuilt on every generation INCLUDING on load, before
+				// the saved monsters are read back, so a table that differed between modes would
+				// shift every later sprite index and bring saved monsters back wearing the wrong
+				// graphics -- exactly the bug that turned the hub succubi into Salinus.
 		delta_kill_monster(monsterIndex, monster.Row, monster.Col, (DUNGEON)Dungeon);
 
 		if( monsterIndex < SummonMonsters_Count ){
@@ -6087,12 +4468,11 @@ void __fastcall KillMonsterByPlayer(uint monsterIndex, int playerIndex)
 }
 
 // (th4) Credit one kill to a player's lifetime counter.
-// SP only, and never in Coliseum (PvP-only mode -- those aren't "monsters killed").
+// SP only.
 // Callers must already have verified the monster wasn't dead, so each death counts once.
 void __fastcall CreditMonsterKill(int playerIndex, int monsterIndex)
 {
 	if( MaxCountOfPlayersInGame != 1 ) return;		// single player feature
-	if( GameMode == GM_COLISEUM ) return;			// excluded mode
 	if( playerIndex < 0 || playerIndex >= PlayersMax_4 ) return;
 	uint& kills = Players[playerIndex].totalKills;
 	if( kills < UINT_MAX ) ++kills;					// saturate rather than wrap
@@ -6133,8 +4513,7 @@ void __fastcall MonsterKilledByPlayer(int monsterIndex, int playerIndex, bool se
 		MonsterKillEffect(monsterIndex, sendMsg);
 	}
 	if( (MaxCountOfPlayersInGame == 1 && sprite.baseMonsterIndex == BM_137_UBER_DIABLO && (uint)Difficulty < 1
-	 && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON )) 
-		|| GameMode == GM_CLASSIC && sprite.baseMonsterIndex == BM_C_389_DIABLO){
+	 && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))){
 		KillDiabloEffect(monsterIndex, 1);
 	}else if( !(SummonCleanupSilent && monsterIndex < SummonMonsters_Count) ){
 		// (th4) silent during the level-transition summon cleanup -- that is not a real death
@@ -6256,19 +4635,11 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 	
 	int uniqIndex = -1;
 
-	if (GameMode == GM_CLASSIC && monster.newBossId) {
-		int bossIndex = monster.newBossId - 1;
-		if (bossIndex == UM_C_822_The_Butcher)	 { uniqIndex = 4674 + Difficulty; }
-		else if (bossIndex == UM_C_872_SKING)	 { uniqIndex = 4686 + Difficulty; }
-		else if (bossIndex == UM_C_902_RAGEHORN) { uniqIndex = 4773 + Difficulty; }
-			goto SKIP_CL;
-	}
 
 	if (monster.newBossId) {
 		int bossIndex = monster.newBossId - 1;
 		switch (bossIndex) {
 		case UM_54_Kobal_the_Duke:
-		case UM_914_DC_BROTHER_SILAS:
 			if (player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 				break;
 			}
@@ -6421,7 +4792,6 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			} 
 			break;// << gharbad block ends here
 		case UM_8_Warlord_of_Blood:
-		case UM_924_DC_Commander_Latham:
 			switch (player.fullClassId) {
 			case PFC_WARRIOR or PFC_TEMPLAR or PFC_INQUISITOR or PFC_THRAEX or PFC_MURMILLO or PFC_SECUTOR:
 				if (HasTrait(playerIndex, TraitId::Ranger))			{ break; }
@@ -6519,7 +4889,6 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			break;
 		case UM_726_Apparition_of_Arkaine:
 		case UM_745_Xamutgor:
-		case UM_915_DC_SIR_CABBOT:	// (th4) DC mission 6: Cabbot drops Arkaine's Valor like the Apparition
 			if (player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 				break;
 			}
@@ -6538,10 +4907,8 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			uniqIndex = mundaneInventoryRewards[Difficulty];
 			break;
 		case UM_747_Tronzug:
-		case UM_910_DC_AZDOG:
 			uniqIndex = by(Difficulty, 152, 153, 154, 2383, 2384, 2385, 2386, 2387, 2388);
 			break;
-		case UM_922_DC_Donna_Paloosa:
 		case UM_584_Mordessa:
 			if (is(player.fullClassId, PFC_ARCHER, PFC_SHARPSHOOTER, PFC_TRAPPER, PFC_ROGUE, PFC_ASSASSIN)) {
 				uniqIndex = by(Difficulty, 4606, 4607, 4608, 4609, -1, -1, -1, -1, -1);
@@ -6584,19 +4951,14 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			uniqIndex = 2843 + Difficulty; // The Wanderer's Boots
 			break;
 			// DC mode -----------------
-		case UM_906_DC_LORD_ANTONIUS:
 			uniqIndex = by(Difficulty, 149, 150, 151, 2377, 2378, 2379, 2380, 2381, 2382); // Rings of Purity
 			break;
-		case UM_920_DC_Bishop_Lucian:
 			uniqIndex = 2807 + Difficulty; // empyrean bracers
 			break;
-		case UM_927_DC_General_Carnabus:
 			uniqIndex = 2843 + Difficulty; // The Wanderer's Boots
 			break;
-		case UM_925_DC_Abbot_Balatt:
 			uniqIndex = 2825+ Difficulty; // Adventurer's Belt
 			break;
-		case UM_944_DC_Knight_Grimald:	// (th4) DC mission 22: Veil of Steel, same lines as Lachdanan
 			switch (player.ClassID) {
 			case PC_1_ARCHER or PC_3_MONK or PC_4_ROGUE:
 				uniqIndex = by(Difficulty, 441, 442, 443, 2395, 2396, 2397, 2398, 2399, 2400); break; // dex line
@@ -6610,7 +4972,6 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 			// <<<  insert next boss block here
 		}
 	}
-	SKIP_CL:
 	SpawnUnique( uniqIndex, monster.Row, monster.Col, sendMsg );
 }
 
@@ -6631,19 +4992,9 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
             }
         }
     }
-	if (GameMode == GM_CLASSIC && monster.SpritePtr->baseMonsterIndex == BM_C_389_DIABLO) return;// skip drops if Diablo is killed in Classic mode
     
     // No drop from summons
     if( monsterIndex < SummonMonsters_Count ){
-        return;
-    }
-    // (th4) DARK CAMPAIGN: the player's own people pay out nothing when they fall -- losing
-    // one is a loss, not loot. Placed with the summon check because it is the same idea, and
-    // it covers everything below: gold, potions, boss drops and SpecifiedUniqueDrop.
-    // The Butcher (m25), the two succubi (m10), Lazarus (m13) and the armorer (m15).
-    if( GameMode == GM_DARK_CAMPAIGN
-     && is( bossIndex, UM_9_The_Butcher, UM_5_Red_Vex, UM_6_Dark_Jade,
-                       UM_4_ArchBishop_Lazarus, UM_587_Hephasto_the_Armorer ) ){
         return;
     }
 	
@@ -6731,7 +5082,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
         
         // Additional gold drop
         // Leper makes you unable to talk to NPCs, gold is of no use to you...
-		if (player.gameChanger & BIT(GC_9_NIGHT_KIN) || GameMode == GM_CLASSIC) {
+		if (player.gameChanger & BIT(GC_9_NIGHT_KIN)) {
 			goto SKIP_BOSS_GOLD_DROP;
 		}
 		if( !HasTrait(CurrentPlayerIndex, TraitId::Leper) ){
@@ -6747,7 +5098,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
         if (HasTrait(CurrentPlayerIndex, TraitId::Rabid)) {
             drop_potions_allowed = false;
         }
-		if (is(GameMode, GM_HARD, GM_CLASSIC)) {
+		if (is(GameMode, GM_HARD)) {
 			drop_potions_allowed = false;
 		}
 		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) || Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
@@ -6786,8 +5137,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		//for( int i = 0; i < 20; ++i) SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg); // boss drop testing
     }else{ // !monster.newBossId
         TryToDropGem( monster.Row, monster.Col );
-		if (GameMode != GM_CLASSIC && GameMode != GM_COLISEUM 
-			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
+		if (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
 			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
 			) {
 			TryToDropSigil(monster.Row, monster.Col);
@@ -6795,7 +5145,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
     }
     
 	// Gharbad drop (random boss item)
-	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) && bossIndex == (GameMode == GM_CLASSIC) ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak ){
+	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) && bossIndex == false ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak ){
 		SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg);
 		return;
 	}
@@ -6891,7 +5241,6 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 			SpawnSomethingQlvl(BI_2472_THE_LOCKED_CHEST, monster.Row, monster.Col, monsterDropLevel, sendMsg);
 			dropNItems(3);
 			break;
-		case UM_936_DC_Ludwig_the_Paranoid:	// (th4) DC mission 16
 			dropNItems(3);
 			break;
 		case UM_706_Mudsnout:
@@ -6970,14 +5319,9 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 			SpawnSomethingQlvl(BI_16_ANVIL_OF_FURY, monster.Row, monster.Col, monsterDropLevel, sendMsg);
 			dropNItems(2);
 			break;
-		case UM_926_DC_Black_Hawk:
-			// (th4) DC mission 11: the Anvil of Fury is what the hero squad came down here
-			// for. Same drop as Madame Pompadour in the Colonnade -- he is carrying it, so
-			// killing him puts it back on the floor.
 			SpawnSomethingQlvl(BI_16_ANVIL_OF_FURY, monster.Row, monster.Col, monsterDropLevel, sendMsg);
 			dropNItems(4);
 			break;
-		case UM_927_DC_General_Carnabus:	// (th4) DC mission 12: the heroes' new general
 			dropNItems(5);
 			break;
 		case UM_136_Sarogyl_the_Decapitator:
@@ -7090,7 +5434,6 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		case UM_741_Gloom_Prowler: 
 		case UM_744_Dustwing:
 		case UM_743_Undertaker:
-		case UM_906_DC_LORD_ANTONIUS:
 			dropNItems( 2 );
             break;
         case UM_4_ArchBishop_Lazarus:
@@ -7098,13 +5441,9 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		case UM_323_Lord_of_the_Order:
 		case UM_718_Guardian_of_Flames:
 		case UM_726_Apparition_of_Arkaine:
-		case UM_915_DC_SIR_CABBOT:	// (th4) DC mission 6: same generic drop count as the Apparition
 		case UM_742_Ironhoof:
 		case UM_755_Redbark_Elderroot:
 		case UM_809_Borosteron:
-		case UM_916_DC_PALADIN_LOXLEY:
-		case UM_924_DC_Commander_Latham:	// (th4) DC mission 9
-		case UM_925_DC_Abbot_Balatt:		// (th4) DC mission 10
 			dropNItems( 3 );
             break;
 		case UM_556_Pinky:
@@ -7123,37 +5462,22 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		case UM_582_Izual:
 		case UM_764_Lord_Nysallor:
 		case UM_752_Deathcaller:
-		case UM_907_DC_ZYPHERYS:
-		case UM_938_DC_Lord_Tiberius:	// (th4) DC mission 17
-		case UM_940_DC_Darius_the_Ronin:	// (th4) DC mission 18
-		case UM_941_DC_Lord_Tenabris:
-		case UM_942_DC_Venturius_the_Inquisitor:	// (th4) DC mission 21
 			dropNItems( 4 );
 			break;
-		case UM_945_DC_Prophetess_Lyssia:	// (th4) DC mission 22
 			dropNItems(5);
 			break;
-		case UM_946_DC_Cleric_Dwaynor:	// (th4) DC mission 23
 			dropNItems(8);
 			break;
-		case UM_947_DC_High_Exemplar_Kastor:	// (th4) DC mission 24
 			dropNItems(7);
 			break;
-		case UM_948_DC_Warden_Gaspax:	// (th4) DC mission 25
 			dropNItems(8);
 			break;
-		case UM_905_DC_Griswold:	// (th4) DC mission 26
 			for (int elixir = 0; elixir < 2; ++elixir) {
 				SpawnSomethingQlvl(BI_20_SPECTRAL_ELIXIR, monster.Row, monster.Col, monsterDropLevel, sendMsg);
 			}
 			dropNItems(10);
 			break;
 		case UM_583_Lich_King:
-			if (GameMode == GM_DARK_CAMPAIGN) {	// (th4) DC mission 19
-				for (int elixir = 0; elixir < 3; ++elixir) {
-					SpawnSomethingQlvl(BI_20_SPECTRAL_ELIXIR, monster.Row, monster.Col, monsterDropLevel, sendMsg);
-				}
-			}
 			dropNItems(5);
 			break;
 		case UM_580_NaKrul:
@@ -7433,12 +5757,7 @@ void PlayWalkSFX(int monsterIndex)
 		case BM_236_CORPSE_EATER: // Corpse Eater
 			if( is(monster.WalkframeCounter, 1,  7) && heard() ) PlayLocalSound( !IsSnowStep(monsterIndex) ? RandSound(1566, 1569) : RandSound(1606, 1609), monster.Row, monster.Col ); // heavy dirt----- // heavy snow run-----
 			break;
-		case BM_106_CORRUPT_ORDER or BM_146_CORRUPT_ORDER or BM_162_CORRUPT_PALADIN or BM_216_ZEALOT or BM_392_WARLORD_MERC
-				or BM_H_393_SORC_L_T or BM_H_394_ROG_L_B or BM_H_395_WAR_L_X or BM_H_396_SORC_L_T or BM_H_397_ROG_L_B or BM_H_398_WAR_L_X or BM_H_399_WAR_L_SS
-				or BM_H_400_SORC_M_T or BM_H_401_MONK_M_MS or BM_H_402_BERS_M_X or BM_H_403_ROG_M_B or BM_H_404_WAR_M_MS or BM_H_405_SOR_M_T_HYBRID or BM_H_406_SCOUT
-				or BM_H_407_MONK_M_X or BM_H_408_WAR_M_SS or BM_H_409_MONK_H_T or BM_H_410_MONK_H_SS or BM_H_411_ROG_H_B or BM_H_412_WAR_H_X_EXEC or BM_H_413_SOR_H_T
-				or BM_H_414_WAR_H_MS or BM_H_415_ROG_H_B_ELITE_ARCHER or BM_H_416_MON_H_MS or BM_H_417_WAR_H_SS_WARRIOR_ELITE or BM_H_418_SOR_H_T_SORC_ELITE or BM_H_419_ROG_H_B_SS_ELITE
-				or BM_H_421_WAR_H_X_EXEC_ELITE or BM_NPC_420_GRISWOLD or BM_H_422_WAR_H_ROYAL_GUARD or BM_H_423_ROG_H_B_BLACK_ARCHER: // Corrupts
+		case BM_106_CORRUPT_ORDER or BM_146_CORRUPT_ORDER or BM_162_CORRUPT_PALADIN or BM_216_ZEALOT or BM_392_WARLORD_MERC: // Corrupts
 			if( is(monster.WalkframeCounter, 1,  5) && heard() ) PlayLocalSound( !IsSnowStep(monsterIndex) ? RandSound(   0,    3) : RandSound(1619, 1622), monster.Row, monster.Col ); // 1619-1622: med snow run (4)
 			break;
 		case BM_253_EXPLODER: // Exploder
@@ -7771,7 +6090,7 @@ void __fastcall MvM_Melee( int attackerIndex, int defenderIndex, int hitChance, 
 		bool canHitStoneCursed = false;
 		if (attackerIndex < SummonMonsters_Count) {
 			const int ownerIndex = attackerIndex / SummonMonstersPerPlayer_Count;
-			if (HasTrait(ownerIndex, TraitId::BreakerOfStones) || GameMode == GM_CLASSIC) {
+			if (HasTrait(ownerIndex, TraitId::BreakerOfStones)) {
 				canHitStoneCursed = true;
 			}
 		}
@@ -7832,9 +6151,6 @@ void __fastcall MvM_Melee( int attackerIndex, int defenderIndex, int hitChance, 
 	if (defender.newBossId - 1  == UM_12_Uber_Diablo || defender.newBossId - 1 == UM_773_The_Dark_Lord) {
 		damage = 2 * damage / 5; 
 	} 
-	if( DarkCampaignHephastoShielded( defenderIndex ) ){	// (th4) DC mission 15, Doom+: Hephasto takes 80 % less (same line in MvM_Ranged)
-		damage /= 5;
-	}
 
 	if( has(defender.affixes, MAF_ARMORED) ){ //33% melee damage reduce from monster affix
 		damage -= damage / 3;
@@ -7962,12 +6278,6 @@ void __fastcall KillMonsterByMonster(int attackerIndex, int targetIndex)
 	NetSendCmdLocParam2(0, CMD_36_MONSTDEATH, target.Row, target.Col, targetIndex, target.dungeon);
 //	NetSendCmdLocParam2Direct(CMD_36_MONSTDEATH, target.Row, target.Col, targetIndex, target.dungeon);
 
-    // (th4) DC mission 10: the escort succubi are friendly UNIQUES, so they live ABOVE
-    // SummonMonsters_Count and the summon-only test below skipped them entirely -- every
-    // hero they killed paid the player no experience at all. Credit their kills the same
-    // way a summon's kill is credited. DC is single-player, so the owner is always
-    // CurrentPlayerIndex; IsPlayerSideMonster already checks GM_DARK_CAMPAIGN + MF_6_FRIENDLY
-    // + escort bossId, so no wild monster's infighting can slip through here.
     const bool escortKill = attackerIndex >= SummonMonsters_Count
                          && IsPlayerSideMonster( attackerIndex );
     if( attackerIndex != M1_TRAP && (attackerIndex < SummonMonsters_Count || escortKill) && !target.IsSummonedByMonster){
@@ -7990,8 +6300,7 @@ void __fastcall KillMonsterByMonster(int attackerIndex, int targetIndex)
 		MonsterKillEffect(targetIndex, 1);
 	}
     if( (MaxCountOfPlayersInGame == 1 && target.SpritePtr->baseMonsterIndex == BM_137_UBER_DIABLO && (unsigned int) Difficulty < 1
-     && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))
-		|| GameMode == GM_CLASSIC && target.SpritePtr->baseMonsterIndex == BM_C_389_DIABLO){
+     && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))){
         KillDiabloEffect( targetIndex, 1 );
     }else{
         PlayMonsterSound( targetIndex, MST_2_DEATH );
@@ -8135,7 +6444,6 @@ int __fastcall MonsterMeleeAttack(int monsterIndex) // special attack features f
 		case BM_225_DEMONOLOG_SUMMON_3:			melee( 9, hit, min, max); break;
 		case BM_254_TWILIGHT_CLAN:			melee(12, hit, 2*min, 2*max); break;
 		case BM_265_CROC or BM_266_CROC_BERS:
-		case BM_H_402_BERS_M_X:
 		case BM_260_ARMAGEDDON_WALKER:		melee(8, hit, 7 * min / 4, 7 * max / 4); break;
 		case BM_261_SKELETAL_KNIGHT:		melee(9, hit, 7 * min / 4, 7 * max / 4); break;// hits on frame 9, standard accuracy, doubled min and max damage
 		case BM_267_BONE_BLADE:				melee(6, hit + 10, 5 * min / 4, 5 * max / 4); break;
@@ -8146,16 +6454,6 @@ int __fastcall MonsterMeleeAttack(int monsterIndex) // special attack features f
 		case BM_283_FROST_WARDEN:			melee(10, hit - 5, min, max + 2); break;
 		case BM_294_BELHIFET_UNO:			melee(9, hit, 2*min, 2*max); break;
 		case BM_295_BELHIFET_DOS:			melee(8, hit, min, max); break;
-		case BM_H_417_WAR_H_SS_WARRIOR_ELITE:
-		case BM_H_414_WAR_H_MS:
-		case BM_H_408_WAR_M_SS:
-		case BM_H_404_WAR_M_MS:				melee(9, hit, 4 * min / 3, 4 * max / 3); break;
-		case BM_H_407_MONK_M_X:				melee(14, hit, 2 * min, 2 * max); break;		
-		case BM_H_416_MON_H_MS:
-		case BM_H_410_MONK_H_SS:			melee(10, hit, 4 * min / 3, 4 * max / 3); break;
-		case BM_H_422_WAR_H_ROYAL_GUARD:
-		case BM_H_421_WAR_H_X_EXEC_ELITE:
-		case BM_H_412_WAR_H_X_EXEC:			melee( 8, hit, 2 * min, 2 * max); break;	// (th4) Executioner: frame 8, double damage
 		}
 	}
 	if( monster.ai == AI_24_Viper && monster.CurFrame == 1 ){ PlayMonsterSound( monsterIndex, MST_0_ATTACK ); }
@@ -8214,8 +6512,7 @@ void AmplifyByNearAttackers(int playerIndex, int& autoHit)
 		if		(GameMode == GM_HARD)	{ fca_adjuster_1 = 1500; fca_adjuster_2 = 375; }// Hard:		+150% for 1,	+27.5% for 2
 		else if (GameMode == GM_EASY)	{ fca_adjuster_1 =  500; fca_adjuster_2 = 125; }// Easy:		+50% for 1,		+22.5% for 2
 		else if (GameMode == GM_NORMAL)	{ fca_adjuster_1 = 1000; fca_adjuster_2 = 250; }// Normal:		+100% for 1,	+25% for 2
-		else if (GameMode == GM_CLASSIC){ fca_adjuster_1 =	  0; fca_adjuster_2 =   0; }// Classic:		+0% for 1,		+0% for 2
-		else							{ fca_adjuster_1 =  250; fca_adjuster_2 =  62; }// other:		+25% for 1,		+6% for 2
+		else { fca_adjuster_1 =  250; fca_adjuster_2 =  62; }// other:		+25% for 1,		+6% for 2
 		
 		switch( nearbyAttackersCount ){
 		case 1: autoHit += fca_adjuster_1 * autoHit / 1000; break; // +?%
@@ -8250,7 +6547,7 @@ void MvP_Melee_Max_Block_Chance(int playerIndex, int& maxBlockChance) {
 
 	case PFC_ARCHER:		
 	case PFC_SCOUT:			
-	case PFC_SHARPSHOOTER:	maxBlockChance =  GameMode == GM_CLASSIC ? 80 : 0; break;
+	case PFC_SHARPSHOOTER:	maxBlockChance =  0; break;
 	case PFC_TRAPPER:		maxBlockChance = 65; break;
 
 	case PFC_MAGE:	
@@ -8258,7 +6555,7 @@ void MvP_Melee_Max_Block_Chance(int playerIndex, int& maxBlockChance) {
 	case PFC_WARLOCK:		
 	case PFC_DEMONOLOGIST:
 	case PFC_NECROMANCER:		
-	case PFC_BEASTMASTER:	maxBlockChance = GameMode == GM_CLASSIC ? 70 : 0; break;
+	case PFC_BEASTMASTER:	maxBlockChance = 0; break;
 
 	case PFC_MONK:			maxBlockChance = 70; break;
 	case PFC_KENSEI:		maxBlockChance = 40; break;
@@ -8368,13 +6665,6 @@ void MvP_Melee_Autohit_chance(int playerIndex, int& autoHit, int& automiss) {
 	LimitToMin(automiss, autoHit + 10);
 	LimitToMin(autoHit, 8);
 	LimitToMin(automiss, 40);
-	if (GameMode == GM_CLASSIC) {
-		automiss = 100;
-		autoHit = 15;
-		if (Dungeon->level == 14) autoHit = 20;
-		if (Dungeon->level == 15) autoHit = 25;
-		if (Dungeon->level == 16) autoHit = 30;
-	}
 }
 
 void MvP_Melee_Block_Chance(int monsterIndex, int playerIndex, int& playerBlockChance)
@@ -8456,7 +6746,7 @@ void __fastcall MvP_Melee(int monsterIndex, int playerIndex, int toHit, int minD
 	int lvlsDiffToHitbonus = 2 * (monster.MonsterLevel - player.CharLevel) + 20;// 128 clvl vs 178 mlvl= 70 (below- inferno case is continued in comments)
 	int realToHitChance = toHit + lvlsDiffToHitbonus - playerACsumm;// 753 + 70 - 700 = 823 - 700 = 123
 	int range;
-	if (Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC) {
+	if (Difficulty == DL_0_HORROR) {
 		range = 21;	}
 	/*else if (Difficulty == 1) {// th2 code (left for reference)
 		realToHitChance -= 65;
@@ -8551,7 +6841,7 @@ void __fastcall MvP_Melee(int monsterIndex, int playerIndex, int toHit, int minD
 		if (HasTrait(playerIndex, TraitId::BloodAndSand)) {
 			LimitToMin(realDamageToPlayer, damage / 4);
 		}
-		else if (GameMode == GM_CLASSIC || ( player.gameChanger & BIT (GC_29_ENCLAVE_SOLDIER ))) {
+		else if (( player.gameChanger & BIT (GC_29_ENCLAVE_SOLDIER ))) {
 			LimitToMin(realDamageToPlayer, 64);
 		}
 		else {
@@ -8797,7 +7087,7 @@ int __fastcall CalcMvP_MeleeHitChance( int monsterIndex, int playerIndex )
 	int lvlsDiffToHitbonus = 2 * (monster.MonsterLevel - player.CharLevel) + 20;
 	int realToHitChance = toHit + lvlsDiffToHitbonus - playerACsumm;
 	int range;
-	if( Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC ){
+	if( Difficulty == DL_0_HORROR ){
 		range = 21;
 	}else{
 		realToHitChance -= Difficulty * 85 - 20;
@@ -8830,23 +7120,6 @@ int __fastcall CalcMvP_MeleeHitChance( int monsterIndex, int playerIndex )
 	return percent;
 }
 
-//----- (0043E705) --------------------------------------------------------
-// (th4) DC mission 7: BM_H_405 is a hybrid whose DEFAULT ai (AI_16_Thunder_Demon) does melee +
-// lightning and keeps its normal attack sounds. Gwideon's pack instead runs it under AI_25 (Mage),
-// and that fireblast wants a different attack sound. The per-sprite sound slots are shared by every
-// instance of the base, so this cannot be picked at load time -- it is decided per live monster, by
-// the monster's actual ai. Plays the Mage attack sound positionally, loading it once into a cached
-// slot. Local to this file: MonsterRangedAttack (just below) is the only caller.
-static void PlayMageFireblastSound(int monsterIndex)
-{
-	static Sound mageAttackSound = {};
-	if( ! mageAttackSound.name[0] ){
-		strcpy(mageAttackSound.name, "DC\\Heroes\\Sorc_L_T\\MageFA1.wav");
-	}
-	Monster& monster = Monsters[monsterIndex];
-	LoadAndPlaySoundFile(mageAttackSound, 1, monster.Row, monster.Col);
-}
-
 int __fastcall MonsterRangedAttack(uint monsterIndex)
 {
 	Monster& monster = Monsters[monsterIndex];
@@ -8861,13 +7134,7 @@ int __fastcall MonsterRangedAttack(uint monsterIndex)
 				missileIndex = CastMissile( monster.Row, monster.Col, monster.TargetRow, monster.TargetCol, monster.Orientation, monster.PrevActionOrRowDeltaOrSpellEffect, CT_1_MONSTER_AND_TRAP, monsterIndex, monster.TimerCounterOrColDeltaOrSpellDamage, 0, 0);
 			}
 		}
-		// (th4) DC mission 7: a BM_H_405 running the Mage ai (Gwideon's pack) uses a dedicated
-		// fireblast sound; the same base under its default AI_16 keeps the normal attack sound.
-		if( monster.ai == AI_25_Advocate && monster.BasePtr && monster.BasePtr->id == BM_H_405_SOR_M_T_HYBRID ){
-			PlayMageFireblastSound(monsterIndex);
-		}else{
-			PlayMonsterSound(monsterIndex, MST_0_ATTACK);
-		}
+		PlayMonsterSound(monsterIndex, MST_0_ATTACK);
 	}
 	if( monster.CurFrame == monster.animFrameCount ){
 		FixMonsterPosition(monsterIndex, monster.Orientation);
@@ -9093,7 +7360,6 @@ int __fastcall MonsterTalk( int monsterIndex )
 					uniqIndex = by(Difficulty, 184, 185, 186, 2389, 2390, 2391, 2392, 2393, 2394); break; // str line
 				}
 			}
-			if (GameMode == GM_CLASSIC) uniqIndex = Difficulty + 4722;
 			SpawnUnique( uniqIndex, monster.Row + 1, monster.Col + 1 );
 			monster.flag |= MF_7_DROP;
 		}
@@ -9320,11 +7586,6 @@ int __fastcall MonsterHitToDeath(uint monsterIndex)
 				UberDiabloKilled = true;
 				AdvanceSpeedrunTimer();
 			}
-			// (th4) DARK CAMPAIGN has its own difficulty-advancing boss. Checked by unique id,
-			// not base monster, so it is independent of whatever base sprite he ends up using.
-			if( GameMode == GM_DARK_CAMPAIGN && monster.newBossId - 1 == UM_905_DC_Griswold ){
-				UpdateAllowedDifficulty();
-			}
 			if( (MaxCountOfPlayersInGame == 1 && monster.SpritePtr->baseMonsterIndex == BM_137_UBER_DIABLO && Difficulty == DL_0_HORROR
 			 && !is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON ))
 				|| monster.SpritePtr->baseMonsterIndex == BM_C_389_DIABLO){
@@ -9378,21 +7639,6 @@ int __fastcall MonsterHitToDeath(uint monsterIndex)
 	return 0;
 }
 
-//----- (0043F168) --------------------------------------------------------
-// (th4) DC mission 8: Archimandrite Bozu and his kin are Shugoki (BM_H_407_MONK_M_X). When they
-// run AI_8 (Fallen One) their warcry/rage secondary effect uses a dedicated sound instead of the
-// normal special-attack sound. Same pattern as PlayMageFireblastSound: cached, positional, and
-// local to this file (MonsterRangedHit just below is the only caller).
-static void PlayShugokiRageSound(int monsterIndex)
-{
-	static Sound shugokiRageSound = {};
-	if( ! shugokiRageSound.name[0] ){
-		strcpy(shugokiRageSound.name, "sfx\\monk\\monk70.wav");
-	}
-	Monster& monster = Monsters[monsterIndex];
-	LoadAndPlaySoundFile(shugokiRageSound, 1, monster.Row, monster.Col);
-}
-
 int __fastcall MonsterRangedHit(uint monsterIndex)
 {
 	int v1;     // ebx@1
@@ -9405,14 +7651,7 @@ int __fastcall MonsterRangedHit(uint monsterIndex)
 	if( !Monsters[monsterIndex].SpritePtr )
 		goto LABEL_10;
 	if( Monsters[monsterIndex].CurFrame == Monsters[monsterIndex].BasePtr->SecondAtackToHitFrame ){
-		// (th4) DC mission 8: a Shugoki (BM_H_407) running AI_8 uses a dedicated rage sound for its
-		// warcry secondary effect; every other second-attack user keeps the normal special sound.
-		Monster& m = Monsters[monsterIndex];
-		if( m.ai == AI_8_Fallen_One && m.BasePtr && m.BasePtr->id == BM_H_407_MONK_M_X ){
-			PlayShugokiRageSound(monsterIndex);
-		}else{
-			PlayMonsterSound(monsterIndex, MST_3_SATTACK);
-		}
+		PlayMonsterSound(monsterIndex, MST_3_SATTACK);
 	}
 	if( *(int*)((char*)&Monsters[0].CurFrame + v2) == *(int*)((char*)&Monsters[0].animFrameCount + v2) ){
 		FixMonsterPosition(v1, *(int*)((char*)&Monsters[0].Orientation + v2));
@@ -9597,6 +7836,12 @@ void __fastcall StartMonsterWalkUp(int monsterIndex, int speedX, int speedY, int
 	monster.TimerCounterOrColDeltaOrSpellDamage = colDelta;
 	monster.ActionOrient = orient;
 	monster.Orientation = orient; 
+    // (th4) DC mission 10: the escort succubi are friendly UNIQUES, so they live ABOVE
+    // SummonMonsters_Count and the summon-only test below skipped them entirely -- every
+    // hero they killed paid the player no experience at all. Credit their kills the same
+    // way a summon's kill is credited. DC is single-player, so the owner is always
+    // CurrentPlayerIndex; IsPlayerSideMonster already checks GM_DARK_CAMPAIGN + MF_6_FRIENDLY
+    // + escort bossId, so no wild monster's infighting can slip through here.
 	SetMonsterAnimation(monsterIndex, &monster.SpritePtr->animation[ANIM_1_WALK], orient);
 	monster.WalkX = 0;
 	monster.WalkY = 0;
@@ -9743,7 +7988,7 @@ void __fastcall InterruptStoneState(int monsterIndex/*monsterOffset<eax>*/)
 int __fastcall MonsterWalksTowardsTarget( int monsterIndex, int orientation )
 {
 	//#ifdef NEW_ORIENT
-	if (not(GameMode, GM_EASY, GM_CLASSIC)) {
+	if (not(GameMode, GM_EASY)) {
 		return MoveInOrientOrAboveNew(monsterIndex, orientation, 3); // anti-cornering behavior
 	}
 	//#endif
@@ -10089,10 +8334,7 @@ void __fastcall Ai_2_Skeleton_Melee(uint monsterIndex)
 					else {
 						int delayChance = 35 - (Difficulty * 3) - (2 * monster->intel);
 						if (GameMode == GM_HARD) { delayChance -= 30; }
-						// (th4) The DC Butcher walks like the merc -- he is the player's follower
-						// there too. Walk only: the melee roll below is left alone.
-						if (monster->SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC
-						 || (GameMode == GM_DARK_CAMPAIGN && monster->newBossId - 1 == UM_9_The_Butcher)) { delayChance -= 15; }
+						if (monster->SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC) { delayChance -= 15; }
 						else if (is(GameMode, GM_IRONMAN, GM_EASY/*, GM_CLASSIC*/)) { delayChance += 5; }
 						LimitToMin(delayChance, 0);
 						if (RNG(100) >= delayChance) {
@@ -10437,10 +8679,7 @@ int __fastcall StartMonsterRangedAttack(int monsterIndex, int spellEffect, int d
 	Monster& monster = Monsters[monsterIndex];
 	if( IsMonsterTargetingDeadPlayer(monster) ){ return 0; } // by (th4): don't fire at a corpse
 	int orientation = MonsterOrientationToTarget(monsterIndex);
-	// (th4) DC mission 7: Priest Gwideon and his kin (BM_H_405_SOR_M_T_HYBRID) cast their
-	// fireblast on the second-attack animation (ANIM_5_SECOND, 12 frames) rather than the
-	// primary attack pose. Every other ranged caster keeps ANIM_2_ATTACK.
-	int rangedAnim = (monster.BasePtr && monster.BasePtr->id == BM_H_405_SOR_M_T_HYBRID) ? ANIM_5_SECOND : ANIM_2_ATTACK;
+	int rangedAnim = ANIM_2_ATTACK;
 	SetMonsterAnimation(monsterIndex, &monster.SpritePtr->animation[rangedAnim], orientation);
 	monster.CurAction = A_10_RANGED;
 	monster.PrevActionOrRowDeltaOrSpellEffect = spellEffect;
@@ -11300,10 +9539,7 @@ void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSe
 							+ 70
 							+ (Difficulty * 3) // 70-76, 73-79, 76-82, 79-85, 82-88, 85-91, 88-94, 91-97, 94-100
 							- (MaxCountOfPlayersInGame == 1 ? 5 : 0);
-		if (GameMode == GM_CLASSIC) {
-			retreat_chances = monster.intel * 10 + 70;// original Diablo retreat settings restored
-		}
-		else if (GameMode == GM_EASY) {
+		if (GameMode == GM_EASY) {
 			retreat_chances -= 15;
 		}
 		else if (GameMode == GM_IRONMAN || GameMode == GM_SPEEDRUN || GameMode == GM_SURVIVAL) {
@@ -11352,7 +9588,7 @@ void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSe
 			}
 			// monsters who don't circle around target >>>
 			if (monster.SpritePtr->baseMonsterIndex == BM_259_WATER_WYRM || monster.SpritePtr->baseMonsterIndex == BM_263_RED_WYRM || monster.SpritePtr->baseMonsterIndex == BM_289_FUNGAL_ROOT
-				|| monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE || GameMode == GM_CLASSIC) {
+				|| monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
 				circling_chance = 0;
 			}
 			// Stay if we don't want to circle, or if we want, but can't circle
@@ -11729,9 +9965,6 @@ void __fastcall Ai_14_Succubus(uint monsterIndex)
 		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest) {
 			missile = MI_131_ARCANE_STAR_BLUE;
 		}
-		else if (GameMode == GM_CLASSIC && monster.SpritePtr->baseMonsterIndex == BM_C_322_SNOW_WITCH) {
-			missile = MI_131_ARCANE_STAR_BLUE;
-		}
 	}
 	RangerRetreatsOften(monsterIndex, missile, 0);
 }
@@ -11976,13 +10209,11 @@ void __fastcall Ai_12_Gargoyle(uint monsterIndex)
 	if( monster.CurrentLife < monster.BaseLife / 2 ){
 		int garg_retreat_chance = 75;
 		switch (GameMode) {
-		case GM_EASY:
-		case GM_CLASSIC:	garg_retreat_chance = 25; break;
+		case GM_EASY:		garg_retreat_chance = 25; break;
 		case GM_NORMAL:		garg_retreat_chance = 35; break;
 		case GM_HARD:		garg_retreat_chance = 20; break;
 		case GM_IRONMAN:
 		case GM_SPEEDRUN:
-		case GM_OUTBREAK:
 		case GM_HARDCORE:	garg_retreat_chance =  60; break;
 		case GM_SURVIVAL:	garg_retreat_chance =  50; break;
 		case GM_NIGHTMARE:	garg_retreat_chance =  40; break;
@@ -12122,12 +10353,7 @@ void __fastcall Ai_16_Lightning_Demon(uint monsterIndex)
 {
 	Monster& monster = Monsters[monsterIndex];
 	MonsterSprite& monsterSprite = MonsterSprites[monster.SpriteIndex]; 
-	if (GameMode == GM_DARK_CAMPAIGN && monster.SpritePtr->baseMonsterIndex == BM_H_405_SOR_M_T_HYBRID && monster.CurrentLife < 9 * monster.BaseLife / 10) {
-		RangerRetreatsOften(monsterIndex, MI_22_MONSTER_LIGHTNING, 1);
-	}
-	else {
-		Universal_RangeSecondAttack(monsterIndex, MI_22_MONSTER_LIGHTNING, 1, 4, 0);
-	}
+	Universal_RangeSecondAttack(monsterIndex, MI_22_MONSTER_LIGHTNING, 1, 4, 0);
 }
 
 //----- (00441EA0) --------------------------------------------------------
@@ -12196,7 +10422,7 @@ void __fastcall Ai_57_Hybrid_ArcaneStar(uint monsterIndex)
 	if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest) {
 		missile = MI_131_ARCANE_STAR_BLUE;
 	}
-	if (not(GameMode, GM_EASY, GM_CLASSIC, GM_IRONMAN) && monster.CurrentLife < monster.BaseLife / 5) {
+	if (not(GameMode, GM_EASY, GM_IRONMAN) && monster.CurrentLife < monster.BaseLife / 5) {
 		Ai_14_Succubus(monsterIndex);
 	}
 	else {
@@ -12218,7 +10444,7 @@ void __fastcall Ai_19_Acid_Beast(uint monsterIndex)
 	if (monster.SpritePtr->baseMonsterIndex == BM_230_BEASTMASTER_SUMMON_2) {
 		goto REGULAR;
 	}
-	else if (not(GameMode, GM_EASY, GM_CLASSIC, GM_IRONMAN ) && monster.CurrentLife < monster.BaseLife / 5) {
+	else if (not(GameMode, GM_EASY, GM_IRONMAN ) && monster.CurrentLife < monster.BaseLife / 5) {
 		RangerRetreatsOften(monsterIndex, MI_57_ACID_MISSILE, 1);
 	}
 	else {
@@ -12261,7 +10487,6 @@ void __fastcall Ai_27_Diablo(uint monsterIndex)
 			}
 		} break; 
 	}	
-	if (GameMode == GM_CLASSIC) { damage = Difficulty * 20 + 40; }
 	Universal_RangeSecondAttack( monsterIndex, missileIndex, interact, damage, 0 );
 }
 
@@ -12687,166 +10912,6 @@ void __fastcall Ai_Summon( uint monsterIndex, AiFunc* original )
     }
 }
 
-//----- (th4) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN mission 10 escort AI wrapper -- the escort's answer to Ai_Summon.
-// The main loop re-runs the AI at the top of every iteration of its while(moreAction) loop,
-// which is how a summon starts its next step the instant the previous one lands: that is
-// what makes minions stride smoothly. Doing the follow once per tick outside the loop
-// instead leaves a dead tick after every tile, which reads as a stutter.
-//
-// This is deliberately NOT Ai_Summon itself: that derives the owner from the summon slot
-// index (meaningless for a unique above SummonMonsters_Count) and teleports the minion to
-// its owner past 13 tiles, which is exactly what we do not want here.
-void __fastcall Ai_DarkCampaignEscort( uint monsterIndex, AiFunc* original )
-{
-	if( monsterIndex >= Monsters_Max_Count ){
-		return;
-	}
-	Monster& monster = Monsters[monsterIndex];
-	if( monster.Row == 1 && monster.Col == 0 ){
-		return;
-	}
-	if( !monster.ActivationCounter ){
-		monster.ActivationCounter = 255;
-		MonsterLookAround( monsterIndex );
-	}
-	// Close on the player whenever there is no fight on -- same gate Ai_Summon uses.
-	if( monster.CurAction == A_0_STAY && !IsSomeMonstersActivated() ){
-		const Player& owner = Players[CurrentPlayerIndex];
-		int gap = max( abs(monster.Row - owner.Row), abs(monster.Col - owner.Col) );
-		if( gap > DC_ESCORT_FOLLOW_GAP ){
-			monster.TargetRow = (char)owner.Row;	// char field, coords <= 111
-			monster.TargetCol = (char)owner.Col;
-			if( MakeMonsterPath( monsterIndex ) ){
-				return;
-			}
-			// Path refused (too long, or blocked by the pack) -- take a plain step instead.
-			if( MonsterWalksTowardsTarget( monsterIndex,
-					OrientationToTarget( monster.Row, monster.Col, owner.Row, owner.Col ) ) ){
-				return;
-			}
-		}
-	}
-	// Otherwise behave exactly as the succubus normally does: fight.
-	(*original)( monsterIndex );
-}
-
-//----- (th4) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN mission 25: the Butcher's AI once the player has freed him.
-//
-// Deliberately NOT Ai_DarkCampaignEscort: the succubi hand control to their own AI the
-// moment ANYTHING on the level is awake, which for him meant permanent combat -- and the
-// underlying AI picks targets by raw distance, so he charged heroes through walls and stood
-// grinding at the stone between them.
-//
-// Here he only fights what he can actually see: a hero must be awake (the player aggroed it)
-// AND in line of sight AND within DC_BUTCHER_SIGHT tiles. Anything else and he closes on the
-// player instead. Everything below is Dark Campaign only -- the caller gates on it too.
-const int DC_BUTCHER_SIGHT = 12;	// tiles he will engage across, when he can see them
-const int DC_BUTCHER_REACH_TRIES = 3;	// how many candidates he will path-test in one tick
-
-// (th4) Can he actually WALK to that tile? Line of sight is not enough: Ravenholm is a town
-// map full of fences, water and hedges, where plenty of heroes are perfectly visible across
-// something he cannot cross. Without this he picks one, walks to the barrier and grinds
-// against it for good. FindPath is the engine's own 28-step search and the same one
-// MakeMonsterPath uses, so "reachable" here means exactly what it means when he walks.
-static bool DarkCampaignButcherCanReach( uint monsterIndex, int row, int col )
-{
-	const Monster& m = Monsters[monsterIndex];
-	char steps[28];
-	auto stepFunc = (m.flag & MF_10_OPEN_DOORS)
-		? CheckCellForMonsterCanInteractWithDoorsSafeMove
-		: CheckCellForMeleeMonsterSafeMove;
-	return FindPath( stepFunc, monsterIndex, m.Row, m.Col, row, col, steps ) != 0;
-}
-
-void __fastcall Ai_DarkCampaignButcher( uint monsterIndex, AiFunc* original )
-{
-	if( monsterIndex >= Monsters_Max_Count || GameMode != GM_DARK_CAMPAIGN ){
-		return;
-	}
-	Monster& monster = Monsters[monsterIndex];
-	if( monster.Row == 1 && monster.Col == 0 ){
-		return;
-	}
-	if( !monster.ActivationCounter ){
-		monster.ActivationCounter = 255;
-	}
-	// (th4) First tick on a mission level he was carried to: CreateBoss dropped him on a
-	// random free tile, so pull him to the player instead. The hub does the same thing from
-	// its kin loop; an ordinary level has no such loop, so it happens here. One-shot.
-	if( DarkCampaignButcherNeedsArrival && Dungeon != DUN_117_DARKLORD_HIDEOUT ){
-		DarkCampaignButcherNeedsArrival = false;
-		TeleportSummonToOwner( monsterIndex, CurrentPlayerIndex );
-	}
-
-	// Nearest awake hostile he can both see AND reach. Candidates are taken closest first;
-	// each is path-tested, and one that cannot be walked to is skipped rather than chased.
-	// The number of tests per tick is capped -- FindPath is not free, and the rest of the
-	// roster is still there next tick.
-	int quarry = -1;
-	int rejected[DC_BUTCHER_REACH_TRIES] = { -1, -1, -1 };
-	for( int attempt = 0; attempt < DC_BUTCHER_REACH_TRIES && quarry < 0; ++attempt ){
-		int best = -1;
-		int bestGap = DC_BUTCHER_SIGHT + 1;
-		for( int i = 0; i < MonstersCount; ++i ){
-			const int mi = MonsterIndexes[i];
-			if( mi == (int)monsterIndex || mi < SummonMonsters_Count ) continue;
-			bool skip = false;
-			for( int r = 0; r < attempt; ++r ) if( rejected[r] == mi ) skip = true;
-			if( skip ) continue;
-			const Monster& foe = Monsters[mi];
-			if( !foe.SpritePtr || (foe.flag & MF_15_KILLED) ) continue;
-			if( foe.Row == 1 && foe.Col == 0 ) continue;
-			if( IsPlayerSideMonster( mi ) || (foe.flag & MF_6_FRIENDLY) ) continue;
-			if( !foe.ActivationCounter ) continue;	// asleep: the player has not aggroed it
-			const int gap = max( abs(monster.Row - foe.Row), abs(monster.Col - foe.Col) );
-			if( gap >= bestGap ) continue;
-			if( !CheckCastInSight( monster.Row, monster.Col, foe.Row, foe.Col ) ) continue;
-			best = mi;
-			bestGap = gap;
-		}
-		if( best < 0 ) break;	// nothing visible left to consider
-		// Already next to him: no walking needed, so no path test.
-		if( bestGap <= 1 || DarkCampaignButcherCanReach( monsterIndex, Monsters[best].Row, Monsters[best].Col ) ){
-			quarry = best;
-			break;
-		}
-		rejected[attempt] = best;	// visible but walled off -- look past him
-	}
-
-	if( quarry >= 0 ){
-		// Something to kill and a clear line to it: his own AI takes over and does the
-		// pathing, so he walks round corners rather than into them.
-		monster.TargetIndex = quarry;
-		monster.LastTargetPositionRow = Monsters[quarry].Row;
-		monster.LastTargetPositionCol = Monsters[quarry].Col;
-		(*original)( monsterIndex );
-		return;
-	}
-
-	// Nothing in sight: stay with the player. TargetIndex is deliberately LEFT ALONE -- it is
-	// dereferenced unguarded in several places (ProcessMonsters, MonsterStaying), so a -1
-	// there is a wild read. Stale is harmless, because his own AI only runs on the branch
-	// above, where the target has just been set to something he can actually see.
-	if( monster.CurAction == A_0_STAY ){
-		const Player& owner = Players[CurrentPlayerIndex];
-		const int gap = max( abs(monster.Row - owner.Row), abs(monster.Col - owner.Col) );
-		if( gap > DC_ESCORT_FOLLOW_GAP ){
-			monster.TargetRow = (char)owner.Row;	// char field, coords <= 111
-			monster.TargetCol = (char)owner.Col;
-			if( MakeMonsterPath( monsterIndex ) ){
-				return;
-			}
-			// Path refused (too long, or blocked) -- take a plain step instead.
-			if( MonsterWalksTowardsTarget( monsterIndex,
-					OrientationToTarget( monster.Row, monster.Col, owner.Row, owner.Col ) ) ){
-				return;
-			}
-		}
-	}
-}
-
 //----- (004421E0) --------------------------------------------------------
 void __fastcall Ai_21_Golem(uint monsterIndex)
 {
@@ -13049,9 +11114,6 @@ void __fastcall Ai_5_Charger(uint monsterIndex)
 	if (GameMode == GM_EASY) { charge_chance /= 2; }
 	else if (GameMode == GM_HARD) { charge_chance = 100; }
 	bool runAttackAllow  = randFactor < charge_chance;
-	if (GameMode == GM_CLASSIC) { 
-		runAttackAllow = randFactor < 2 * intel + 43; 
-	}
 	bool meleeAttackAllow = randFactor < by(Difficulty, 2 * intel + (GameMode == GM_HARD ? 50 :  4), 4 * intel + (GameMode == GM_HARD ? 60 : 26), 2 * intel + 70);
 
 	if( Distance_To_Target_Is_Less_Than(monsterIndex, 2) ){
@@ -13236,13 +11298,7 @@ void __fastcall Ai_25_Mage(uint monsterIndex)
 			 && CheckCastInSight(monster.Row, monster.Col, monster.TargetRow, monster.TargetCol) ){
 				int damage = RngFromRange( monster.MinDamage, monster.MaxDamage);
 				int missile;
-				if (GameMode == GM_CLASSIC) {
-					missile = by(monster.intel, MI_1_FIREBOLT, MI_52_CHARGED_BOLT, MI_7_LIGHTNING, MI_6_FIREBLAST);
-				}
-				else if (GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_83_BLOOD_KEEP) {
-					missile = by(monster.intel, MI_1_FIREBOLT, MI_24_ARCANE_STAR, MI_7_LIGHTNING, MI_6_FIREBLAST);
-				}
-				else if (monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
+				if (monster.SpritePtr->baseMonsterIndex == BM_290_FUNGAL_ROOT_LITE) {
 					missile = RngFrom(MI_6_FIREBLAST, MI_57_ACID_MISSILE, MI_129_SNOW_BOLT);
 				}
 				else if( Dungeon->level != 13 && Dungeon->level != 14 && ! IsThisBoss(monsterIndex, UM_578_Uber_Xorene) ){// mor: TH1 legacy, i have to rewrite this properly!
@@ -13521,24 +11577,7 @@ void __fastcall Ai_29_Redvex_Blackjade(uint monsterIndex)
 	int row = monster.Row;
 	int col = monster.Col;
 	int orientation = MonsterOrientationToTarget(monsterIndex);
-	// (th4) DARK CAMPAIGN escort: this AI re-derives the goal from the Lazarus quest every
-	// tick, which would drag the succubi back onto MG_6_TALK no matter what CreateBoss set.
-	// While they are escorting the player they always fight.
-	const bool dcEscort = GameMode == GM_DARK_CAMPAIGN && monster.newBossId
-					   && DarkCampaignIsEscortBoss( monster.newBossId - 1 )
-					   && (DarkCampaignEscortActive() || DarkCampaignEscortWalkingHome);
-	// (th4) DC mission 13: same problem, different mission. dcEscort above is gated on the
-	// mission 10 flags, so on DUN_121 it is false and every friendly here -- both succubi and
-	// Lazarus, who now runs this AI too -- falls into the branch below and gets parked on
-	// MG_6_TALK the instant the player can SEE them. That is why they stood still while the
-	// player was in the room but fought when he was not. In Lazarus' own lair they always fight.
-	const bool dcLair = GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-					 && (monster.flag & MF_6_FRIENDLY);
-	if( dcEscort || dcLair ){
-		monster.speechIndex = 0;
-		monster.goal = MG_1_ATTACK;
-	}
-	else if( FlagMap[ row ][ col ] & CF_2_VISIBLE_BY_PLAYER ){
+	if( FlagMap[ row ][ col ] & CF_2_VISIBLE_BY_PLAYER ){
 		if( MaxCountOfPlayersInGame == 1 ){
 			if( Quests[Q_15_ARCHBISHOP_LAZARUS].status2 > LQS_5_TALK_WITH_LAZARUS ){
 				monster.speechIndex = 0;
@@ -13983,7 +12022,7 @@ ushort AuraMordorExtraChecks(ushort auraIndex, int baseMonsterIndex)
 		if (GameMode == GM_HARD) { 
 			valueToAdd += 2; 
 		}
-		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE, GM_OUTBREAK)) {
+		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE)) {
 			valueToAdd /= 2;
 		}
 		break;
@@ -14041,7 +12080,7 @@ ushort AuraMordorExtraChecks(ushort auraIndex, int baseMonsterIndex)
 		if (GameMode == GM_HARD) {
 			valueToAdd += 2;
 		}
-		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE, GM_OUTBREAK)) {
+		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE)) {
 			valueToAdd /= 2;
 		}
 		break;
@@ -14082,17 +12121,6 @@ static bool ThiefBlocksSightWake( const Monster& monster )
 	return dist > lightLevel;
 }
 
-// (th4) DARK CAMPAIGN HUB: every monster in the Dark Lord's Hideout is kin. They never
-// fight, never wake, and never turn. The hard gate lives in ProcessMonsters below and works
-// by clamping ActivationCounter to 0 every tick -- ActivationCounter is what all ~30 AI
-// functions gate their behaviour on, so zeroing it here neutralises the whole roster in one
-// place, no matter which of the many wake sites fired (sight, damage, chain activation,
-// bosspack refresh...). Orientation is likewise re-asserted every tick from the value the
-// monster was created/loaded with, so kin hold whatever heading they were placed at.
-static bool DarkCampaignKin()
-{
-	return Dungeon == DUN_117_DARKLORD_HIDEOUT;
-}
 
 void ProcessMonsters() // ProcessMonsters
 {
@@ -14110,209 +12138,6 @@ void ProcessMonsters() // ProcessMonsters
 	{
 		auraTargetPlayer.AuraIndex[j] = AUI_0_NONE;
 		auraTargetPlayer.AurasValues[j] = 0;
-	}
-	// (th4) DARK CAMPAIGN HUB: kin are inert. Clamp them dormant and frozen-facing before any
-	// AI runs, then skip the rest of the tick for them entirely -- no wake, no target refresh,
-	// no AI dispatch, no action processing. Damage-path wakes elsewhere are undone here on the
-	// very next tick, which is what makes this a hard gate rather than a sight-only one.
-	if( DarkCampaignKin() ){
-		// (th4) Kin idle at HALF speed. Done with a tick divider rather than by doubling each
-		// monster's AnimationDelayFrameCount, because that field is part of the saved Monster
-		// blob -- mutating it would persist, and would compound every time the level reloaded.
-		static int hubIdleTick = 0;
-		bool advanceFrames = (++hubIdleTick & 1) == 0;	// advance on every second tick == -50% speed
-		for( int i = 0; i < MonstersCount; ++i ){
-			Monster& kin = Monsters[ MonsterIndexes[i] ];
-			if( !kin.SpritePtr ) continue;
-
-			// (th4) The escort is the one exception to the freeze. Two cases, both of which
-			// need them moving while every other kin stands still:
-			//   - mission 10 briefed  -> they fall in and follow the player around the Sanctum
-			//   - just back from it   -> they walk from the portal to their posts, then stop
-			// Once home the latch clears and this whole branch stops firing.
-			// (th4) Self-heal: an escort standing anywhere but her post while no mission is
-			// running has been stranded -- most often by a save/reload, where positions come
-			// back from the delta and the (unsaved) walk-home latch is gone, so nothing else
-			// would ever move her. Re-latch the walk rather than teleporting her: she then
-			// finishes the route on foot exactly as she would have without the save, and the
-			// give-up timer below still rescues her if the way home is genuinely impassable.
-			if( kin.newBossId && DarkCampaignIsEscortBoss( kin.newBossId - 1 )
-			 && !DarkCampaignEscortActive() && !DarkCampaignEscortWalkingHome ){
-				int hr = 0, hc = 0;
-				if( DarkCampaignEscortHubPost( kin.newBossId - 1, hr, hc )
-				 && (kin.Row != hr || kin.Col != hc) ){
-					DarkCampaignEscortWalkingHome = true;
-					// Resuming, not arriving: they are already in the hub, so do NOT pull them
-					// to the player -- that is only for stepping out of the mission portal.
-					DarkCampaignEscortNeedsArrival = false;
-				}
-			}
-
-			// (th4) DC mission 25: the Butcher is the other exception to the freeze. He has
-			// no post -- he simply shadows the player around the Sanctum, exactly as he does
-			// on a mission.
-			const bool butcherFollows = kin.newBossId
-			                         && kin.newBossId - 1 == UM_9_The_Butcher
-			                         && DarkCampaignButcherJoined();
-			if( butcherFollows
-			 || (kin.newBossId && DarkCampaignIsEscortBoss( kin.newBossId - 1 )
-			  && (DarkCampaignEscortActive() || DarkCampaignEscortWalkingHome)) ){
-				int postRow = 0, postCol = 0;
-				if( !butcherFollows ){
-					DarkCampaignEscortHubPost( kin.newBossId - 1, postRow, postCol );
-				}
-
-				// (th4) First tick back from mission 10: pull them off their posts to the
-				// player, so they arrive with him and walk home from there. Done here, not in
-				// CreateBoss, because the player's tile is only settled after generation.
-				// TeleportSummonToOwner is the engine's own relocate -- it picks a free ring
-				// tile in sight of the owner and keeps MonsterMap correct.
-				if( butcherFollows ? DarkCampaignButcherNeedsArrival : DarkCampaignEscortNeedsArrival ){
-					TeleportSummonToOwner( MonsterIndexes[i], CurrentPlayerIndex );
-				}
-
-				// Where they are trying to be: the player while escorting, their post after.
-				int wantRow = postRow, wantCol = postCol;
-				int stopGap = 0;
-				if( butcherFollows || DarkCampaignEscortActive() ){
-					wantRow = Players[CurrentPlayerIndex].Row;
-					wantCol = Players[CurrentPlayerIndex].Col;
-					stopGap = DC_ESCORT_FOLLOW_GAP;
-				}
-
-				int gap = max( abs(kin.Row - wantRow), abs(kin.Col - wantCol) );
-				const int ki = MonsterIndexes[i];
-
-				// (th4) Two reasons to keep this one moving rather than freezing it:
-				//   - it is mid-stride, and cutting a walk short would strand the tile it had
-				//     reserved in MonsterMap (that stale reservation is what made their names
-				//     pop up under the cursor over empty floor)
-				//   - it is simply too far away and needs to close the gap
-				if( kin.CurAction != A_0_STAY || gap > stopGap ){
-					kin.ActivationCounter = 255;	// awake, as Ai_Summon does for minions
-
-					// (th4) Mirror the main loop's shape: issue the next step at the TOP of every
-					// iteration, then run the action handler. Completing a tile leaves CurAction
-					// back at A_0_STAY, so starting the step only once before the loop meant the
-					// walk ended there and nothing new began until the next tick -- a visible
-					// hitch after every single tile. Re-issuing inside the loop lets them stride
-					// continuously, exactly like a summon.
-					int moreAction = 1;
-					int guard = 0;
-					while( moreAction && ++guard < 8 ){
-						if( kin.CurAction == A_0_STAY ){
-							// Arrived? Then stop cleanly rather than starting another step.
-							int stepGap = max( abs(kin.Row - wantRow), abs(kin.Col - wantCol) );
-							if( stepGap <= stopGap ) break;
-
-							// Start the next step the same way player summons do: set the
-							// destination and let MakeMonsterPath route there. It pathfinds
-							// properly (around the Dark Lord, pillars, each other) and starts
-							// the walk through the normal StartMonsterWalk path, so MonsterMap
-							// bookkeeping stays correct.
-							kin.TargetRow = (char)wantRow;	// char field, coords <= 111
-							kin.TargetCol = (char)wantCol;
-							if( !MakeMonsterPath( ki ) ){
-								// (th4) FindPath gives up past 28 steps and treats the other kin
-								// as solid, and the posts sit in the middle of the Dark Lord's
-								// crowd -- so walking home fails exactly where it matters. Fall
-								// back to a plain step in the right direction; it shuffles around
-								// the group over a few ticks instead of standing there forever.
-								if( !MonsterWalksTowardsTarget( ki,
-										OrientationToTarget( kin.Row, kin.Col, wantRow, wantCol ) ) ){
-									break;	// blocked this tick; retry on the next one
-								}
-							}
-						}
-						switch( kin.CurAction ){
-						case A_1_WALK_UP:		moreAction = MonsterWalkUp		 ( ki );	break;
-						case A_2_WALK_DOWN:		moreAction = MonsterWalkDown	 ( ki );	break;
-						case A_3_WALK_HORIZ:	moreAction = MonsterWalkHorizontal( ki );	break;
-						default:				moreAction = 0;								break;
-						}
-					}
-
-					// (th4) And advance the animation, which the main loop does after its own
-					// action switch -- the hub path returns long before reaching that code.
-					kin.AnimationDelayIndex++;
-					if( kin.AnimationDelayIndex >= kin.AnimationDelayFrameCount ){
-						kin.AnimationDelayIndex = 0;
-						kin.CurFrame++;
-						if( kin.CurFrame > kin.animFrameCount ){
-							kin.CurFrame = 1;
-						}
-					}
-					continue;	// skip the freeze for this one this tick
-				}
-			}
-
-			kin.ActivationCounter = 0;			// never awake -> no AI does anything
-			kin.CurAction = A_0_STAY;			// never walking/attacking
-			// (th4) ...and no leftover pixel offset. A frozen kin never takes an AI tick, so
-			// nothing else here would ever clear one -- and a stale offset out of a reused
-			// Monsters[] slot (see CreateMonster) or read back from a save taken while it was
-			// wrong draws the vendor a whole tile off, into the wall behind its post. Cheap
-			// to reassert every tick, and it repairs hubs saved before the fix in CreateMonster.
-			kin.DeltaX = 0;
-			kin.DeltaY = 0;
-			kin.curAnimation = &kin.SpritePtr->animation[ANIM_0_STAY].oriented[ kin.Orientation ];
-			// Idle breathing still plays; the frame walk is lifted from the normal path below,
-			// minus MonsterStaying's MonsterLookAround call -- that is what would turn them.
-			if( !advanceFrames ) continue;
-			kin.AnimationDelayIndex++;
-			if( kin.AnimationDelayIndex >= kin.AnimationDelayFrameCount ){
-				kin.AnimationDelayIndex = 0;
-				kin.CurFrame++;
-				if( kin.CurFrame > kin.animFrameCount ) kin.CurFrame = 1;
-			}
-		}
-		// (th4) The arrival relocate is a one-shot: both succubi have now been pulled to the
-		// player, so from here on they simply walk home. Same for the Butcher.
-		DarkCampaignEscortNeedsArrival = false;
-		DarkCampaignButcherNeedsArrival = false;
-
-		// (th4) Escort is home once neither succubus is still off her post; drop the latch so
-		// the exemption above stops firing and they behave as ordinary kin from here on.
-		if( DarkCampaignEscortWalkingHome ){
-			// (th4) Give up on walking after a while and just put them on their posts. The
-			// route home is a plain step when MakeMonsterPath refuses (28-step cap, and it
-			// treats the standing kin as solid), and a plain step cannot get round a pillar
-			// or a wall corner -- so a succubus dropped on the wrong side of one would walk
-			// into it forever. This is the hub, not a fight: snapping is invisible to the
-			// player and strictly better than one of them stuck in the scenery.
-			static int escortWalkHomeTicks = 0;
-			const int EscortWalkHomeGiveUp = 700;	// ~35s at 20 ticks/s
-			const bool forceHome = ++escortWalkHomeTicks > EscortWalkHomeGiveUp;
-
-			bool anyStillWalking = false;
-			for( int i = 0; i < MonstersCount; ++i ){
-				const int ki = MonsterIndexes[i];
-				Monster& kin = Monsters[ ki ];
-				if( !kin.SpritePtr || !kin.newBossId ) continue;
-				if( !DarkCampaignIsEscortBoss( kin.newBossId - 1 ) ) continue;
-				int postRow = 0, postCol = 0;
-				if( !DarkCampaignEscortHubPost( kin.newBossId - 1, postRow, postCol ) ) continue;
-
-				if( forceHome && (kin.Row != postRow || kin.Col != postCol) ){
-					DarkCampaignSnapEscortToPost( ki );
-				}
-
-				if( kin.Row != postRow || kin.Col != postCol ){
-					anyStillWalking = true;
-				}else if( kin.CurAction == A_0_STAY ){
-					// (th4) Back on post: face south again, the way CreateBoss stood them when
-					// the hub was built (hubFacing = DIR_0_D for both succubi). Walking home
-					// leaves them looking whichever way they last stepped, so restore it here
-					// or they end up facing off at an angle beside the Dark Lord.
-					kin.Orientation = DIR_0_D;
-				}
-			}
-			if( !anyStillWalking || forceHome ){
-				DarkCampaignEscortWalkingHome = false;
-				escortWalkHomeTicks = 0;
-			}
-		}
-		return;
 	}
 
 	for( int i = 0; i < MonstersCount; ++i ){
@@ -14385,25 +12210,8 @@ void ProcessMonsters() // ProcessMonsters
 		if( monster.flag & MF_5_TARGET_MONSTER ){ // target is monster
 			if( monster.TargetIndex < Monsters_Max_Count ){
 				Monster& targetMonster = Monsters[monster.TargetIndex];
-				// (th4) DC mission 13: the three friendlies in Lazarus' lair kept swinging at
-				// corpses. MonsterLookAround() -- the only thing that picks a NEW target, and
-				// the only place a dead one is rejected -- is called above ONLY while
-				// !ActivationCounter. These three are spawned awake, so they never re-pick:
-				// the lines just below happily keep refreshing the target coordinates from a
-				// monster that is already dead. Force a fresh look when that happens.
-				// Scoped to this level so no other monster's targeting behaviour shifts.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-				 && (monster.flag & MF_6_FRIENDLY)
-				 && ( (targetMonster.CurrentLife & (-64)) <= 0
-				   || targetMonster.CurAction == A_6_DEATH ) ){
-					MonsterLookAround( monsterIndex );
-					monster.LastTargetPositionRow = monster.TargetRow;
-					monster.LastTargetPositionCol = monster.TargetCol;
-				}
-				else{
-                monster.TargetRow = monster.LastTargetPositionRow = targetMonster.NextRow;
-                monster.TargetCol = monster.LastTargetPositionCol = targetMonster.NextCol;
-				}
+				monster.TargetRow = monster.LastTargetPositionRow = targetMonster.NextRow;
+				monster.TargetCol = monster.LastTargetPositionCol = targetMonster.NextCol;
 				//monster.ActivationCounter = monster.newBossId ? 255 : 254; // fix monster don't attack summons
 			}
 			// (th4) ACTIVATE ON THE PLAYER, NOT ON WHOEVER HAPPENS TO BE NEAREST.
@@ -14461,110 +12269,9 @@ void ProcessMonsters() // ProcessMonsters
 		while( moreAction ){
 			if( !(monster.flag & MF_9_CHASE_TARGET) || !MonsterChangeTarget(monsterIndex) ){
 			    auto iiFunc = AiFuncs[monster.ai].aiFunc;
-			    if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-			     && monster.newBossId && monster.newBossId - 1 == UM_587_Hephasto_the_Armorer ){
-			        // (th4) DC mission 15: the armorer stands at his forge and ignores the
-			        // player -- MF_6_FRIENDLY means he never takes a player as a target at all
-			        // -- but he is not helpless. Heroes DO pick him (a hostile accepts a
-			        // MF_6_FRIENDLY monster as a target, see MonsterLookAround), and when one
-			        // does he gets a target, MF_11_NOENEMY clears, and his own AI runs so he
-			        // fights back. With nothing hostile near him the flag stays set, the AI
-			        // never runs, and he simply stands there.
-			        //
-			        // Same two guards Ai_Summon gives a minion, and for the same reason: drop
-			        // a target the moment it stops being valid, or he keeps swinging at a
-			        // corpse -- MonsterLookAround leaves TargetRow/TargetCol untouched when it
-			        // finds nobody, so only the NOENEMY test below actually stops him.
-			        if( (monster.flag & MF_5_TARGET_MONSTER) && monster.TargetIndex < Monsters_Max_Count ){
-			            const Monster& t = Monsters[monster.TargetIndex];
-			            if( (t.CurrentLife & (-64)) <= 0 || t.CurAction == A_6_DEATH
-			             || t.ActivationCounter == 0 ){
-			                MonsterLookAround( monsterIndex );
-			            }
-			        }
-			        if( !(monster.flag & MF_11_NOENEMY) ){
-			            iiFunc( monsterIndex );
-			        }
-			        else if( !monster.CurAction ){
-			            // Nothing left to fight and he is idle -- back to the forge, facing DR.
-			            // No-op once he is already there, so this costs one comparison a tick.
-			            DarkCampaignReturnHephastoToForge( monsterIndex );
-			        }
-			    }
-			    else if( monsterIndex < SummonMonsters_Count ){
+			    if( monsterIndex < SummonMonsters_Count ){
 			        Ai_Summon( monsterIndex, iiFunc );
-                }else if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-                       && (monster.flag & MF_6_FRIENDLY) ){
-                    // (th4) DC mission 13: the three friendlies get the same two guards
-                    // Ai_Summon gives a minion, and for the same reason -- without them they
-                    // keep casting at the tile where a hero died. Re-pick as soon as the held
-                    // target stops being a valid one, and DO NOT run the attack AI at all
-                    // while nothing is selected. MonsterLookAround leaves TargetRow/TargetCol
-                    // untouched when it finds nobody (it only raises MF_11_NOENEMY), so the
-                    // stale corpse coordinates survive and the AI happily keeps firing at
-                    // them -- the NOENEMY test below is what actually stops that.
-                    if( (monster.flag & MF_5_TARGET_MONSTER) && monster.TargetIndex < Monsters_Max_Count ){
-                        const Monster& t = Monsters[monster.TargetIndex];
-                        if( (t.CurrentLife & (-64)) <= 0 || t.CurAction == A_6_DEATH
-                         || t.ActivationCounter == 0 ){
-                            MonsterLookAround( monsterIndex );
-                        }
-                    }
-                    if( !(monster.flag & MF_11_NOENEMY) ){
-                        iiFunc( monsterIndex );
-                    }
-                    else if( (monster.flag & MF_1_INVISIBLE) && !monster.CurAction ){
-                        // (th4) ...but if the last hero died while he was PHASED OUT, the
-                        // guard above freezes him there for good: Monster_Fade_Out leaves
-                        // MF_1_INVISIBLE set and only Monster_Fade_In clears it, and that
-                        // call lives inside the AI we just refused to run. He stays invisible
-                        // and unclickable, with the mission waiting on a talk that can never
-                        // happen. Finish the phase for him instead. MG_1_ATTACK rather than
-                        // the MG_4_WALK he was left on, so he does not resume circling a
-                        // target that no longer exists.
-                        Monster_Fade_In( monsterIndex, monster.Orientation, 1 );
-                        monster.goal = MG_1_ATTACK;
-                    }
-                }else if( GameMode == GM_DARK_CAMPAIGN && (monster.flag & MF_6_FRIENDLY)
-                       && monster.newBossId && DarkCampaignIsEscortBoss( monster.newBossId - 1 ) ){
-                    // (th4) DC mission 10 escort: follows like a minion, then fights.
-                    Ai_DarkCampaignEscort( monsterIndex, iiFunc );
-                }else if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM
-                       && monster.newBossId && monster.newBossId - 1 == UM_773_The_Dark_Lord ){
-                    // (th4) DC mission 26: the Dark Lord neither fights nor wanders. The only
-                    // thing this branch ever starts is his walk out of the portal, one tile
-                    // per landing until DarkCampaignEndWalkSteps runs out. After that he
-                    // holds the tile facing DIR_0_D and does nothing at all.
-                    if( monster.CurAction == A_0_STAY ){
-                        if( DarkCampaignEndWalkSteps > 0
-                         && In112(monster.Row + 1, monster.Col)
-                         && !MonsterMap[monster.Row + 1][monster.Col]
-                         && !IsCellBlocking(monster.Row + 1, monster.Col) ){
-                            --DarkCampaignEndWalkSteps;
-                            StartMonsterWalk( monsterIndex, DIR_0_D );
-                        }else{
-                            DarkCampaignEndWalkSteps = 0;	// blocked: stop where he is
-                            if( monster.Orientation != DIR_0_D ){
-                                monster.Orientation = DIR_0_D;
-                                monster.curAnimation = &monster.SpritePtr->animation[ANIM_0_STAY].oriented[DIR_0_D];
-                            }
-                            // Slow his idle right down: he is posing, not patrolling. The
-                            // frame advance below steps once every AnimationDelayFrameCount
-                            // ticks, so a bigger number is a slower loop. Assigned rather
-                            // than incremented, so re-running it every tick -- and the fact
-                            // that the field is part of the saved Monster blob -- is harmless.
-                            monster.AnimationDelayFrameCount = DC_END_LORD_IDLE_DELAY;
-                        }
-                    }
-                }else if( GameMode == GM_DARK_CAMPAIGN && (monster.flag & MF_6_FRIENDLY)
-                       && monster.newBossId && monster.newBossId - 1 == UM_9_The_Butcher ){
-                    // (th4) DC mission 25. Caged until spoken to: no AI at all, so he neither
-                    // wanders out of the cell nor joins a fight the player has not freed him
-                    // for. Once freed he follows the player and engages only what he can see.
-                    if( DarkCampaignButcherEscorting() ){
-                        Ai_DarkCampaignButcher( monsterIndex, iiFunc );
-                    }
-                }else{
+                }else {
 				    iiFunc(monsterIndex);
                 }
 			}
@@ -14657,9 +12364,7 @@ void ProcessMonsters() // ProcessMonsters
 								LimitToMin(valueToAdd, Auras[au].minval);
 								auraTargetPlayer.AurasValues[auraPlayerIndex] = valueToAdd;
 								if (AuraSoundStates[auraPlayerIndex] == false && AuraCooldown[auraPlayerIndex] == 0 ) {
-									if (GameMode != GM_CLASSIC) {
-										PlayGlobalSound(Auras[au].sound);
-									}
+									PlayGlobalSound(Auras[au].sound);
 									AuraSoundStates[auraPlayerIndex] = true;
 									AuraCooldown[auraPlayerIndex] = 29 * ENGINE_FPS;
 								}
@@ -15266,11 +12971,6 @@ void __fastcall PrepareLoadedMonster(uint monsterIndex)
 		monster.DeltaX = 0;
 		monster.DeltaY = 0;
 	}
-	// (th4) DC mission 7: BM_H_405 (Gwideon and kin) fireblast on ANIM_5_SECOND -- keep that
-	// choice when a monster is restored mid-ranged-cast from a save, matching StartMonsterRangedAttack.
-	if (monster.CurAction == A_10_RANGED && monster.BasePtr && monster.BasePtr->id == BM_H_405_SOR_M_T_HYBRID) {
-		animationIndex = ANIM_5_SECOND;
-	}
 	if (is(monster.CurAction, A_14_CHARGE, A_15_STONE)) {
 		monster.CurFrame = 1;
 		monster.animFrameCount = monster.SpritePtr->animation[animationIndex].frameCount;
@@ -15295,7 +12995,7 @@ void __fastcall BewareNearMonsters( const int row, const int col )
         }
         
         if( monster.ai == AI_8_Fallen_One
-            && ( Difficulty == DL_0_HORROR || GameMode == GM_CLASSIC)
+            && ( Difficulty == DL_0_HORROR)
 			&& GameMode != GM_HARD // hard mode fallen are fearless ^_^
             && rundist
             && abs( row - monster.Row ) < 5
@@ -15325,13 +13025,13 @@ void __fastcall ShowMonsterInfo(int monsterIndex)
 	sprintf(InfoPanelBuffer, L("Total slain : %i"), totalSlain);
 	#endif
 	InfoPanel_AddLine(InfoPanelBuffer, true);
-	int hpShow = GameMode == GM_CLASSIC ? 0 : 5;
+	int hpShow = 5;
 	if( totalSlain >= hpShow ){
 		sprintf(InfoPanelBuffer, L("Hit Points : %i of %i"), Monsters[CurMon].CurrentLife >> 6, Monsters[CurMon].BaseLife >> 6); // (rt) 1 displayed hit point equals 64 real ones
 		InfoPanel_AddLine(InfoPanelBuffer, true);
 	}
 	// (rt) Better to use exact values for all 3 resistances rather than a mask...
-	int rezShow = GameMode == GM_CLASSIC ? 0 : 3;
+	int rezShow = 3;
 	if( totalSlain >= rezShow ){
 		BaseMonster& baseMonster = BaseMonsters[baseMonsterIndex];
 		if( Difficulty >= DL_2_DOOM ){
@@ -15746,22 +13446,13 @@ int __fastcall IsMonsterSummonable(int baseMonsterIndex)// (rt) monsters in ambu
 int __fastcall IsMonsterClan(int baseMonsterIndex)
 {
 	int result = 0;
-	if (GameMode == GM_CLASSIC) {
-		switch (baseMonsterIndex) {
-			case BM_C_353_FLESH_CLAN or BM_C_354_STONE_CLAN or BM_C_355_FIRE_CLAN or BM_C_356_NIGHT_CLAN
-			or BM_C_357_FLESH_CLAN_ARCHER or BM_C_358_STONE_CLAN_ARCHER or BM_C_359_FIRE_CLAN_ARCHER or BM_C_360_NIGHT_CLAN_ARCHER:	result = 1;	break;
-				break;
-		}
-	}
-	else {
-		switch (baseMonsterIndex) {
-			case BM_33_MOON_CLAN or BM_34_FLESH_CLAN or BM_35_FIRE_CLAN or BM_36_DARKNESS_CLAN or BM_37_STONE_CLAN
-				or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_124_GLOOM_CLAN
-				or BM_165_APOCALYPSE_CLAN or BM_199_HELL_CLAN or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
-				or BM_57_HELL_CLAN
-			or BM_175_TERROR_CLAN or BM_186_DEATH_CLAN or BM_187_BLOOD_CLAN or BM_204_SHADOW_CLAN or BM_209_HATRED_CLAN:	result = 1;	break;
-				break;
-		}
+	switch (baseMonsterIndex) {
+		case BM_33_MOON_CLAN or BM_34_FLESH_CLAN or BM_35_FIRE_CLAN or BM_36_DARKNESS_CLAN or BM_37_STONE_CLAN
+			or BM_42_NIGHT_CLAN or BM_43_BLOOD_CLAN or BM_44_DOOM_CLAN or BM_45_VENOM_CLAN or BM_124_GLOOM_CLAN
+			or BM_165_APOCALYPSE_CLAN or BM_199_HELL_CLAN or BM_255_RAGE_CLAN or BM_256_RAGE_CLAN
+			or BM_57_HELL_CLAN
+		or BM_175_TERROR_CLAN or BM_186_DEATH_CLAN or BM_187_BLOOD_CLAN or BM_204_SHADOW_CLAN or BM_209_HATRED_CLAN:	result = 1;	break;
+			break;
 	}
 	return result;
 }
@@ -15967,209 +13658,6 @@ int AddAmbushMonster()
 	return -1;
 }
 
-//----- (th4) -------------------------------------------------------------
-// DARK CAMPAIGN HUB: what a click on a kin does. The Dark Lord speaks; the vendor bosses
-// are vending machines -- they open their panel and say nothing. Keyed on newBossId (which
-// the engine stores as bossId + 1), so each new helper boss added to the Hideout just gets
-// another case here.
-//
-// The Dark Lord's branch deliberately does NOT go through TalkWithMonster/MonsterTalk:
-// those drive the A_17_TALK monster action and the Gharbad/Snotspill/Lachdanan quest
-// ladders, and the hub's hard AI gate (see ProcessMonsters) keeps kin in A_0_STAY forever,
-// so that state machine would never run. StartSpeech is self-contained.
-// Speech SP_255 is a PLACEHOLDER: swap for the real briefing when that system lands.
-//
-// Vendors open the SHARED town panels, so hub stock IS town stock -- no separate
-// inventory, nothing new to persist, no save-version change.
-// (th4) DARK CAMPAIGN mission table. One row per mission, in campaign order. The Dark Lord
-// walks this table to find the player's current mission, and the outbound portal reads the
-// same row for its destination -- so adding a mission is ONE row here, not edits in three
-// places. Index into this table is also the index into Player::darkMission[], whose values
-// are DCM_0_UNTOUCHED / DCM_1_BRIEFED / DCM_2_COMPLETE.
-const DarkMission DarkMissions[] = {
-	{ DUN_28_POISONED_WATER_SUPPLY, SP_DC_MISSION_1_BRIEF, "The Poisoned Water Supply", 32, 84 },
-	{ DUN_112_STILL_SPRINGS,        SP_DC_MISSION_2_BRIEF, "Still Springs",             55, 58 },
-	{ DUN_114_LOWER_SCRIPTORIUM,    SP_DC_MISSION_3_BRIEF, "The Lower Scriptorium",     20, 20 },
-	{ DUN_64_MAUSOLEUM,             SP_DC_MISSION_4_BRIEF, "The Mausoleum",             33, 31 },
-	{ DUN_70_CITADEL,               SP_DC_MISSION_5_BRIEF, "The Citadel",               52, 20 },
-	{ DUN_59_HALL_OF_FIRE,          SP_DC_MISSION_6_BRIEF, "The Hall of Fire",          48, 79 },
-	{ DUN_66_SEWERS,                SP_DC_MISSION_7_BRIEF, "The Sewers",                24, 24 },
-	{ DUN_99_ANCIENT_CRYPTS,        SP_DC_MISSION_8_BRIEF, "The Ancient Crypts",        18, 22 },
-	{ DUN_47_DARK_NEST,             SP_DC_MISSION_9_BRIEF, "The Dark Nest",             91, 20 },
-	{ DUN_118_POISONED_WATER_SUPPLY_DC, SP_DC_MISSION_10_BRIEF, "The Poisoned Water Supply", 33, 83 },	// (th4) DC mission 10
-	{ DUN_119_DEEPER_CAVES,             SP_DC_MISSION_11_BRIEF, "The Deeper Caves",          40, 81 },	// (th4) DC mission 11
-	{ DUN_120_PANDEMONIUM_DC,           SP_DC_MISSION_12_BRIEF, "Pandemonium",               51, 51 },	// (th4) DC mission 12
-	{ DUN_121_UNHOLY_ALTAR_DC,          SP_DC_MISSION_13_BRIEF, "The Unholy Altar",          35, 32 },	// (th4) DC mission 13
-	{ DUN_83_BLOOD_KEEP,                SP_DC_MISSION_14_BRIEF, "Blood Keep",                56, 88 },	// (th4) DC mission 14
-	{ DUN_43_HEPHASTO,                  SP_DC_MISSION_15_BRIEF, "Hellforge",                 32, 88 },	// (th4) DC mission 15
-	{ DUN_51_FETID_CAVERN,              SP_DC_MISSION_16_BRIEF, "Fetid Cavern",              41, 20 },	// (th4) DC mission 16
-	{ DUN_116_MINING_CAVES,             SP_DC_MISSION_17_BRIEF, "Mining Caves",              84, 85 },	// (th4) DC mission 17
-	{ DUN_80_HELL_GATE,                 SP_DC_MISSION_18_BRIEF, "Hell Gate",                 82, 22 },	// (th4) DC mission 18
-	{ DUN_72_NECROPOLIS,                SP_DC_MISSION_19_BRIEF, "Necropolis",                57, 20 },	// (th4) DC mission 19
-	{ DUN_69_GIBBET,                    SP_DC_MISSION_20_BRIEF, "Gibbet",                    88, 20 },	// (th4) DC mission 20
-	{ DUN_67_SEPULCHER,                 SP_DC_MISSION_21_BRIEF, "Sepulcher",                 88, 88 },	// (th4) DC mission 21
-	{ DUN_65_RUINED_TEMPLE,             SP_DC_MISSION_22_BRIEF, "Ruined Temple",             58, 58 },	// (th4) DC mission 22
-	{ DUN_62_DIM_UNDERCROFT,            SP_DC_MISSION_23_BRIEF, "Dim Undercroft",            84, 27 },	// (th4) DC mission 23
-	{ DUN_60_HAUNTED_LABYRINTH,         SP_DC_MISSION_24_BRIEF, "Haunted Labyrinth",         84, 46 },	// (th4) DC mission 24
-	{ DUN_111_CHURCH_SACRISTY,          SP_DC_MISSION_25_BRIEF, "Church Sacristy",           66, 52 },	// (th4) DC mission 25
-	{ DUN_44_RAVENHOLM,                 SP_DC_MISSION_26_BRIEF, "Ravenholm",                  0,  0 },	// (th4) DC mission 26: final mission, no way home
-};
-const int DarkMissionCount = countof(DarkMissions);
-
-// (th4) The mission the Dark Lord is currently concerned with: the lowest-indexed one that
-// is not yet complete. A briefed-but-unfinished mission is re-offered, which is what makes
-// talking to him again re-brief. Returns -1 when the whole campaign is done.
-int DarkCampaignCurrentMission()
-{
-	for( int i = 0; i < DarkMissionCount && i < DARK_MISSION_MAX_50; ++i ){
-		if( DarkMissionState[i] != DCM_2_COMPLETE ) return i;
-	}
-	return -1;
-}
-
-// (th4) Place the outbound mission portal in the hub. Called from TWO places -- the hub's
-// generator (level load) and the Dark Lord's briefing (mid-level) -- because a warp added at
-// generation cannot appear in response to something the player does afterwards. Idempotent:
-// re-briefing must not stack duplicate warps on the same tile, since AddWarp just push_backs.
-void OpenDarkCampaignPortal( int mission )
-{
-	if( mission < 0 || mission >= DarkMissionCount ) return;
-
-	// The portal has TWO halves and they are placed independently, because they do not
-	// survive the same events: the warp is cleared by ClearWarps() on level change, while
-	// the visible red-portal missile is cleared by InitMissiles(). Checking each separately
-	// means this is safe to call every tick and after any reload.
-	bool haveWarp = false;
-	for( auto& w: Warps ){
-		if( w.Row == DARK_PORTAL_ROW && w.Col == DARK_PORTAL_COL ){ haveWarp = true; break; }
-	}
-	if( !haveWarp ){
-		AddWarp( DARK_PORTAL_ROW, DARK_PORTAL_COL, WM_1029_GOTO_QUEST_DUNGEON, DarkMissions[mission].dungeon );
-	}
-
-	bool havePortal = false;
-	for( int i = 0; i < MissileAmount; ++i ){
-		Missile& m = Missiles[ MissileIndexes[i] ];
-		if( m.BaseMissileIndex == MI_65_RED_PORTAL && m.Row == DARK_PORTAL_ROW && m.Col == DARK_PORTAL_COL ){
-			havePortal = true;
-			break;
-		}
-	}
-	if( !havePortal ){
-		CastMissile( DARK_PORTAL_ROW, DARK_PORTAL_COL, DARK_PORTAL_ROW, DARK_PORTAL_COL, 0,
-		             MI_65_RED_PORTAL, CT_0_PLAYER, CurrentPlayerIndex, 0, 0, 0 );
-	}
-}
-
-// (th4) DARK CAMPAIGN HUB: every vendor service draws in the LEFT panel slot, and the draw
-// chain in Draw.cpp (~3950) is an else-if ladder in which the character sheet and the quest
-// log come BEFORE all of them. So clicking a vendor with the char sheet open did open his
-// panel -- it just rendered underneath it and looked like nothing had happened. Town never
-// had this bug because towners go through ChangeTownerDialog, which closes both first; the
-// hub calls the *_Open() helpers directly, so it has to do the same itself.
-//
-// Only these two need clearing: the spellbook loses to IsINVPanelVisible, which every
-// *_Open() sets, and the remaining panels are all later in the same ladder.
-static void DarkCampaignCloseLeftPanelBlockers()
-{
-	IsCHARPanelVisible  = false;
-	IsQUESTPanelVisible = false;
-}
-
-void __fastcall DarkCampaignTalk(uint monsterIndex)
-{
-	if( monsterIndex >= Monsters_Max_Count ) return;
-	Monster& monster = Monsters[monsterIndex];
-
-	switch( monster.newBossId - 1 ){
-	case UM_0_Gharbad_the_Weak:				// hub blacksmith -- Griswold's Trade / Repair
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_955_M_GARBUD04, monster.Row, monster.Col );	// (th4) Gharbad greets on click
-		VisualTrade_Open( VTM_Blacksmith );
-		return;
-	case UM_19_Jaldabaoth:					// hub powerups -- Wirt's Buy Power-Ups
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1050, monster.Row, monster.Col );	// (th4) greet on click
-		Powerups_Open();
-		return;
-	case UM_30_Boilrot:						// hub stash -- Gillian's Open Stash
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1046, monster.Row, monster.Col );	// (th4) greet on click
-		StashPanel_Open();
-		return;
-	case UM_48_Molianta_the_Copperwing:		// hub quench -- Griswold's Quench Items
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1498, monster.Row, monster.Col );	// (th4) greet on click
-		Quench_Open();
-		return;
-	case UM_51_Galahad_the_Bonewhite:		// hub crafting -- Griswold's Crafting / Socketing
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1060, monster.Row, monster.Col );	// (th4) greet on click
-		Craft_Open();
-		return;
-	case UM_89_Alystar:						// hub identify -- Cain's Identify Items
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_583_M_UA, monster.Row, monster.Col );	// (th4) greet on click
-		VisualTrade_Open( VTM_Elder );
-		return;
-	case UM_94_Setebos:						// hub enchant -- Adria's Enchant Items
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1411_MAGNAT, monster.Row, monster.Col );	// (th4) greet on click
-		Enchant_Open();
-		return;
-	case UM_124_Torvatus:					// hub witch -- Adria's Trade / Recharge
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1476, monster.Row, monster.Col );	// (th4) greet on click
-		VisualTrade_Open( VTM_Witch );
-		return;
-	case UM_126_Gloomshredder:				// hub transmute -- Cain's Transmute Items
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1496, monster.Row, monster.Col );	// (th4) greet on click
-		Transmute_Open();
-		return;
-	case UM_792_Salinus_the_Salt_King:		// hub healer -- Pepin's Trade
-		DarkCampaignCloseLeftPanelBlockers();
-		PlayLocalSound( S_1462, monster.Row, monster.Col );	// (th4) greet on click
-		VisualTrade_Open( VTM_Healer );
-		return;
-	case UM_5_Red_Vex:						// (th4) hub entourage -- greets, no service
-		PlayLocalSound( S_1039_M_ND, monster.Row, monster.Col );	// (th4) greet on click
-		return;
-	case UM_6_Dark_Jade:					// (th4) hub entourage -- greets, no service
-		PlayLocalSound( S_989_M_VAR, monster.Row, monster.Col );	// (th4) greet on click
-		return;
-	}
-
-	// The Dark Lord briefs. Anyone else without a service has nothing to say yet.
-	if( Speech_IsPanelVisible ) return;					// already talking
-	if( monster.newBossId - 1 != UM_773_The_Dark_Lord ) return;
-
-	int mission = DarkCampaignCurrentMission();
-	if( mission < 0 ) return;							// campaign finished -- he is silent
-
-	FixMonsterPosition( monsterIndex, monster.Orientation );	// keep him facing as placed
-	PlayLocalSound( S_1482, monster.Row, monster.Col );	// (th4) DL greet on click, in addition to his speech
-
-	// (th4) DC mission 12 opens with "the anvil will do its part" -- so he takes it. Keyed on
-	// the briefing constant rather than the mission index so reordering DarkMissions[] cannot
-	// silently move the confiscation to the wrong mission. Idempotent: re-briefing runs this
-	// path again, and by then the Anvil is already gone, so the find simply fails.
-	if( DarkMissions[mission].briefSpeech == SP_DC_MISSION_12_BRIEF ){
-		int anvilInventoryIndex;
-		if( FindItemInInventory( CurrentPlayerIndex, BI_16_ANVIL_OF_FURY, anvilInventoryIndex ) ){
-			ClearInventorySlot( CurrentPlayerIndex, anvilInventoryIndex );
-		}
-	}
-
-	StartSpeech( DarkMissions[mission].briefSpeech );
-	// Briefing is what opens the portal: state 1 is the signal the hub reads.
-	DarkMissionState[mission] = DCM_1_BRIEFED;
-	// The hub's generator also places this warp, but that only runs on level LOAD -- so the
-	// portal has to be created here too, or it would not appear until the player left and
-	// came back. Guarded against duplicates because re-briefing runs this path again.
-	OpenDarkCampaignPortal( mission );
-}
-
 //----- (00444E97) --------------------------------------------------------
 void __fastcall TalkWithMonster(uint monsterIndex)
 {
@@ -16314,7 +13802,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				owner.CurMagic * clvl / 400 /* 50 */
 				+ (GameMode == GM_HARD ? (clvl / 8) : (clvl / 4))
 				+ slvl / 2
-				+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 7 : 6)
+				+ (is(GameMode, GM_EASY) ? 7 : 6)
 					+ RNG(((clvl / 4) + 4 )) ; // starts with: [6-9], ends with: 50 + 12 + 25 + 6 + [0-28] = [93-108]
 			toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156...  they don't really use it....
             minDamageSecond = owner.CurMagic * clvl / 337 /* 37 */ + clvl / 2 + slvl + RNG(( ( clvl / 5) + 2 ) ); // starts with: [1-2], ends with: 37 + 25 + 55 + [0-11] = [117-128]
@@ -16334,7 +13822,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
                 maxDamage = owner.CurMagic * clvl / 400 /* 50 */ 
 					+ (GameMode == GM_HARD ? (clvl / 4) : (clvl / 2))
 					+ slvl / 3
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 15 : 13)
+					+ (is(GameMode, GM_EASY) ? 15 : 13)
 					+ RNG(( ( clvl / 8) + 5 ) ) ; // starts with: [14-18], ends with: 50 + 50 + 16 + 13 + [0-10] = [104-114]
 				toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156
 				minDamageSecond = owner.CurMagic * clvl / 260 /* 48 */ + clvl / 2 + slvl + RNG((( clvl / 5) + 2 )); // starts with: [1-2], ends with: 48 + 25 + 55 + [0-11] = [128-139]
@@ -16369,7 +13857,7 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				minDamage = owner.CurMagic * clvl / 500 /* 40 */
 					+ (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3))
 					+ (slvl / 2) 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 6 : 5)
+					+ (is(GameMode, GM_EASY) ? 6 : 5)
 					+ RNG(((clvl / 10) + 2 )); // starts with: [5-6], ends with: 40 + 16 + 25 + 4 + [0-6] = [85-91]
                 maxDamage = owner.CurMagic * clvl / 400 /* 50 */ 
 					+ (GameMode == GM_HARD ? (clvl / 6) : (clvl / 3))
@@ -16389,12 +13877,12 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 				minDamage = owner.CurMagic * clvl / 666 /* 30 */ 
 					+ (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2))
 					+ slvl / 2 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 8 : 7)
+					+ (is(GameMode, GM_EASY) ? 8 : 7)
 					+ RNG(((clvl / 5) + 6)); // starts with: [6-11], ends with: 30 + 25 + 25 + 7 + [0-15] = [87-102]
 				maxDamage = owner.CurMagic * clvl / 500 /* 40 */ 
 					+ (GameMode == GM_HARD ? (clvl / 5) : (clvl / 2))
 					+ slvl / 2 
-					+ (is(GameMode, GM_EASY, GM_CLASSIC) ? 16 : 14)
+					+ (is(GameMode, GM_EASY) ? 16 : 14)
 					+ RNG(((clvl / 8) + 5)); // starts with: [15-19], ends with: 40 + 25 + 25 + 14 + [0-10] = [104-114]
 				toHitSecond = (3 * slvl / 2) + 3 * clvl / 2; // from 4 to 156
 				minDamageSecond = owner.CurMagic * clvl / 260 /* 48 */ + clvl / 2 + slvl + RNG(( ( clvl / 5) + 2 ) ); // starts with: [1-2], ends with: 48 + 25 + 55 + [0-11] = [128-139]
@@ -16519,49 +14007,28 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 		case BM_109_GOLEM:
 		default:
 		{
-			if (GameMode == GM_CLASSIC) {
-				/*
-				JG:
-				HP: 2·maxmana/3 + 10·slvl
-				AC: 25
-				To Hit: 40 + 2·clvl + 5·slvl
-				Min. Damage: 8 + 2·slvl
-				Max. Damage: 16 + 2·slvl
-				*/
-				summonLife = 2 * owner.MaxCurMana / 3 + ((10 * slvl) << 6);
-				armorClass = 25;
-				toHit = 40 + 2 * clvl + 5 * slvl;
-				minDamage = 8 + 2 * slvl;
-				maxDamage = 16 + 2 * slvl; 
-				// the rest is not used but i'll leave it here just because
-				toHitSecond = slvl + 2 * clvl;
-				minDamageSecond = 2 * (slvl + 1);
-				maxDamageSecond = 4 * (slvl + 10);
-			}
-			else {
-				summonLife = (((owner.CurMagic * clvl) / 10) << 6) // 400 * 50 / 10 = 2000
-					+ ((clvl * clvl) << 6) // from 1 on clvl 1 to 2500 on clvl 50
-					+ 6400 // + 100
-					+ owner.MaxCurMana // 1000
-					+ RNG(((10 * clvl) << 6)); // start with: 100 + 100 + 50 = 250, end with: 4000 + 1000 + [0-500] = [5000-5500]
-				//summonLife = (((slvl + DungeonLevel) * 20) << 6) + ( owner.MaxCurMana / 2 );
-				toHit = slvl + 2 * clvl;
-				minDamage = owner.CurMagic * clvl / 1000 /* 20 */
-					+ clvl / 2
-					+ 1
-					+ slvl
-					+ RNG(((clvl / 5) + 2)); // starts: [1-2], ends: 20 + 25 + 51 + [0-11] = [96-107]
-				maxDamage = owner.CurMagic * clvl / 500 /* 40 */
-					+ 3
-					+ clvl / 2
-					+ slvl
-					+ RNG(((clvl / 3) + 2)); // starts: [3-4], ends: 40 + 3 + 25 + 50 + [0-17]= [118-135]
-				toHitSecond = slvl + 2 * clvl;
-				minDamageSecond = 2 * (slvl + 1);
-				maxDamageSecond = 4 * (slvl + 10);
-				armorClass = owner.CurMagic * clvl / 500 /* 40 */ + (clvl / 2) + slvl + RNG(((clvl / 10) + 2)); // from [1-2]  to 40 + 25 + 50 +[0-6] = [115-121]
-				break;
-			}
+			summonLife = (((owner.CurMagic * clvl) / 10) << 6) // 400 * 50 / 10 = 2000
+				+ ((clvl * clvl) << 6) // from 1 on clvl 1 to 2500 on clvl 50
+				+ 6400 // + 100
+				+ owner.MaxCurMana // 1000
+				+ RNG(((10 * clvl) << 6)); // start with: 100 + 100 + 50 = 250, end with: 4000 + 1000 + [0-500] = [5000-5500]
+			//summonLife = (((slvl + DungeonLevel) * 20) << 6) + ( owner.MaxCurMana / 2 );
+			toHit = slvl + 2 * clvl;
+			minDamage = owner.CurMagic * clvl / 1000 /* 20 */
+				+ clvl / 2
+				+ 1
+				+ slvl
+				+ RNG(((clvl / 5) + 2)); // starts: [1-2], ends: 20 + 25 + 51 + [0-11] = [96-107]
+			maxDamage = owner.CurMagic * clvl / 500 /* 40 */
+				+ 3
+				+ clvl / 2
+				+ slvl
+				+ RNG(((clvl / 3) + 2)); // starts: [3-4], ends: 40 + 3 + 25 + 50 + [0-17]= [118-135]
+			toHitSecond = slvl + 2 * clvl;
+			minDamageSecond = 2 * (slvl + 1);
+			maxDamageSecond = 4 * (slvl + 10);
+			armorClass = owner.CurMagic * clvl / 500 /* 40 */ + (clvl / 2) + slvl + RNG(((clvl / 10) + 2)); // from [1-2]  to 40 + 25 + 50 +[0-6] = [115-121]
+			break;
 		}
     }
     
@@ -16634,9 +14101,6 @@ void __fastcall MakeGolem( unsigned int summonIndex, int row, int col, int spell
 // slots go with it. Here we snapshot the local player's live summons before the wipe and
 // rebuild them next to him once the new level has settled.
 //
-// Singleplayer only. Dark Campaign escort bosses (the mission 10 succubi, Hephasto in the
-// Hellforge) are NOT summons: they are ordinary uniques living in slots >= SummonMonsters_Count
-// with their own arrival and walk-home logic, so nothing below can reach them.
 struct CarriedSummon
 {
 	bool       used;
@@ -16666,7 +14130,7 @@ static int SummonTypeOfSlot( int slotOffset, int playerIndex )
 // never in Classic, which must behave like vanilla Diablo: the golem stays behind.
 bool CarriedSummonsEnabled()
 {
-	return MaxCountOfPlayersInGame == 1 && GameMode != GM_CLASSIC;
+	return MaxCountOfPlayersInGame == 1;
 }
 
 // A tile next to the owner that a summon may be built on: on the map, empty in both maps,
@@ -16746,10 +14210,7 @@ void RestoreCarriedSummons()
 		ClearCarriedSummons();
 		return;
 	}
-	// (th4) Summons are left behind on a town trip, and on a visit to the Dark Campaign
-	// hub -- the Hideout is a peace zone: no attacking, and only Identify, Item Repair and
-	// Healing may be cast there (see the DUN_117 gate in Item.cpp).
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT ){
+	if( Dungeon == DUN_0_TOWN ){
 		ClearCarriedSummons();
 		return;
 	}
@@ -16904,31 +14365,15 @@ int __fastcall CheckMonsterPhaseOrBlock(uint monsterIndex, int* isMonsterHit, in
 		}
 		int monBlockRate = 70; // Normal & Survival
 		switch(GameMode){
-		case GM_IRONMAN or GM_EASY or GM_CLASSIC:			monBlockRate = 60; break;
+		case GM_IRONMAN or GM_EASY:			monBlockRate = 60; break;
 		case GM_HARD:										monBlockRate = 75; break;
 		case GM_SPEEDRUN or GM_NIGHTMARE or GM_HARDCORE:	monBlockRate = 65; break;
 			break;
 		}
-		// (th4) The Dark Campaign sword+shield Warrior blocks on exactly the Corrupt Paladin's
-		// terms -- same action guards, same StartMonsterSecondAttack_4_orBlock pose -- but at
-		// a flat 50% instead of the mode-scaled 60-75 the Paladin and Warped One use.
-		if (is(baseMonster, BM_H_399_WAR_L_SS, BM_H_401_MONK_M_MS)) { 
-			monBlockRate = 50; 
-		}
-		// (th4) DC mission 6: Sir Cabbot (mace+shield Templar) blocks on the same terms, flat 55%.
-		else if (is(baseMonster, BM_H_404_WAR_M_MS, BM_H_408_WAR_M_SS, BM_H_410_MONK_H_SS)) { 
-			monBlockRate = 55; 
-		}
-		else if (is(baseMonster, BM_H_414_WAR_H_MS, BM_H_416_MON_H_MS)) {
-			monBlockRate = 43;
-		}
-		else if (is(baseMonster, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-			monBlockRate = 32;
-		}
 
 		if( (is(baseMonster, BM_162_CORRUPT_PALADIN, BM_208_WARPED_ONE
-		  , BM_H_399_WAR_L_SS , BM_H_401_MONK_M_MS, BM_H_416_MON_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE
-		 , BM_H_404_WAR_M_MS , BM_H_408_WAR_M_SS , BM_H_410_MONK_H_SS, BM_H_414_WAR_H_MS))
+		   
+		   ))
 		 && monster.CurAction < A_15_STONE
 		 && monster.CurAction != A_1_WALK_UP 
 		 && monster.CurAction != A_2_WALK_DOWN 
@@ -17078,3 +14523,6 @@ void ClearMapFromInvalidMonsters()
 		}
 	}
 }
+// Singleplayer only. Dark Campaign escort bosses (the mission 10 succubi, Hephasto in the
+// Hellforge) are NOT summons: they are ordinary uniques living in slots >= SummonMonsters_Count
+// with their own arrival and walk-home logic, so nothing below can reach them.

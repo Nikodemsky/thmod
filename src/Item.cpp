@@ -300,11 +300,6 @@ void UseItemWithMagicCode_44_spectralElixir(int playerIndex, int magicCode, int 
 	UseFullManaPotion(playerIndex);
 }
 
-//----- (th2) -------------------------------------------------------------
-void UseItemWithMagicCodeNull(int playerIndex, int magicCode, int spellID)
-{
-	return;
-}
 
 //----- (th2) -------------------------------------------------------------
 bool FullCreateAndPutItem(Item& item, int baseItemIndex)
@@ -383,25 +378,19 @@ bool findClassGroupsByMask( uint requiredClassMask, PLAYER_CLASS_GROUPS result[]
 
 //----- (th4) -------------------------------------------------------------
 // Class / class-group names as the item tooltips should show them.
+static const char* TooltipClassName( PLAYER_FULL_CLASS fullClass )
+{
+	return L( FullPlayerClasses[fullClass].name );
+}
+
 //   * Dark Campaign renames the whole roster, so prefer the DC name there. The
 //     nine classes DC does not offer (Templar, Elementalist, the three Summoners
 //     and the four Gladiators) have no DC name and fall through to the base one.
 //   * The base name now goes through L() as well. It never did before, so class
 //     names stayed English in every translated build while the "[%s only]" frame
 //     around them was localized.
-static const char* TooltipClassName( PLAYER_FULL_CLASS fullClass )
-{
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( const char* dcName = DarkCampaignClassName( fullClass ) ) return dcName;
-	}
-	return L( FullPlayerClasses[fullClass].name );
-}
-
 static const char* TooltipClassGroupName( PLAYER_CLASS_GROUPS group )
 {
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( const char* dcName = DarkCampaignClassGroupName( group ) ) return dcName;
-	}
 	return L( ClassGroupsNames[group] );
 }
 
@@ -563,7 +552,7 @@ void printItemClassReqInfo( const Item* aItem )
 char* GetItemSprites( int& spriteId )
 {
 	extern char UserPotion[64];
-	if( UserPotionB || GameMode == GM_CLASSIC){
+	if( UserPotionB){
 		switch( spriteId - 12 ){
 		case 314 + 168: spriteId = 32 + 12; return Classic_Item_Sprites; // potion of healing
 		case 496 + 168: spriteId = 39 + 12; return Classic_Item_Sprites; // potion of mana
@@ -586,7 +575,7 @@ char* GetItemSprites( int& spriteId )
 	}
 
 	if( spriteId <= 179){ // (rt) choose the file for drawing the item's graphics
-		return GameMode == GM_CLASSIC ? Classic_Item_Sprites : Invobj1_item_sprites;
+		return Invobj1_item_sprites;
 	}else if( spriteId <= 3896 ){
 		spriteId -= 179;
 		return TH2objcurs_Item_Sprites;
@@ -690,7 +679,7 @@ void SetFlipTable()
 		if (i.ItemCode == IC_12_RING && IsSigil(i)) f = FL_68_SIGIL;
 	}
 	extern char UserPotion[ 64 ];
-	if( UserPotionB || GameMode == GM_CLASSIC){
+	if( UserPotionB){
 		ItemFlipTable[ 496+168 ] = FL_20_FBTTLEBB; // potion of mana
 		ItemFlipTable[ 497+168 ] = FL_20_FBTTLEBB; // potion of full mana
 		ItemFlipTable[  37 ] = FL_24_FBTTLEBL; // elixir of dexterity
@@ -739,12 +728,12 @@ void LoadPanelsGraphic()
 {
 	char* invPanelName;
 	switch( Players[CurrentPlayerIndex].ClassID ){
-	case PC_2_MAGE   : invPanelName = GameMode == GM_CLASSIC ? "Data\\Inv\\thclassic_inv_sor.cel" : "Data\\Inv\\inv3x1.cel"; break;
+	case PC_2_MAGE   : invPanelName = "Data\\Inv\\inv3x1.cel"; break;
 	case PC_3_MONK   : invPanelName = "Data\\Inv\\inv4x1.cel"; break;
 	case PC_1_ARCHER :
-	case PC_4_ROGUE  : invPanelName = GameMode == GM_CLASSIC ? "Data\\Inv\\thclassic_inv_rog.cel" : "Data\\Inv\\inv2x1.cel"; break;
+	case PC_4_ROGUE  : invPanelName = "Data\\Inv\\inv2x1.cel"; break;
 	case PC_0_WARRIOR:
-	case PC_5_SAVAGE : invPanelName = GameMode == GM_CLASSIC ? "Data\\Inv\\thclassic_inv_war.cel" : "Data\\Inv\\inv1x1.cel"; break;
+	case PC_5_SAVAGE : invPanelName = "Data\\Inv\\inv1x1.cel"; break;
 	default: TerminateWithError("Wrong class id");
 	}
 	if( HasTrait(CurrentPlayerIndex, TraitId::Mamluk)         ) invPanelName = "Data\\Inv\\inv4x1.cel";
@@ -1635,23 +1624,13 @@ void __fastcall CheckQuestItem( int playerIndex )
 	Player& curPlayer = Players[CurrentPlayerIndex];
 	Item& cursorItem = player.ItemOnCursor;
 
-	if (GameMode == GM_CLASSIC) {
-		if (is(cursorItem.UniqueItemIndex, 4680, 4681, 4682)) {
+	for (auto&& uid : blindRewards) {
+		if (cursorItem.UniqueItemIndex == uid) {
 			Quest& hallsOfTheBlindQuest = Quests[Q_8_HALLS_OF_THE_BLIND];
 			if (hallsOfTheBlindQuest.status == QS_2_IN_PROGRESS) {
 				hallsOfTheBlindQuest.status = QS_3_COMPLETE;
 			}
-		}
-	}
-	else {
-		for (auto&& uid : blindRewards) {
-			if (cursorItem.UniqueItemIndex == uid) {
-				Quest& hallsOfTheBlindQuest = Quests[Q_8_HALLS_OF_THE_BLIND];
-				if (hallsOfTheBlindQuest.status == QS_2_IN_PROGRESS) {
-					hallsOfTheBlindQuest.status = QS_3_COMPLETE;
-				}
-				break;
-			}
+			break;
 		}
 	}
 
@@ -2248,25 +2227,6 @@ bool __fastcall MinusRelictFromInventoryOrBelt(int playerIndex)
 	return false;
 }
 
-//----- (00717F50) --------------------------------------------------
-//----- (th4) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN banned spells. The player must never obtain or cast these: mobility
-// spells would trivialise the mission levels, and the holy/wall/ring spells do not fit a
-// servant of the Dark Lord. ONE list, consulted from every acquisition route -- book drops,
-// book sorting, Adria stock, staff/relic/scroll base-item selection, and the cast gate --
-// so the ban cannot be defeated by finding a route that was updated and another that was not.
-bool IsSpellBannedInDarkCampaign(int spellIndex)
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	// Holy Bolt and Holy Nova are NOT banned. Thematically they sit oddly on a servant of
-	// the Dark Lord, but several missions field undead, and without them the Occultist has
-	// no answer to that at all.
-	return is( spellIndex,
-		PS_7_TOWN_PORTAL, PS_42_WARP, PS_10_PHASING,      // mobility
-		PS_6_FIRE_WALL, PS_40_LIGHTING_WALL,              // walls
-		PS_19_FLAME_RING, PS_17_LIGHTING_RING,            // rings
-		PS_15_FORCE_WAVE );
-}
 
 int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spell restrictions
 {
@@ -2276,22 +2236,9 @@ int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spe
 			return 0;
 		}
 	}
-	// (th4) DARK CAMPAIGN HUB: only three spells work in the Hideout -- Identify, Item Repair
-	// and Healing. Everything else is refused. Checked BEFORE the Dungeon->isQuest block
-	// below, because that block returns early and the Hideout IS a quest floor, so a check
-	// placed after it would never run. This is the single gate every caster path goes
-	// through (casting, hotkeys, relics, spell-panel greying, the MP message handlers),
-	// so one condition here covers the whole surface.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		return is(spell, PS_5_IDENTIFY, PS_26_ITEM_REPAIR, PS_2_HEALING);
-	}
-	// (th4) Dark Campaign ban list. Placed here so it also catches spells the player
-	// already carries -- staff charges, affix-granted casts, anything acquired before
-	// a ban was added -- not just newly generated items.
-	if( IsSpellBannedInDarkCampaign(spell) ) return 0;
 	//if(GameMode == GM_CLASSIC && Dungeon == DUN_16_HELL_4 && is(spell, PS_10_PHASING, PS_23_TELEPORT)){ return 0; }
 	if( Dungeon->isQuest /*&& GameMode != GM_EASY*/ ){
-		if( MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC) && spell == PS_7_TOWN_PORTAL && MaxCountOfPlayersInGame == 1 //Allow quest area TP in MP
+		if( MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY) && spell == PS_7_TOWN_PORTAL && MaxCountOfPlayersInGame == 1 //Allow quest area TP in MP
 		
 			|| is( Dungeon, DUN_32_HORAZONS_HAVEN, DUN_33_SUMMONING_ROOMS, DUN_34_THE_PIT ) && is( spell, PS_10_PHASING, PS_23_TELEPORT, PS_33_TELEKINES, PS_42_WARP)
 		
@@ -2300,7 +2247,7 @@ int __fastcall IsSpellEnabledHere(int spell, int playerIndex)// #quest level spe
 			|| is(Dungeon, DUN_75_RIVER_OF_FIRE, DUN_78_THE_BRIDGE, DUN_91_STYGIAN_PASSAGE, DUN_98_EBON_CHASM, DUN_97_GLOOMY_DEPTHS, DUN_103_ALTAR_OF_IMMOLATION, DUN_104_NETHERWORLD_GATES) 
 				&& is(spell, PS_10_PHASING, PS_23_TELEPORT, PS_7_TOWN_PORTAL, PS_42_WARP)
 
-			|| is(Dungeon, DUN_113_THE_MAZE, DUN_119_DEEPER_CAVES)	// (th4) DC mission 11: no skipping the caves
+			|| is(Dungeon, DUN_113_THE_MAZE)
 			&& is(spell, PS_10_PHASING, PS_23_TELEPORT, PS_42_WARP)
 
 			|| is( Dungeon, DUN_39_FROZEN_LOCH, DUN_38_GLACIAL_CAVERNS) && is( spell, PS_1_FIREBOLT, PS_6_FIRE_WALL, PS_9_INFRAVISION, PS_10_PHASING, PS_12_FIREBLAST,
@@ -3200,9 +3147,9 @@ void AddInitItems()
 			item.MakeSeed();
 			SetRndSeed( item.seed );
 			if( RNG(2) ){
-				GetItemAttrs( itemIndex, GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING, qlvl );
+				GetItemAttrs( itemIndex, BI_24_POTION_OF_HEALING, qlvl );
 			} else{
-				GetItemAttrs( itemIndex, GameMode == GM_CLASSIC ? BI_2653_POTION_OF_MANA_CLS : BI_25_POTION_OF_MANA, qlvl );
+				GetItemAttrs( itemIndex, BI_25_POTION_OF_MANA, qlvl );
 			}
 			item.dropType = D_PREGEN;
 			item.quality = qlvl;
@@ -4185,49 +4132,26 @@ void __fastcall CalcCharParams(int playerIndex, int canLoadAnimFlag)
 		}
 		baseDamage = (int)(mainAttribLevel / damageDivider);
 		player.BaseDamage = baseDamage + (HasTrait(playerIndex, TraitId::Mamluk) ? (player.CharLevel / 2) : 0 );
-		if (GameMode == GM_CLASSIC) {
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
-				damageDivider = 200;
-			}
-			else {
-				damageDivider = 100;
-			}
-			baseDamage = (int)(mainAttribLevel / damageDivider);
-			player.BaseDamage = baseDamage;
-		}
 		goto LABEL_73;
 	}
 
 	else if (player.fullClassId == PFC_WARRIOR) { // 240
 		mainAttribLevel = player.CharLevel * player.CurStrength;
-		if (GameMode == GM_CLASSIC) {
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
-				damageDivider = 200;
-			}
-			else {
-				damageDivider = 100;
-			}
+		if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
+			damageDivider = 80; // 150 + 25
 			baseDamage = (int)(mainAttribLevel / damageDivider);
-			player.BaseDamage = baseDamage;
+			int ranger_boost = HasTrait(playerIndex, TraitId::Ranger) ? player.CharLevel : (player.CharLevel / 2);
+			player.BaseDamage = HasTrait(playerIndex, TraitId::GrimDeal) ? baseDamage : baseDamage + ranger_boost;
 			goto LABEL_73;
 		}
 		else {
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
-				damageDivider = 80; // 150 + 25
-				baseDamage = (int)(mainAttribLevel / damageDivider);
-				int ranger_boost = HasTrait(playerIndex, TraitId::Ranger) ? player.CharLevel : (player.CharLevel / 2);
-				player.BaseDamage = HasTrait(playerIndex, TraitId::GrimDeal) ? baseDamage : baseDamage + ranger_boost;
-				goto LABEL_73;
+			damageDivider = 71; // 169 + 25 + 1
+			baseDamage = (int)(mainAttribLevel / damageDivider);
+			player.BaseDamage = baseDamage + (player.CharLevel / 2) + 1;
+			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_5_SHIELD || player.OnBodySlots[IS_RightHand].ItemCode == IC_5_SHIELD) {
+				player.BaseDamage += PerkValue(PERK_COUNTERBALANCE, playerIndex);
 			}
-			else {
-				damageDivider = 71; // 169 + 25 + 1
-				baseDamage = (int)(mainAttribLevel / damageDivider);
-				player.BaseDamage = baseDamage + (player.CharLevel / 2) + 1;
-				if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_5_SHIELD || player.OnBodySlots[IS_RightHand].ItemCode == IC_5_SHIELD) {
-					player.BaseDamage += PerkValue(PERK_COUNTERBALANCE, playerIndex);
-				}
-				goto LABEL_73;
-			}
+			goto LABEL_73;
 		}
 	}
 
@@ -4306,31 +4230,22 @@ void __fastcall CalcCharParams(int playerIndex, int canLoadAnimFlag)
 	}
 
 	else if (player.fullClassId == PFC_ARCHER) {
-		if (GameMode == GM_CLASSIC) {
-			mainAttribLevel = player.CharLevel * (player.CurStrength + player.CurDexterity);
-			damageDivider = 200;
+		mainAttribLevel = player.CharLevel * player.CurStrength; // 120
+		if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
+			damageDivider = 125;// 37500 / 125 = 300
 			baseDamage = (int)(mainAttribLevel / damageDivider);
+			baseDamage += player.CharLevel / 2;
+			if (HasTrait(playerIndex, TraitId::GrimDeal)) {
+				baseDamage -= (player.CharLevel / 3) * baseDamage / 100;
+			}
 			player.BaseDamage = baseDamage;
 			goto LABEL_73;
 		}
 		else {
-			mainAttribLevel = player.CharLevel * player.CurStrength; // 120
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_3_BOW) {
-				damageDivider = 125;// 37500 / 125 = 300
-				baseDamage = (int)(mainAttribLevel / damageDivider);
-				baseDamage += player.CharLevel / 2;
-				if (HasTrait(playerIndex, TraitId::GrimDeal)) {
-					baseDamage -= (player.CharLevel / 3) * baseDamage / 100;
-				}
-				player.BaseDamage = baseDamage;
-				goto LABEL_73;
-			}
-			else {
-				damageDivider = 1600;
-				baseDamage = (int)(mainAttribLevel / damageDivider);
-				player.BaseDamage = baseDamage;
-				goto LABEL_73;
-			}
+			damageDivider = 1600;
+			baseDamage = (int)(mainAttribLevel / damageDivider);
+			player.BaseDamage = baseDamage;
+			goto LABEL_73;
 		}
 	}
 
@@ -4881,7 +4796,6 @@ LABEL_73:
 
 	int avatar_of_cold_trait = HasTrait(playerIndex, TraitId::AvatarOfCold) ? 25 : 0;
 	int natty_rez = HasTrait(playerIndex, TraitId::Stoneform) ? 0 : (player.CurVitality / 10);
-	if (GameMode == GM_CLASSIC) natty_rez = 0;
 	player.resist[ET_3_ARCAN] += natty_rez + PerkValue(PERK_MAGIC_INSENSITIVITY, playerIndex);
 	player.resist[ET_1_FIRE] += natty_rez - avatar_of_cold_trait + PerkValue(PERK_FIRE_INSENSITIVITY, playerIndex);
 	player.resist[ET_2_LIGHTNING] += natty_rez + PerkValue(PERK_STATIC_INSENSITIVITY, playerIndex);
@@ -4929,10 +4843,6 @@ LABEL_73:
 		+ (0.01f * PerkValue(SYNERGY_ELEM_BARRIER, playerIndex));
 	// life gains from +VIT items
 	int addHP = (PerkValue(SYNERGY_WILL_TO_ENDURE, playerIndex) + 100)* statAdds[ST_VITALITY] / 100;
-	if (GameMode == GM_CLASSIC) {
-		if (player.fullClassId == PFC_WARRIOR) { addHP *= 2; }
-		else if (player.fullClassId == PFC_ARCHER) { addHP += addHP/2; }
-	}
 	//switch( classID ){
 	//case PC_5_SAVAGE:	//addHP = addsVitality + 2 * addsVitality; break;
 	//case PC_0_WARRIOR:	//addHP = 2 * addsVitality + (addsVitality >> 1); break;
@@ -4951,10 +4861,6 @@ LABEL_73:
 		+ (player.powerupLevel[4] * 5) ) << 6;
 	// mana gains from +MAG items
 	int addMana = (PerkValue(SYNERGY_WILL_TO_ENDURE, playerIndex) + 100) * statAdds[ST_MAGIC] / 100;
-	if (GameMode == GM_CLASSIC) {
-		if (player.fullClassId == PFC_MAGE) { addMana *= 2; }
-		else if (player.fullClassId == PFC_ARCHER) { addMana += addMana / 2; }
-	}
 	//switch( classID ){
 	//case PC_2_MAGE:	addMana = 2 * addsMagic; break;
 	//case PC_1_ARCHER:
@@ -5055,7 +4961,6 @@ LABEL_73:
 			}
 			break;
 		case GM_NIGHTMARE: 
-		case GM_OUTBREAK:
 			if (player.CharLevel < 60) {
 				player.xpGainPercent += 90 + ((player.CharLevel * player.CharLevel * player.CharLevel) / 10'000) + (player.CharLevel * player.CharLevel / 4);
 			}
@@ -5113,10 +5018,6 @@ LABEL_73:
 	if (player.activeBuffFlag & BF_10_REGEN_BLESS) {
 		player.lifeRegen += (2 + (player.CharLevel / 10));
 		player.manaRegen += (2 + (player.CharLevel / 10));
-		if (GameMode == GM_CLASSIC) {
-			player.lifeRegen -= 1;
-			player.manaRegen -= 1;
-		}
 	}
 	if (player.activeBuffFlag & BF_11_SPELL_BLESS) {
 		player.allSpellExtraLevel += 1;
@@ -5269,12 +5170,6 @@ LABEL_73:
     player.resistArrowMax += absorbArrow + ADR_boost;
 	player.resistMeleeMin += absorb_melee + MDR_boost;
     player.resistMeleeMax += absorb_melee + MDR_boost;
-	if (GameMode == GM_CLASSIC) {
-		player.resistArrowMin = 0;
-		player.resistArrowMax = 0;
-		player.resistMeleeMin = 0;
-		player.resistMeleeMax = 0;
-	}
 
 	//----------basic and extra XP changes---------------
 	int domesticatedTraitBenefit = HasTrait(playerIndex, TraitId::Domesticated) ? 30 : 0;
@@ -5373,7 +5268,7 @@ LABEL_73:
 	int unshakable_trait_penalty_ac = HasTrait(playerIndex, TraitId::Unshakable) ? player.CharLevel : 0;
 	int mamluk_ac = HasTrait(playerIndex, TraitId::Mamluk) ? player.CharLevel : 0;
 	int dimachaerus_extra_ac = 0;
-		if ((is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_OUTBREAK)) && player.fullClassId == PFC_DIMACHAERUS) {
+		if ((is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL)) && player.fullClassId == PFC_DIMACHAERUS) {
 			dimachaerus_extra_ac = 2 * player.CharLevel / 3;
 		}
 	int kamikazeTraitPenalty = HasTrait(playerIndex, TraitId::Kamikaze) ? (player.CharLevel / 3) : 0;
@@ -5583,7 +5478,7 @@ LABEL_73:
     }else if( player.fullClassId == PFC_BEASTMASTER ){
         if( weaponItemCode == IC_1_SWORD ) appearance = PAW_2_SWORD;
 		hideShield = true; // sword only animation or empty hands animation
-	}else if( is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK) && GameMode != GM_CLASSIC && ! HasTrait(playerIndex, TraitId::Mamluk) ){ // Mamluk go to common anim
+	}else if( is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK) && ! HasTrait(playerIndex, TraitId::Mamluk) ){ // Mamluk go to common anim
         switch( weaponItemCode ){
 		case IC_10_STAFF:
 		case IC_4_MACE  : appearance = PAW_6_MACE;  break; // mace only animation
@@ -5619,31 +5514,6 @@ LABEL_73:
 	 && ( player.OnBodySlots[IS_LeftHand].ItemCode == IC_M1_NONE || player.OnBodySlots[IS_RightHand].ItemCode == IC_M1_NONE
 	 || ! player.OnBodySlots[IS_RightHand].IsReqMet || ! player.OnBodySlots[IS_LeftHand].IsReqMet ) ){
 	    appearance = appearance == PAW_2_SWORD ? PAW_10_SWORD_ONE : PAW_11_MACE_ONE;
-	}
-	if (GameMode == GM_CLASSIC) {
-		if (player.fullClassId == PFC_MAGE) {
-			switch (weaponItemCode) {
-			case IC_10_STAFF:	appearance = PAW_8_STAFF;  break;
-			case IC_4_MACE: appearance = PAW_6_MACE;  break; // mace only animation
-			case IC_1_SWORD: appearance = PAW_2_SWORD; break;
-			case IC_3_BOW: appearance = PAW_4_BOW;   player.IsBowInHand = 1; break;
-			case IC_2_AXE: appearance = PAW_5_AXE;   break;
-			}
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_1_SWORD && player.OnBodySlots[IS_RightHand].ItemCode == IC_5_SHIELD
-				|| player.OnBodySlots[IS_RightHand].ItemCode == IC_1_SWORD && player.OnBodySlots[IS_LeftHand].ItemCode == IC_5_SHIELD) {
-				appearance = PAW_3_SWORD_SHIELD; player.CanBlock = 1;
-			}
-			else if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_4_MACE && player.OnBodySlots[IS_RightHand].ItemCode == IC_5_SHIELD
-				|| player.OnBodySlots[IS_RightHand].ItemCode == IC_4_MACE && player.OnBodySlots[IS_LeftHand].ItemCode == IC_5_SHIELD) {
-				appearance = PAW_7_MACE_SHIELD; player.CanBlock = 1;
-			}
-		}
-		else if (player.fullClassId == PFC_ARCHER) {
-			if (player.OnBodySlots[IS_LeftHand].ItemCode == IC_5_SHIELD || player.OnBodySlots[IS_RightHand].ItemCode == IC_5_SHIELD) {
-				player.CanBlock = 1;
-			}
-
-		}
 	}
 	
 	if( player.OnBodySlots[IS_Torso].ItemCode == IC_9_HEAVY_ARMOR && player.OnBodySlots[IS_Torso].IsReqMet ){
@@ -5720,25 +5590,23 @@ LABEL_73:
 	}else{
 		MaxGoldInCell = DoubleMaxGoldInCell;
 	}
-	if (GameMode != GM_CLASSIC){
-		for (int i = 0; i < countof(Player::AuraIndex); i++)
-		{
-			switch (Auras[player.AuraIndex[i]].auraEffect) {
-			case AUEF_1_HP_BLEED: player.lifeRegen -= player.AurasValues[i]; break;
-			case AUEF_2_MP_BLEED: player.manaRegen -= player.AurasValues[i]; break;
-			case AUEF_3_AC_REDUCE: player.ACFromItems -= player.AurasValues[i]; break;
-			case AUEF_4_TO_HIT_REDUCE: player.ItemsAddToHitPercents -= player.AurasValues[i]; break;
-			case AUEF_5_LIGHTNING_RES_REDUCE: player.resist[ET_2_LIGHTNING] -= player.AurasValues[i]; break;
-			case AUEF_6_FIRE_RES_REDUCE: player.resist[ET_1_FIRE] -= player.AurasValues[i]; break;
-			case AUEF_7_COLD_RES_REDUCE: player.resist[ET_6_COLD] -= player.AurasValues[i]; break;
-			case AUEF_8_ACID_RES_REDUCE: player.resist[ET_4_ACID] -= player.AurasValues[i]; break;
-			case AUEF_9_ARCAN_RES_REDUCE: player.resist[ET_3_ARCAN] -= player.AurasValues[i]; break;
-			case AUEF_10_MELEE_RES_REDUCE: player.resistMeleeMin -= player.AurasValues[i]; player.resistMeleeMax -= player.AurasValues[i]; break;
-			case AUEF_11_RANGED_RES_REDUCE: player.resistArrowMin -= player.AurasValues[i]; player.resistArrowMax -= player.AurasValues[i]; break;
-			case AUEF_12_STUNTRSH_REDUCE: player.stunThreshold[CT_0_STUN] -= player.AurasValues[i]; break;
-			case AUEF_13_PLAYER_DAMGE_REDUCE: player.ItemsAddDamage -= player.AurasValues[i]; break;
-			case AUEF_14_PLAYER_DFE_REDUCE: player.DamageFromEnemy += player.AurasValues[i]; break;
-			}
+	for (int i = 0; i < countof(Player::AuraIndex); i++)
+	{
+		switch (Auras[player.AuraIndex[i]].auraEffect) {
+		case AUEF_1_HP_BLEED: player.lifeRegen -= player.AurasValues[i]; break;
+		case AUEF_2_MP_BLEED: player.manaRegen -= player.AurasValues[i]; break;
+		case AUEF_3_AC_REDUCE: player.ACFromItems -= player.AurasValues[i]; break;
+		case AUEF_4_TO_HIT_REDUCE: player.ItemsAddToHitPercents -= player.AurasValues[i]; break;
+		case AUEF_5_LIGHTNING_RES_REDUCE: player.resist[ET_2_LIGHTNING] -= player.AurasValues[i]; break;
+		case AUEF_6_FIRE_RES_REDUCE: player.resist[ET_1_FIRE] -= player.AurasValues[i]; break;
+		case AUEF_7_COLD_RES_REDUCE: player.resist[ET_6_COLD] -= player.AurasValues[i]; break;
+		case AUEF_8_ACID_RES_REDUCE: player.resist[ET_4_ACID] -= player.AurasValues[i]; break;
+		case AUEF_9_ARCAN_RES_REDUCE: player.resist[ET_3_ARCAN] -= player.AurasValues[i]; break;
+		case AUEF_10_MELEE_RES_REDUCE: player.resistMeleeMin -= player.AurasValues[i]; player.resistMeleeMax -= player.AurasValues[i]; break;
+		case AUEF_11_RANGED_RES_REDUCE: player.resistArrowMin -= player.AurasValues[i]; player.resistArrowMax -= player.AurasValues[i]; break;
+		case AUEF_12_STUNTRSH_REDUCE: player.stunThreshold[CT_0_STUN] -= player.AurasValues[i]; break;
+		case AUEF_13_PLAYER_DAMGE_REDUCE: player.ItemsAddDamage -= player.AurasValues[i]; break;
+		case AUEF_14_PLAYER_DFE_REDUCE: player.DamageFromEnemy += player.AurasValues[i]; break;
 		}
 	}
 	UpdateScaleResist(playerIndex);
@@ -6143,21 +6011,6 @@ int __fastcall CheckItemReq(uint playerIndex, Item* item)
 		}
 	}
 
-	if (GameMode == GM_COLISEUM) {
-		if (is(item->MagicCode,
-			MC_3_POTION_OF_HEALING,
-			MC_6_POTION_OF_MANA,
-			MC_2_POTION_OF_FULL_HEALING,
-			MC_7_POTION_OF_FULL_MANA,
-			MC_18_POTION_OF_REJUVENATION,
-			MC_19_POTION_OF_FULL_REJUVENATION)
-
-			|| is(item->baseItemIndex, BI_214_RELICT_OF_HEALING, BI_215_RELICT_OF_MANA)
-			
-			) {
-			return false;
-		}
-	}
 
 	if (player.gameChanger & BIT(GC_27_TERMINATOR)) {
 		if (is(item->MagicCode,
@@ -6382,12 +6235,6 @@ void __fastcall SetPlayerHandItem(Item& item, int baseItemIndex)
 	item.GraphicValue = baseItem.GraphicValue;
 	strcpy(item.Name, LocalizedBaseItemName((const char*)baseItem.NamePtr)); // (th4) display-only
 	strcpy(item.FullMagicalItemName, LocalizedBaseItemName((const char*)baseItem.NamePtr)); // (th4)
-	// (th4) DC mission 15: the smith on the Anvil rewards is Hephasto in the Dark
-	// Campaign. Applied to BOTH buffers because 120 BASE items are named after him
-	// too -- Name is the unidentified view, FullMagicalItemName the identified one,
-	// and an unidentified reward would otherwise still read Griswold.
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
 	item.EquippedLocation = baseItem.EquippedLocation;
 	item.TypeID = baseItem.ItemType;
     item.throwing = (char)baseItem.throwing;
@@ -6531,13 +6378,6 @@ void __fastcall CreateInitialItems(int playerIndex)
 	Item& leftHand = player.OnBodySlots[IS_LeftHand];
 	Item& rightHand = player.OnBodySlots[IS_RightHand];
 	StartItem startItems = FullPlayerClasses[player.fullClassId].StartItems;
-	if (GameMode == GM_CLASSIC){ 
-		switch(player.fullClassId){   // left hand, right hand, inventory, belt 1, belt 2
-		case PFC_WARRIOR: startItems = { 2567, 2580, 2588, BI_2652_POTION_OF_HEAL_CLS, BI_2652_POTION_OF_HEAL_CLS}; break;
-		case PFC_ARCHER : startItems = { 2595,   -1,   -1, BI_2652_POTION_OF_HEAL_CLS, BI_2652_POTION_OF_HEAL_CLS}; break;
-		case PFC_MAGE   : startItems = { BI_2604_STARTING_STAFF_MAGE_CLS, -1, -1, BI_2653_POTION_OF_MANA_CLS, BI_2653_POTION_OF_MANA_CLS}; break;
-		}
-	}
 
 	if (player.gameChanger & BIT(GC_23_TOUGH_LUCK)) {
 		goto AXEPERTISE_JUMP;
@@ -6611,13 +6451,13 @@ void __fastcall CreateInitialItems(int playerIndex)
 	}	
 
 	AXEPERTISE_JUMP:
-	int initialGold = GameMode == GM_CLASSIC ? 100 : (150 + RNG(101));
+	int initialGold = (150 + RNG(101));
 	if (player.gameChanger & BIT(GC_23_TOUGH_LUCK)) { initialGold = 1 + RNG(10); }
 		
 	if( HasTrait(playerIndex, TraitId::Rabid, TraitId::WildSorcery, TraitId::Mamluk)/* || HasTrait(playerIndex, TraitId::Axepertise)*/ ){
 	    initialGold += 2 * 100; // gold compensation for potions
     }else{
-		if (GameMode != GM_COLISEUM && !(player.gameChanger & BIT(GC_27_TERMINATOR))){
+		if (!(player.gameChanger & BIT(GC_27_TERMINATOR))){
 			FullCreateAndPutItem(beltSlot1, startItems.BeltSlot1ItemIndex);
 			FullCreateAndPutItem(beltSlot2, startItems.BeltSlot2ItemIndex);
 		}
@@ -6626,10 +6466,6 @@ void __fastcall CreateInitialItems(int playerIndex)
 	if( HasTrait(playerIndex, TraitId::Rudiarius) ){
 	    initialGold += 750;
     }
-	if( GameMode == GM_CLASSIC && player.fullClassId == PFC_MAGE ){
-		leftHand.CurCharges = 34;
-		leftHand.BaseCharges = 34;
-	}
 		
 	// (rt) add gold
 	if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
@@ -6808,17 +6644,10 @@ void __fastcall Item_RecalculatePrice(Item& item)
 bool BookSpellSkip(int spellIndex, int playerIndex)// #book availability, #book sorting, #adria books
 {
 	Player player = Players[playerIndex];
-	return IsSpellBannedInDarkCampaign(spellIndex)		// (th4) Dark Campaign ban list
-		|| spellIndex == PS_7_TOWN_PORTAL && isTownPortalForbidden()
+	return spellIndex == PS_7_TOWN_PORTAL && isTownPortalForbidden()
 		|| is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_34_HEAL_OTHER) && MaxCountOfPlayersInGame == 1
 		|| WarlockSpellBan(playerIndex, spellIndex) // (thmod) holy ban, lifted by Inquisitor's favour, which bans acid instead
-		|| (GameMode == GM_COLISEUM && (is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, 
-			PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY, PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, 
-			PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER)))
 		|| HasTrait(CurrentPlayerIndex, TraitId::Paladin) && is(spellIndex, PS_36_BONE_SPIRIT)
-		|| (GameMode == GM_CLASSIC && (is(spellIndex, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_15_FORCE_WAVE, PS_14_BALL_LIGHTNING, PS_42_WARP, PS_39_HOLY_NOVA,
-			PS_16_REFLECT, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER, PS_17_LIGHTING_RING, PS_18_LIGHTNING_NOVA, PS_19_FLAME_RING, PS_22_FURY,
-			PS_41_FIERY_NOVA, PS_43_ARCANE_NOVA)))
 		|| player.gameChanger & BIT(GC_27_TERMINATOR) && spellIndex != PS_7_TOWN_PORTAL;
 }
 
@@ -6869,7 +6698,7 @@ void __fastcall Item_InitBooks( int itemIndex, int qlvl )
 	const char* spellName = getSpellName( spellIndex );
 	strcat(item.Name, spellName);
 	strcat(item.FullMagicalItemName, spellName);
-	item.GraphicValue = GameMode == GM_CLASSIC ? 88 : spell.BookPic;
+	item.GraphicValue = spell.BookPic;
 	
 	// item looks changing according to class
 	// TODO: split summon spells to species for removing player dependency
@@ -6994,58 +6823,23 @@ void __fastcall Item_AddSpellCastAbility(Item& item, int maxAffixQLVL, int isMag
 	int spellIndex = 0;
 	
 	
-	if (GameMode == GM_CLASSIC) {// mor: a copy-paste of cycle below, made to exclude certain spells from wands in classic
-		while (spellRange > 0) {
-			int itemQLVL = Spells[curSpell_ID].ItemQuality;
-			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
-				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& !IsSpellForbiddenByGC(CurrentPlayerIndex, curSpell_ID) // (thmod) INQUISITOR'S FAVOUR: no acid staves
-				&& (not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY, PS_17_LIGHTING_RING, PS_18_LIGHTNING_NOVA,
-					PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_16_REFLECT, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER, PS_14_BALL_LIGHTNING, PS_19_FLAME_RING,
-					PS_22_FURY, PS_41_FIERY_NOVA, PS_43_ARCANE_NOVA))
-				) {
-				spellIndex = curSpell_ID;
-				--spellRange;
-			}
-			if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
+	while (spellRange > 0) {
+		int itemQLVL = Spells[curSpell_ID].ItemQuality;
+		if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
+			&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
+			&& !IsSpellForbiddenByGC(CurrentPlayerIndex, curSpell_ID) // (thmod) INQUISITOR'S FAVOUR: no acid staves
+			&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN) ? curSpell_ID != PS_7_TOWN_PORTAL : true) //removing townportal generation on certain game modes
+			// (th4) Warlocks are barred from holy magic, as they already are for books (BookSpellSkip)
+			&& !WarlockSpellBan(CurrentPlayerIndex, curSpell_ID) // (thmod) holy ban lifted / acid banned by Inquisitor's favour
+			// (rt) the spell on the item can morph between SP and MP here, since the list of available spells differs
+			&& (MaxCountOfPlayersInGame > 1 || not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_34_HEAL_OTHER))				
+			) {
+			spellIndex = curSpell_ID;
+			--spellRange;
 		}
-
+		if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
 	}
-	else if (GameMode == GM_COLISEUM) {// mor: a copy-paste of cycle below, made to exclude certain spells from wands in coliseum (couldn't find better solution)
-		while (spellRange > 0) {
-			int itemQLVL = Spells[curSpell_ID].ItemQuality;
-			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
-				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& !IsSpellForbiddenByGC(CurrentPlayerIndex, curSpell_ID) // (thmod) INQUISITOR'S FAVOUR: no acid staves
-				&& (not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY,
-					PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER))
-				) {
-				spellIndex = curSpell_ID;
-				--spellRange;
-			}
-			if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
-		}
-
-	}
-	else {
-		while (spellRange > 0) {
-			int itemQLVL = Spells[curSpell_ID].ItemQuality;
-			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
-				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& !IsSpellForbiddenByGC(CurrentPlayerIndex, curSpell_ID) // (thmod) INQUISITOR'S FAVOUR: no acid staves
-				&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN, GM_OUTBREAK) ? curSpell_ID != PS_7_TOWN_PORTAL : true) //removing townportal generation on certain game modes
-				&& !IsSpellBannedInDarkCampaign(curSpell_ID) // (th4) Dark Campaign ban list
-				// (th4) Warlocks are barred from holy magic, as they already are for books (BookSpellSkip)
-				&& !WarlockSpellBan(CurrentPlayerIndex, curSpell_ID) // (thmod) holy ban lifted / acid banned by Inquisitor's favour
-				// (rt) the spell on the item can morph between SP and MP here, since the list of available spells differs
-				&& (MaxCountOfPlayersInGame > 1 || not(curSpell_ID, PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_34_HEAL_OTHER))				
-				) {
-				spellIndex = curSpell_ID;
-				--spellRange;
-			}
-			if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
-		}
-	}
+	if (++curSpell_ID >= PS_COUNT) { curSpell_ID = 1; } // (rt) go around in a circle
 	Spell& spell = Spells[spellIndex];
 	item.SpellIndex = spellIndex;
 	int charges = RngFromRange(spell.MinItemCharges, spell.MaxItemCharges);
@@ -7116,7 +6910,7 @@ void AdjustItemLook(Item& item)
 		// keys ("Concentration", "Battle Trance") exist in all 14 language spell
 		// tables; the scroll/relict wording condition mirrors Panel.cpp so the
 		// classic-mode prefix patch further down never has to touch these.
-		const bool asScroll = RelixToScrolls || GameMode == GM_CLASSIC;
+		const bool asScroll = RelixToScrolls;
 		if (Players[CurrentPlayerIndex].ClassID == PC_2_MAGE) {
 			sprintf(item.FullMagicalItemName, asScroll ? L("Scroll of %s") : L("Relict of %s"), LocalizedSpell("Concentration"));
 			item.GraphicValue = 3231 + 168;
@@ -8081,12 +7875,6 @@ void AdjustItemLook(Item& item)
 	/*-------------------------------------------------------------
 	------        ITEM LOOKS BY IMAGE (GENERALIZED)      ----------
 	-------------------------------------------------------------*/
-	if (GameMode == GM_CLASSIC && item.baseItemIndex == 332) {
-		item.GraphicValue = 1496 + 3885;
-	}
-	if (GameMode == GM_CLASSIC && item.baseItemIndex == 328) {
-		item.GraphicValue = 88 + 168;
-	}
 	if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
 		if (baseItemIndex == 2494) {
 			item.GraphicValue = 459 + 168;
@@ -8285,7 +8073,7 @@ void AdjustItemLook(Item& item)
 	//	item.mirrorImage = 1;
 	//}
 
-	if( (RelixToScrolls || GameMode == GM_CLASSIC) && is(item.MagicCode, MC_21_RELIC_NEED_NO_TARGET, MC_22_RELIC_NEED_TARGET) ){
+	if( (RelixToScrolls) && is(item.MagicCode, MC_21_RELIC_NEED_NO_TARGET, MC_22_RELIC_NEED_TARGET) ){
 		item.GraphicValue = 346 + 168;
 		if( GameLanguage == LANG_RU ){
 			// Russian names begin with "\xD0\xE5\xEB\xE8\xEA\xF2" (Реликт) -> "\xD1\xE2\xE8\xF2\xEE\xEA" (Свиток); both 6 bytes.
@@ -8621,12 +8409,6 @@ void __fastcall GetItemAttrs(int itemIndex, int baseItemIndex, int qlvl)
 	item.GraphicValue = baseItem.GraphicValue;
 	strcpy(item.Name, LocalizedBaseItemName(baseItem.NamePtr)); // (th4) display-only
 	strcpy(item.FullMagicalItemName, LocalizedBaseItemName(baseItem.NamePtr)); // (th4)
-	// (th4) DC mission 15: the smith on the Anvil rewards is Hephasto in the Dark
-	// Campaign. Applied to BOTH buffers because 120 BASE items are named after him
-	// too -- Name is the unidentified view, FullMagicalItemName the identified one,
-	// and an unidentified reward would otherwise still read Griswold.
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
 	item.EquippedLocation = baseItem.EquippedLocation;
 	item.TypeID = baseItem.ItemType;
 	item.throwing = (char)baseItem.throwing;
@@ -8714,14 +8496,6 @@ void __fastcall GetItemAttrs(int itemIndex, int baseItemIndex, int qlvl)
 		//Nightmare difficulty : 5·(16 + dlvl) to 15·(16 + dlvl) - 1
 		//Hell difficulty : 5·(32 + dlvl) to 15·(32 + dlvl) - 1
 
-		if(GameMode == GM_CLASSIC) {
-			int dlvl = Dungeon->level;
-			switch (Difficulty) {
-			case DL_0_HORROR:		goldAmount = RngFromRange(dlvl * 5,			15 * dlvl - 1); break;
-			case DL_1_PURGATORY:	goldAmount = RngFromRange((dlvl + 16) * 5,	15 * (dlvl+16) - 1); break;
-			case DL_2_DOOM:			goldAmount = RngFromRange((dlvl + 32) * 5,	15 * (dlvl+32) - 1); break;
-			}
-		}
 
 //		switch (NetPlayerCount ){
 //		case 2:	goldAmount += goldAmount / 2;	break;
@@ -9059,9 +8833,6 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 		return -1 - (specialDrop & 0xFFF);// (rt) unique drop
 	}
 	int drop_chance = 40;
-	if (GameMode == GM_OUTBREAK) {
-		drop_chance = 28;
-	}
 	if( specialDrop & 0x4000 || RNG(100) > drop_chance ){
 		return 0;// (rt) no drop
 	}
@@ -9073,7 +8844,7 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 	PLAYER_FULL_CLASS fullClassId = Players[CurrentPlayerIndex].fullClassId;
 	
 	//(rt) elix: // was checking elixir drops
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 0; goodItemsCount < GOOD_ITEM_COUNT && baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -9087,7 +8858,7 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
                     if( MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER) ){
                         // Forbidden in mp
                     }
-					else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+					else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                         // Forbidden in NM & IM game modes
                     }
 					else{
@@ -9109,7 +8880,6 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 					continue; // skip such drops
 				}
 
-				if (GameMode == GM_CLASSIC) { goto SKIP_CHECKS; }
 
 				if (((player.CharLevel / 2) + player.BaseStrength + 25) < baseItem.RequiredStrengthMax // clvl adjustments will be required here when looting is updated
 					|| ((player.CharLevel / 2) + player.BaseMagic + 25) < baseItem.RequiredMagicMax
@@ -9126,38 +8896,34 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 			//-------------------------------------------------basic monster drop limits (from above and from below)-------------------------------
 			// cut from above
 			int itemCode = baseItem.ItemCode;
-			if (GameMode != GM_OUTBREAK) {// Outbreak allows for dropping items that exceed dungeon limitation in item stat requirements formula
-				int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-				if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_1; }
-				if (maxReqParam < baseItem.RequiredStrengthMax
-					|| maxReqParam < baseItem.RequiredMagicMax
-					|| maxReqParam < baseItem.RequiredDexterityMax
-					|| maxReqParam < baseItem.RequiredVitalityMax) {
+			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+			if (maxReqParam < baseItem.RequiredStrengthMax
+				|| maxReqParam < baseItem.RequiredMagicMax
+				|| maxReqParam < baseItem.RequiredDexterityMax
+				|| maxReqParam < baseItem.RequiredVitalityMax) {
+				continue;
+			}
+			// no elixirs on Horror (or never - with Prohibition GC)
+			if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
+				int magicCode = baseItem.MagicCode;
+				if (magicCode == MC_10_ELIXIR_OF_STRENGTH
+					|| magicCode == MC_11_ELIXIR_OF_MAGIC
+					|| magicCode == MC_12_ELIXIR_OF_DEXTERITY
+					|| magicCode == MC_13_ELIXIR_OF_VITALITY
+					|| magicCode == MC_44_SPECTRAL_ELIXIR) {
 					continue;
 				}
-				DC_OUTTAKE_1:
-				// no elixirs on Horror (or never - with Prohibition GC)
-				if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
-					int magicCode = baseItem.MagicCode;
-					if (magicCode == MC_10_ELIXIR_OF_STRENGTH
-						|| magicCode == MC_11_ELIXIR_OF_MAGIC
-						|| magicCode == MC_12_ELIXIR_OF_DEXTERITY
-						|| magicCode == MC_13_ELIXIR_OF_VITALITY
-						|| magicCode == MC_44_SPECTRAL_ELIXIR) {
-						continue;
+			}
+			// cut from below
+			else if (Difficulty >= DL_1_PURGATORY) {
+				if (is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
+					IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) {
+					int limiter = Difficulty * 6 + Dungeon->level / 4;
+					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
+						limiter = Difficulty * 8 + Dungeon->level / 3;
 					}
-				}
-				// cut from below
-				else if (Difficulty >= DL_1_PURGATORY) {
-					if (is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
-						IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) {
-						int limiter = Difficulty * 6 + Dungeon->level / 4;
-						if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
-							limiter = Difficulty * 8 + Dungeon->level / 3;
-						}
-						if (baseItem.itemLevel < limiter) {
-							continue;
-						}
+					if (baseItem.itemLevel < limiter) {
+						continue;
 					}
 				}
 			}
@@ -9435,14 +9201,13 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 					}
 				}
 			}
-			SKIP_CHECKS:
 			// (rt) was checking elixir drops
 			//if( baseItem.MagicCode < MC_10_ELIXIR_OF_STRENGTH || baseItem.MagicCode > MC_13_ELIXIR_OF_VITALITY ) continue;
 			if (goodItemsCount < GOOD_ITEM_COUNT) {
 				if (MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER)) {
 					// Forbidden in mp
 				}
-				else if (isTownPortalForbidden() && (spell == PS_7_TOWN_PORTAL) || IsSpellBannedInDarkCampaign(spell)) { // (th4) DC ban list
+				else if (isTownPortalForbidden() && (spell == PS_7_TOWN_PORTAL)) {
 					// Forbidden in game modes
 				}
 				else if (is(fullClassId, PFC_ARCHER, PFC_SCOUT, PFC_SHARPSHOOTER, PFC_TRAPPER) && (spell == PS_9_INFRAVISION)) {
@@ -9502,7 +9267,7 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 	int qlvl = ItemLevelByDungeonLevel() * 2;
 
 	PLAYER_FULL_CLASS fullClassId = Players[CurrentPlayerIndex].fullClassId;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 0; goodItemsCount < GOOD_ITEM_COUNT && baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -9542,7 +9307,6 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 			continue;
 		}
 
-		if (GameMode == GM_CLASSIC) { goto SKIP_CHECKS_HQ; }
 		// if( MaxCountOfPlayersInGame == 1) // MP smart drop
 		{
 			Player& player = Players[CurrentPlayerIndex];//GetCurrentPlayerOffset();
@@ -9560,26 +9324,22 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 		}
 		//------------------------------------------------- boss drop limits (from above and from below)---------------------------------
 		// cut from above
-		if (GameMode != GM_OUTBREAK) {
-			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-			if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_2; }
-			if (maxReqParam < baseItem.RequiredStrengthMax
-				|| maxReqParam < baseItem.RequiredMagicMax
-				|| maxReqParam < baseItem.RequiredDexterityMax
-				|| maxReqParam < baseItem.RequiredVitalityMax) {
-				continue;
+		int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+		if (maxReqParam < baseItem.RequiredStrengthMax
+			|| maxReqParam < baseItem.RequiredMagicMax
+			|| maxReqParam < baseItem.RequiredDexterityMax
+			|| maxReqParam < baseItem.RequiredVitalityMax) {
+			continue;
+		}
+		// cut from below
+		if ((is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
+			IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) && Difficulty >= DL_1_PURGATORY) {
+			int limiter = Difficulty * 8 + Dungeon->level / 3;
+			if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
+				limiter = Difficulty * 10 + 5 * Dungeon->level / 12;
 			}
-			DC_OUTTAKE_2:
-			// cut from below
-			if ((is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
-				IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) && Difficulty >= DL_1_PURGATORY) {
-				int limiter = Difficulty * 8 + Dungeon->level / 3;
-				if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
-					limiter = Difficulty * 10 + 5 * Dungeon->level / 12;
-				}
-				if (baseItem.itemLevel < limiter) {
-					continue;
-				}
+			if (baseItem.itemLevel < limiter) {
+				continue;
 			}
 		}
 		//-----------------------------------------------------------extra conditions----------------------------------------------------------
@@ -9887,13 +9647,12 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 			}			
 		}
 
-	SKIP_CHECKS_HQ:
 		int spell = baseItem.SpellNumber;
 		if( goodItemsCount < GOOD_ITEM_COUNT ){
             if( MaxCountOfPlayersInGame == 1 && (spell == PS_32_BONE_SPIRIT_REAL_RESSURECT || spell == PS_34_HEAL_OTHER) ){
                 // Forbidden in mp
             }
-			else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+			else if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                 // Forbidden in game modes
             }
 			else if ( HasTrait(CurrentPlayerIndex, TraitId::Paladin) && spell == PS_36_BONE_SPIRIT ) {
@@ -9927,7 +9686,7 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 
 	const Player& player = Players[CurrentPlayerIndex];
 
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 0; baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -9936,15 +9695,12 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 		 && IsOilQuality( baseItemIndex )
 		 && goodItemsCount < GOOD_ITEM_COUNT ){
 
-			if (GameMode == GM_CLASSIC) goto SKIP_CHECKS;
-			if (GameMode != GM_OUTBREAK && GameMode != GM_DARK_CAMPAIGN) {
-				int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-				if (maxReqParam < baseItem.RequiredStrengthMax
-					|| maxReqParam < baseItem.RequiredMagicMax
-					|| maxReqParam < baseItem.RequiredDexterityMax
-					|| maxReqParam < baseItem.RequiredVitalityMax) {
-					continue;
-				}
+			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+			if (maxReqParam < baseItem.RequiredStrengthMax
+				|| maxReqParam < baseItem.RequiredMagicMax
+				|| maxReqParam < baseItem.RequiredDexterityMax
+				|| maxReqParam < baseItem.RequiredVitalityMax) {
+				continue;
 			}
 			// base item level cut from below. doubtful. needs check
 			if ((is(baseItem.ItemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
@@ -10085,10 +9841,9 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 					continue;
 				}
 			}
-			SKIP_CHECKS:
             int spell = baseItem.SpellNumber;
 
-            if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) || IsSpellBannedInDarkCampaign(spell) ){ // (th4) DC ban list
+            if( isTownPortalForbidden() && ( spell == PS_7_TOWN_PORTAL ) ){
                 continue;
             }
 
@@ -10119,7 +9874,7 @@ int __fastcall RndTypeItems( int itemCode, int magicCode, int qlvl, int smartDro
 	int goodItemsCount = 0;
 	if( !qlvl ) qlvl = 1;
 	qlvl *= 2;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 0; baseItemIndex < count_BaseItems; baseItemIndex++ ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -10295,10 +10050,6 @@ void __fastcall GetUniqueItem(int itemIndex, int uniqueItemIndex) // #unique ite
 		item.MagicLevel = ML_2_UNIQUE;
 	}
 	strcpy(item.FullMagicalItemName, LocalizedUniqueItemName(uniq.Name)); // (th4) localized
-	// (th4) DC mission 15: the Anvil rewards come from Hephasto in the Dark Campaign.
-	// Name as well as FullMagicalItemName -- see the base-item sites above.
-	DarkCampaignRenameSmith( item.FullMagicalItemName, sizeof(item.FullMagicalItemName) );
-	DarkCampaignRenameSmith( item.Name,                sizeof(item.Name) );
 	item.Price = uniq.GoldValue;
 	if( item.MagicCode == MC_27_QUEST_UNIQUE || item.dropType & D_UNIQ ){ // (rt) Quest unique (0x1B - Quest Unique Item) 
 		// (rt) trying to remove the fixed parameters of quest uniques
@@ -10432,7 +10183,7 @@ void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int ql
 				uniqueItemIndex = SelectRandomUnique(itemIndex, itemQuality, uniqueChance, true); // unique chance
 				//if( uniqueItemIndex == -1 && ! rare && magicLevel == 0) __debugbreak();
 				//if( (uniqueItemIndex == -1 && DropRares && GameMode != GM_CLASSIC && magicLevel != ML_1_MAGIC) || rare ){ // rare flag is for existing items	
-				if ((uniqueItemIndex == -1 && DropRares && GameMode == GM_COLISEUM && magicLevel != ML_1_MAGIC) || rare) {// changed mode to **Coliseum** to ensure rares never drop, at all		
+				if (rare) {// rares never drop, only existing rare items are rebuilt here		
 					InitRare(itemIndex, itemQuality / 2, itemQuality, uniqueChance, IsGoodMagicItem);
 					rare = 1;
 				}
@@ -10621,30 +10372,28 @@ void __fastcall SetupAllUseful( int itemIndex, int seed, int qlvl )
 	Items[itemIndex].SetSeed(seed, CurItemGenVersion);
 	SetRndSeed(seed);
 	int randFactor = RNG(7);
-	int baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;
-    // (th4) Dark Campaign bans Town Portal, so this guaranteed-useful table hands out a
-    // healing potion instead of the TP relic, exactly as the TP-forbidden modes do.
-    bool isTPForbidden = isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL);
+	int baseItemIndex = BI_24_POTION_OF_HEALING;
+    bool isTPForbidden = isTownPortalForbidden();
 	switch (randFactor ){
 	case 0:
 		if( qlvl > 1 && !isTPForbidden ){
-			baseItemIndex = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL; //BI(BI_27_RELICT_OF_TOWN_PORTAL);
+			baseItemIndex = BI_27_RELICT_OF_TOWN_PORTAL; //BI(BI_27_RELICT_OF_TOWN_PORTAL);
 		}else{
-			baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;
+			baseItemIndex = BI_24_POTION_OF_HEALING;
 		}
 		break;
-	case 1:		baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;		break;
-	case 2:		baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;		break;
+	case 1:		baseItemIndex = BI_24_POTION_OF_HEALING;		break;
+	case 2:		baseItemIndex = BI_24_POTION_OF_HEALING;		break;
 	case 3:
 		if( qlvl > 1 && !isTPForbidden ){
-			baseItemIndex = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL;
+			baseItemIndex = BI_27_RELICT_OF_TOWN_PORTAL;
 		}else{
-			baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;
+			baseItemIndex = BI_24_POTION_OF_HEALING;
 		}
 		break;
 	case 4:
-	case 5:		baseItemIndex = GameMode == GM_CLASSIC ? BI_2653_POTION_OF_MANA_CLS : BI_25_POTION_OF_MANA;			break;
-	case 6:		baseItemIndex = GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING;		break;
+	case 5:		baseItemIndex = BI_25_POTION_OF_MANA;			break;
+	case 6:		baseItemIndex = BI_24_POTION_OF_HEALING;		break;
 	}
 	GetItemAttrs(itemIndex, baseItemIndex, qlvl);
 	Items[itemIndex].dropType = D_USEFUL;
@@ -11019,7 +10768,7 @@ TEXT_COLOR ItemColor(const Item& item)
 	if (IsQuestItem(item.baseItemIndex)) { 
 		return C_11_Quest; 
 	}
-	if (is(item.MagicCode, MC_44_SPECTRAL_ELIXIR, MC_10_ELIXIR_OF_STRENGTH, MC_11_ELIXIR_OF_MAGIC, MC_12_ELIXIR_OF_DEXTERITY, MC_13_ELIXIR_OF_VITALITY) && GameMode != GM_CLASSIC) { 
+	if (is(item.MagicCode, MC_44_SPECTRAL_ELIXIR, MC_10_ELIXIR_OF_STRENGTH, MC_11_ELIXIR_OF_MAGIC, MC_12_ELIXIR_OF_DEXTERITY, MC_13_ELIXIR_OF_VITALITY)) { 
 		return C_8_Pink; 
 	}
 	if (item.MagicCode >= MC_31_OIL_OF_REPAIR_I && item.MagicCode <= MC_40_OIL_OF_HARDENING) {
@@ -11424,17 +11173,17 @@ bool __fastcall UsePotionOrScroll(int playerIndex, Item* item) // UseItem
 	    break;
 	case MC_44_SPECTRAL_ELIXIR:
 		used = false;
-	    if (ModifyPlayerDexterity(playerIndex, GameMode == GM_CLASSIC ? 3 : 1)) {
+	    if (ModifyPlayerDexterity(playerIndex, 1)) {
 			used = true;
 		}
-		if (ModifyPlayerStrength(playerIndex, GameMode == GM_CLASSIC ? 3 : 1)) {
+		if (ModifyPlayerStrength(playerIndex, 1)) {
 			used = true;
 		}
-		if( ModifyPlayerVitality(playerIndex, GameMode == GM_CLASSIC ? 3 : 1) ){
+		if( ModifyPlayerVitality(playerIndex, 1) ){
 	        UseFullHealingPotion(playerIndex);
             used = true;
         }
-        if( ModifyPlayerMagic(playerIndex, GameMode == GM_CLASSIC ? 3 : 1) ){
+        if( ModifyPlayerMagic(playerIndex, 1) ){
 	        UseFullManaPotion(playerIndex);
 	        used = true;
         }
@@ -11488,7 +11237,7 @@ int __fastcall GetRandomBaseForGriswoldBasicalItems(int maximumQualityLevel)
 	vla( int, goodItems, GOOD_ITEM_COUNT );
 	++getBaseItemIndexCount;
 	int goodItemsCount = 0;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 1; baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -11601,7 +11350,7 @@ int __fastcall GetRandomBaseItemIndexForGriswoldMagicalItem( int minQualityLevel
 {
 	vla( int, goodItems, GOOD_ITEM_COUNT );
 	int goodItemsCount = 0;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 1; baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -11690,7 +11439,7 @@ void __fastcall GenerateNewMagicItemForSale( int itemIndex, int qlvl, int player
 	if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)){ 
 		challenge_Mode_Bonus = 7; 
 	}
-	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS ) || GameMode == GM_COLISEUM ) {
+	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS ) ) {
 		challenge_Mode_Bonus = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 10 + (challenge_Mode_Bonus * player.CharLevel / 10) );// this is Griswold shop affix level limitation
@@ -11746,18 +11495,9 @@ int __fastcall IsValidBaseForAdriaItems(int baseItemIndex)
 	int itemCode = item.ItemCode;
 	int magicCode = item.MagicCode;
 	int spellNumber = item.SpellNumber;
-	if (IsSpellBannedInDarkCampaign(spellNumber)) { // (th4) Dark Campaign ban list -- covers
-		return false;                              // staves, relics, scrolls AND books
-	}
 	if (itemCode == IC_0_OTHER || itemCode == IC_10_STAFF) { // conditions for OTHER items and STAVES (NOT books)
 		if (magicCode == MC_6_POTION_OF_MANA
 			) { // (rt) mana potions, since there already are some
-			return false;
-		}
-		else if (GameMode == GM_COLISEUM &&
-			(	   magicCode == MC_7_POTION_OF_FULL_MANA
-				|| magicCode == MC_18_POTION_OF_REJUVENATION
-				|| magicCode == MC_19_POTION_OF_FULL_REJUVENATION)) {
 			return false;
 		}
 		else if (spellNumber == PS_7_TOWN_PORTAL) { // (rt) also already present
@@ -11775,29 +11515,6 @@ int __fastcall IsValidBaseForAdriaItems(int baseItemIndex)
 		else if (isTownPortalForbidden() && (spellNumber == PS_7_TOWN_PORTAL)) {
 			return false;
 		}
-		else if 
-			(GameMode == GM_COLISEUM &&
-				(
-				is(spellNumber,
-				PS_2_HEALING, PS_7_TOWN_PORTAL, PS_13_HYDRA, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY,
-				PS_31_HOLY_BOLT, PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_8_STONE_CURSE, PS_16_REFLECT, PS_24_APOCALYPSE, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI)
-				|| is(item.baseId, BI_300_MORGANITE, BI_299_HELIODOR, BI_298_TOURMALINE, BI_297_CUPRITE, BI_296_QUARTZ, BI_301_AQUAMARINE)
-				)
-			) {
-			return false;
-		}
-		else if
-			(GameMode == GM_CLASSIC &&
-				(
-					is(spellNumber,
-						PS_32_BONE_SPIRIT_REAL_RESSURECT, PS_15_FORCE_WAVE, PS_21_GOLEM, PS_42_WARP, PS_9_INFRAVISION, PS_5_IDENTIFY, PS_17_LIGHTING_RING, PS_18_LIGHTNING_NOVA,
-						PS_33_TELEKINES, PS_39_HOLY_NOVA, PS_16_REFLECT, PS_28_TRAP_DISARM, PS_37_MANA_RECHARGE, PS_38_MAGI, PS_34_HEAL_OTHER, PS_14_BALL_LIGHTNING, PS_19_FLAME_RING,
-						PS_22_FURY, PS_41_FIERY_NOVA, PS_43_ARCANE_NOVA)
-					/*|| is(item.baseId, BI_300_MORGANITE, BI_299_HELIODOR, BI_298_TOURMALINE, BI_297_CUPRITE, BI_296_QUARTZ, BI_301_AQUAMARINE)*/
-					)
-				) {
-			return false;
-		}
 		return true;
 	}else{
 		return false;
@@ -11810,7 +11527,7 @@ int __fastcall GetRandomBaseForAdriaItems(int maxQlvl)
 	vla( int, goodItems, GOOD_ITEM_COUNT );
 	int goodItemsCount = 0;
 
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 1; baseItemIndex < count_BaseItems; baseItemIndex++ ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -11884,42 +11601,35 @@ void __fastcall WitchAdriaItemsGeneration(int qlvl)
 
 	Item& tempItem = Items[MaxItems_255];
 
-	if (GameMode != GM_COLISEUM) {
-		Item& adriaItem0 = WitchAdriaItems[0];
-		Item& adriaItem1 = WitchAdriaItems[1];
-		Item& adriaItem2 = WitchAdriaItems[2];
+	Item& adriaItem0 = WitchAdriaItems[0];
+	Item& adriaItem1 = WitchAdriaItems[1];
+	Item& adriaItem2 = WitchAdriaItems[2];
 
-		if (GameMode != GM_CLASSIC){
-			GetItemAttrs(MaxItems_255, BI_215_RELICT_OF_MANA, 1);
-			adriaItem0 = tempItem;
-			adriaItem0.MakeSeed();
-			adriaItem0.dropType = D_0_SIMPLE;
-			adriaItem0.quality = qlvl;
-			adriaItem0.IsReqMet = true;
-		}
-		GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2653_POTION_OF_MANA_CLS : BI_25_POTION_OF_MANA, 1);
-		adriaItem1 = tempItem;
-		adriaItem1.MakeSeed();
-		adriaItem1.dropType = D_0_SIMPLE;
-		adriaItem1.quality = qlvl;
-		adriaItem1.IsReqMet = true;
+	GetItemAttrs(MaxItems_255, BI_215_RELICT_OF_MANA, 1);
+	adriaItem0 = tempItem;
+	adriaItem0.MakeSeed();
+	adriaItem0.dropType = D_0_SIMPLE;
+	adriaItem0.quality = qlvl;
+	adriaItem0.IsReqMet = true;
+	GetItemAttrs(MaxItems_255, BI_25_POTION_OF_MANA, 1);
+	adriaItem1 = tempItem;
+	adriaItem1.MakeSeed();
+	adriaItem1.dropType = D_0_SIMPLE;
+	adriaItem1.quality = qlvl;
+	adriaItem1.IsReqMet = true;
 
-		int adriaItem2Base = GameMode == GM_CLASSIC ? BI_2660_RELICT_OF_TP_CLS : BI_27_RELICT_OF_TOWN_PORTAL;
-		// (th4) This slot is a GUARANTEED stock item placed by base-item index, so it never
-		// passes through IsValidBaseForAdriaItems and the Dark Campaign ban list cannot catch
-		// it. Substitute Identify, exactly as the town-portal-forbidden modes already do.
-		if (isTownPortalForbidden() || IsSpellBannedInDarkCampaign(PS_7_TOWN_PORTAL)) {
-			adriaItem2Base = BI_187_RELICT_OF_IDENTIFY;
-		}
-		GetItemAttrs(MaxItems_255, adriaItem2Base, BI_1_SHORT_KNIFE ); // what is this "1"? (same in th3)
-		adriaItem2 = tempItem;
-		adriaItem2.MakeSeed();
-		adriaItem2.dropType = D_0_SIMPLE;
-		adriaItem2.quality = qlvl;
-		adriaItem2.IsReqMet = true;
+	int adriaItem2Base = BI_27_RELICT_OF_TOWN_PORTAL;
+	// (th4) This slot is a GUARANTEED stock item placed by base-item index, so it never
+	if (isTownPortalForbidden()) {
+		adriaItem2Base = BI_187_RELICT_OF_IDENTIFY;
 	}
+	GetItemAttrs(MaxItems_255, adriaItem2Base, BI_1_SHORT_KNIFE ); // what is this "1"? (same in th3)
+	adriaItem2 = tempItem;
+	adriaItem2.MakeSeed();
+	adriaItem2.dropType = D_0_SIMPLE;
+	adriaItem2.quality = qlvl;
+	adriaItem2.IsReqMet = true;
 	int bookStart = BI_114_BOOK_OF_, bookEnd = BI_117_BOOK_OF_;
-	if (GameMode == GM_CLASSIC) { bookStart = BI_2644_BOOK_OF_START_CLS; bookEnd = BI_2647_BOOK_OF_END_CLS; }
 	int currentAdriaItemIndex = 3;
 	for( int baseItemIndex = bookStart; baseItemIndex <= bookEnd && currentAdriaItemIndex - 3 < booksCount; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
@@ -11990,7 +11700,7 @@ int __fastcall GetRandomBaseItemIndexForWirtItem( int qlvl )
 {
 	vla( uint, equipableItems, GOOD_ITEM_COUNT );
 	int goodItemsCount = 0;
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 1; baseItemIndex < count_BaseItems; ++baseItemIndex ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -12038,7 +11748,7 @@ void __fastcall WirtItemGeneration( int qlvl )
 	if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) {
 		challenge_Mode_Bonus2 = 8;
 	}
-	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
+	if (player.gameChanger & BIT(GC_14_CLEAN_HANDS) ) {
 		challenge_Mode_Bonus2 = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 15 + (challenge_Mode_Bonus2 * player.CharLevel / 10) ); // Wirt item level
@@ -12102,7 +11812,7 @@ bool __fastcall IsValidBaseForPepinItems( int baseItemIndex )
 	if( baseItem.ItemCode != IC_0_OTHER ){
 		return false;
 	}
-	if(GameMode != GM_COLISEUM && magicCode == MC_21_RELIC_NEED_NO_TARGET && baseItem.SpellNumber == PS_2_HEALING ){
+	if(magicCode == MC_21_RELIC_NEED_NO_TARGET && baseItem.SpellNumber == PS_2_HEALING ){
 		return true;
 	}
 	if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_32_BONE_SPIRIT_REAL_RESSURECT && MaxCountOfPlayersInGame != 1 ){
@@ -12111,11 +11821,10 @@ bool __fastcall IsValidBaseForPepinItems( int baseItemIndex )
 	if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_34_HEAL_OTHER && MaxCountOfPlayersInGame != 1 )	{
 		return true;
 	}
-    if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_7_TOWN_PORTAL && isTownPortalForbidden()
-     || IsSpellBannedInDarkCampaign(baseItem.SpellNumber) ){ // (th4) Dark Campaign ban list
+    if( magicCode == MC_22_RELIC_NEED_TARGET && baseItem.SpellNumber == PS_7_TOWN_PORTAL && isTownPortalForbidden()){
         return false;
     }
-	if( MaxCountOfPlayersInGame == 1 || GameMode == GM_COLISEUM || GameMode == GM_CLASSIC){
+	if( MaxCountOfPlayersInGame == 1){
 		if( magicCode == MC_10_ELIXIR_OF_STRENGTH && player.BaseStrength < maxStat.Strength 
 			|| magicCode == MC_11_ELIXIR_OF_MAGIC && player.BaseMagic < maxStat.Magic 
 			|| magicCode == MC_12_ELIXIR_OF_DEXTERITY && player.BaseDexterity < maxStat.Dexterity 
@@ -12143,7 +11852,7 @@ int __fastcall GetRandomBaseForPepinItems( int maximumQualityLevel )
 	vla( int, goodItems, GOOD_ITEM_COUNT );
 	int goodItemsCount = 0;
 
-	int mode = (GameMode == GM_CLASSIC) + 1;
+	int mode = 1;
 	for( uint baseItemIndex = 1; baseItemIndex < count_BaseItems && goodItemsCount < GOOD_ITEM_COUNT; baseItemIndex++ ){
 		BaseItem& baseItem = BaseItems[baseItemIndex];
 		if( !(baseItem.mode + 1 & mode) ) continue;
@@ -12198,14 +11907,14 @@ void __fastcall PepinItemsGeneration( int qlvl )
 	Item& healerItem1 = PepinItems[1];
 	Item& healerItem2 = PepinItems[2];
 
-	GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2658_SCROLL_OF_HEAL_CLS : BI_214_RELICT_OF_HEALING, 1);
+	GetItemAttrs(MaxItems_255, BI_214_RELICT_OF_HEALING, 1);
 	memcpy(&healerItem0, &tempItem, sizeof(Item));
 	healerItem0.MakeSeed();
 	healerItem0.dropType = 0;
 	healerItem0.quality = qlvl;
 	healerItem0.IsReqMet = true;
 
-	GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2652_POTION_OF_HEAL_CLS : BI_24_POTION_OF_HEALING, 1);
+	GetItemAttrs(MaxItems_255, BI_24_POTION_OF_HEALING, 1);
 	memcpy(&healerItem1, &tempItem, sizeof(Item));
 	healerItem1.MakeSeed();
 	healerItem1.dropType = 0;
@@ -12218,7 +11927,7 @@ void __fastcall PepinItemsGeneration( int qlvl )
 	}
 	else {
 		//Item_InitBaseItem(MaxItems_255, BI_24_POTION_OF_HEALING, 1);
-		GetItemAttrs(MaxItems_255, GameMode == GM_CLASSIC ? BI_2654_POTION_OF_FULL_HEAL_CLS : BI_29_POTION_OF_FULL_HEALING, 1); // fixes pepin full healing potion morphing?
+		GetItemAttrs(MaxItems_255, BI_29_POTION_OF_FULL_HEALING, 1); // fixes pepin full healing potion morphing?
 		memcpy(&healerItem2, &tempItem, sizeof(Item));
 		healerItem2.MakeSeed();
 		healerItem2.dropType = 0;
@@ -12288,7 +11997,7 @@ void __fastcall RestoreGriswoldMagicalItem( int itemIndex, int baseItemIndex, in
 		challenge_Mode_Bonus = 7;
 	}
 //	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || currentPlayerGameMode == GM_COLISEUM) {
+	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) {
 		challenge_Mode_Bonus = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 10 + (challenge_Mode_Bonus * Players[CurrentPlayerIndex].CharLevel / 10));// this is Griswold shop affix level limitation
@@ -12316,7 +12025,7 @@ void __fastcall RestoreWirtItem( int itemIndex, int baseItemIndex, int qlvl, int
 		challenge_Mode_Bonus2 = 8;
 	}
 //	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || GameMode == GM_COLISEUM ) {
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS) || currentPlayerGameMode == GM_COLISEUM) {
+	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) {
 		challenge_Mode_Bonus2 = 10;// in this mode player can't farm, can only buy items, so they need no penalty to quality of goods from vendors
 	}
 	LimitToRange(qlvl, 1, 15 + (challenge_Mode_Bonus2 * Players[CurrentPlayerIndex].CharLevel / 10)); // Wirt item level

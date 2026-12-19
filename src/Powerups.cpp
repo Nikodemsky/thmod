@@ -253,9 +253,6 @@ void __fastcall Powerups_Draw()
 		panel_frame = 3;
 	}
 	if (player.ClassID == PC_3_MONK) { panel_frame = 8; }
-	// (th4) Dark Campaign: Jaldabaoth's powerups in the hub always use the dark
-	// pentagram panel, whatever the class -- last, so it wins over the class frames.
-	if (GameMode == GM_DARK_CAMPAIGN) { panel_frame = 3; }
 	Surface_DrawCEL(PowerupPanel.Left + Screen_LeftBorder, PowerupPanel.Down + Screen_TopBorder, PowerupPanelCEL, panel_frame, PowerupPanel.Width);
 	Powerups_DrawButtons();
 	Surface_DrawCEL(PowerupLeaveButton.Left + Screen_LeftBorder, PowerupLeaveButton.Down + Screen_TopBorder, VisualTradeBtnsCEL, PowerupButtonPicNumber(true, 0), 33);

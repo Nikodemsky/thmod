@@ -796,19 +796,17 @@ void multi_send_pinfo( int playerIndex, uchar netCmdIndex )
 //----- (0044B580) --------------------------------------------------------
 void SetupLocalCoords()
 {
-    // (th4): Dark Campaign is single player and starts in the Dark Lord's Hideout.
-    bool darkCampaign = GameMode == GM_DARK_CAMPAIGN;
 
     // do not reset dungeon in debug single mode
     if( !DungeonDebug || MaxCountOfPlayersInGame > 1 ){
-        Dungeon = darkCampaign ? DUN_117_DARKLORD_HIDEOUT : DUN_0_TOWN;
+        Dungeon = DUN_0_TOWN;
     }
     Player& player = Players[CurrentPlayerIndex];
 
     // adjust character position for character number
     // so everyone doesn't start on the same location
-    int row = darkCampaign ? 20 : PlrXoff[CurrentPlayerIndex] + 75;
-    int col = darkCampaign ? 46 : PlrYoff[CurrentPlayerIndex] + 68;
+    int row = PlrXoff[CurrentPlayerIndex] + 75;
+    int col = PlrYoff[CurrentPlayerIndex] + 68;
     player.Row = row;
     player.Col = col;
     player.NextRow = row;

@@ -205,7 +205,6 @@ void Flames_BeginFrame()
 // drawn more than once a frame; the first note counts.
 void Flames_NoteObject( int objectIndex, int x, int y )
 {
-	if( GameMode == GM_CLASSIC ) return;	// never in Classic: nothing noted = no sparks, no halos (Mordor's call)
 	if( (uint)objectIndex >= MaxObjects_127 || Noted[ objectIndex ] || NoteN >= MaxObjects_127 ) return;
 	const char* name = SpriteName( Objects[ objectIndex ] );
 	if( !name ) return;

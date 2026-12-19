@@ -1183,40 +1183,6 @@ std::vector<TraitId> CalcAvailableTraitList( PLAYER_FULL_CLASS fullClass, declty
 		    case TraitId::CrowdSeeker: if( IsMultiplayer() ) return true;
 		}
 
-		// (th4) DARK CAMPAIGN exclusions. Traits listed here are unavailable in DC; add or
-		// remove cases to tune the list. Kept as its own switch so it reads as a plain list
-		// and does not tangle with the multiplayer conditions above.
-		if( GameMode == GM_DARK_CAMPAIGN ){
-			switch( traitId ){
-			case TraitId::Leper:
-            case TraitId::RatelHide:
-            case TraitId::OldHabit:
-            case TraitId::BestDefense:
-            case TraitId::HolyAura:
-            case TraitId::Bestiarius:
-            case TraitId::Cleric:
-            case TraitId::Bloodless:
-            case TraitId::Adrenaline:
-            case TraitId::Sisyphean:
-            case TraitId::Barbarian:
-            case TraitId::Psion:
-            case TraitId::Devastator:
-            case TraitId::Juggernaut:
-            case TraitId::Hydramancer:
-            case TraitId::Paladin:
-            case TraitId::Ranger:
-            case TraitId::Mamluk:
-            case TraitId::Pistoleer:
-            case TraitId::Fatality:
-            case TraitId::Warlord:
-            case TraitId::Fechtmeister:
-            case TraitId::Tormentor:
-            case TraitId::CrossbowTraining:
-            case TraitId::Siegemaster: // (thmod) same as the Warlord
-
-				return true;
-			}
-		}
 
         // Exclude trait if it is from groups that conflicted with other trait groups !! Need to dig deeper here. Much more easier way to exclude trait from trait list after picking up first one
         auto groups = GetTraitGroups( traitId );
@@ -1683,10 +1649,6 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 	switch( Msg ){
 		case WM_INITDIALOG:
 		{
-            if( is(GameMode, GM_COLISEUM, GM_CLASSIC) ){
-                SDlgEndDialog(hdlg, lParam == 1 ? -1 : ID_TRAITS_CONTINUE);
-                return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
-            }
 		    char tempBuf[32];
 			LoadStringA( HInstance, NewHeroTitle(), tempBuf, 31 );
 			// title/caption/buttons via LMenu (English build returns input unchanged).
@@ -1694,7 +1656,6 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 			// so ID/PT get their overlay translations too. ID_TRAITS_CONTINUE is only set
 			// here, so RU-only gating left "Continue" untranslated for ID and PT.
 			if( GameLanguage != LANG_EN ){
-				// (th4) All six titles, Dark Campaign and the mode variants included.
 				if( const char* t = NewHeroTitleText() ) strcpy( tempBuf, t );
 				SetWindowTextA( GetDlgItem( hdlg, ID_CAPTION ), LMenu("Choose Traits") );
 				SetWindowTextA( GetDlgItem( hdlg, ID_TRAITS_CONTINUE ), LMenu("Continue") );
@@ -1820,9 +1781,6 @@ int __stdcall DialogSelectTrait( HWND hdlg, unsigned int Msg, WPARAM wParam, LPA
             
             char tempBuf[32];
 			LoadStringA( HInstance, NewHeroTitle(), tempBuf, 31 );
-			// (th4) Localize ALL six titles (Dark Campaign and the mode variants included).
-			// The per-language blocks below only ever handled single-player, so DC fell
-			// through to the English resource text here even though the row exists.
 			if( const char* t = NewHeroTitleText() ) strcpy( tempBuf, t );
             // RU: title + caption + OK/Cancel (atlas byte = CP1251-0x40, uppercase).
             if( GameLanguage == LANG_RU ){
@@ -1854,7 +1812,6 @@ int __stdcall DialogSelectTrait( HWND hdlg, unsigned int Msg, WPARAM wParam, LPA
             // (th4) ID/PT: caption/buttons via LMenu (per-language overlay). This dialog's
             // caption is "Select Trait" (singular), distinct from the plural "Choose Traits".
             else if( GameLanguage != LANG_EN ){
-                // (th4) All six titles, Dark Campaign and the mode variants included.
                 if( const char* t = NewHeroTitleText() ) strcpy( tempBuf, t );
                 SetWindowTextA( GetDlgItem( hdlg, ID_CAPTION ), LMenu("Select Trait") );
                 SetWindowTextA( GetDlgItem( hdlg, ID_OK_BUTTON ), LMenu("OK") );

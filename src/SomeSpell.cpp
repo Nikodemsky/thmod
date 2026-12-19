@@ -28,17 +28,7 @@ int __fastcall CalculateManaRequiredToCastSpell(int casterIndex, int spellIndex)
 	}
 	int calculatedCostMana = (manaToCast - spellDecrement) * 64;
 	if( spellIndex == PS_2_HEALING ){
-		if( GameMode == GM_CLASSIC ){
-			// (th4) CLASSIC keeps the original Diablo / Hellfire cost -- Jarulf's Guide v1.62, 4.1.5, footnote 4: "Heal and
-			// Heal Other cost 8 + 2*clvl - 3*slvl mana to cast". That is the same 5 + 2*clvl - 3*(slvl-1) as below
-			// (Spells[] InitialManaToCast 5, ManaDecrementOnLevel 3), WITHOUT The Hell's clamp to a share of the max
-			// mana (GetHealManaCost). As in the original, it never goes below 0 here, and the table's minimum (MinimalMana
-			// 1) is applied further down.
-			const int m = Spells[PS_2_HEALING].InitialManaToCast + 2 * player.CharLevel - spellDecrement;
-			calculatedCostMana = ( m > 0 ? m : 0 ) << 6;
-		}else{
-			calculatedCostMana = GetHealManaCost( Spells[PS_2_HEALING].InitialManaToCast + 2 * player.CharLevel - spellDecrement, 8) << 6;
-		}
+		calculatedCostMana = GetHealManaCost( Spells[PS_2_HEALING].InitialManaToCast + 2 * player.CharLevel - spellDecrement, 8) << 6;
 	}
 	if( spellIndex == PS_34_HEAL_OTHER ){
 		calculatedCostMana = GetHealOtherManaCost( Spells[PS_2_HEALING].InitialManaToCast + 2 * player.CharLevel - spellDecrement, 20) << 6;

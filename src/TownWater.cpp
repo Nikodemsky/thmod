@@ -487,7 +487,7 @@ bool InTown() { return Dungeon == DUN_0_TOWN && !Dungeon->isQuest; }
 // (th4) Never in Classic, whatever the config says (Mordor's call): the Classic river is left exactly
 // as drawn -- no mask, no darkening, no reflections (and no ripple, TownWater_RiverRipples).
 // (th4) ICE RIVER (dx_utility.cpp, Ice Age town by day): needs the river mask too, whatever the two options say
-bool FeatureOn() { return GameMode != GM_CLASSIC && ( WaterShimmer > 0 || WaterReflection || IceRiver_Shows() ); }
+bool FeatureOn() { return ( WaterShimmer > 0 || WaterReflection || IceRiver_Shows() ); }
 // (th4) RAVENHOLM'S RIVER: Ravenholm (DUN_44, a quest map built from the town's tiles -- its river is made of the
 // same kRiverTiles, checked against Ravenholm.dun) gets the hero REFLECTIONS (under Ice Age too) and the old
 // RIPPLE of the cave water maps (PostFx.hlsl; not under Ice Age, where it is frozen -- TownWater_RiverRipples):
@@ -2033,7 +2033,7 @@ uchar* SnowArtLay = 0;				// per pre-zoom pixel: the ART's palette entry of the 
 //   THE ANCHOR (THE MAP ANCHOR, MapC00X / Y, shared with the RUNNING RIVER): where the centre of map cell (0,0) is
 //     in the layer. Grass.hlsl measures everything from it: the cell densities, and the per-blade hash -- so every
 //     blade belongs to its spot of ground and stays the same when the screen scrolls.
-// The entries were measured offline on the whole town (TH4data's NLevels\TownData\Town.CEL laid out by
+// The entries were measured offline on the whole town (TH_base's NLevels\TownData\Town.CEL laid out by
 // Sector1s..4s.DUN, the way TownMap.cpp LoadTownMap does): for every entry, the share of its floor pixels
 // lying in a green area (at least half of a 9 x 9 window "green" = hue 70..140, saturation >= 0.35 in
 // Levels\TownData\town.pal). A NEW TOWN ART (a Town.CEL with other entries) needs these lists redone.
@@ -2461,7 +2461,7 @@ bool TownWater_SunGround( const uchar*& g, int& w, int& h )
 	return SunGroundValid;
 }
 // (th4) SNOW GROUND RULES (SNOW GROUND above): which recorded floor pixels get snow -- SnowLay = the art's entry there, 0 = none.
-// Like the GRASS it goes by the ART's palette entries, three lists measured offline on the whole town (TH4data's
+// Like the GRASS it goes by the ART's palette entries, three lists measured offline on the whole town (TH_base's
 // NLevels\TownData\Town.CEL laid out by Sector1s..4s.DUN, NLevels\TownData\Town.SOL): for every entry, its share among
 // the pixels the cells' upper layers draw (walls, roofs, rock tops, fences) against its share among the floor of open
 // ground (walkable cells whose 8 neighbours are walkable too), each share taken of its own set's total -- the "score",
@@ -4579,7 +4579,7 @@ void TownWater_Render( int z )
 // Never in Classic (FeatureOn): no ripple pass there at all.
 bool TownWater_RiverRipples()
 {
-	return WaterShimmer > 0 && GameMode != GM_CLASSIC && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
+	return WaterShimmer > 0 && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
 }
 
 // (th4) Draw.cpp Perspective_WarpWorld: the whole buffer (pitch WorkingWidth), or 0.

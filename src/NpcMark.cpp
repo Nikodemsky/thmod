@@ -97,7 +97,7 @@ const uchar INK_RGB[ 3 ]  = { 33, 23, 3 };		// NpcMark.hlsl INK x 255
 
 bool UseGpu()
 {
-	return !DDraw && DrawMode == 1 && GameMode != GM_CLASSIC && !GpuFailed;
+	return !DDraw && DrawMode == 1 && !GpuFailed;
 }
 
 int CeilPos( float v ){ const int i = (int)v; return (float)i < v ? i + 1 : i; }	// v >= 0
@@ -121,9 +121,6 @@ void NpcMark_BeginFrame()
 	NoteN = 0;
 }
 
-// (th4) TownMap.cpp DrawDynamicObjectsTown / Draw.cpp (the Dark Campaign NPCs): an NPC with something to say.
-// x, y = the mark's centre, pre-zoom WorkingSurface px (the cell's tile x + 32, tile y - 103). A cell can be
-// drawn twice in a frame (the arch repaint), so the same centre counts once.
 void NpcMark_Note( int x, int y )
 {
 	for( int i = 0; i < NoteN; ++i ) if( Notes[ i ].x == x && Notes[ i ].y == y ) return;

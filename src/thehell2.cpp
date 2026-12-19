@@ -124,29 +124,6 @@ bool IfCellFreeToSummonMonster( int row, int col )
 	return !PlayerMap[row][col] && !ObjectsMap[row][col] && !IsCellBlocking(row, col) && !MonsterMap[row][col];
 }
 
-MapCoord Outbreak_Spawn_Positions[] = {
-	{ 20, 28 },
-	{ 22, 56 },
-	{ 24, 42 },
-	{ 26, 20 },
-	{ 31, 49 },
-	{ 39, 37 },
-	{ 41, 20 },
-	{ 46, 30 },
-	{ 48, 52 },
-	{ 53, 25 },
-	{ 54, 41 },
-	{ 60, 36 },
-	{ 60, 52 },
-	{ 68, 32 },
-	{ 68, 54 },
-	{ 74, 60 },
-	{ 77, 44 },
-	{ 83, 23 },
-	{ 83, 32 },
-	{ 83, 59 },
-};
-
 //----- (th2) -------------------------------------------------------------
 template<typename T, int N> inline void Summon_Den_Monster(const T(&arr)[N]){ Summon_Den_Monster(arr, N); }
 void Summon_Den_Monster( const BASE_MONSTER baseMonsterIndices[], int n )
@@ -155,18 +132,10 @@ void Summon_Den_Monster( const BASE_MONSTER baseMonsterIndices[], int n )
 	// (th4) was `DUN_73_LAVA_PITS ? 150 : 70` -- a bare enum constant (73), always
 	// truthy, so every caller silently got 150. The Den ran at 150 instead of 70.
 	int mon_limit = Dungeon == DUN_73_LAVA_PITS ? 150 : 70;// change if required for Lava Pits
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) { 
-		mon_limit = 180; 
-	}
     if( monsterLeft < mon_limit){
 		for( int i = 0; i < 100; ++i ){			
 			MapCoord coord;
-			if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-				coord = Outbreak_Spawn_Positions[RNG(countof(Outbreak_Spawn_Positions))];
-			}
-			else {
-				coord = TheDenPortalPositions[RNG(countof(TheDenPortalPositions))];
-			}
+			coord = TheDenPortalPositions[RNG(countof(TheDenPortalPositions))];
 			//if( IfCellFreeToSummonMonster( coord.Row, coord.Col ) ){
 				int baseMonsterIndex = baseMonsterIndices[ RNG(n) ];
 				int direction = 0;
@@ -349,136 +318,6 @@ void Lava_Pits_Script()
 		}
 	}
 }
-/*
-Outbreak arena scenario (GM_OUTBREAK, DUN_1_CHURCH_1). Driven from Quests.cpp:584,
-which calls Outbreak_Script() once per game frame. Game logic runs at 20 fps
-(ENGINE_FPS, Net.cpp), so every frame count below divides by 20 for seconds.
-
-State 0 -- waiting on the starting monsters.
-    The arena is loaded from Levels\\L1Data\\ob_01.DUN by ChurchLevelGeneration()
-    (GenerateMap.cpp), which returns early and skips procedural generation. The
-    starting monsters come from that .dun file, so their count lives in the data,
-    not here. Nothing spawns until GetNumberOfMonstersInDungeon() == 0. Then
-    OutbreakWave = 1 and we fall through to state 1.
-
-State 1 -- pause before the next wave.
-    OutbreakPauseTimer counts to 60 * 20 = 1200 frames = 60 seconds.
-
-State 2 -- spawning the wave.
-    Every OutbreakSpawnTimer == 14 frames (0.7 s) we increment OutbreakSpawned and
-    call Summon_Den_Monster() with the group for the current wave. The group picks
-    one of its three monsters at random per spawn.
-
-    NOTE: OutbreakSpawned++ is unconditional, but Summon_Den_Monster() only actually
-    places a monster while (MonstersCount - SummonMonsters_Count) < mon_limit, which
-    is 180 in Outbreak. If the arena is already at that cap the tick is consumed and
-    nothing appears -- so 175 is a spawn-attempt budget, not a guaranteed body count.
-
-    The wave ends when OutbreakSpawned >= 175 AND the arena is empty. Killing faster
-    than monsters spawn does not end the wave early: the counter still has to reach
-    175. Then OutbreakWave++ and back to state 1. Past wave 24 the script returns and
-    the game is won.
-
-Wave groups -- keep in sync with ob_Monsters[] in Monster.cpp (AddQuestMonsters).
-Every monster named here must be registered there, or FindSpriteIndexByBaseMonsterIndex()
-returns -1 and CreateMonster() reads MonsterSprites[-1].
-
-    waves  1     : BM_0_BURNED_CORPSE,  BM_147_FIEND,          BM_5_FALLEN_ONE
-    waves  2     : BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER,  BM_281_FALLEN_BOW
-    waves  3-4   : BM_140_GHOUL,        BM_126_PLAGUE_EATER,   BM_189_CARVER
-    waves  5-7   : BM_30_SHADOW,        BM_33_MOON_CLAN,       BM_42_NIGHT_CLAN
-    waves  8-10  : BM_56_PIT_DEMON,     BM_76_DEATH_CLAW,      BM_18_VORTEX_ROGUE
-    waves 11-13  : BM_90_CAVE_SNAKE,    BM_106_CORRUPT_ORDER,  BM_156_IMP_ROGUE
-    waves 14-16  : BM_284_SIN_SPAWN,    BM_122_BLOOD_SPECTRE,  BM_299_TENTACLIST2
-    waves 17-20  : BM_278_LEAPER,       BM_135_GROTESQUE,      BM_260_ARMAGEDDON_WALKER
-    waves 21-24  : BM_234_STEEL_LORD,   BM_85_BALOR,           BM_73_DEATH_ANGEL
-
-    27 distinct types. Sprite budget on this level: 11 preamble sprites (golem, the
-    9 class summons, warlord merc) + 27 here = 38 of Monsters_Sprites_Max_Count (40).
-    ob_Monsters claims its slots before the .dun monster loop and before
-    GetDungeonMonsterTypes(), so these 27 are safe. Only 2 slots remain: any monster
-    type in ob_01.DUN that is not in this list consumes one of them.
-
-No wave progress is saved. Leaving to the menu and starting a new game restarts at
-state 0.
-*/
-void Outbreak_Script()
-{
-	// (rt) State 0: waiting for the starting monsters to be killed
-	if (OutbreakState == 0) {
-		if (GetNumberOfMonstersInDungeon() == 0) {
-			OutbreakState = 1;
-			OutbreakPauseTimer = 0;
-			OutbreakWave = 1;
-		}
-		return;
-	}
-
-	// (rt) State 1: pause between waves (th4) 60 * 20 = 1200 frames = 60 s at 20 fps
-	if (OutbreakState == 1) {
-		if (OutbreakPauseTimer < 60 * 20) {
-			OutbreakPauseTimer++;
-			return;
-		}
-		OutbreakState = 2;
-		OutbreakSpawned = 0;
-		OutbreakSpawnTimer = 0;
-		return;
-	}
-
-	// (rt) State 2: spawning the wave's monsters
-	if (OutbreakState == 2) {
-		if (OutbreakSpawnTimer < 14) {
-			OutbreakSpawnTimer++;
-			return;
-		}
-		OutbreakSpawnTimer = 0;
-
-		if (OutbreakSpawned < 175) {
-			OutbreakSpawned++;
-
-			if (OutbreakWave == 1) {
-				Summon_Den_Monster({ BM_0_BURNED_CORPSE, BM_147_FIEND, BM_5_FALLEN_ONE });
-			}
-			else if (OutbreakWave == 2) {
-				Summon_Den_Monster({ BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER, BM_281_FALLEN_BOW });
-			}
-			else if (OutbreakWave <= 4) {
-				Summon_Den_Monster({ BM_140_GHOUL, BM_126_PLAGUE_EATER, BM_189_CARVER });
-			}
-			else if (OutbreakWave <= 7) { // waves 5-7
-				Summon_Den_Monster({ BM_30_SHADOW, BM_33_MOON_CLAN, BM_42_NIGHT_CLAN });
-			}
-			else if (OutbreakWave <= 10) { // waves 8-10
-				Summon_Den_Monster({ BM_56_PIT_DEMON, BM_76_DEATH_CLAW, BM_18_VORTEX_ROGUE });
-			}
-			else if (OutbreakWave <= 13) { // waves 11-13
-				Summon_Den_Monster({ BM_90_CAVE_SNAKE, BM_106_CORRUPT_ORDER, BM_156_IMP_ROGUE });
-			}
-			else if (OutbreakWave <= 16) { // waves 14-16
-				Summon_Den_Monster({ BM_284_SIN_SPAWN, BM_122_BLOOD_SPECTRE, BM_299_TENTACLIST2 });
-			}
-			else if (OutbreakWave <= 20) { // waves 17-20
-				Summon_Den_Monster({ BM_278_LEAPER, BM_135_GROTESQUE, BM_260_ARMAGEDDON_WALKER });
-			}
-			else {							// waves 21-24
-				Summon_Den_Monster({ BM_234_STEEL_LORD, BM_85_BALOR, BM_73_DEATH_ANGEL });
-			}
-		}
-
-		if (OutbreakSpawned >= 175 && GetNumberOfMonstersInDungeon() == 0) {
-			OutbreakWave++;
-
-			if (OutbreakWave > 24) {
-				return;
-			}
-
-			OutbreakState = 1;
-			OutbreakPauseTimer = 0;
-		}
-		return;
-	}
-}
 
 //----- (0071FE20) --------------------------------------------------------
 int __fastcall IsOilQuality( int baseItemIndex )
@@ -600,7 +439,7 @@ int __fastcall IsBaseValidForSaleToPlayer( int baseIndex, int townerIndex )
 		}
 	}
 
-	if ((player.fullClassId == PFC_WARRIOR) && GameMode != GM_CLASSIC && (baseItem.ItemCode == IC_3_BOW) && (baseItem.AnimationDelay != 1) && (!(HasTrait(CurrentPlayerIndex, TraitId::Ranger)))) {
+	if ((player.fullClassId == PFC_WARRIOR) && (baseItem.ItemCode == IC_3_BOW) && (baseItem.AnimationDelay != 1) && (!(HasTrait(CurrentPlayerIndex, TraitId::Ranger)))) {
 		return 0;
 	}
 	if (baseItem.ItemCode == IC_3_BOW && baseItem.AnimationDelay > 0 && HasTrait(CurrentPlayerIndex, TraitId::Ranger)) {
@@ -641,7 +480,6 @@ int __fastcall IsBaseValidForSaleToPlayer( int baseIndex, int townerIndex )
 //----- (0071E800) --------------------------------------------------------
 void DrawXpBar()
 {
-	if( GameMode == GM_CLASSIC ) return;
 	const Player& player = Players[CurrentPlayerIndex];
 	const short& charLevel = player.CharLevel;
 	const i64& nextLvlUp = LevelUp(charLevel);
@@ -760,48 +598,8 @@ void __fastcall DropBossGold( int monsterIndex )// #boss gold drop, #gold from b
 		case UM_767_BerUlmeth:			  gold *= 20; break;
 		case UM_764_Lord_Nysallor:		  gold *= 40; break;
 		case UM_773_The_Dark_Lord:		  gold *= 50; break;
-		case UM_906_DC_LORD_ANTONIUS:	  gold = 2'000 + Difficulty * 1000; break;
-		case UM_907_DC_ZYPHERYS:		  gold = 4'000 + Difficulty * 2000; break;
-		case UM_908_DC_LORD_KINDRETT:
-		case UM_909_DC_SCRIBE_VABIUS:	  gold = 3'000 + Difficulty * 1500;  break;
-		case UM_910_DC_AZDOG:			  gold = 6'000 + Difficulty * 1000;  break;
-		case UM_915_DC_SIR_CABBOT:		  gold = 5'000 + Difficulty * 1500;  break;	// (th4) DC mission 6
-		case UM_916_DC_PALADIN_LOXLEY:	  gold = 6'000 + Difficulty * 2000;  break;	// (th4) DC mission 7
-		case UM_918_DC_MADAME_PERESIDE:
-		case UM_919_DC_Archimandrite_Bozu:
-		case UM_920_DC_Bishop_Lucian:
-		case UM_921_DC_Deacon_Raduel:	  gold = 2'000 + Difficulty * 500;   break;	// (th4) DC mission 8
-		case UM_922_DC_Donna_Paloosa:
-		case UM_923_DC_Abbot_Hirosh:
-		case UM_924_DC_Commander_Latham:  gold = 3'000 + Difficulty * 1250;  break;	// (th4) DC mission 9
-		case UM_925_DC_Abbot_Balatt:	  gold = 8'000 + Difficulty * 2'000; break;	// (th4) DC mission 10
-		case UM_926_DC_Black_Hawk:		  gold = 9'000 + Difficulty * 1'500; break;	// (th4) DC mission 11
-		case UM_927_DC_General_Carnabus:														// (th4) DC mission 12
-		case UM_928_DC_Darkmoor:																// (th4) DC mission 12
-		case UM_929_DC_Moonrose:																// (th4) DC mission 12
-		case UM_930_DC_Commander_Degroe:  gold = 3'000 + Difficulty * 1'000; break;	// (th4) DC mission 12
-		case UM_931_DC_Madame_Sarbine:	  gold = 9'000 + Difficulty * 2'000; break;	// (th4) DC mission 13
-		case UM_932_DC_Malachar_the_Warden:													// (th4) DC mission 14
-		case UM_933_DC_Zerath_the_Sage:														// (th4) DC mission 14
-		case UM_934_DC_Faldir_the_Keeper: gold = 5'000 + Difficulty * 2'000; break;	// (th4) DC mission 14
-		case UM_935_DC_Captain_Nagvot:	  gold = 15'000 + Difficulty * 2'500; break;	// (th4) DC mission 15
-		case UM_936_DC_Ludwig_the_Paranoid: gold = 10'000 + Difficulty * 2'000; break;	// (th4) DC mission 16
-		case UM_938_DC_Lord_Tiberius:	  gold = 8'000 + Difficulty * 3'000; break;	// (th4) DC mission 17
-		case UM_940_DC_Darius_the_Ronin:  gold = 13'000 + Difficulty * 1'500; break;	// (th4) DC mission 18
-		case UM_942_DC_Venturius_the_Inquisitor: gold = 15'000 + Difficulty * 2'000; break;	// (th4) DC mission 21
-		case UM_945_DC_Prophetess_Lyssia: gold = 15'000 + Difficulty * 3'000; break;	// (th4) DC mission 22
-		case UM_946_DC_Cleric_Dwaynor: gold = 15'000 + Difficulty * 3'000; break;	// (th4) DC mission 23
-		case UM_947_DC_High_Exemplar_Kastor: gold = 16'000 + Difficulty * 3'000; break;	// (th4) DC mission 24
-		case UM_948_DC_Warden_Gaspax: gold = 18'000 + Difficulty * 4'000; break;	// (th4) DC mission 25
-		case UM_905_DC_Griswold: gold = 20'000 + Difficulty * 5'000; break;	// (th4) DC mission 26
-		case UM_583_Lich_King:			  if (GameMode == GM_DARK_CAMPAIGN) { gold = 6'000 + Difficulty * 3'000; }	// (th4) DC mission 19
-									  else { gold *= 3; }
+		case UM_583_Lich_King:			  { gold *= 3; }
 									  break;
-		case UM_914_DC_BROTHER_SILAS:
-		case UM_913_DC_MAGISTER_CORVANE:
-		case UM_912_DC_CAPTAIN_ILSE:
-		case UM_911_DC_COMMANDER_ALDRIC:  gold = 2'000 + Difficulty * 1000;  break;
-		case UM_941_DC_Lord_Tenabris:	  gold = 14'000 + Difficulty * 2000;  break;
 		}
 		ActGoldFind( gold );
 		Items[ ItemActive[ ItemsCount - 1 ] ].amount = gold;
@@ -844,7 +642,7 @@ int GetStatSumLimit( int playerIndex, int clvl )
 	int leper = HasTrait(playerIndex, TraitId::Leper) ? 150 : 0; 
 	int lithe = HasTrait(playerIndex, TraitId::LitheBuild) ? 100 : 0;
 	int extra_mode_boost = 0;
-	if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
+	if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 		extra_mode_boost = clvl / 2 + 50;
 	}
 	int statSumLimit = (10 * clvl)
@@ -874,7 +672,6 @@ int GetStatSumLimit( int playerIndex, int clvl )
 		statSumLimit += PerkValue(PERK_RAISE_THE_BAR, playerIndex); 
 	}
 	statSumLimit += 4 * PerkValue(SYNERGY_OSTENTATION, playerIndex); 
-	if (GameMode == GM_CLASSIC) { statSumLimit = 460; }
 	if (Players[playerIndex].gameChanger & BIT(GC_27_TERMINATOR)) { statSumLimit = 2'810; }
 	return statSumLimit;
 }
@@ -1364,7 +1161,6 @@ void __fastcall GoBackMenuHandler(int a1, int a2)
 std::pair<COOLDOWN_TYPE, int> GetSpellCooldownValue( int playerIndex, int spellIndex )
 {
 	if( DevelopMode && FreeSpell ) return { CD_NONE, 0 };
-	if (GameMode == GM_CLASSIC) return { CD_NONE, 0 };
 	const Player& player = Players[playerIndex];
 	switch (spellIndex) {
 	case PS_16_REFLECT:
@@ -2192,7 +1988,7 @@ void __fastcall MonsterGreetings(int monsterIndex)// #monster greetings
 			} break;
 		}
 	}
-	if (sound != S_M1_NO_SOUND && GameMode != GM_CLASSIC) {
+	if (sound != S_M1_NO_SOUND) {
 		//int base_monster = Monsters[monsterIndex].newBossId;
 		PlayLocalSound(sound, Monsters[monsterIndex].Row, Monsters[monsterIndex].Col);
 	}
@@ -2915,20 +2711,6 @@ array Cooldowns = {
 	//"Mercenary"
 };
 
-// (th4) Dark Campaign target noun for the "N left" counter. Mission levels are stocked with
-// the heroes who came to stop you -- except the Mausoleum, where the quarry is Az'Dog and his
-// fellow traitors. One helper so the two call sites below cannot drift apart.
-static const char* DarkCampaignTargetsLeftFmt( int count )
-{
-	if( Dungeon == DUN_64_MAUSOLEUM ){
-		return count == 1 ? "%i traitor left" : "%i traitors left";
-	}
-	if( Dungeon == DUN_72_NECROPOLIS ){	// (th4) DC mission 19: the quarry is the undead, not heroes
-		return count == 1 ? "%i monster left" : "%i monsters left";
-	}
-	return count == 1 ? "%i hero left" : "%i heroes left";
-}
-
 void DrawInfoRight()
 {
 	const Player& player = Players[CurrentPlayerIndex];
@@ -2959,19 +2741,12 @@ void DrawInfoRight()
 	}
 
 	// monsters left counter display 
-	if (is(GameMode, GM_COLISEUM, GM_CLASSIC)) {
-		// draw nothing
-	}
-	else if (GameModeType() == GAME_MODE_TYPE::IRON) { // IM/SU logic
+	if (GameModeType() == GAME_MODE_TYPE::IRON) { // IM/SU logic
 		if (Dungeon != DUN_0_TOWN) {
 			int monstersLeft = GetNumberOfMonstersInDungeon();
 			int objLeft = GetNumberOfObjectsInDungeon();
 			//if (!Dungeon->isQuest) {
-			// (th4) DC mission 13: suppressed on DUN_121. The three friendlies are spawned
-			// awake, so IsSomeMonstersActivated() stays true for the whole mission and this
-			// line would sit there permanently -- including long after the last hero is dead.
-			if (IsSomeMonstersActivated()
-			 && !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC)) {
+			if (IsSomeMonstersActivated()) {
 				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 			}
 				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, "monsters left: %i", monstersLeft);
@@ -2980,41 +2755,22 @@ void DrawInfoRight()
 		}
 	}
 	else {// other GMs
-		if (Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT) {
-			// do nothing -- (th4) the Deep Sanctum is the Dark Campaign's town: its kin are
-			// vendors, not enemies, so there is nothing to count.
+		if (Dungeon == DUN_0_TOWN) {
 		}
-		else if (DisplayMonstersLeft || GameMode == GM_OUTBREAK) {
-			// (th4) DC mission 13: suppressed on DUN_121. The three friendlies are spawned
-			// awake, so IsSomeMonstersActivated() stays true for the whole mission and this
-			// line would sit there permanently -- including long after the last hero is dead.
-			if (IsSomeMonstersActivated()
-			 && !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC)) {
+		else if (DisplayMonstersLeft) {
+			if (IsSomeMonstersActivated()) {
 				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 			}
 			int monstersLeft = GetNumberOfMonstersInDungeon();
-			// (th4) In the Dark Campaign the quarry is not "monsters" -- see the helper.
-			if( GameMode == GM_DARK_CAMPAIGN ){
-				monstersLeft -= DarkCampaignEscortCountInLevel();	// the escort are not quarry
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, DarkCampaignTargetsLeftFmt(monstersLeft), monstersLeft);
-			}else{
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "% i monsters left", monstersLeft);
-			}
+			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "% i monsters left", monstersLeft);
 		}
 		else if (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && (!IsSaveAndLeavingEnabled() || SaveAlwaysEnabled && IsSomeMonstersActivated())) {
-			if( !(GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC) ){	// (th4) see above
-				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
-			}
+			// (th4) see above
+			draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 		}
 		else if (Dungeon->isQuest) {
 			int monstersLeft = MonstersCount - SummonMonsters_Count;
-			// (th4) Dark Campaign mission levels are not stocked with "monsters" -- see helper.
-			if( GameMode == GM_DARK_CAMPAIGN ){
-				monstersLeft -= DarkCampaignEscortCountInLevel();	// the escort are not quarry
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, DarkCampaignTargetsLeftFmt(monstersLeft), monstersLeft);
-			}else{
-				draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
-			}
+			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
 		}
 	}
 	
@@ -3027,15 +2783,6 @@ void DrawInfoRight()
         draw( C_0_White, "Timer_1 %02i:%02i", TheDenMonsterSpawnTimer / 60, TheDenMonsterSpawnTimer % 60 );
     }
 
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		if (/*OutbreakPauseTimer != 0 &&*/ OutbreakWave <= 24 && GetNumberOfMonstersInDungeon() == 0) {
-			int seconds = (60 * 20 - OutbreakPauseTimer) / 20;
-			draw(C_5_Yellow, "Wave %i starts in %i seconds", OutbreakWave, seconds);
-		}
-		else if (OutbreakWave > 24) {
-			draw(C_5_Yellow, "Victory! You survived all 24 waves!");
-		}
-	}
 	
 	if( Dungeon != DUN_0_TOWN ){
         const int playerSummonsOffset = CurrentPlayerIndex * SummonMonstersPerPlayer_Count;
@@ -3179,9 +2926,7 @@ void DrawInfoRight()
 	}
 
 	// (th4) Not in the Deep Sanctum -- no combat there, so the weapon slot is noise.
-	if( Dungeon != DUN_117_DARKLORD_HIDEOUT ){
-		draw(FindElementColor(), "weapon slot: %i", player.altWeaponIndex + 1);
-	}
+	draw(FindElementColor(), "weapon slot: %i", player.altWeaponIndex + 1);
 
 //	draw(FindElementColor(), "player.UnderArcType: %i", player.UnderArcType);
 
@@ -3367,7 +3112,6 @@ int GetPlayerKnockbackResistChance( uint playerIndex )
 	if (HasTrait(playerIndex, TraitId::Juggernaut)) {
 		safeChance = 100;
 	}
-	if (GameMode == GM_CLASSIC) safeChance = 0;
 	LimitToMin( safeChance,   0 );
 	LimitToMax( safeChance, 100 );
 	return safeChance;
@@ -3834,12 +3578,7 @@ bool ActionClick()
 	 || IsGoldSplitPanelVisible
 	 || Cur.GraphicsID >= CM_2_IDENTIFY && Cur.GraphicsID <= CM_10_HEAL_OTHER 
 	 || Cur.GraphicsID >= CM_12_ITEMS_PICS_START
-	 || Speech_IsPanelVisible
-	 // (th4) Dark Campaign hub: the monsters standing around the Hideout are talked to, not
-	 // fought, so a held button must not repeat the click the way it does on a real target.
-	 // Town NPCs get this for free -- talking to one opens a dialog, and CurrentDialogIndex
-	 // above already kills auto-click -- but these are monsters, so say it explicitly.
-	 || (GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_117_DARKLORD_HIDEOUT && Cur.MonsterID >= 0) );
+	 || Speech_IsPanelVisible );
 }
 
 bool PanelClick = false;

@@ -409,8 +409,6 @@ extern uchar* FontWidthBigPtr;// (th4)
 extern char HelpText[2268];//	
 extern uchar ProgressBarColor[3];//	
 extern Affix Affixes[4000];//	187
-extern Affix AffixesColiseum[4000];//	187
-extern Affix AffixesClassic[2000];//	187
 extern Affix AffixesSigil[2000];
 extern uchar FontIndexMid[128];//	
 extern uchar FontWidthMid[56];//	
@@ -698,13 +696,6 @@ extern bool SharedStash; // (thmod) shared stash for single player Easy/Normal m
 extern bool CharPanelMorePage; // (thmod) the character panel shows the More page instead of the stats
 extern DisplayObject CharPanelTabsRect; // (thmod) the tabs above the character panel (both)
 extern bool LimitCpuCore;
-extern bool ClassicInMainMenu;
-extern bool OutbreakInMainMenu;
-extern bool ColiseumInMainMenu;
-extern bool ClassicSaveFolder;
-extern bool OutbreakSaveFolder;
-extern bool DarkCampaignSaveFolder;
-extern bool ColiseumSaveFolder;
 extern bool SelectGameModeLater;
 extern char* MusicName;
 extern char* AmbientName;
@@ -1166,10 +1157,10 @@ extern int VisionId;//
 //   rows 17-18 stone / grey / infra
 //   rows 19+   ONE PER LIVE UNIQUE MONSTER on the level -- Monster::uniqTrans is literally
 //              the offset from row 19, and CL2_DrawDark resolves it back the same way.
+const int LightTable_BossRowFirst = 19;
 // The boss range used to be 8 rows, which is why the DC hub needed 13 uniques to share a
 // single row and ended up with every vendor wearing the last-loaded TRN. 21 rows fits the
 // hub with headroom and costs 5 KB of static data.
-const int LightTable_BossRowFirst = 19;
 const int LightTable_BossRowCount = 21;	// was 8
 const int LightTable_RowCount     = LightTable_BossRowFirst + LightTable_BossRowCount;	// 40
 extern uchar LightTable[LightTable_RowCount * 256];
@@ -1184,28 +1175,6 @@ extern int Speech_CurLineY;//
 extern char* Speech_FirstDrawingLine;//	
 extern i64 Speech_PrevTick;//	
 extern char Speech_IsPanelVisible;//	
-extern bool DarkCampaignLazarusTalkWanted;// (th4) DC m13: player clicked Lazarus, walking over
-extern bool DarkCampaignLazarusRewardPending;// (th4) DC m13: thanks playing, reward on close
-extern bool DarkCampaignLazarusThanked;// (th4) DC m13: talk done -- releases the way home
-extern bool DarkCampaignHephastoTalkWanted;// (th4) DC m15: player clicked Hephasto
-extern bool DarkCampaignHephastoRewardPending;// (th4) DC m15: thanks playing, reward on close
-extern bool DarkCampaignHephastoThanked;// (th4) DC m15: talk done -- releases the way home
-extern bool DarkCampaignButcherTalkWanted;// (th4) DC m25: player clicked the Butcher, walking over
-const int DC_BUTCHER_TALK_ROW = 68;	// (th4) DC m25: where the player stands to speak to him
-const int DC_BUTCHER_TALK_COL = 53;
-extern bool DarkCampaignButcherJoinPending;// (th4) DC m25: his line is playing, he joins on close
-extern bool DarkCampaignButcherNeedsArrival;// (th4) DC m25: pull him to the player on the first hub tick
-const int DC_END_LORD_DELAY = 40;	// (th4) DC m26: the pause between the portal opening and the Dark
-                                	// Lord stepping out. Counted in GAME LOGIC ticks, which run at a
-                                	// fixed 20/sec regardless of render fps -- so 40 is two seconds.
-const int DC_END_LORD_STEPS = 2;	// (th4) DC m26: tiles he walks south out of it
-const int DC_END_LORD_IDLE_DELAY = 2;	// (th4) DC m26: ticks per idle frame once he is standing
-const int DC_END_PORTAL_ROW = 84;	// (th4) DC m26: where the Dark Lord's portal opens
-const int DC_END_PORTAL_COL = 71;
-extern bool DarkCampaignEndArrived;// (th4) DC m26: Ravenholm is clear, the Dark Lord has stepped through
-extern int  DarkCampaignEndLordDelay;// (th4) DC m26: frames left before he steps through
-extern int  DarkCampaignEndWalkSteps;// (th4) DC m26: tiles left to walk out of the portal
-extern bool DarkCampaignEndTalkWanted;// (th4) DC m26: player clicked him, walking over
 
 extern int Speech_ScrollCurStep;//	
 extern int Speech_ScrollStep;//	
@@ -1413,9 +1382,6 @@ extern UniqueItem* UniqueItems; // TODO: may be vector in future
 extern size_t count_UniqueItems; extern const int NextNewUniqId;
 extern UniqueSet UniqueSets[]; extern const size_t count_UniqueSet;
 extern Speech Speeches[480];
-extern uchar DarkMissionState[DARK_MISSION_MAX_50];	// (th4) Dark Campaign mission states (Quests.cpp, saved with the game)
-extern const struct DarkMission DarkMissions[];	// (th4) Dark Campaign mission table (Monster.cpp)
-extern const int DarkMissionCount;//	(rt) was 0x00490410
 extern uchar ItemWidthTable[MAX_9000_ITEM_PICS];//
 extern uchar ItemHeightTable[MAX_9000_ITEM_PICS];//
 extern uchar ItemFlipTable[MAX_9000_ITEM_PICS];//
@@ -1631,7 +1597,7 @@ extern bool	SyncTH;
 extern bool SyncTimer;
 extern int	SingleLog;
 extern bool	SaveFolder;
-extern char* SaveFolders[6];
+extern char* SaveFolders[2];
 extern char SaveFile_Swap[];
 extern char SaveFile_Game[];
 extern char SaveFile_Transmute[];
@@ -1937,7 +1903,6 @@ extern int MaxDmgFromChar;
 
 extern void VisualTrade_ForEachPlayerItem(std::function<void(Item* item)> cb);
 constexpr bool SpellAnimInTown = false;
-extern bool CastColiseumPortal;
 extern ITEM_SLOT LastInvSlotPicked;
 extern bool FastInventoryItemSwap;
 extern bool FastSwapRightOnAlt;
@@ -1963,11 +1928,6 @@ extern bool IsSigilPanelVisible;
 extern char* SigilGridCEL;
 extern char* LitheBuildCoverCEL;
 // OB
-extern int OutbreakState;
-extern int OutbreakWave;
-extern int OutbreakSpawned;
-extern int OutbreakPauseTimer;
-extern int OutbreakSpawnTimer;
 
 
 extern bool Display_Player_HP_bars;

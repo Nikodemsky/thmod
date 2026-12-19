@@ -333,9 +333,8 @@ static int HeatSnapPitch = 0;			// DYNAMIC ZOOM on, the zoom's own copy of the s
 
 bool HeatHaze_LevelHasLava()
 {
-	if( GameMode == GM_CLASSIC ) return false;	// (th4) never in Classic, whatever HeatHaze says (Mordor's call)
 	if( Dungeon->graphType != DT_3_CAVE ) return false;
-	if( is( (DUNGEON)Dungeon, DUN_27_THE_INFESTED_CELLAR, DUN_28_POISONED_WATER_SUPPLY, DUN_118_POISONED_WATER_SUPPLY_DC,
+	if( is( (DUNGEON)Dungeon, DUN_27_THE_INFESTED_CELLAR, DUN_28_POISONED_WATER_SUPPLY,
 	        DUN_39_FROZEN_LOCH, DUN_40_ISLAND, DUN_51_FETID_CAVERN, DUN_52_MOSSY_GROTTO,
 	        DUN_112_STILL_SPRINGS ) ) return false;
 	if( (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest ) return false;
@@ -368,7 +367,7 @@ static const DWORD SHOCK_MS = 550;			// lifetime of one ring
 // explosion is DRAWN, not at the tile's ground point.
 void Shockwave_Add( int row, int col, int ox, int oy )
 {
-	if( Shockwave <= 0 || GameMode == GM_CLASSIC ) return;	// (th4) never in Classic, whatever Shockwave says
+	if( Shockwave <= 0 ) return;	// (th4) never in Classic, whatever Shockwave says
 	int slot = 0; DWORD oldest = 0xFFFFFFFF;
 	for( int i = 0; i < 4; ++i ){
 		if( !ShockRings[i].used ){ slot = i; break; }
@@ -379,7 +378,7 @@ void Shockwave_Add( int row, int col, int ox, int oy )
 }
 static bool Shockwave_Active()
 {
-	if( Shockwave <= 0 || GameMode == GM_CLASSIC ) return false;	// (th4) never in Classic (Shockwave_Add refuses there too)
+	if( Shockwave <= 0 ) return false;	// (th4) never in Classic (Shockwave_Add refuses there too)
 	const DWORD now = GetTickCount();
 	for( int i = 0; i < 4; ++i ) if( ShockRings[i].used && now - ShockRings[i].t0 < SHOCK_MS ) return true;
 	return false;
@@ -1709,7 +1708,6 @@ static const float  VHS_BAND_HALF = 0.05f;		// half height of a tracking band, i
 
 static void Vhs_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot )
 {
-	if( GameMode == GM_CLASSIC ) return;
 	if( !VhsPS[slot] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_vhs, &VhsPS[slot] ) ){ VhsPS[slot] = 0; return; }
 	D3DSURFACE_DESC dd;
 	if( D3D_OK != dst->GetDesc( &dd ) ) return;
@@ -2049,8 +2047,7 @@ static float Clouds_Day()
 // the SunRays option: the sky is the same for every player of a game, the options only say what is drawn.
 static bool Clouds_Active()
 {
-	return CloudShadows > 0 && gbRunGame && Atmos_InTown() && Clouds_Day() > 0.0f
-	    && GameMode != GM_CLASSIC	// never in Classic, whatever CloudShadows says (Mordor's call)
+	return CloudShadows > 0 && gbRunGame && Atmos_InTown() && Clouds_Day() > 0.0f// never in Classic, whatever CloudShadows says (Mordor's call)
 	    && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) )	// never under Ice Age
 	    && !Weather_SunnyDay();	// never on a sunny day (above)
 }
@@ -2366,7 +2363,6 @@ static float Wind_DaySpells()
 static float Wind_Weather()
 {
 	if( !gbRunGame ) return 0.0f;
-	if( GameMode == GM_CLASSIC ) return 0.0f;	// (th4) no wind, so no tree sway, in Classic whatever TreeSway says
 	if( Dungeon == DUN_44_RAVENHOLM ) return 1.0f;
 	if( !Atmos_InTown() ) return 0.0f;
 	if( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) ) return 1.0f;
@@ -2537,7 +2533,7 @@ static void Sunlight_Constants( LPDIRECT3DDEVICE9 dev, float s )
 }
 bool SunRays_Active()
 {
-	return SunRays > 0 && gbRunGame && Atmos_InTown() && GameMode != GM_CLASSIC && Weather_SunQ8() > 0;
+	return SunRays > 0 && gbRunGame && Atmos_InTown() && Weather_SunQ8() > 0;
 }
 
 static void SunRays_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot, bool maskOk, int part )
@@ -2671,7 +2667,7 @@ static const float GRASS_SWAY        = 0.5f;
 static const float GRASS_SHADOW      = 0.55f;	// a blade point in the art's baked shadow is drawn this bright (Grass.hlsl SHADOWS ON THE BLADES)
 bool Grass_Active()
 {
-	return GrassBlades > 0 && gbRunGame && GameMode != GM_CLASSIC && !DDraw && DrawMode == 1
+	return GrassBlades > 0 && gbRunGame && !DDraw && DrawMode == 1
 	    && !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) )
 	    && ( Atmos_InTown() || Dungeon == DUN_44_RAVENHOLM );
 }
@@ -2745,7 +2741,7 @@ static const float SNOW_FLAKE_CAP = 1.08f;
 // header has how, its GLINT_* constants the look); this pass only hands it the ground anchor, the clock and the night.
 bool SnowGround_Active()
 {
-	return gbRunGame && Snowfall_Active() && ( Atmos_InTown() || Dungeon == DUN_44_RAVENHOLM ) && GameMode != GM_CLASSIC && !DDraw && DrawMode == 1;	// (th4) Ravenholm too
+	return gbRunGame && Snowfall_Active() && ( Atmos_InTown() || Dungeon == DUN_44_RAVENHOLM ) && !DDraw && DrawMode == 1;	// (th4) Ravenholm too
 }
 static void SnowGround_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot, bool maskOk )
 {
@@ -2857,7 +2853,7 @@ static double IceCloudDrift = 0.0;					// world px the clouds have drifted (summ
 
 bool IceRiver_Active()
 {
-	return IceAgeRiverMirror && gbRunGame && Snowfall_Active() && Atmos_InTown() && GameMode != GM_CLASSIC && !DDraw && DrawMode == 1;
+	return IceAgeRiverMirror && gbRunGame && Snowfall_Active() && Atmos_InTown() && !DDraw && DrawMode == 1;
 }
 static float IceRiver_Day()
 {

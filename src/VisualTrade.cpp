@@ -832,8 +832,6 @@ int VisualTrade_GetSellPrice( const Item* item )
     }
     price = SellPrice(price);
     int priceDivider = 10 + Players[CurrentPlayerIndex].CharLevel / 3;
-    if (GameMode == GM_COLISEUM) { priceDivider = 2; }
-    else if (GameMode == GM_CLASSIC) { priceDivider = 4; }
     price /= priceDivider;//PT_SellRatio;
     LimitToMin(price, 1);
     return price;
@@ -1433,9 +1431,8 @@ bool VisualTrade_GriswoldUpgradeAvailable()
 	bool isBarbarian = HasTrait(CurrentPlayerIndex, TraitId::Barbarian);
 	bool isLOTL = player.gameChanger & BIT(GC_5_LOTL);
 	bool isNightKin = player.gameChanger & BIT(GC_9_NIGHT_KIN);
-    bool isClassic = GameMode == GM_CLASSIC;
 
-	return(isBarbarian || isLOTL || isNightKin || isClassic) ? false: true;
+	return(isBarbarian || isLOTL || isNightKin) ? false: true;
 }
 void VisualTrade_GriswoldUpgrade()
 {

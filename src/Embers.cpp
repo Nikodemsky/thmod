@@ -114,7 +114,6 @@ int FloorDiv( int a, int b ){ return a >= 0 ? a / b : -( ( -a + b - 1 ) / b ); }
 // (th4) The one place that decides the maps (see the header).
 bool Embers_Active()
 {
-	if( GameMode == GM_CLASSIC ) return false;	// never in Classic (Mordor's call)
 	if( Dungeon->graphType != DT_3_CAVE ) return false;
 	if( !Dungeon->isQuest ) return !( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) );
 	return is( (DUNGEON)Dungeon, DUN_35_PASSAGE_OF_FIRE, DUN_73_LAVA_PITS, DUN_74_CRATER, DUN_75_RIVER_OF_FIRE,

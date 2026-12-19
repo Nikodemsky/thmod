@@ -39,7 +39,7 @@
 //  Glyph art ships in TH4loc_jpn.mor (mounted at 8900 only when language == JA,
 //  see Windows.cpp). Same arrangement as the Chinese and Korean packs: the three
 //  in-game CELs ship under the STOCK English filenames so they shadow
-//  TH4data.mor and no font loader needs a language branch. Frames 0..255 stay
+//  TH_base.mor and no font loader needs a language branch. Frames 0..255 stay
 //  the original Latin font; kana/kanji are appended from JA_FIRST_ID, so
 //      letterID = 257 + (lead-0xA1)*94 + (trail-0xA1)
 //  IsChiLead / ChiLetterID in Localization.cpp already route LANG_JA down this
