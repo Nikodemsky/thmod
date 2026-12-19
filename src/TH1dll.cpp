@@ -330,10 +330,6 @@ void InitTH2( void* arg )
 	#endif
 	if( SaveFolder ){
 		for( int i = 0; i < 2; ++i ) create_directory( SaveFolders[i] );
-		if( ColiseumSaveFolder ) create_directory( SaveFolders[2] );
-		if( ClassicSaveFolder  ) create_directory( SaveFolders[3] );
-		if (OutbreakSaveFolder)  create_directory( SaveFolders[4] );
-		if( DarkCampaignSaveFolder ) create_directory( SaveFolders[5] ); // (th4)
 	}
 	InitPerks();
 	if( XinputEnabled && ! LoadLibraryA("xinput9_1_0.dll") ){ XinputEnabled = false; }

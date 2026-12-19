@@ -24,7 +24,6 @@
 #define ID_MAINMENU_MULTIPLAYER			1001
 #define ID_MAINMENU_REPLAY_INTRO		1002
 #define ID_MAINMENU_CREDITS				1003
-#define ID_MAINMENU_DARK_CAMPAIGN		1003 // (th4) same control as the old CREDITS slot
 #define ID_MURDER						1006
 #define ID_HERO_LEVEL_VALUE				1014
 #define ID_VITALITY_VALUE				1015
@@ -177,7 +176,6 @@
 #define ID_GAME_CHANGER_4               1195
 #define ID_GAME_CHANGER_5               1196
 #define ID_GAME_CHANGER_6               1197
-#define ID_MAINMENU_COLISEUM			1198
 #define ID_SELECT_DIF_1					1199
 #define ID_SELECT_DIF_2					1200
 #define ID_SELECT_DIF_3					1201
@@ -191,9 +189,7 @@
 #define ID_CREATE_DIF_5					1209
 #define ID_CREATE_DIF_6					1210
 #define ID_SUBCLASS_DRUID				1211
-#define ID_MAINMENU_CLASSIC				1212
 #define ID_SUBCLASS_GLADIATRIX			1213
-#define ID_MAINMENU_OUTBREAK			1214
 
 
 // TODO: scrolling class/subclass selection list

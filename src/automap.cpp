@@ -988,7 +988,7 @@ static bool HasBattleMarker( const Monster& monster )
 }
 
 // (th4) THE LAST MONSTERS MARKER: a red dot on the map for every monster still alive once the level is down to
-// its last few (at most 10; 30 in Outbreak). Only in Ironman, Survival and Outbreak, or with the config
+// its last few (at most 10). Only in Ironman and Survival, or with the config
 // ShowObjectsOnMiniMap on -- on purpose (Mordor: those modes are about clearing levels). Its colour was meant to
 // cycle (228 + ColorShifter / 2), but ColorShifter++ is commented out in AutomapDrawItems, so it is a steady red.
 // WHERE THE TWO MAPS LOOK (AutomapDrawItems below -- the same rules for items and chests):
@@ -1000,8 +1000,8 @@ static bool HasBattleMarker( const Monster& monster )
 // monstersLeft = GetNumberOfMonstersInDungeon(), worked out once per frame by the caller.
 static void AutomapDrawLastMonster( int r, int c, int monstersLeft )
 {
-	if( !( GameMode == GM_IRONMAN || GameMode == GM_SURVIVAL || GameMode == GM_OUTBREAK || ShowObjectsOnMiniMap ) ) return;
-	const int monLeftMax = GameMode == GM_OUTBREAK ? 30 : 10;
+	if( !( GameMode == GM_IRONMAN || GameMode == GM_SURVIVAL || ShowObjectsOnMiniMap ) ) return;
+	const int monLeftMax = 10;
 	const int monsterNum = MonsterMap[ r ][ c ];
 	if( ShowBattleMarkers && monsterNum && HasBattleMarker( Monsters[ abs( monsterNum ) - 1 ] ) ) return;	// (thmod) its BATTLE MARKER is drawn instead
 	if( monstersLeft <= monLeftMax && monsterNum >= SummonMonsters_Count ){
@@ -1110,7 +1110,7 @@ void AutomapDrawItems()
 				if( item.ItemCode == IC_11_GOLD ) color = 147; // gold yellow
 				else if (is(item.MagicCode, MC_2_POTION_OF_FULL_HEALING, MC_3_POTION_OF_HEALING)) color = 139; // red healing pots
 				else if (is(item.MagicCode, MC_18_POTION_OF_REJUVENATION, MC_19_POTION_OF_FULL_REJUVENATION)) color = 176; // white holy waters
-				else if( is( item.MagicCode, MC_6_POTION_OF_MANA, MC_7_POTION_OF_FULL_MANA ) ) UserPotionB || GameMode == GM_CLASSIC ? color = 132 : color = 246; // mana pots blue or grey
+				else if( is( item.MagicCode, MC_6_POTION_OF_MANA, MC_7_POTION_OF_FULL_MANA ) ) UserPotionB ? color = 132 : color = 246; // mana pots blue or grey
 				else if( item.MagicCode >= MC_10_ELIXIR_OF_STRENGTH && item.MagicCode <= MC_13_ELIXIR_OF_VITALITY || item.MagicCode == MC_44_SPECTRAL_ELIXIR ) color = 155; // (rt) elixirs in orange, like uniques
 				else if( item.MagicCode >= MC_30_OIL_OF_SOMETHING && item.MagicCode <= MC_40_OIL_OF_HARDENING ) color = 152; // oils beige
 				AutomapDrawOneItem(x, y, color);
@@ -1123,7 +1123,7 @@ void AutomapDrawItems()
 				DT_4_HELL, 
 				DT_5_CRYPT, 
 				DT_6_ABYSS)
-				&& */(GameMode == GM_IRONMAN || GameMode == GM_SURVIVAL || GameMode == GM_OUTBREAK))
+				&& */(GameMode == GM_IRONMAN || GameMode == GM_SURVIVAL))
 				|| ShowObjectsOnMiniMap) {		//copy paste position calculation from items to barrels and chests using the same Row/Col loop
 				if (int objectNum = ObjectsMap[r][c]) {		//gets in to chunk only if the item is on the floor
 					Object& object2 = Objects[objectNum - 1];
@@ -1151,7 +1151,7 @@ void AutomapDrawItems()
 
 					AutoMapIsometricCalc(r, c, x, y);
 					int objLeft = GetNumberOfObjectsInDungeon();
-					int obj_left_trk = GameMode == GM_OUTBREAK ? 0 : 10;
+					int obj_left_trk = 10;
 					if (objLeft <= obj_left_trk) {
 						AutomapDrawOneItem(x, y, 240 + (ColorShifter / 2)); //Leftover objects flashing in white when remaining object count is low.
 					} else {

@@ -14,7 +14,7 @@
 // BLUE life globe -- there is no blue life art, so the life orb is skipped there
 // and the static globe shows. The mana orb still animates.
 //
-// Frames are loaded from the mod MPQ (th4data.mor) and drawn as
+// Frames are loaded from the mod MPQ (TH_base.mor) and drawn as
 // alpha-blended screen-space quads in the D3D textured-quad render path, so no
 // palette quantization / quality loss occurs.
 //

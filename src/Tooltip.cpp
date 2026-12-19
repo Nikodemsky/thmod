@@ -628,7 +628,7 @@ void __fastcall Tooltip_ShowItemInfo_2(int slot)
     }
 
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_1;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {
@@ -666,7 +666,7 @@ void __fastcall Tooltip_ShowItemInfo_2(int slot)
             }
             Tooltip_AddLine_2(InfoPanelBuffer);
 
-            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH)) && GameMode != GM_COLISEUM) {
+            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH))) {
                 if (item.ItemCode == IC_1_SWORD) {
                     if (player.fullClassId == PFC_THRAEX) {
                         Tooltip_AddLine_2(L("(+50% to beasts)"));
@@ -1470,7 +1470,7 @@ void __fastcall Tooltip_ShowItemInfo_3(int slot)
     }
 
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_2;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {
@@ -1508,7 +1508,7 @@ void __fastcall Tooltip_ShowItemInfo_3(int slot)
             }
             Tooltip_AddLine_3(InfoPanelBuffer);
 
-            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH)) && GameMode != GM_COLISEUM) {
+            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH))) {
                 if (item.ItemCode == IC_1_SWORD) {
                     if (player.fullClassId == PFC_THRAEX) {
                         Tooltip_AddLine_3(L("(+50% to beasts)"));
@@ -2467,7 +2467,7 @@ void __fastcall Tooltip_ShowItemInfo( int slot )
     }
     
     if (item.TypeID == ITEM_1_WEAPON) {
-        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk) || GameMode == GM_CLASSIC) {
+        if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
             goto MUM_3;
         }
         else if (!is(player.fullClassId, PFC_MAGE, PFC_ELEMENTALIST, PFC_WARLOCK, PFC_NECROMANCER, PFC_DEMONOLOGIST)) {
@@ -2505,7 +2505,7 @@ void __fastcall Tooltip_ShowItemInfo( int slot )
             }
             Tooltip_AddLine(InfoPanelBuffer);
 
-            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH)) && GameMode != GM_COLISEUM) {
+            if (!(player.gameChanger & BIT(GC_10_HACKNSLASH))) {
                 if (item.ItemCode == IC_1_SWORD) {
                     if (player.fullClassId == PFC_THRAEX) {
                         Tooltip_AddLine(L("(+50% to beasts)"));

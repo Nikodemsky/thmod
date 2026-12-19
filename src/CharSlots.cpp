@@ -9,7 +9,7 @@ int gbSaveFileExists;
 const int SaveSignature         = 'HEL4'; // HELF - th1, HEL2 - th2, HEL3 - th3, HEL4 - th4
 const int SaveSignatureReverse  = '4LEH';
 
-char* SaveFolders[6] = { "th4_save_sp\\", "th4_save_mp\\", "th4_save_col\\", "th4_save_cls\\", "th4_save_ob\\", "th4_save_drk\\" }; // (th4) [5] = Dark Campaign
+char* SaveFolders[2] = { "th4_save_sp\\", "th4_save_mp\\" };
 char SaveFile_Hero[]       = "hero";
 char SaveFile_Stash[]      = "stash";
 char SaveFile_DunTemp[]    = "templ%03d";
@@ -36,10 +36,6 @@ uchar SaveBuffer_Dungeon       [CalcEncodeDstBytes(sizeof(DungeonInfo))];
 char* SaveFolderName()
 {
 	char* folder = SaveFolders[MaxCountOfPlayersInGame > 1];
-	if( ColiseumSaveFolder && GameMode == GM_COLISEUM ) folder = SaveFolders[2];
-	if( ClassicSaveFolder  && GameMode == GM_CLASSIC  ) folder = SaveFolders[3];
-	if (OutbreakSaveFolder && GameMode == GM_OUTBREAK ) folder = SaveFolders[4]; 
-	if( DarkCampaignSaveFolder && GameMode == GM_DARK_CAMPAIGN ) folder = SaveFolders[5]; // (th4)
 	return folder;
 }
 
@@ -47,10 +43,6 @@ char* SaveFolderName()
 char* SaveArchiveName() // TODO: change to scan and parse by file extentions (not name mask) in new savefile engine (naming/parsing/safe saving)
 {
 	char* name = MaxCountOfPlayersInGame == 1 ? "%s%sth4sp_%d.ssv" : "%s%sth4mp_%d.msv";
-	if( GameMode == GM_COLISEUM ) name = "%s%sth4col_%d.csv";
-	if( GameMode == GM_CLASSIC  ) name = "%s%sth4cls_%d.ksv";
-	if (GameMode == GM_OUTBREAK ) name = "%s%sth4ob_%d.osv";
-	if( GameMode == GM_DARK_CAMPAIGN ) name = "%s%sth4drk_%d.dsv"; // (th4)
 	return name;
 }
 
@@ -59,10 +51,6 @@ char* SaveFileHero()
 {
 	char* hero = SaveFile_Hero; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
     hero = MaxCountOfPlayersInGame == 1 ? "sphero" : "mphero";
-	if( GameMode == GM_COLISEUM ) hero = "clhero";
-	if( GameMode == GM_CLASSIC  ) hero = "cphero";
-	if (GameMode == GM_OUTBREAK ) hero = "obhero";
-	if( GameMode == GM_DARK_CAMPAIGN ) hero = "drkhero"; // (th4)
 	return hero;
 }
 
@@ -71,10 +59,6 @@ char* SaveFileStash()
 {
 	char* stash = SaveFile_Stash; // TODO: convert to unifed block name in new savefile engine (naming/parsing/safe saving)
 	stash = MaxCountOfPlayersInGame == 1 ? "spstash" : "mpstash";
-	if( GameMode == GM_COLISEUM ) stash = "clstash";
-	if( GameMode == GM_CLASSIC  ) stash = "cpstash";
-	if (GameMode == GM_OUTBREAK ) stash = "obstash";
-	if( GameMode == GM_DARK_CAMPAIGN ) stash = "drkstash"; // (th4)
 	return stash;
 }
 
@@ -230,7 +214,7 @@ bool __fastcall ReadHotkeysInfoFromSave(HANDLE save)
 //----- (th2) -------------------------------------------------------------
 void __fastcall WriteAdditionalHeroDataToSave(void)
 {
-	memcpy(&AdditionalStateData.lastsave_version, &THE_HELL_VERSION_STRING, 8);
+	memcpy(&AdditionalStateData.lastsave_version, &SANCTUARY_VERSION_STRING, sizeof(SANCTUARY_VERSION_STRING));
 	int blockSize = sizeof(SaveBuffer_AdditionalInfo);
 	uchar* heroDataBuffer = SaveBuffer_AdditionalInfo;
 	memcpy(heroDataBuffer, &AdditionalStateData, sizeof(AdditionalSaveInfo));
@@ -371,7 +355,7 @@ int __stdcall LoadCharSlots(void( __stdcall *allocFunc )( CharSaveInfo* ))
 					InstantMurderHero = false;
 					continue;
 				}
-				if( GameModeFilter != -1 ){
+				{
 					char gameMode;
 					uint version = ((PlayerInfo*)pi)->version;
 					if(version >= 26) gameMode = ((PlayerInfo_v26*)pi)->gameMode; else
@@ -381,7 +365,8 @@ int __stdcall LoadCharSlots(void( __stdcall *allocFunc )( CharSaveInfo* ))
 					if(version >= 17) gameMode = ((PlayerInfo_v17*)pi)->gameMode; else
 					if(version >=  1) gameMode = ((OldPlayerInfo5*)pi)->gameMode; else
 					                  gameMode = 0;						
-					if( !(B(gameMode) & GameModeFilter) ){
+					// (thmod) heroes of a removed game mode are never listed: their mode no longer exists
+					if( IsRemovedGameMode(gameMode) || GameModeFilter != -1 && !(B(gameMode) & GameModeFilter) ){
 						FreeMemZero(pi);
 						CloseArchiveRead(archiveHandle);
 						continue;
@@ -567,7 +552,7 @@ int __stdcall UiCreateHero( CharSaveInfo* newSaveInfo )
 
 	AdditionalStateData.StashTabsPurchased = 1;
 	AdditionalStateData.StashCurrentTab = 0;
-	memcpy(&AdditionalStateData.creation_version, &THE_HELL_VERSION_STRING, 8);
+	memcpy(&AdditionalStateData.creation_version, &SANCTUARY_VERSION_STRING, sizeof(SANCTUARY_VERSION_STRING));
 	WriteAdditionalHeroDataToSave();
 
 	WriteHotkeysDataToSave();

@@ -167,7 +167,7 @@ void __fastcall SetupItemSizes(int graphicsIndex)
 {
 	uint w = ItemWidthTable[graphicsIndex], h = ItemHeightTable[graphicsIndex];
 	if( graphicsIndex && ( w == 0 || h == 0 ) ){
-		TerminateWithError( "Please update TH4data.mor file, item %i not found", graphicsIndex );
+		TerminateWithError( "Please update TH_base.mor file, item %i not found", graphicsIndex );
 	}
 	Cur.ItemWidth = w; Cur.ItemHeight = h;
 	ItemWidthCells = w / CELL_SIZE; ItemHeightCells = h / CELL_SIZE;
@@ -218,7 +218,7 @@ void ShowTownPortalDescription()
 			|| cursorRow == row && cursorCol == col ){// (rt) the triangle above the cursor is checked
 			IswarpUnderCursor = true;
 			InfoPanel_ClearBody();
-			if (Dungeon == DUN_0_TOWN && MaxCountOfPlayersInGame == 1 && GameMode != GM_CLASSIC) {
+			if (Dungeon == DUN_0_TOWN && MaxCountOfPlayersInGame == 1) {
 				// Single-player (non-classic) town portal: show where it leads instead of who cast it.
 				strcpy(InfoPanelHeader, (char*)L("Town Portal"));
 				sprintf(InfoPanelBuffer, L("To %s"), LocalizedWarpNameAccusative(Dungeons[Portals[spell.CasterIndex].dungeon].warpName));
@@ -262,18 +262,12 @@ void ShowUnholyPortalDescription()
 		 || cursorRow == row && cursorCol == col - 1 
 		 || (cursorRow == row - 1 || cursorRow == row - 2) && (cursorCol == col - 1 || cursorCol == col - 2)
 		 || cursorRow == row && cursorCol == col ){// (rt) the triangle above the cursor is checked
-			// (th4) DARK CAMPAIGN: mission portals -- both the outbound one in the Hideout and
-			// the return one in a cleared mission level -- are labelled by their own handler
-			// (ShowDungeonEntryDescriptions_DarkLordHideout / _remain) so they name the real
-			// destination. This generic handler hardcodes "level 15" for any quest floor and
-			// spans a several-tile block; both wrong for a single-tile mission portal.
-			if( GameMode == GM_DARK_CAMPAIGN ) continue;
 			IswarpUnderCursor = true;
 			InfoPanel_ClearBody();
 			strcpy(InfoPanelHeader, (char*)L("Portal to"));
 			char* levelName;
 			if( Dungeon->isQuest ){
-				if( is (Dungeon, DUN_44_RAVENHOLM, DUN_46_COLISEUM) ){
+				if( Dungeon == DUN_44_RAVENHOLM ){
 					levelName = (char*)L("Tristram");
 				}else{
 					levelName = (char*)L("level 15");
@@ -633,7 +627,7 @@ LABEL_44:
 						Tooltip_AddLine(L("damage in melee and ranged combat"), C_0_White);
 					}
 				}
-				if ((is(player.ClassID, PC_0_WARRIOR, PC_3_MONK, PC_4_ROGUE, PC_5_SAVAGE) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) && GameMode != GM_CLASSIC) {
+				if ((is(player.ClassID, PC_0_WARRIOR, PC_3_MONK, PC_4_ROGUE, PC_5_SAVAGE) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk))) {
 					Tooltip_AddLine(L("knockback resistance"), C_0_White);
 				}
 				if(is(player.fullClassId, PFC_WARRIOR, PFC_TEMPLAR, PFC_INQUISITOR, PFC_MONK, PFC_SHINOBI, PFC_ASSASSIN, PFC_IRON_MAIDEN, PFC_THRAEX, PFC_MURMILLO, PFC_SECUTOR)
@@ -650,14 +644,12 @@ LABEL_44:
 					Tooltip_AddLine(L("maximum mana points"), C_0_White);
 					Tooltip_AddLine(L("spell accuracy"), C_0_White);
 					Tooltip_AddLine(L("spell damage"), C_0_White);
-					if (GameMode != GM_COLISEUM && GameMode != GM_CLASSIC) {
-						Tooltip_AddLine(L("mana regeneration speed"), C_0_White);
-					}
+					Tooltip_AddLine(L("mana regeneration speed"), C_0_White);
 					if (is(player.fullClassId, PFC_DEMONOLOGIST, PFC_NECROMANCER, PFC_BEASTMASTER)) {
 						Tooltip_AddLine(L("summoned minion stats"), C_0_White);
 					}
 				}
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(L("ability to equip items"), C_0_White); }
+				Tooltip_AddLine(L("ability to equip items"), C_0_White);
 			}
 			else if (CursorIntoDisplayObject(CharPanelBaseDexRect)) {
 				Tooltip_Clear();
@@ -700,34 +692,27 @@ LABEL_44:
 				Tooltip_AddLine(L("vitality affects:"), C_1_Blue);
 				if (!(player.gameChanger & BIT(GC_27_TERMINATOR))) {
 					Tooltip_AddLine(L("maximum hit points"), C_0_White);
-					if (GameMode != GM_COLISEUM && GameMode != GM_CLASSIC) {
-						Tooltip_AddLine(L("life regeneration speed"), C_0_White);
-					}
+					Tooltip_AddLine(L("life regeneration speed"), C_0_White);
 				}
-				if (GameMode != GM_CLASSIC) {
-					Tooltip_AddLine(L("stun threshold"), C_0_White);
-				}
+				Tooltip_AddLine(L("stun threshold"), C_0_White);
 				//Tooltip_AddLine(L("DFE limit"), C_0_White);
 				if (!HasTrait(CurrentPlayerIndex, TraitId::Stoneform)) {
-					if ((!HasTrait(CurrentPlayerIndex, TraitId::Barbarian)) && GameMode != GM_CLASSIC) {
+					if ((!HasTrait(CurrentPlayerIndex, TraitId::Barbarian))) {
 						Tooltip_AddLine(L("melee damage resistance"), C_0_White);
 						Tooltip_AddLine(L("arrow damage resistance"), C_0_White);
 					}
-					if (GameMode != GM_CLASSIC){
 						Tooltip_AddLine(L("fire damage resistance"), C_0_White);
 					Tooltip_AddLine(L("lightning damage resistance"), C_0_White);
 					Tooltip_AddLine(L("magic damage resistance"), C_0_White);
 					Tooltip_AddLine(L("cold damage resistance"), C_0_White);
 					Tooltip_AddLine(L("acid damage resistance"), C_0_White);
-					}
 				}
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(L("ability to equip items"), C_0_White); }
+				Tooltip_AddLine(L("ability to equip items"), C_0_White);
 			}
 
 			// --------------------------------------------------------- TOTAL KILLS (th4) -----------------------------------------
-			// Opt-in via the "total_kills" config option (off by default). Single player only,
-			// and not in Coliseum -- that's a PvP-only mode where the stat is meaningless.
-			else if (total_kills && MaxCountOfPlayersInGame == 1 && GameMode != GM_COLISEUM
+			// Opt-in via the "total_kills" config option (off by default). Single player only.
+			else if (total_kills && MaxCountOfPlayersInGame == 1
 			      && CursorIntoDisplayObject(CharPanelNameRect)) {
 				Tooltip_Clear();
 				sprintf(InfoPanelBuffer, L("total monsters killed : %u"), player.totalKills);
@@ -766,7 +751,7 @@ LABEL_44:
 					}
 					// (th4) species damage lines: Purge / Exorcism / Lethality (mapping per the
 					// perk tooltips: PURGE->undead, EXORCISM->demons, LETHALITY->beasts). Shown for
-					// Warriors, Archers except Scout, and Ranger-trait holders; never in Coliseum;
+					// Warriors, Archers except Scout, and Ranger-trait holders;
 					// only with a bow / crossbow (both IC_3_BOW) or trap equipped -- the same
 					// "arrows / bolts / traps" scope the perks themselves state.
 					// Per Mordor: if ANY of the three perks is taken, list ALL THREE species --
@@ -788,7 +773,7 @@ LABEL_44:
 						// Warrior qualifies ONLY as a Ranger (class + trait); Archers by class, minus Scout
 						bool speciesClasses = (player.ClassID == PC_0_WARRIOR && HasTrait(CurrentPlayerIndex, TraitId::Ranger))
 						                   || (player.ClassID == PC_1_ARCHER && player.fullClassId != PFC_SCOUT);
-						if (speciesClasses && speciesWeapon && GameMode != GM_COLISEUM && anySpeciesPerk) {
+						if (speciesClasses && speciesWeapon && anySpeciesPerk) {
 							for (int t = 0; t < 3; t++) {
 								int v = PerkValue((PERKS)speciesTip[t].perk, CurrentPlayerIndex);
 								sprintf(InfoPanelBuffer, L("%s: %c%i - %i"), L(speciesTip[t].label), c,
@@ -826,7 +811,7 @@ LABEL_44:
 					// ---------------------------------------------------------------- DISPLAY OF SPECIES MELEE DAMAGE -----------------------------------------------
 					if ((is(player.fullClassId, PFC_WARRIOR, PFC_GUARDIAN, PFC_TEMPLAR, PFC_MONK, PFC_SHINOBI, PFC_SHUGOKI, PFC_KENSEI, PFC_ROGUE, PFC_ASSASSIN, PFC_IRON_MAIDEN, PFC_GLADIATRIX,
 						PFC_SAVAGE, PFC_BERSERKER, PFC_EXECUTIONER, PFC_THRAEX, PFC_MURMILLO, PFC_DIMACHAERUS, PFC_SECUTOR, PFC_DRUID) || HasTrait(CurrentPlayerIndex, TraitId::Mamluk))
-						&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))) && GameMode != GM_COLISEUM
+						&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 						) {
 						int common_dmg = player.ItemsAddDamage + player.BaseDamage;
 						int mdvu_min = common_dmg + player.spiciesDamageMin[MON_0_UNDEAD] + player.MinDamageFromItem
@@ -1448,17 +1433,15 @@ LABEL_44:
 				spell_deflect_chance = 100 - spell_deflect_chance;
 				sprintf(InfoPanelBuffer, L("Spell deflect chance: %c%i%%"), c, spell_deflect_chance);
 				
-				if (GameMode != GM_CLASSIC) { Tooltip_AddLine(InfoPanelBuffer, C_0_White); }
+				Tooltip_AddLine(InfoPanelBuffer, C_0_White);
 
 					// ------- IDR -----------
-				if (GameMode != GM_CLASSIC && GameMode != GM_COLISEUM) {
-					int damage = 100;
-					damage = AddDamageReduction(CurrentPlayerIndex, damage);
-					int damage_spell = 100 - damage;
-					int damage_arr = 100 - 3 * damage / 2;
-					sprintf(InfoPanelBuffer, L("IDR: Spell %c%i%%%c, Arrow: %c%i%%%c"), c, damage_spell, c, c, damage_arr, c);
-					Tooltip_AddLine(InfoPanelBuffer, C_0_White);
-				}
+				int damage = 100;
+				damage = AddDamageReduction(CurrentPlayerIndex, damage);
+				int damage_spell = 100 - damage;
+				int damage_arr = 100 - 3 * damage / 2;
+				sprintf(InfoPanelBuffer, L("IDR: Spell %c%i%%%c, Arrow: %c%i%%%c"), c, damage_spell, c, c, damage_arr, c);
+				Tooltip_AddLine(InfoPanelBuffer, C_0_White);
 
 					// ------- paladin's mana shield efficiency -------
 
@@ -2234,7 +2217,7 @@ void SetBossLightActive()
 					}
 				}
 			}
-			int bossie = GameMode == GM_CLASSIC ? UM_C_902_RAGEHORN : UM_677_Guardian_of_Valor;
+			int bossie = UM_677_Guardian_of_Valor;
 			if (monster.newBossId - 1 == bossie) {
 				if (pedestalActivated) {
 					ChangeLightPos(monster.LightIndex, monster.Row, monster.Col);
@@ -2465,9 +2448,7 @@ GAME_MODE_TYPE GameModeType()
     {
     case GM_EASY
       or GM_NORMAL
-      or GM_HARD
-	  or GM_COLISEUM
-	  or GM_CLASSIC:   return GAME_MODE_TYPE::NORMAL;
+      or GM_HARD:   return GAME_MODE_TYPE::NORMAL;
     case GM_IRONMAN
       or GM_SURVIVAL:  return GAME_MODE_TYPE::IRON;
     case GM_HARDCORE:  return GAME_MODE_TYPE::HARDCORE;
@@ -2479,7 +2460,7 @@ GAME_MODE_TYPE GameModeType()
 
 bool isTownPortalForbidden()
 {
-	return GameModeType() == GAME_MODE_TYPE::NIGHTMARE || GameModeType() == GAME_MODE_TYPE::IRON || GameMode == GM_OUTBREAK;
+	return GameModeType() == GAME_MODE_TYPE::NIGHTMARE || GameModeType() == GAME_MODE_TYPE::IRON;
 }
 
 double FramePart;
@@ -3043,17 +3024,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 		lifeAdd += player.MaxCurLife / (2000 / PerkValue(PERK_PATH_OF_BLOOD, playerIndex));
 	}
 
-	if (GameMode == GM_CLASSIC) {
-		lifeAdd = 0 + player.lifeRegen;
-	}
-	else if (GameMode == GM_COLISEUM) {
-		if (Dungeon->genType == DT_0_TOWN) {
-			lifeAdd = 1;
-		}
-		else {
-			lifeAdd = 0;
-		}
-	}
 	// terminator: no regen
 	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
 		lifeAdd = 0;
@@ -3188,17 +3158,6 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 		}
 	}
 
-	if (GameMode == GM_CLASSIC) {
-		manaAdd = 0 + player.manaRegen;
-	}
-	else if (GameMode == GM_COLISEUM) {
-		if (Dungeon->genType == DT_0_TOWN) {
-			manaAdd = 1;
-		}
-		else {
-			manaAdd = 0;
-		}
-	}
 
 	if( player.CurMana <= 0 && manaAdd <= 0 ){
 		manaAdd = 0;
@@ -4180,14 +4139,6 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 {
 	Player& player = Players[CurrentPlayerIndex];
 
-	// (th4) DARK CAMPAIGN HUB: no shift-attacks in the Hideout. Killed here, at the input
-	// dispatch, so the click never becomes a command at all -- no CMD_55_SATTACKXY (melee
-	// in place) and no CMD_13_RATTACKXY (bow in place) are ever sent. Clearing the flag
-	// rather than returning early means a shift-click still behaves like a plain click
-	// (walk / pick up / talk) instead of being swallowed.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		shiftPressed = 0;
-	}
 
 	// SUPER MUTANT MINIGUN BURST PROTECTION
 	if (MaxCountOfPlayersInGame == 1
@@ -4261,43 +4212,9 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 			}
 		}
 		if( Cur.GraphicsID != CM_7_TELEKINESIS ){
-			if( !IsPlayerSideMonster( CurMon ) ){	// (th4) summons and the DC escort are not targets
+			if( !IsPlayerSideMonster( CurMon ) ){
 				NetSendCmdParam1( 0, CMD_18_ATTACKID, CurMon );// (rt) Without shift, attack a monster (not a golem/summon)
 			}else{
-				// (th4) DC mission 13: clicking Lazarus once the lair is clear works like clicking a
-				// towner -- the player walks over (that is what the return below already does)
-				// and the talk fires from QuestsActions once he is adjacent. Only arm it while
-				// the mission is still open, so he cannot be milked after the way home appears.
-				// (th4) DC mission 13: clicking Lazarus works like clicking a towner -- the player
-				// walks over (the return below already does that) and QuestsActions plays the
-				// thanks once he is adjacent. Arming does NOT test that the lair is clear: the
-				// firing side does, so a click made while heroes are still up is simply
-				// remembered rather than thrown away.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-				 && !DarkCampaignLazarusThanked && CurMon == DarkCampaignLazarusIndex() ){
-					DarkCampaignLazarusTalkWanted = true;
-				}
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-				 && !DarkCampaignHephastoThanked && CurMon == DarkCampaignHephastoIndex()
-				 && DarkCampaignHephastoAtForge() ){
-					DarkCampaignHephastoTalkWanted = true;
-				}
-				// (th4) DC mission 26: clicking the Dark Lord in the ruins arms his last
-				// words; they fire from Quests.cpp once the player has reached him.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM
-				 && CurMon == DarkCampaignEndLordIndex() ){
-					DarkCampaignEndTalkWanted = true;
-				}
-				// (th4) DC mission 25: clicking the caged Butcher arms his line and walks the
-				// player to DC_BUTCHER_TALK_ROW/COL, the tile in front of the cell. Walking
-				// at the monster itself would put him inside the cell; the line fires from
-				// Quests.cpp once he is standing on that tile.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY
-				 && !DarkCampaignButcherIsFreed() && CurMon == DarkCampaignButcherIndex() ){
-					DarkCampaignButcherTalkWanted = true;
-					NetSendCmdLoc( PRIORITY_LOW, CMD_1_WALKXY, DC_BUTCHER_TALK_ROW, DC_BUTCHER_TALK_COL );
-					return true;
-				}
 				return true; // (rt) walk up to one's own minions/golem
 			}
 		}
@@ -4311,39 +4228,9 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
 				}else{
 					return all( -1, itemId, Cur.ObjectIndex, CurMon, Cur.playerIndex ); // (rt) movement if floor
 				}
-			}else if( !IsPlayerSideMonster( CurMon ) ){	// (th4) summons and the DC escort are not targets
+			}else if( !IsPlayerSideMonster( CurMon ) ){
 				NetSendCmdParam1( 0, MonsterTalking( CurMon ) ? CMD_18_ATTACKID : CMD_20_RATTACKID, CurMon ); // (rt) Bow attack on a monster (not a golem); talking monsters are kicked when holding a bow
 			}else{
-				// (th4) DC mission 13: clicking Lazarus works like clicking a towner -- the player
-				// walks over (the return below already does that) and QuestsActions plays the
-				// thanks once he is adjacent. Arming does NOT test that the lair is clear: the
-				// firing side does, so a click made while heroes are still up is simply
-				// remembered rather than thrown away.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-				 && !DarkCampaignLazarusThanked && CurMon == DarkCampaignLazarusIndex() ){
-					DarkCampaignLazarusTalkWanted = true;
-				}
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_43_HEPHASTO
-				 && !DarkCampaignHephastoThanked && CurMon == DarkCampaignHephastoIndex()
-				 && DarkCampaignHephastoAtForge() ){
-					DarkCampaignHephastoTalkWanted = true;
-				}
-				// (th4) DC mission 26: clicking the Dark Lord in the ruins arms his last
-				// words; they fire from Quests.cpp once the player has reached him.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_44_RAVENHOLM
-				 && CurMon == DarkCampaignEndLordIndex() ){
-					DarkCampaignEndTalkWanted = true;
-				}
-				// (th4) DC mission 25: clicking the caged Butcher arms his line and walks the
-				// player to DC_BUTCHER_TALK_ROW/COL, the tile in front of the cell. Walking
-				// at the monster itself would put him inside the cell; the line fires from
-				// Quests.cpp once he is standing on that tile.
-				if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_111_CHURCH_SACRISTY
-				 && !DarkCampaignButcherIsFreed() && CurMon == DarkCampaignButcherIndex() ){
-					DarkCampaignButcherTalkWanted = true;
-					NetSendCmdLoc( PRIORITY_LOW, CMD_1_WALKXY, DC_BUTCHER_TALK_ROW, DC_BUTCHER_TALK_COL );
-					return true;
-				}
 				return true; // (rt) walk up to one's own minions/golem
 			}
 		}
@@ -5480,10 +5367,7 @@ void __fastcall KeyPressHandler(WPARAM key)
 				// for the title-screen DiabloFont (CP1251 - 0x40), which that font maps to a
 				// blank glyph -- the mode and difficulty names showed as nothing. The *English
 				// accessors return the raw table entries. Do not swap these for L()/LMenu().
-				if( GameMode == GM_COLISEUM )
-					snprintf(buf, sizeof(buf), "%s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, getGameModeNameEnglish(player.gameMode));
-				else
-					snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", THE_HELL_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
+				snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", SANCTUARY_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
 				NetSendString(1 << CurrentPlayerIndex, buf);
 				break;
 			}
@@ -5691,10 +5575,7 @@ void __fastcall LoadGameLevel(int startNewGame, int lvlDir)
 		ResetHelp();
 	}
 	SetRndSeed(DungeonRandSeed[(DUNGEON)Dungeon]);
-	// (th4) DARK CAMPAIGN HUB: the hub vendors sell TOWN stock, but that stock is only ever
-	// generated on entering town -- and a Dark Campaign never visits town, so every shop
-	// array stayed empty and the vendors had nothing to offer. Stock the hub the same way.
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT /*|| Dungeon == DUN_35_PASSAGE_OF_FIRE*/ ){
+	if( Dungeon == DUN_0_TOWN /*|| Dungeon == DUN_35_PASSAGE_OF_FIRE*/ ){
 		ShopItemsGenerationByPlayerLevel();
 	}
 	ProgressUpdate();
@@ -6051,20 +5932,15 @@ void __fastcall LoadGameLevel(int startNewGame, int lvlDir)
 	if( Dungeon == DUN_15_HELL_3 && MaxCountOfPlayersInGame != 1 ){
 		for (int monsterIndex = SummonMonsters_Count; monsterIndex < Monsters_Max_Count; monsterIndex++) {
 			Monster& monster = Monsters[monsterIndex];
-			if (monster.Name == UniqueMonsters[GameMode == GM_CLASSIC ? UM_C_867_LAZARUS : UM_4_ArchBishop_Lazarus].NamePtr && monster.CurrentLife <= 0) {//Need to check for bugged invincible state (HP < 0), so players can proceed to Dlvl 16.
+			if (monster.Name == UniqueMonsters[UM_4_ArchBishop_Lazarus].NamePtr && monster.CurrentLife <= 0) {//Need to check for bugged invincible state (HP < 0), so players can proceed to Dlvl 16.
 				for( int row = 0; row < 112; ++row ) for( int col = 0; col < 112; ++col ){
 					if (FineMap[row][col] == 370) AddWarp(row, col, WM_1026_NEXT_DUNGEON);
 				}
 			}
 		}
 	}
-	// (th4) DC m25: LoadLevel() drops him from a revisited hub. NOT on the savegame path --
-	// LoadGame re-reads every monster after this returns, so creating him here would burn a
-	// boss light row and then be overwritten. LoadGame calls this itself, after the restore.
 	if( lvlDir != LVL_4_NODIR ){
-		DarkCampaignSpawnButcherIfMissing();
 	}
-	DarkCampaignCollapseDuplicateButchers();	// (th4) DC m25: never leave two of him
 	RestoreCarriedSummons();	// (th4) rebuild the carried summons next to the player
 	RestoreCarriedManaShield();	// (th4) and put his mana shield back up
 	RestoreCarriedReflect();	// (th4) and his reflect, if he still has charges
@@ -6240,7 +6116,7 @@ void AnimateLevelPalette()
 			// (th4) day/night cycle -- real town only. Ravenholm has its own perpetual
 			// palette, and Classic mode has no cycle at all (stays full day). Skipping
 			// the call leaves the town palette as loaded, which is the daytime look.
-			if( Dungeon != DUN_44_RAVENHOLM && GameMode != GM_CLASSIC ){
+			if( Dungeon != DUN_44_RAVENHOLM ){
 				AnimateTownPalette();
 			}
 			PlayAmbient(); // (th4) re-eval town-tileset ambience each palette frame (town day/night swap; Ravenholm always-night). No-op unless it changed.

@@ -365,13 +365,6 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 			dungeon = Dungeon.prev;
 		}
 	case WM_1029_GOTO_QUEST_DUNGEON:
-		// (th4) DARK CAMPAIGN: every level reached this way -- the Deep Sanctum and every
-		// mission floor -- is entered through the red portal, so they all get the red-portal
-		// screen rather than whatever their vanilla destination case would pick.
-		if( GameMode == GM_DARK_CAMPAIGN ){
-			SetLoadingScreenImage("Gendata\\Cutportr.CEL", "Gendata\\Cutportr.pal", 1);
-			break;
-		}
 		switch( dungeon ){
 		case DUN_54_ABANDONED_FANE:
 		{
@@ -537,7 +530,6 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 			break;
 		case DUN_25_KING_LEORICS_TOMB:       SetLoadingScreenImage("Gendata\\KLT.CEL",      "Gendata\\KLT.pal",      1); 
 			break;
-		case DUN_46_COLISEUM:
 		case DUN_29_ARCHBISHOP_LAZARUS_LAIR: SetLoadingScreenImage("Gendata\\Cutportr.CEL", "Gendata\\Cutportr.pal", 1); 
 			break;
 		default:                             SetLoadingScreenImage("Gendata\\Cutl1d.CEL",   "Gendata\\Cutl1d.pal",   0); 
@@ -545,7 +537,7 @@ void __fastcall ProgressLoad( int msg )// #loading screens
 		}
 		break;
 	case WM_1030_TOWN_PORTAL:
-		if (GameMode == GM_CLASSIC || BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) {
+		if (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) {
 			SetLoadingScreenImage("Gendata\\Cutportl.CEL", "gendata\\cutportl.pal", 1);
 		}
 		else{

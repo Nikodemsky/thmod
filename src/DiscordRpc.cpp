@@ -213,9 +213,9 @@ DWORD WINAPI Worker( void* )
 //----- activity (main thread) ----------------------------------------------
 void AppendCommon( std::string& out )
 {
-	// "Diablo: The Hell 4 (ALPHA 2), v0.774"
+	// "Sanctuary (beta) v0.10"
 	out += ",\"assets\":{\"large_image\":\"logo\",\"large_text\":";
-	AppendJsonString( out, THE_HELL_VERSION_HUMAN_STRING );
+	AppendJsonString( out, SANCTUARY_VERSION_HUMAN_STRING );
 	out += '}';
 }
 
@@ -240,8 +240,7 @@ std::string BuildGameActivity()
 	const char* mode = ( GameMode == GM_IRONMAN && ( player.gameChanger & BIT(GC_24_RUTHLESS) ) )
 		? "Ruthless Iron" : getGameModeNameEnglish( GameMode );
 	char state[192];
-	if( GameMode == GM_COLISEUM ) sprintf_s( state, "%s | %s", location, mode ); // no difficulty there
-	else sprintf_s( state, "%s | %s | %s", location, DifNameEnglish(), mode );
+	sprintf_s( state, "%s | %s | %s", location, DifNameEnglish(), mode );
 
 	std::string out = "{\"details\":";
 	AppendJsonString( out, details );

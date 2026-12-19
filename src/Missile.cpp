@@ -134,14 +134,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 	switch( spellIndex ){
 	case PS_1_FIREBOLT:
 	{
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CurMagic / 8 + spellLevel + 1;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = player.CurMagic / 5 + spellLevel;
-			maxDamage = minDamage + 5 + (player.CharLevel / 5);
-		}
+		minDamage = player.CurMagic / 5 + spellLevel;
+		maxDamage = minDamage + 5 + (player.CharLevel / 5);
 	}
 		break;
 	case PS_13_HYDRA:
@@ -150,14 +144,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		// maxDamage = minDamage + 15;
 
 		// same as firebolt, now using for hydramancer charge bolts also
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CurMagic / 8 + spellLevel + 1;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = player.CurMagic / 5 + spellLevel;
-			maxDamage = minDamage + 5 + (player.CharLevel / 5);
-		}
+		minDamage = player.CurMagic / 5 + spellLevel;
+		maxDamage = minDamage + 5 + (player.CharLevel / 5);
 		
 		if( HasTrait(playerIndex, TraitId::Hydramancer) ){ // (thmod) WYVERN WHISPERER: +% hydra damage
 			const int wyvern = PerkValue(SYNERGY_WYVERN_WHISPERER, playerIndex);
@@ -196,25 +184,13 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		break;
 	case PS_3_LIGHTNING:
 	case PS_48_RUNE_OF_LIGHT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 4;
-			maxDamage = 4 + 2 * player.CharLevel;
-		}
-		else {
-			minDamage = 2 + (player.CharLevel / 4) + (player.CurMagic / 10);
-			maxDamage = 2 + (player.CharLevel / 2) + (player.CharLevel / 4) + (player.CurMagic / 10);
-		}
+		minDamage = 2 + (player.CharLevel / 4) + (player.CurMagic / 10);
+		maxDamage = 2 + (player.CharLevel / 2) + (player.CharLevel / 4) + (player.CurMagic / 10);
 		break;
 	case PS_4_FLASH:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = (3 * player.CharLevel / 2) * ((9 / 8) * spellLevel);
-			maxDamage = minDamage;
-		}
-		else {
-			minDamage = ((((player.CurMagic + ((player.CharLevel * 5) * spellLevel) / 2) * 3) * 19) / 64);
-			minDamage = minDamage + minDamage / 2;
-			maxDamage = minDamage;
-		}
+		minDamage = ((((player.CurMagic + ((player.CharLevel * 5) * spellLevel) / 2) * 3) * 19) / 64);
+		minDamage = minDamage + minDamage / 2;
+		maxDamage = minDamage;
 		break;
 	case PS_5_IDENTIFY:
 	case PS_7_TOWN_PORTAL:
@@ -227,7 +203,7 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 
 	case PS_11_MANA_SHIELD:
 	{
-		if (HasTrait(playerIndex, TraitId::Paladin) || GameMode == GM_CLASSIC) {
+		if (HasTrait(playerIndex, TraitId::Paladin)) {
 			minDamage = 100 - PerkValue(PERK_FORTIFIED_SHIELD, playerIndex);
 		}
 		else {
@@ -266,14 +242,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		//maxDamage = minDamage = 20 * (1 + player.CharLevel / 5);
 		break;
 	case PS_12_FIREBLAST:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = ( 4 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-			maxDamage = (40 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-		}
-		else {
-			minDamage = player.CharLevel * 2 + spellLevel * 12;
-			maxDamage = minDamage + player.CurMagic;
-		}
+		minDamage = player.CharLevel * 2 + spellLevel * 12;
+		maxDamage = minDamage + player.CurMagic;
 		break;
 	case PS_14_BALL_LIGHTNING:
 	case PS_47_NO_SPELL:
@@ -297,60 +267,30 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		maxDamage = minDamage + player.CharLevel;
 		break;
 	case PS_20_INCINERATE:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 6 + 4 * player.CharLevel / 3;
-			maxDamage = minDamage;
-		}
-		else {
-			minDamage = (0 + (player.CharLevel * player.CurMagic) / 3) / 12;
-			maxDamage = ((player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic) / 3) / 12;
-		}
+		minDamage = (0 + (player.CharLevel * player.CurMagic) / 3) / 12;
+		maxDamage = ((player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic) / 3) / 12;
 		break;
 	case PS_21_GOLEM:
 		minDamage = 2 * (spellLevel + 1);
 		maxDamage = 4 * (spellLevel + 10);
 		break;
 	case PS_24_APOCALYPSE:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CharLevel;
-			maxDamage = player.CharLevel * 6;
-		}
-		else {
-			minDamage = (player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic / 15);
-			// minDamage = player.CharLevel * player.CurMagic / 4;
-			maxDamage = minDamage;
-		}
+		minDamage = (player.CharLevel * player.CharLevel) + (player.CharLevel * player.CurMagic / 15);
+		// minDamage = player.CharLevel * player.CurMagic / 4;
+		maxDamage = minDamage;
 		break;
 	case PS_29_ELEMENTAL:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = (4 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-			maxDamage = (40 + 2 * player.CharLevel) * ((9 / 8) * spellLevel);
-		}
-		else {
-			minDamage = ((4 * player.CharLevel / 5) + (spellLevel * 7));
-			maxDamage = minDamage + 2 * player.CurMagic / 5;
-		}
+		minDamage = ((4 * player.CharLevel / 5) + (spellLevel * 7));
+		maxDamage = minDamage + 2 * player.CurMagic / 5;
 		break;
 	case PS_30_CHARGED_BOLT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 1;
-			maxDamage = minDamage + player.CurMagic / 4;
-		}
-		else {
-			minDamage = 1 + spellLevel;
-			maxDamage = 7 * player.CurMagic / 5 + minDamage;
-		}
+		minDamage = 1 + spellLevel;
+		maxDamage = 7 * player.CurMagic / 5 + minDamage;
 		break;
 	case PS_31_HOLY_BOLT:
-		if (GameMode == GM_CLASSIC) {
-			minDamage = player.CharLevel + 9;
-			maxDamage = minDamage + 9;
-		}
-		else {
-			minDamage = 5 + player.CharLevel * 2 + 8 * spellLevel;
-			maxDamage = 5 + minDamage + 8 * player.CurMagic / 11;
-			if (player.fullClassId == PFC_TEMPLAR) { minDamage *= 2; maxDamage *= 2; }
-		}
+		minDamage = 5 + player.CharLevel * 2 + 8 * spellLevel;
+		maxDamage = 5 + minDamage + 8 * player.CurMagic / 11;
+		if (player.fullClassId == PFC_TEMPLAR) { minDamage *= 2; maxDamage *= 2; }
 		break;
 	case PS_39_HOLY_NOVA:
 		minDamage = player.CurMagic + spellLevel * 15;
@@ -372,14 +312,8 @@ int __fastcall GetDamageOfPlayerSpell(int playerIndex, int spellIndex, int spell
 		}
 		break;
 	case PS_35_ARCANE_STAR or PS_44_BERSERK:// berserk is not used
-		if (GameMode == GM_CLASSIC) {
-			minDamage = 3 * player.CurMagic / 8 + 3 * spellLevel;
-			maxDamage = minDamage + player.CharLevel / 5;
-		}
-		else {
-			minDamage = player.CharLevel + spellLevel * 9;
-			maxDamage = minDamage + 4 * player.CurMagic / 5;
-		}
+		minDamage = player.CharLevel + spellLevel * 9;
+		maxDamage = minDamage + 4 * player.CurMagic / 5;
 		break;
 	case PS_43_ARCANE_NOVA:
 		minDamage = player.CurMagic + spellLevel * 20;
@@ -593,7 +527,7 @@ int SpellLevelMax()
 //----- (th4) ------------------------------------------------------------
 int SpellLevelBookMax()
 {
-	return GameMode == GM_CLASSIC ? 15 : SpellLevelBookMax_100;
+	return SpellLevelBookMax_100;
 }
 
 //----- (0042F055) --------------------------------------------------------
@@ -655,7 +589,7 @@ bool IsMonsterImmuneToMissile( int monsterIndex, int damageType, int playerIndex
 	}
 	
 	// Stone cursed or charging monsters
-	if( monster.CurAction == A_15_STONE && GameMode != GM_CLASSIC && ( !HasTrait(playerIndex, TraitId::Petrifier, TraitId::BreakerOfStones) || damageType != ET_0_PHYSICAL )
+	if( monster.CurAction == A_15_STONE && ( !HasTrait(playerIndex, TraitId::Petrifier, TraitId::BreakerOfStones) || damageType != ET_0_PHYSICAL )
 	 || monster.CurAction == A_14_CHARGE ){
 		return true;
 	}
@@ -665,10 +599,6 @@ bool IsMonsterImmuneToMissile( int monsterIndex, int damageType, int playerIndex
 		return true;
 	}
 
-	// Classic mode Illusion Weavers are immune to player attacks when retreating
-	if (GameMode == GM_CLASSIC && monsterSprite.baseMonsterIndex == BM_C_344_ILLUSION_WEAVER && monster.goal == MG_2_RETREAT) {
-		return true;
-	}
 	
 	MONSTER_RESIST immunityFlag = MR_0_NO;
 	switch( damageType ){
@@ -766,23 +696,6 @@ int __fastcall MvM_Ranged( int defenderIndex, int attackerIndex, int minDamage, 
 		damage *= 64;
 	}
 
-	// (th4) DARK CAMPAIGN mission 10: the Dark Lord's two succubi hit five times as hard while
-	// escorting the player. Their arcane stars are tuned for Lazarus' lair, which leaves them
-	// harmless against a level stocked with hero veterans. Applied here in the monster-vs-monster
-	// spell path -- that is what they actually attack with -- and confined to DUN_118, so Red Vex
-	// and Dark Jade are unchanged everywhere else.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_118_POISONED_WATER_SUPPLY_DC
-	 && attackerIndex != M1_TRAP && (attacker.flag & MF_6_FRIENDLY) && attacker.newBossId
-	 && DarkCampaignIsEscortBoss( attacker.newBossId - 1 ) ){
-		damage *= 10;
-	}
-	// (th4) DC mission 13: the same problem in Lazarus' lair, and here it applies to all
-	// THREE friendlies -- both succubi and the Arch-Bishop -- so it is keyed on the friendly
-	// flag rather than on DarkCampaignIsEscortBoss, which does not know about him.
-	if( GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC
-	 && attackerIndex != M1_TRAP && (attacker.flag & MF_6_FRIENDLY) && attacker.newBossId ){
-		damage *= 5;
-	}
 	if( spellEffect == MI_140_EXPLODER && monsterSprite.baseMonsterIndex != BM_392_WARLORD_MERC){
 		damage *= 12;
 	}
@@ -848,9 +761,6 @@ int __fastcall MvM_Ranged( int defenderIndex, int attackerIndex, int minDamage, 
 	if( defender.newBossId - 1  == UM_12_Uber_Diablo || defender.newBossId - 1 == UM_773_The_Dark_Lord){
 		damage = 2 * damage / 5;
 	}	
-	if( DarkCampaignHephastoShielded( defenderIndex ) ){	// (th4) DC mission 15, Doom+: Hephasto takes 80 % less (Monster.cpp DarkCampaignHephastoShielded; same line in MvM_Melee)
-		damage /= 5;
-	}
 	
 	if( ! reflected && attackerIndex != M1_TRAP && Monsters[attackerIndex].flag & MF_6_FRIENDLY ){
 	    if( MaxCountOfPlayersInGame != 1 ){
@@ -882,10 +792,7 @@ int __fastcall DoesMissileKnockback(int playerIndex, int effectIndex)
 {
 	BaseMissile& baseMissile = BaseMissiles[effectIndex];
 	Player& player = Players[playerIndex];
-	if (GameMode == GM_CLASSIC) {
-		return 0;
-	}
-	else if( baseMissile.EffectType == MT_0_ARROW ){
+	if( baseMissile.EffectType == MT_0_ARROW ){
 		if( is(effectIndex, MI_121_TRAPPER_GUN_ARROW) || baseMissile.DamageType != ET_0_PHYSICAL ){ // not elemental weapon explosion
 			return 0;
 		}else if( player.effectFlag[EA_KNOCK_BACK] ){
@@ -1133,7 +1040,6 @@ void ModifyElementalWeaponDamage( int& minDamage, int& maxDamage, int damageType
 		classCoef += 0.2;
 	}//---------------------------------
 
-	if (GameMode == GM_CLASSIC) classCoef = 0.5;
 
 	double baseDamageCoef = 0.06 * player.BaseDamage;
 	// if( baseDamageCoef < 1.0 ){ baseDamageCoef = 1.0; } // this is making it worse, wont let balance low level values
@@ -1204,15 +1110,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 	}
 	bool monsterMayBlock = is( baseMonsterIndex, 
 		BM_162_CORRUPT_PALADIN, 
-		BM_208_WARPED_ONE, 
-		BM_H_399_WAR_L_SS, 
-		BM_H_401_MONK_M_MS, 
-		BM_H_404_WAR_M_MS, 
-		BM_H_408_WAR_M_SS,
-		BM_H_410_MONK_H_SS,
-		BM_H_414_WAR_H_MS,
-		BM_H_416_MON_H_MS,
-		BM_H_417_WAR_H_SS_WARRIOR_ELITE) ? (baseMissle.EffectType == MT_0_ARROW && damageType == ET_0_PHYSICAL) : true; // (th4) the sword+shield Warrior blocks on the Paladin's terms: ranged blocks only against physical arrows. (th4) DC mission 6: Sir Cabbot (BM_H_404) added on the same terms.
+		BM_208_WARPED_ONE) ? (baseMissle.EffectType == MT_0_ARROW && damageType == ET_0_PHYSICAL) : true;
 	if( int isMonsterHit = 0; monsterMayBlock && CheckMonsterPhaseOrBlock( monsterIndex, &isMonsterHit, playerIndex ) ){ return isMonsterHit; }
 	if( effectType == MT_0_ARROW && damageType != ET_0_PHYSICAL ){
 		if (!(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))) {
@@ -1301,8 +1199,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 			ActCriticalHit(damage, playerIndex, monster.Row, monster.Col, true, damageType, baseMissileIndex);
 		}
 	  } // end !isBlessedHammer player buildup; hammer falls through to monster mitigation below
-		//------------
-		if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP_R; }
         if( baseMonsterIndex == BM_137_UBER_DIABLO ){ 
 			int damageReducePercents;
 			if (is( GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON )) {
@@ -1642,36 +1538,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				damage -= 2 * damage / 5;
 			}
 		}
-		else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-			damage -= 1 + Difficulty;
-			damage -= damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= damage / 3;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-			damage -= 3 + Difficulty * 3;
-			damage -= damage / 2;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-			damage -= 4 + Difficulty * 4;
-			damage -= 3 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-			damage -= 5 + Difficulty * 5;
-			damage -= 4 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-			damage -= 6 + Difficulty * 6;
-			damage -= 5 * damage / 6;
-			LimitToMin(damage, 0);
-			}
 	}	
 	else { // spells and magic arrow/melee elemental explosion
 		// ---------------------------ENCLAVE SOLDIER ---------------------------------
@@ -1798,8 +1664,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				}
 			}
 		}
-		// -----  MODIFICATION OF PvM MAGIC DAMAGE AGAINST MONSTERS  ------
-		if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP_R; }
 		if (baseMonsterIndex == BM_137_UBER_DIABLO) {
 			// (rt) damage /= MaxCountOfPlayersInGame != 1 ? by (Difficulty, 4, 6, 8) : 4; // same as with melee. <- old code, changed to the one below in v1.0036
 			int damageReducePercents;
@@ -2077,36 +1941,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				damage -= damage / 3;
 			}
 		}
-		else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-			damage -= 1 + Difficulty;
-			damage -= damage / 5; 
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= damage / 3;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-			damage -= 3 + Difficulty * 3;
-			damage -= damage / 2;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-			damage -= 2 + Difficulty * 2; // careful with dot damage !
-			damage -= 3 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= 4 * damage / 5;
-			LimitToMin(damage, 0);
-		}
-		else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-			damage -= 2 + Difficulty * 2;
-			damage -= 5 * damage / 6;
-			LimitToMin(damage, 0);
-		}
 	}
 	if (player.gameChanger & BIT(GC_20_2X_DAMAGE) && MaxCountOfPlayersInGame == 1) {
 		damage *= 2;
@@ -2119,7 +1953,6 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 			damage += PerkValue(PERK_TAKE_DOWN, playerIndex) * (monster.BaseLife / 64) / 100;			
 		}
 	}
-CLASSIC_DAMAGE_MODIFY_SKIP_R:
 	// another SMD patch: Uber Bosses of MP won't be exploitable with Bone Spirit now. damage against them is divided by (number of players in game + 3)
 	if (bs) {
 		if ((baseMonsterIndex == BM_205_PINKY
@@ -2373,7 +2206,6 @@ int GetChainActivationRadius()
 		activateRadius -= 1; // (th4) THIEF: quieter kills -- Sharpshooter's 3 becomes 2 (LimitToMin below keeps the floor)
 	}
 	if (player.gameChanger & BIT(GC_28_SUPERMUTANT)) { activateRadius += 1; }
-	if (GameMode == GM_CLASSIC) activateRadius = 2; // maybe should be just 1 ?
 	LimitToMin(activateRadius, 2);
 	return activateRadius;
 }
@@ -2459,13 +2291,6 @@ void __fastcall Limit_MvP_Ranged_Arrow_ToHit_Chance (int playerIndex, int& realT
 	LimitToMin(Autohit, 5);
 
 	LimitToMin(Automiss, 25);
-	if (GameMode == GM_CLASSIC) {
-		Automiss = 100;
-		Autohit = 10;
-		if (Dungeon->level == 14) Autohit = 20;
-		if (Dungeon->level == 15) Autohit = 25;
-		if (Dungeon->level == 16) Autohit = 30;
-	}
 	LimitToRange(realToHitChance, Autohit, Automiss);
 }
 
@@ -2629,10 +2454,6 @@ int __fastcall MvP_Ranged( int playerIndex, int monsterIndex, int distance, int 
 			playerAC += (playerAC * player.spiciesAcPercent[mc]) / 100; // AE_SPICIES_AC_PERCENT
 			playerAC += player.spiciesAc[mc];// AE_SPICIES_AC
 			enemyToHit = monster.ToHit + 2 * (monster.MonsterLevel - player.CharLevel);
-			if (GameMode == GM_CLASSIC) {
-				enemyToHit += 20 + RNG(21);
-				goto SKIPPY;
-			}
 			enemyToHit += by( Difficulty, 30 - 10 + RNG(21), // variate from -10 to +10 on difficulty 0
 										-  55 + RNG(116), // from -55 to + 61
 										- 155 + RNG(221), // -155 to + 66
@@ -2744,11 +2565,10 @@ int __fastcall MvP_Ranged( int playerIndex, int monsterIndex, int distance, int 
 				damage = (minDamage << 6) + RNG((maxDamage - minDamage + 1) << 6);
 			}
 			rebound_dmg = damage;
-			if (GameMode != GM_CLASSIC) { // ARD skipped in classic
-				damage = AddDamageReduction(playerIndex, damage);
-				if (bm.EffectType == MT_0_ARROW) {
-					damage += damage / 2; // if arrow, ARD reduction is not 50%, but 25% (make arrow damage resistance great again!)
-				}
+			// ARD skipped in classic
+			damage = AddDamageReduction(playerIndex, damage);
+			if (bm.EffectType == MT_0_ARROW) {
+				damage += damage / 2; // if arrow, ARD reduction is not 50%, but 25% (make arrow damage resistance great again!)
 			}
 			if (HasTrait(playerIndex, TraitId::Doomwhorl)) {
 				damage -= damage / 5;
@@ -2944,7 +2764,7 @@ void __fastcall SetMissileDirection( int missileIndex, int direction )
 void __fastcall SetMissileSprite( int missileIndex, uint spriteIndex )
 {
 
-	if( spriteIndex == MIS_6_PORTAL && (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) || GameMode == GM_CLASSIC) ){
+	if( spriteIndex == MIS_6_PORTAL && (BlueTownPortal || Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) ){
 		spriteIndex = MIS_15_EMPTY;
 	}
 	Missile& missile = Missiles[missileIndex];
@@ -4489,10 +4309,10 @@ bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int 
 			calculateDamage <<= 6;
 		}
 		if( BaseMissiles[spellIndex].EffectType ){ // spells
-			calculateDamage /= GameMode == GM_COLISEUM ? 2 : 32;// was col: 4
+			calculateDamage /= 32;// was col: 4
 		}
 		else{ // arrows
-			calculateDamage /= GameMode == GM_COLISEUM ? 1 : 16;// was col: 2
+			calculateDamage /= 16;// was col: 2
 		}
 	}
 	
@@ -4960,7 +4780,7 @@ void __fastcall CastTownPortal(int missileIndex, int casterRow, int casterCol, i
 	if( casterIndex == CurrentPlayerIndex && !missile.IsDeleted && Dungeon != DUN_0_TOWN ){
 		int destLvl = (DUNGEON)Dungeon;
 		if( Dungeon->isQuest
-		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC) && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
+		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY) && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
 			missile.IsDeleted = true;
 			return;
 		}
@@ -5414,21 +5234,7 @@ void __fastcall CastArcaneStar( int missileIndex, int casterRow, int casterCol, 
 		missile.Damage = damage;
 		// 00433838 - arcane star colors, by witch type
 		int baseMonsterIndex = Monsters[casterIndex].SpritePtr->baseMonsterIndex;
-		if (GameMode == GM_CLASSIC) {
-			if (baseMonsterIndex == BM_C_322_SNOW_WITCH) {
-				SetMissileSprite(missileIndex, MIS_78_SCUBMISBLU);
-			}
-			else if (baseMonsterIndex == BM_C_323_HELL_SPAWN) {
-				SetMissileSprite(missileIndex, MIS_44_SCUBMISD);
-			}
-			else if (baseMonsterIndex == BM_C_324_SOUL_BURNER) {
-				SetMissileSprite(missileIndex, MIS_42_SCUBMISC);
-			}
-			else {
-				SetMissileSprite(missileIndex, MIS_22_FLARE);
-			}
-		}
-		else if( baseMonsterIndex == BM_101_DARK_MISTRESS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
+		if( baseMonsterIndex == BM_101_DARK_MISTRESS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
 			SetMissileSprite(missileIndex, MIS_22_FLARE);
 		}
 		else if( baseMonsterIndex == BM_102_SUCCUBUS && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE)) && !Dungeon->isQuest){
@@ -7062,11 +6868,6 @@ struct Hydra { int elem, missile, spell; } Hydras[] = {
 //----- (004358C1) --------------------------------------------------------
 // (th4) Is this monster a legitimate target for a PLAYER's auto-targeting effect?
 // Two things exclude it: living in a summon slot (the player's own golem / minions),
-// and carrying MF_6_FRIENDLY -- which is how the Dark Campaign escorts (Red Vex, Dark
-// Jade, Hephasto, the freed Butcher) and befriended monsters are marked. They live in
-// ORDINARY slots, so an index-range test alone reads them as enemies. That is why a
-// player's hydra sat firing at its own escort with nothing else in sight. The hit path
-// (MissileAttack) already skips friendlies, so the bolts did nothing but keep coming.
 static bool IsPlayerAutoTarget( int monsterIndex )
 {
 	if( monsterIndex < SummonMonsters_Count ) return false;
@@ -7333,6 +7134,11 @@ void __fastcall ActSpawnMeatBall(int missileIndex)
 			 && !ObjectsMap[ 0 ][ cell ] ){
 				// 00435A76
 				int monsterIndex = AddMonster(row, col, casterDirection, 1, 1);
+// and carrying MF_6_FRIENDLY -- which is how the Dark Campaign escorts (Red Vex, Dark
+// Jade, Hephasto, the freed Butcher) and befriended monsters are marked. They live in
+// ORDINARY slots, so an index-range test alone reads them as enemies. That is why a
+// player's hydra sat firing at its own escort with nothing else in sight. The hit path
+// (MissileAttack) already skips friendlies, so the bolts did nothing but keep coming.
 				FixMonsterPosition(monsterIndex, casterDirection);
 				goto BREAK_LABEL;
 			}
@@ -9109,6 +8915,7 @@ void __fastcall ActReflect(int missileIndex)
 	PutMissile(missileIndex);
 }
 
+
 // (th4) CARRIED REFLECT ---------------------------------------------------------------
 //
 // Same policy as the carried mana shield below: survives a level change, but not a trip
@@ -9140,11 +8947,6 @@ void __fastcall ActReflect(int missileIndex)
 //     of the inventory or a charge off the staff, and neither is undoable by snapshot.
 // The cooldown that function sets before its switch is snapshot and restored too -- a
 // carry-over must not put Reflect on cooldown.
-bool CarriedReflectEnabled()
-{
-	return GameMode != GM_CLASSIC;	// same rule as the carried mana shield
-}
-
 static int CarriedReflectCharges = 0;
 
 void ClearCarriedReflect()
@@ -9156,7 +8958,6 @@ void ClearCarriedReflect()
 void CaptureCarriedReflect( int playerIndex )
 {
 	ClearCarriedReflect();
-	if( ! CarriedReflectEnabled() ) return;
 	if( playerIndex != CurrentPlayerIndex ) return;
 	CarriedReflectCharges = Players[playerIndex].CountOfReflectCharges;
 }
@@ -9165,8 +8966,8 @@ void RestoreCarriedReflect()
 {
 	const int carried = CarriedReflectCharges;
 	ClearCarriedReflect();
-	if( carried <= 0 || ! CarriedReflectEnabled() ) return;
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT ) return;
+	if( carried <= 0 ) return;
+	if( Dungeon == DUN_0_TOWN ) return;
 	Player& player = Players[CurrentPlayerIndex];
 	if( ! player.IsExists ) return;
 	player.CountOfReflectCharges = carried;	// InitMissiles() zeroed them on the way in
@@ -9228,12 +9029,6 @@ static CarriedManaShield CarriedShield;
 // tells them to rebuild it when he arrives on a new one, so they may not DRAW his
 // shield until he casts again. His damage absorption is unaffected. Fixing the visual
 // would need a new "shield is up" command alongside the existing CMD_97_ENDSHIELD.
-//
-// Classic stays excluded: it must behave like vanilla Diablo.
-bool CarriedManaShieldEnabled()
-{
-	return GameMode != GM_CLASSIC;
-}
 
 void ClearCarriedManaShield()
 {
@@ -9244,7 +9039,6 @@ void ClearCarriedManaShield()
 void CaptureCarriedManaShield( int playerIndex )
 {
 	ClearCarriedManaShield();
-	if( ! CarriedManaShieldEnabled() ) return;
 	if( playerIndex != CurrentPlayerIndex ) return;
 	for( int i = 0; i < MissileAmount; ++i ){
 		const Missile& m = Missiles[ MissileIndexes[i] ];
@@ -9263,14 +9057,12 @@ void CaptureCarriedManaShield( int playerIndex )
 // Called once the destination level is built and the player is standing on it.
 void RestoreCarriedManaShield()
 {
-	if( ! CarriedShield.used || ! CarriedManaShieldEnabled() ){
+	if( ! CarriedShield.used ){
 		ClearCarriedManaShield();
 		return;
 	}
 	// (th4) The two exclusions Ibragim asked for, and the same pair the carried summons
-	// use: the shield drops on a town trip and on a visit to the Dark Campaign hub, which
-	// is a peace zone where almost nothing may be cast.
-	if( Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT ){
+	if( Dungeon == DUN_0_TOWN ){
 		ClearCarriedManaShield();
 		return;
 	}
@@ -9363,7 +9155,7 @@ void __fastcall ManaShieldAction(int missileIndex)
 		LimitToMax(clvlModifier, 50);
 		int momModifier = PerkValue(PERK_MIND_OVER_MATTER, playerIndex);
 		int efModifier = PerkValue(SYNERGY_ENERGY_FIELD, playerIndex);
-		if (HasTrait(playerIndex, TraitId::Paladin) || GameMode == GM_CLASSIC) {
+		if (HasTrait(playerIndex, TraitId::Paladin)) {
 			modified_damage -= modified_damage * PerkValue(PERK_FORTIFIED_SHIELD, playerIndex) / 100;
 		}
 		else{
@@ -9570,9 +9362,6 @@ void __fastcall ActChainLightning(int missileIndex)
 	const bool hydraCast = IsHydramancerHydraCast(missile.CasterType, missile.CasterIndex, missile.spellIndex);
 	const int hydraTarget = hydraCast && To112(missile.value[0], missile.value[1]) ? MonsterMap[missile.value[0]][missile.value[1]] : 0;
 	int extraChains = hydraCast ? PerkValue(SYNERGY_CONJURATION_OVERLOAD, missile.CasterIndex, 1) : PerkValue(PERK_CHAIN_LIGHTNING, missile.CasterIndex);
-	if (GameMode == GM_CLASSIC && !hydraCast) {
-		extraChains = missile.SpellLevel - 1;
-	}
 	int rad = 10; // max radius + 1, 10 == from 0 to 9
 	//rad = missile.SpellLevel + 3;
 	if( rad > 20 ){ rad = 20; } // can be up to 20
@@ -10561,9 +10350,6 @@ void __fastcall ActIncinerate(int missileIndex)
 	if (GameMode == GM_HARD) {
 		incinerate_range = 6;
 	}
-	else if (GameMode == GM_OUTBREAK) {
-		incinerate_range = 4;
-	}
 	else {
 		incinerate_range = 3;
 	}
@@ -11061,7 +10847,7 @@ static LightTint GetMissileLightTint(const Missile& missile)
 			// every case where the bit matters and the two can never disagree.
 			// BlueTownPortal/GameMode are global client config and stay global.
 			LightTint t;
-			if (BlueTownPortal || ownerIceAge || GameMode == GM_CLASSIC) {
+			if (BlueTownPortal || ownerIceAge) {
 				t.r = 0; t.g = 0; t.b = 255; // blue light pool (blue CEL)
 			} else {
 				t.r = 255; t.g = 128; t.b = 0; // orange light pool (classic CEL)
@@ -11088,22 +10874,6 @@ static LightTint GetMissileLightTint(const Missile& missile)
 			}
 			const Monster& caster = Monsters[missile.CasterIndex];
 			const int baseMonsterIndex = caster.SpritePtr->baseMonsterIndex;
-			if (GameMode == GM_CLASSIC) {
-				switch (baseMonsterIndex) {
-					case BM_C_322_SNOW_WITCH:
-						t.r = 200; t.g = 220; t.b = 250; // Scubmisblu, cold blue
-						break;
-					case BM_C_323_HELL_SPAWN:
-						t.r = 150; t.g = 40;  t.b = 40;  // Scubmisd, dark red
-						break;
-					case BM_C_324_SOUL_BURNER:
-						t.r = 255; t.g = 255; t.b = 25;  // Scubmisc, yellow
-						break;
-					default:
-						break; // Flare, pink (already the default)
-				}
-				return t;
-			}
 			// Non-classic: the ordered chain from CastArcaneStar — species
 			// checks first, then the two Ice-Age boss recolors, then the last
 			// two species checks. A switch on baseMonsterIndex plus a decided

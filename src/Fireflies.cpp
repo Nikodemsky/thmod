@@ -118,7 +118,7 @@ int FloorDiv( int a, int b ){ return a >= 0 ? a / b : -( ( -a + b - 1 ) / b ); }
 // (th4) The one place that decides (see the header).
 bool Fireflies_Active()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
+	if( Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
 	if( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) ) return false;
 	const int pos = DayNight_NightPosQ8();
 	return Weather_Tonight() == WEATHER_CLEAR && DayNight_NightQ8() > 0 && pos >= 0 && pos < 128;
@@ -130,7 +130,7 @@ bool Fireflies_Active()
 // Classic rules as the fireflies.
 bool GlowNight_Active()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
+	if( Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
 	if( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) ) return false;
 	return Weather_Tonight() == WEATHER_GLOW && DayNight_NightQ8() > 0;
 }
@@ -141,7 +141,7 @@ bool GlowNight_Active()
 // ground lights or fireflies. Same town / Ice Age / Classic rules as the other night types.
 bool BloodNight_Active()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
+	if( Dungeon != DUN_0_TOWN || Dungeon->isQuest ) return false;
 	if( Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) ) return false;
 	return Weather_Tonight() == WEATHER_BLOOD && DayNight_NightQ8() > 0;
 }

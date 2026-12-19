@@ -158,7 +158,7 @@ static int DynZoom_Steps()
 
 bool DynZoom_Allowed()
 {
-	return DynamicZoom && gbRunGame && GameMode != GM_CLASSIC && IsZoomDisable && !DDraw && DrawMode == 1
+	return DynamicZoom && gbRunGame && IsZoomDisable && !DDraw && DrawMode == 1
 	    && DynZoom_Max() > 1.001f;
 }
 

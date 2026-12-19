@@ -86,8 +86,6 @@ void AddWarpsToTown()
 		{36, 24, WM_1031_GOTO_DUNGEON, DUN_21_CRYPT_1  }, // DD_5_CRYPT
 	};
 	int ddCount = DD_COUNT;
-	if (GameMode == GM_CLASSIC) { ddCount -= 2; }
-	else if (GameMode == GM_OUTBREAK) { ddCount -= 5; }
 
 	for( int door = 0; door < ddCount; ++door ){
 		TownDoorOpen[door] = false;
@@ -347,12 +345,6 @@ void AddWarpFromRavenholm()
 	AddWarp(93, 89, WM_1032_RETURN_TO_TOWN, DUN_0_TOWN);
 } 
 
-//----- (th3) -------------------------------------------------------------
-void AddWarpFromTheColiseum()
-{
-	AddWarp(60, 60, WM_1028_RETURN_FROM_QUEST_DUNGEON, DUN_0_TOWN);
-}
-
 //----- (00478431) --------------------------------------------------------
 bool ShowDungeonEntryDescriptionsInTown()
 {
@@ -362,11 +354,9 @@ bool ShowDungeonEntryDescriptionsInTown()
 			int row = Cur.Row;
 			int col = Cur.Col;
 			if( abs(row - 36) < 4 && abs(col - 24) < 4 ){
-				if( GameMode != GM_CLASSIC ){
-					strcpy(InfoPanelHeader, L("Down to Crypt"));
-					Cur.Row = 36;
-					Cur.Col = 24;
-				}
+				strcpy(InfoPanelHeader, L("Down to Crypt"));
+				Cur.Row = 36;
+				Cur.Col = 24;
 				return true;
 			}else{
 				strcpy(InfoPanelHeader, L("to Disused Reliquary"));
@@ -377,14 +367,12 @@ bool ShowDungeonEntryDescriptionsInTown()
 			}
 		}
 	}
-	if( GameMode != GM_CLASSIC ){
-		for( int enterisMapIndex = DEI_36_ABYSS_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
-			if( cursorFineMapTile == EntrisMapXxN[enterisMapIndex] ){
-				strcpy(InfoPanelHeader, L("Down to Abyss"));
-				Cur.Row = 80;
-				Cur.Col = 62;
-				return true;
-			}
+	for( int enterisMapIndex = DEI_36_ABYSS_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
+		if( cursorFineMapTile == EntrisMapXxN[enterisMapIndex] ){
+			strcpy(InfoPanelHeader, L("Down to Abyss"));
+			Cur.Row = 80;
+			Cur.Col = 62;
+			return true;
 		}
 	}
 	for( int enterisMapIndex = DEI_0_CHURCH_ENTER_FROM_TOWN; EntrisMapXxN[enterisMapIndex] != -1; enterisMapIndex++ ){
@@ -1333,22 +1321,6 @@ bool ShowDungeonEntryDescriptions_TheRampagingDemon()
 }
 
 //----- (th3) -------------------------------------------------------------
-bool ShowDungeonEntryDescriptions_Coliseum()
-{
-	for( auto& warp: Warps ){
-		if( IsCursorNearCoordinate(warp.Row, warp.Col) ){
-			//if (warp.GameMessage == GM_1028_GOING_FROM_QUEST_DUNGEON) {
-			//	sprintf(InfoPanelHeader, L("Back to town"));
-			//}
-			Cur.Row = warp.Row;
-			Cur.Col = warp.Col;
-			return true;
-		}
-	}
-	return false;
-}
-
-//----- (th3) -------------------------------------------------------------
 bool __fastcall IsCursorNearWarp(Warp& warp)
 {
 	static char ofsRow[8] = { 0,-1, 0,-1,-2,-1,-2 }; // TODO: save pattern coord list to Warp struct in AddWarp
@@ -1356,42 +1328,6 @@ bool __fastcall IsCursorNearWarp(Warp& warp)
 
 	for( int offset = 0; offset < countof(ofsRow); offset++ ){
 		if( warp.Row + ofsRow[offset] == Cur.Row && warp.Col + osfCol[offset] == Cur.Col ) return true;
-	}
-	return false;
-}
-
-//----- (th3) -------------------------------------------------------------
-// (th4) DARK CAMPAIGN portal label -- covers BOTH the outbound mission portal in the Deep
-// Sanctum and the way home in a cleared mission level. Neither can key off a FineMap entry
-// tile the way the stock quest handlers do, because both sit on ordinary floor, so this
-// matches the warp list itself exactly as SetCursorToWarp does. Called once from the
-// dispatcher for every DC level, so a new mission needs no handler of its own.
-bool ShowDungeonEntryDescriptions_DarkCampaignPortal()
-{
-	for( auto& warp: Warps ){
-		if( warp.GameMessage != WM_1029_GOTO_QUEST_DUNGEON ) continue;
-		// Exact tile only. SetCursorToWarp's usual "within 4" tolerance exists for stair
-		// entries that span several tiles; the mission portal is a single square.
-		if( Cur.Row != warp.Row || Cur.Col != warp.Col ) continue;
-		sprintf(InfoPanelHeader, L("To %s"), LocalizedWarpNameAccusative(Dungeons[warp.destDungeon].warpName));
-		return true;
-	}
-	return false;
-}
-
-// (th4) True when the cursor is merely NEAR a Dark Campaign portal rather than on it. The
-// handler above deliberately matches the exact tile, but every stock per-dungeon handler
-// matches a 7-cell neighbourhood via IsCursorNearCoordinate -- so one tile off the portal
-// they claim the same warp and print their own wording ("down To the Deep Sanctum"). The
-// dispatcher uses this to stop before reaching them: the portal owns its neighbourhood, and
-// there is nothing else to report there. Done here rather than in ~20 handlers so a mission
-// on any dungeon gets it for free.
-bool IsCursorNearDarkCampaignPortal()
-{
-	if( GameMode != GM_DARK_CAMPAIGN ) return false;
-	for( auto& warp: Warps ){
-		if( warp.GameMessage != WM_1029_GOTO_QUEST_DUNGEON ) continue;
-		if( IsCursorNearCoordinate(warp.Row, warp.Col) ) return true;
 	}
 	return false;
 }
@@ -1433,18 +1369,6 @@ void ShowDungeonEntryDescriptions()
 	InfoPanel_ClearBody();
 	if( CursorY > 351 && ScreenHeight == GUI_Height ) return;
 
-	// (th4) Dark Campaign portals first: they exist on levels whose stock handler knows
-	// nothing about them, and on the Hideout, which has no stock handler at all. Falls
-	// through to the normal per-dungeon logic when the cursor is not on one.
-	if( GameMode == GM_DARK_CAMPAIGN ){
-		if( ShowDungeonEntryDescriptions_DarkCampaignPortal() ){
-			IswarpUnderCursor = 1;
-			return;
-		}
-		// Near the portal but not on it: say nothing rather than let a stock handler
-		// relabel it from its own fuzzy match. See IsCursorNearDarkCampaignPortal.
-		if( IsCursorNearDarkCampaignPortal() ) return;
-	}
     
     if( !Dungeon->isQuest ){
         switch( Dungeon->genType ){
@@ -1483,7 +1407,6 @@ void ShowDungeonEntryDescriptions()
         case DUN_43_HEPHASTO               : IswarpUnderCursor = ShowDungeonEntryDescriptions_Fleshdoom();           break;
         case DUN_44_RAVENHOLM              :
         case DUN_45_THE_DEN                : IswarpUnderCursor = ShowDungeonEntryDescriptions_TheRampagingDemon();   break;
-		case DUN_46_COLISEUM               : IswarpUnderCursor = ShowDungeonEntryDescriptions_Coliseum();            break;
 		case DUN_47_DARK_NEST              : IswarpUnderCursor = ShowDungeonEntryDescriptions_DarkNest();            break;
 		case DUN_55_DEEP_HOLLOW            : IswarpUnderCursor = ShowDungeonEntryDescriptions_Deep_Hollow();         break;
 		case DUN_48_BLOOD_HIVE             : IswarpUnderCursor = ShowDungeonEntryDescriptions_BloodHive();           break; 
@@ -1587,14 +1510,6 @@ int IsSomeMonstersActivated()
 {
 	for( int monsterIndexIndex = SummonMonsters_Count; monsterIndexIndex < MonstersCount; monsterIndexIndex++ ){
 		Monster& monster = Monsters[MonsterIndexes[monsterIndexIndex]];
-		// (th4) The Dark Campaign escort fights on our side, so it must not register as "a
-		// battle is happening" -- otherwise the succubi keep themselves permanently in combat
-		// and never follow the player. Player summons get this for free by living below
-		// SummonMonsters_Count; these two are ordinary uniques, so they need saying so.
-		if( GameMode == GM_DARK_CAMPAIGN && (monster.flag & MF_6_FRIENDLY)
-		 && monster.newBossId && DarkCampaignIsEscortBoss( monster.newBossId - 1 ) ){
-			continue;
-		}
 		if( !monster.speechIndex && monster.ActivationCounter ){
 			return 1;
 		}
@@ -1606,7 +1521,7 @@ int IsSomeMonstersActivated()
 bool IsSaveAndLeavingEnabled()
 {
 	// (th4) GM_DARK_CAMPAIGN saves like Easy: always allowed, never blocked by an active battle.
-	return is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN, GM_DARK_CAMPAIGN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
+	return is(GameMode, GM_EASY, GM_SPEEDRUN) || SaveAlwaysEnabled || !IsSomeMonstersActivated();
 }
 
 //----- (0047935E) --------------------------------------------------------
@@ -1619,14 +1534,6 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 	for( auto& warp: Warps ){
 		if( player.Row != warp.Row || player.Col != warp.Col ) continue;
 
-		if( GameMode == GM_COLISEUM ){
-			if( is(warp.GameMessage, WM_1028_RETURN_FROM_QUEST_DUNGEON, WM_1032_RETURN_TO_TOWN) ){
-				StartNewLvl(CurrentPlayerIndex, warp.GameMessage, warp.destDungeon);
-			}else{
-				AddOnScreenMessage(OM_111_Only_Arena);
-			}
-			return;
-		}
 		if( warp.GameMessage == WM_1026_NEXT_DUNGEON ){
 			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() ){
 				int flags;
@@ -1685,7 +1592,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 				return;
 			}
 		}else if( warp.GameMessage == WM_1028_RETURN_FROM_QUEST_DUNGEON ){
-			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) 
+			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_SPEEDRUN) 
 				|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE) ) ){ // Players can leave quest area (back to non-quest area) via stairs anytime in MP
 			//if( true || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || MaxCountOfPlayersInGame != 1 ){ // For faster testing quest area
 				if (!StartNewLvl(CurrentPlayerIndex, warp.GameMessage, Dungeon.returnLvl)) {
@@ -1749,10 +1656,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 					|| warp.destDungeon == DUN_43_HEPHASTO && Quests[Q_21_THE_CURSED_BLADE].status2 <= 4) {
 					// mor: these modes dont need you to talk to Tremain to go down because you cant go to town there anyway
 					// (th4) GM_DARK_CAMPAIGN joins them for the same reason and one more: the
-					// Cursed Blade quest does not exist in the Dark Campaign, so status2 is
-					// permanently 0 and the gate could never be satisfied -- it simply refused
-					// entry to the Hellforge for ever.
-					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN, GM_DARK_CAMPAIGN)) {
+					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN)) {
 						goto SKIP_TREMAIN;
 					}
 					else {
@@ -1813,7 +1717,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 			AddOnScreenMessage(messageIndex);
 
 		}else if( warp.GameMessage == WM_1032_RETURN_TO_TOWN ){
-			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) ){
+			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_SPEEDRUN) ){
 				CannotEnterBeforeClearing(2, OM_2_area_not_cleared);
 				return;
 			}

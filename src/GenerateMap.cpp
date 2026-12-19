@@ -2504,7 +2504,7 @@ void LoadQuestPatterns() // PlaceQuestMonsters
 	if( Dungeon == DUN_24_CRYPT_4                ) QuestPatterns.emplace_back("levels\\l5data\\uberoom1.dun",          0, 0, Q_NO);
 
 	// Catacomb
-	if( IsQuestOnLevel(Q_8_HALLS_OF_THE_BLIND)   ) QuestPatterns.emplace_back(GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blind2_cl.DUN" : "Levels\\L2Data\\Blind2.DUN",            0, 0, Q_8_HALLS_OF_THE_BLIND);
+	if( IsQuestOnLevel(Q_8_HALLS_OF_THE_BLIND)   ) QuestPatterns.emplace_back("Levels\\L2Data\\Blind2.DUN",            0, 0, Q_8_HALLS_OF_THE_BLIND);
 	if( IsQuestOnLevel(Q_9_VALOR)                ) QuestPatterns.emplace_back(/*GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood1_cls.DUN" : */"Levels\\L2Data\\Blood1.DUN",            0, 0, Q_9_VALOR);
 	if( IsQuestOnLevel(Q_14_THE_CHAMBER_OF_BONE) ) QuestPatterns.emplace_back("Levels\\L2Data\\Bonestr2.DUN",          0, 0, Q_14_THE_CHAMBER_OF_BONE);
 	if( IsPinkyOnLevel()                         ) QuestPatterns.emplace_back("Levels\\L2Data\\pinkyRoom.DUN",         0, 0, Q_NO);
@@ -2513,7 +2513,7 @@ void LoadQuestPatterns() // PlaceQuestMonsters
 	if( IsQuestOnLevel(Q_39_VALOR_MP)			 ) QuestPatterns.emplace_back("Levels\\L2Data\\blood_MP_Ntree.dun",	   0, 0, Q_39_VALOR_MP);
 	
 	// Hell
-	if( IsQuestOnLevel(Q_11_WARLORD_OF_BLOOD)    ) QuestPatterns.emplace_back(GameMode == GM_CLASSIC ? "Levels\\L4Data\\Warlord_CL.DUN" : "Levels\\L4Data\\Warlord.DUN",           0, 0, Q_11_WARLORD_OF_BLOOD);
+	if( IsQuestOnLevel(Q_11_WARLORD_OF_BLOOD)    ) QuestPatterns.emplace_back("Levels\\L4Data\\Warlord.DUN",           0, 0, Q_11_WARLORD_OF_BLOOD);
 	if( IsQuestOnLevel(Q_21_THE_CURSED_BLADE)    ) QuestPatterns.emplace_back("levels\\l4data\\FDEntry.dun",           6, 5, Q_21_THE_CURSED_BLADE);
 	if( Dungeon == DUN_15_HELL_3 && MaxCountOfPlayersInGame != 1 ) QuestPatterns.emplace_back("Levels\\L4Data\\Vile1.DUN", 0, 0, Q_NO);
 	if (IsQuestOnLevel(Q_37_PRICE_OF_HUBRIS)	 ) QuestPatterns.emplace_back("levels\\l4data\\MazeEntry.dun",		   6, 5, Q_37_PRICE_OF_HUBRIS, QP_NEW);
@@ -2621,40 +2621,9 @@ int MatchLevelSeed[ DungeonCount ] = {
 	/* 24 */ 0
 };
 
-// Outbreak timers
-int OutbreakState = 0;
-int OutbreakWave = 1;
-int OutbreakSpawned = 0;
-int OutbreakPauseTimer = 0;
-int OutbreakSpawnTimer = 0;
-
 //----- (0040C07F) --------------------------------------------------------
 void __fastcall ChurchLevelGeneration(int lvlDir) // DRLG_L5
 {
-	// (rt) Outbreak: load the arena instead of a normal level
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		// (rt) Load the map (it adds the monsters from the DUN file)
-		LoadQuestDungeonMainMapChurch("Levels\\L1Data\\ob_01.DUN", 40, 40);
-
-		LoadPalette("Levels\\L1Data\\L1_1.pal");
-		AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
-		PlayerRowPos = 23;
-		PlayerColPos = 28;
-				
-		// (rt) Remove procedural monsters but keep the ones from the DUN file
-		// (rt) For that we need to know how many monsters the DUN file added.
-		// (rt) Simplest way: reload the monsters from the DUN file.
-
-		// (rt) Remember how many monsters there were BEFORE the procedural ones were added
-		// (rt) But the procedural ones are added AFTER this function returns.
-		// (rt) So procedural generation has to be prevented.
-
-		// (rt) Set a flag that the level is already fully loaded
-		// (rt) Main.cpp has a variable "levelGenerated" or similar
-
-		return;
-	}
-
 	int isGenerationEnd;
 	int maxLevelArea;
 	switch( (DUNGEON)Dungeon ){ //(rt) The dungeon's area depends on the floor
@@ -4551,7 +4520,7 @@ void __fastcall CopyQuestPatternToHellMap2(char* patternPtr, int row, int col)
 //----- (00414E37) --------------------------------------------------------
 void __fastcall MakePandemonium(int isAltDun) // DRLG_LoadDiabQuads
 {
-	char* diab1Ptr = (char*)LoadFile(GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab1_cl.DUN" : "Levels\\L4Data\\diab1.DUN");
+	char* diab1Ptr = (char*)LoadFile("Levels\\L4Data\\diab1.DUN");
 	DiabloQuad1row = DiabloQuadsStartRow + 4;
 	DiabloQuad1col = DiabloQuadsStartCol + 4;
 	CopyQuestPatternToHellMap2(diab1Ptr, DiabloQuad1row, DiabloQuad1col);
@@ -4559,9 +4528,9 @@ void __fastcall MakePandemonium(int isAltDun) // DRLG_LoadDiabQuads
 
 	char* diab2Name;
 	if( isAltDun ){
-		diab2Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab2b_cl.DUN" : "Levels\\L4Data\\diab2b.DUN";
+		diab2Name = "Levels\\L4Data\\diab2b.DUN";
 	}else{
-		diab2Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab2a_cl.DUN" : "Levels\\L4Data\\diab2a.DUN";
+		diab2Name = "Levels\\L4Data\\diab2a.DUN";
 	}
 	char* diab2Ptr = (char*)LoadFile(diab2Name);
 	DiabloQuad2col = DiabloQuadsStartCol + 1;
@@ -4571,9 +4540,9 @@ void __fastcall MakePandemonium(int isAltDun) // DRLG_LoadDiabQuads
 
 	char* diab3Name;
 	if( isAltDun ){
-		diab3Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab3b_cl.DUN" : "Levels\\L4Data\\diab3b.DUN";
+		diab3Name = "Levels\\L4Data\\diab3b.DUN";
 	}else{
-		diab3Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab3a_cl.DUN" : "Levels\\L4Data\\diab3a.DUN";
+		diab3Name = "Levels\\L4Data\\diab3a.DUN";
 	}
 	char* diab3Ptr = (char*)LoadFile(diab3Name);
 	DiabloQuad3row = DiabloQuadsStartRow + 1;
@@ -4583,9 +4552,9 @@ void __fastcall MakePandemonium(int isAltDun) // DRLG_LoadDiabQuads
 
 	char* diab4Name;
 	if( isAltDun ){
-		diab4Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab4b_cl.DUN" : "Levels\\L4Data\\diab4b.DUN";
+		diab4Name = "Levels\\L4Data\\diab4b.DUN";
 	}else{
-		diab4Name = GameMode == GM_CLASSIC ? "Levels\\L4Data\\diab4a_cl.DUN" : "Levels\\L4Data\\diab4a.DUN";
+		diab4Name = "Levels\\L4Data\\diab4a.DUN";
 	}
 	char* diab4Ptr = (char*)LoadFile(diab4Name);
 	DiabloQuad4col = 28 - DiabloQuadsStartCol;

@@ -49,13 +49,9 @@ void __fastcall SetSelectedDifficulty( int difficulty )
 const char* DifName(int dif /*= -1*/)
 {
 	if( dif == -1 ) dif = Difficulty;
-	// (th4) Cache per classic/non-classic mode. DifficultyText has separate name columns
-	// for classic vs non-classic; a cache keyed only by dif froze the wrong names when the
-	// mode changed after first use (e.g. non-classic list names leaking into a Classic game).
-	const int classic = (GameMode == GM_CLASSIC) ? 1 : 0;
-	static char name[DL_COUNT][2][32] = {0};
-	if( ! *name[dif][classic] ){ sprintf(name[dif][classic], LMenu("%d. %s"), dif + 1, LMenu(DifficultyText[dif][classic].name)); }
-	return name[dif][classic];
+	static char name[DL_COUNT][32] = {0};
+	if( ! *name[dif] ){ sprintf(name[dif], LMenu("%d. %s"), dif + 1, LMenu(DifficultyText[dif][0].name)); }
+	return name[dif];
 }
 
 //----- (th4) -------------------------------------------------------------
@@ -68,10 +64,9 @@ const char* DifName(int dif /*= -1*/)
 const char* DifNameEnglish(int dif /*= -1*/)
 {
 	if( dif == -1 ) dif = Difficulty;
-	const int classic = (GameMode == GM_CLASSIC) ? 1 : 0;
-	static char name[DL_COUNT][2][32] = {0};
-	if( ! *name[dif][classic] ){ sprintf(name[dif][classic], "%d. %s", dif + 1, DifficultyText[dif][classic].name); }
-	return name[dif][classic];
+	static char name[DL_COUNT][32] = {0};
+	if( ! *name[dif] ){ sprintf(name[dif], "%d. %s", dif + 1, DifficultyText[dif][0].name); }
+	return name[dif];
 }
 
 //----- (th4) -------------------------------------------------------------
@@ -89,37 +84,34 @@ const char* DifNameEnglish(int dif /*= -1*/)
 const char* DifNameInGame(int dif /*= -1*/)
 {
 	if( dif == -1 ) dif = Difficulty;
-	const int classic = (GameMode == GM_CLASSIC) ? 1 : 0;
-	static char name[DL_COUNT][2][32] = {0};
-	if( ! *name[dif][classic] ){
-		strncpy_s(name[dif][classic], DifName(dif), _TRUNCATE);
-		for( uchar* p = (uchar*)name[dif][classic]; *p; ++p ){
+	static char name[DL_COUNT][32] = {0};
+	if( ! *name[dif] ){
+		strncpy_s(name[dif], DifName(dif), _TRUNCATE);
+		for( uchar* p = (uchar*)name[dif]; *p; ++p ){
 			if( *p >= 0x80 && *p <= 0x9F ) *p += 0x40;   // DiabloFont -> CP1251
 		}
 	}
-	return name[dif][classic];
+	return name[dif];
 }
 
 //----- (th3) -------------------------------------------------------------
 const char* DifDesc1(int dif /*= -1*/)
 {
 	if( dif == -1 ) dif = Difficulty;
-	const int classic = (GameMode == GM_CLASSIC) ? 1 : 0;
-	static char desc1[DL_COUNT][2][128] = {0};
-	auto& difText = DifficultyText[dif][classic];
-	if( ! *desc1[dif][classic] ){ sprintf(desc1[dif][classic], LMenu("%s difficulty\n%s"), LMenu(difText.name), LMenu(difText.desc1)); }
-	return desc1[dif][classic];
+	static char desc1[DL_COUNT][128] = {0};
+	auto& difText = DifficultyText[dif][0];
+	if( ! *desc1[dif] ){ sprintf(desc1[dif], LMenu("%s difficulty\n%s"), LMenu(difText.name), LMenu(difText.desc1)); }
+	return desc1[dif];
 }
 
 //----- (th3) -------------------------------------------------------------
 const char* DifDesc2(int dif /*= -1*/)
 {
 	if( dif == -1 ) dif = Difficulty;
-	const int classic = (GameMode == GM_CLASSIC) ? 1 : 0;
-	static char desc2[DL_COUNT][2][256] = {0};
-	auto& difText = DifficultyText[dif][classic];
-	if( ! *desc2[dif][classic] ){ sprintf(desc2[dif][classic], LMenu("%s difficulty\n%s%s"), LMenu(difText.name), LMenu(difText.desc1), LMenu(difText.desc2)); }
-	return desc2[dif][classic];
+	static char desc2[DL_COUNT][256] = {0};
+	auto& difText = DifficultyText[dif][0];
+	if( ! *desc2[dif] ){ sprintf(desc2[dif], LMenu("%s difficulty\n%s%s"), LMenu(difText.name), LMenu(difText.desc1), LMenu(difText.desc2)); }
+	return desc2[dif];
 }
 
 //----- (th3) -------------------------------------------------------------
@@ -137,7 +129,7 @@ void DifChange( HWND hdlg, HWND button, int shift )
 //----- (th3) -------------------------------------------------------------
 int DifCount()
 {
-	int dlCount = GameMode == GM_CLASSIC ? 3 : DL_COUNT;
+	int dlCount = DL_COUNT;
 	#if CHEATS
 	return dlCount;
 	#else
@@ -151,19 +143,7 @@ int DifCount()
 	}
 	if( IsMultiplayer() ){
 		return dlCount;
-	}else if( GameMode == GM_OUTBREAK ){
-		// (th4) OUTBREAK cannot advance difficulty the normal way: allowedDifficulty is only
-		// raised by killing Uber Diablo (MonsterHitToDeath -> UpdateAllowedDifficulty), and
-		// Outbreak never generates DUN_24_CRYPT_4 -- its only level is the Church 1 arena.
-		// So it uses the MULTIPLAYER policy instead: difficulties unlock by character level,
-		// with the same thresholds enforced for multi in UiAuthCallback (Hell.cpp).
-		// tags (for finding) multiplayer difficulty clvl requirements
-		static const int difClvl[DL_COUNT] = { 0, 20, 35, 43, 51, 59, 67, 75, 83 };
-		int clvl = curCharSaveInfo->Level;
-		int allowed = 1;
-		while( allowed < dlCount && clvl >= difClvl[allowed] ) ++allowed;
-		return allowed;
-	}else{
+	}else {
 		return std::min(1 + curCharSaveInfo->allowedDifficulty, (int)dlCount);
 	}
 	#endif
@@ -223,32 +203,12 @@ void __fastcall ResetDifButtons( HWND hdlg, int topDif )
 }
 
 #if 0
-//----- (th4) -------------------------------------------------------------
-void __fastcall ResetDifClassicButtons(HWND hdlg, int topDif)
-{
-	for (int i = 0; DifClassicButtonList[i] != 0; ++i) {
-		if (HWND difButton = GetDlgItem(hdlg, DifClassicButtonList[i]); difButton) {
-			int dif = topDif + i;
-			if (dif < DifCount()) {
-				EnableWindow(difButton, true);
-				if (DifWin* difWin = (DifWin*)GetWindowLongA(difButton, GWL_USERDATA); difWin) {
-					WriteTextToElemData((TextWin*)difWin, DifClassicName(dif));
-					difWin->val = dif;
-				}
-			}
-			else {
-				EnableWindow(difButton, false);
-			}
-		}
-	}
-	ResetButtonText(hdlg, DifClassicButtonList, 2, 1);
-}
 #endif
 
 //----- (th3) ------------------------------------------------------------
 void __fastcall SetDifInfoText( HWND hdlg, int dif )
 {
-	WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( hdlg, ID_SOME_LABEL ), GWL_USERDATA ), LMenu(DifficultyText[dif][GameMode == GM_CLASSIC].name) );
+	WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( hdlg, ID_SOME_LABEL ), GWL_USERDATA ), LMenu(DifficultyText[dif][0].name) );
 	DrawTextToElemList( hdlg, DifficultyCtextList, 5 );
 	WriteTextToElemData( (TextWin *) GetWindowLongA( GetDlgItem( hdlg, ID_DIFFICULTY_DESCRIPTION_2 ), GWL_USERDATA ), DifDesc2(dif) );
 	DrawTextToElemList( hdlg, DifficultyLtextList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
@@ -548,10 +508,6 @@ int __stdcall DialogSelectDifficulty( HWND hDlg, unsigned int msg, WPARAM wParam
 		InitScroll( hDlg, ID_SCROLL );
 		if( DifCount() <= MaxScrollCount_6 ){
 			ShowWindow( GetDlgItem( hDlg, ID_SCROLL ), 0 );
-		}
-		if( GameMode == GM_COLISEUM ){
-			CreateNewGame_2( hDlg, DL_0_HORROR );
-			break;
 		}
 		return 0;
 	}

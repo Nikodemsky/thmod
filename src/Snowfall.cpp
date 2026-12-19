@@ -376,7 +376,7 @@ uint FrameMs = 0;					// this frame's snow clock (Snowfall_Render)
 // (th4) SNOWFALL ON THE GPU (above): is this frame's snow drawn by dx_utility.cpp Snowfall_Present?
 bool Snowfall_GpuWanted()
 {
-	return !GpuBroken && GameMode != GM_CLASSIC && DrawMode == 1 && !DDraw && Snowfall_Active();
+	return !GpuBroken && DrawMode == 1 && !DDraw && Snowfall_Active();
 }
 void Snowfall_GpuFailed() { GpuBroken = true; }
 // the flakes for a window of winW x winH px, built again when the field changes; returns the count (8 floats each)
@@ -456,7 +456,7 @@ double Snowfall_WindTravel()
 // SNOW GROUND, ICE AGE NIGHT).
 int Snowfall_NightQ8()
 {
-	if( !Snowfall_Active() || GameMode == GM_CLASSIC ) return 0;
+	if( !Snowfall_Active() ) return 0;
 	if( Dungeon == DUN_44_RAVENHOLM ) return 256;
 	return DayNight_NightQ8();
 }

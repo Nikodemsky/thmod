@@ -553,7 +553,6 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (!has(NewSaveInfo.Traits, TraitId::Leper)
         && (!(NewSaveInfo.GameChanger & BIT(GC_14_CLEAN_HANDS)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_26_ASCETICISM)))
-        && NewSaveInfo.GameMode != GM_OUTBREAK
         ) {
         GameChangersAvailableList.emplace_back(GC_5_LOTL);
     }
@@ -564,7 +563,6 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)) 
-        && NewSaveInfo.GameMode != GM_OUTBREAK
         ) {
         GameChangersAvailableList.emplace_back(GC_7_PROHIBITION);
     }
@@ -671,7 +669,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_SURVIVAL, GM_OUTBREAK))
+        (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_SURVIVAL))
         && (!(NewSaveInfo.GameChanger & BIT(GC_9_NIGHT_KIN)))
         ) {
         GameChangersAvailableList.emplace_back(GC_18_INDESTR_ITM);
@@ -840,7 +838,6 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     // (thmod) INQUISITOR'S FAVOUR: Warlock with the Hydramancer trait only
     if (NewSaveInfo.Class == PC_2_MAGE && NewSaveInfo.SubClass == PSC_MAGE_WARLOCK
         && has(NewSaveInfo.Traits, TraitId::Hydramancer)
-        && (!is(NewSaveInfo.GameMode, GM_CLASSIC, GM_COLISEUM))
         ) {
         GameChangersAvailableList.emplace_back(GC_30_INQUISITORS_FAVOUR);
     }
@@ -1130,11 +1127,6 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
     switch (Msg) {
     case WM_INITDIALOG:
     {
-		if( GameMode == GM_COLISEUM || GameMode == GM_CLASSIC ){
-            SelectedGameChanger = GAME_CHANGER::GC_0_CONTINUE;
-            SDlgEndDialog(hdlg, lParam == 1 ? -1 : 0);
-            return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
-        }
         SelectedGameChanger = GAME_CHANGER::GC_0_CONTINUE;
 
         for (int i = 0; GameChangerButtonList[i] != 0; ++i) {
@@ -1153,7 +1145,6 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
         // translations here too. English returns the input unchanged.
         // tempBuf is char[32] and strcpy is unbounded, so copy with an explicit bound.
         if( GameLanguage != LANG_EN ){
-            // (th4) All six titles, Dark Campaign and the mode variants included.
             if( const char* t = NewHeroTitleText() ){
                 strncpy( tempBuf, t, sizeof(tempBuf) - 1 );
                 tempBuf[ sizeof(tempBuf) - 1 ] = 0;

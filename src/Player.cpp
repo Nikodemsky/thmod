@@ -70,13 +70,6 @@ PlayerStat GetStartStat( PLAYER_FULL_CLASS fullClassId, decltype(Player::traits)
 		result.Dexterity += 5;
 		result.Vitality -= 5;
 	}
-	if (GameMode == GM_CLASSIC) {
-		switch (player.ClassID) {
-		case PC_0_WARRIOR:		result.Strength = 30; result.Magic = 10; result.Dexterity = 20; result.Vitality = 25;	break;
-		case PC_1_ARCHER:		result.Strength = 20; result.Magic = 15; result.Dexterity = 30; result.Vitality = 20;	break;
-		case PC_2_MAGE:			result.Strength = 15; result.Magic = 35; result.Dexterity = 15; result.Vitality = 20;	break;
-		}
-	}
     return result;
 };
 
@@ -107,13 +100,6 @@ PlayerStat GetPlayerMaxStat( int playerIndex )
 	if (player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)){ result.Strength -= 50;  result.Dexterity += 50; }
 	if( PerkValue(SYNERGY_OSTENTATION, playerIndex) > 0){ result += PerkValue(SYNERGY_OSTENTATION, playerIndex); }
 
-	if (GameMode == GM_CLASSIC) {
-		switch (player.ClassID) {
-		case PC_0_WARRIOR:		result.Strength = 250; result.Magic =  50; result.Dexterity =  60; result.Vitality = 100;	break;
-		case PC_1_ARCHER:		result.Strength =  55; result.Magic =  70; result.Dexterity = 250; result.Vitality =  80;	break;
-		case PC_2_MAGE:			result.Strength =  45; result.Magic = 250; result.Dexterity =  85; result.Vitality =  80;	break;
-		}
-	}
 	return result;
 };
 
@@ -553,7 +539,7 @@ extern bool g_ReflectIconDrawn, g_CurPlayerDrawn;
 // is a counter on a spell icon, not floating text.
 static bool CombatTextOn()
 {
-	return showCombatText && GameMode != GM_CLASSIC;
+	return showCombatText;
 }
 
 // (th4) Reflect charge count, on the icon rather than near the player.
@@ -940,7 +926,7 @@ int ArmorIndex, WeaponIndex, UseLookIndex;
 // that, while the class-specific counts belong to the AW cels.
 bool UsesTownAnimations()
 {
-	return Dungeon == DUN_0_TOWN || Dungeon == DUN_117_DARKLORD_HIDEOUT;
+	return Dungeon == DUN_0_TOWN;
 }
 
 // (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait gets his own sprites (LoadPlayerGFX). Not with the
@@ -1114,18 +1100,6 @@ int GuardianLookCastLift( int playerIndex )
 	return 0;
 }
 
-// (th4) True when this player is DRAWN from the angry (dungeon) cels even though the level
-// itself uses town animations, so the frame counts and walk sub-steps must follow the angry
-// sheets rather than the town ones. Only case: the Assassin's claws+shield look
-// (PAW_1_SHIELD), which LoadPlayerGFX redirects to the angry claw cels on every level except
-// town -- no town variant of that cel exists. Town is excluded because the override does not
-// fire there, so she uses the ordinary town cel and the ordinary town counts.
-bool ForcesAngryAnimations(const Player& player)
-{
-	return Dungeon == DUN_117_DARKLORD_HIDEOUT
-	    && player.fullClassId == PFC_ASSASSIN
-	    && (UseLookIndex ? WeaponIndex : (player.Appearance & 0xF)) == PAW_1_SHIELD;
-}
 
 //----- (00456DFC) --------------------------------------------------------
 // (th4) TWO TOWERS (LoadPlayerGFX): the TT files are for an Iron Maiden with the trait holding a SHIELD IN EACH HAND
@@ -1789,10 +1763,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 				}
 			}
 			else if( player.fullClassId == PFC_WARRIOR ){
-				if (GameMode == GM_CLASSIC) {
-					// nothing
-				}
-				else if (HasTrait(playerIndex, TraitId::Ranger)) {
+				if (HasTrait(playerIndex, TraitId::Ranger)) {
 					SetPlayerTrn(dirAnimPtr, &RangerTrn, "X\\plrtrn\\Warrior07_silverish_01.TRN");
 				}
 				else {
@@ -2219,7 +2190,7 @@ void __fastcall SetPlrAnims(uint playerIndex)
 	// town, and no town variant of that cel exists. So in the Hideout she is drawn from the
 	// 8-frame dungeon sheet and must be driven by the dungeon frame counts or she stands
 	// still. Town itself is unaffected -- the claw override does not fire there.
-	if (!UsesTownAnimations() || ForcesAngryAnimations(player)) {
+	if (!UsesTownAnimations()) {
 		player.StayAnimationFrameCount = ClassPropTable[classId].AngryStayFrames;
 		player.WalkAnimationFrameCount = ClassPropTable[classId].AngryWalkFrames;
 		player.AttackAnimationFrameCount = ClassPropTable[classId].AttackFrames;
@@ -2894,17 +2865,10 @@ void __fastcall CreatePlayer( int playerIndex, char classId, char subclassId, ch
 	BattleTrance = false;
 	InitBerserk = true;
 	if( player.fullClassId == PFC_MAGE || player.fullClassId == PFC_DRUID){
-		if (GameMode == GM_COLISEUM) {
-			player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT); // 0x60000001;
-			player.SpellLevels[PS_1_FIREBOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-		}
-		else {
-			player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
-			player.SpellLevels[PS_1_FIREBOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-			player.SpellLevels[PS_31_HOLY_BOLT] = 1;
-		}
+		player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
+		player.SpellLevels[PS_1_FIREBOLT] = 1;
+		player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
+		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}	
 	else if (player.fullClassId == PFC_TEMPLAR && HasTrait(playerIndex, TraitId::Paladin)) {
 		player.AvailableSpellMask = BIT(PS_1_FIREBOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
@@ -2913,17 +2877,10 @@ void __fastcall CreatePlayer( int playerIndex, char classId, char subclassId, ch
 		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}
 	else if (player.fullClassId == PFC_ELEMENTALIST && !HasTrait(playerIndex, TraitId::Mamluk) ) {
-		if (GameMode == GM_COLISEUM) {// traits don't exist in Coliseum...
-			player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT); // 0x60000001;
-			player.SpellLevels[PS_56_ICE_BOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-		}
-		else {
-			player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
-			player.SpellLevels[PS_56_ICE_BOLT] = 1;
-			player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
-			player.SpellLevels[PS_31_HOLY_BOLT] = 1;
-		}
+		player.AvailableSpellMask = BIT(PS_56_ICE_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_31_HOLY_BOLT); // 0x60000001;
+		player.SpellLevels[PS_56_ICE_BOLT] = 1;
+		player.SpellLevels[PS_30_CHARGED_BOLT] = 1;
+		player.SpellLevels[PS_31_HOLY_BOLT] = 1;
 	}
 	else if (player.fullClassId == PFC_WARLOCK && InquisitorsFavour(playerIndex)) { // (thmod) INQUISITOR'S FAVOUR: Holy Bolt instead of Rancid Bolt
 		player.AvailableSpellMask = BIT(PS_31_HOLY_BOLT) | BIT(PS_30_CHARGED_BOLT) | BIT(PS_1_FIREBOLT);
@@ -3000,7 +2957,7 @@ void __fastcall NextPlayerLevel(int playerIndex)
 	int bluebloodTraitPenalty = HasTrait(playerIndex, TraitId::BlueBlood) ? 1 : 0;
 	int default_points = 5;
 	int paladin_bonus_fur_extra_modes = 0;
-	if ( is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN, GM_OUTBREAK) && HasTrait(playerIndex, TraitId::Paladin) ) {
+	if ( is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN) && HasTrait(playerIndex, TraitId::Paladin) ) {
 		paladin_bonus_fur_extra_modes = 1;
 	}
 	if (is(GameMode, GM_EASY, /*GM_CLASSIC,*/ GM_NORMAL, GM_HARD, GM_HARDCORE) 
@@ -3011,7 +2968,7 @@ void __fastcall NextPlayerLevel(int playerIndex)
 	else if (GameMode == GM_NIGHTMARE) {
 		default_points = RngFromRange(3, 7);
 	}
-	else if (is(GameMode, GM_IRONMAN, GM_OUTBREAK)) {
+	else if (is(GameMode, GM_IRONMAN)) {
 		int ironman_extra_points = 2 * player.CharLevel / 15;
 		if (player.gameChanger & BIT(GC_24_RUTHLESS)) {//  with Ruthless GC no extra stats in Ironman
 			ironman_extra_points = 0;
@@ -3126,13 +3083,12 @@ void __fastcall AddPlayerExperience(int playerIndex, i64 monsterXp, int row, int
 				if (player.CharLevel < 60)	{newXpValue -= newXpValue / 3;}
 				else						{newXpValue += newXpValue / 2;}
 			}
-			if (GameMode == GM_OUTBREAK) { newXpValue *= 2; }
 			LimitToMin(newXpValue, 1ll);
 			xpGain = newXpValue;
 			if( MaxCountOfPlayersInGame > 1 ){ // multiplayer
 				int level = clvl;
 				LimitToRange(level, 0, PlayerMaxLevel());
-				if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_EASY/*, GM_CLASSIC*/, GM_COLISEUM)) {
+				if (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_EASY/*, GM_CLASSIC*/)) {
 				}
 				else if( xpGain >= LevelUp(level) / 20 ){ // XP unsigned patch (2)
 					xpGain = LevelUp(level) / 20; //no more than 5% of level progress per kill ?
@@ -3145,19 +3101,7 @@ void __fastcall AddPlayerExperience(int playerIndex, i64 monsterXp, int row, int
 				//1. + 75% / 100% / 125 % to XP
 				xpGain += by( fleshDoomLevel, xpGain / 3, xpGain / 2, 3 * xpGain / 4 );
 			}
-			// (th4) DC mission 13: the lair of Lazarus pays double. Placed first in the chain
-			// so it wins outright -- DUN_121 is not caught by any range below, but sitting
-			// ahead of them means a later range edit cannot silently swallow it.
-			if (Dungeon->isQuest && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_121_UNHOLY_ALTAR_DC) {
-				xpGain *= 2;
-			}
-			// (th4) DC mission 14: Blood Keep pays +150%, but ONLY in the Dark Campaign --
-			// the Alternative Route uses this same dungeon id and must keep its plain rate,
-			// which is why this is not simply another entry in the ranges below.
-			else if (Dungeon->isQuest && GameMode == GM_DARK_CAMPAIGN && Dungeon == DUN_83_BLOOD_KEEP) {
-				xpGain += xpGain + xpGain / 2;
-			}
-			else if (Dungeon->isQuest && (Dungeon == DUN_27_THE_INFESTED_CELLAR || Dungeon == DUN_49_SICK_VILLAGERS_BASEMENT || Dungeon == DUN_115_VALOR_TOMB)) {
+			if (Dungeon->isQuest && (Dungeon == DUN_27_THE_INFESTED_CELLAR || Dungeon == DUN_49_SICK_VILLAGERS_BASEMENT || Dungeon == DUN_115_VALOR_TOMB)) {
 				xpGain += xpGain / 5;
 			}
 			else if (Dungeon->isQuest && (Dungeon == DUN_47_DARK_NEST || Dungeon == DUN_48_BLOOD_HIVE || Dungeon == DUN_55_DEEP_HOLLOW)) {
@@ -3401,7 +3345,7 @@ void __fastcall InitPlayer( uint playerIndex, int loadFromIngameMenu )
 	player.NextLevelUp = LevelUp( player.CharLevel );
 	player.notHittableInTransition = 0;
 	player.notHittableFramesAfterTransition = 0;
-	if(/* MaxCountOfPlayersInGame == 1 &&*/ is(GameMode, GM_IRONMAN, GM_HARDCORE, GM_NIGHTMARE, GM_SPEEDRUN, GM_COLISEUM) ){
+	if(/* MaxCountOfPlayersInGame == 1 &&*/ is(GameMode, GM_IRONMAN, GM_HARDCORE, GM_NIGHTMARE, GM_SPEEDRUN) ){
 		player.notHittableFramesAfterTransition = ENGINE_FPS * 4; // 3 seconds invincible after transition
 	}
 	if( playerIndex == CurrentPlayerIndex ){
@@ -3726,11 +3670,6 @@ void __fastcall PM_ChangeLightOff(int playerIndex)
 //----- (th2) -------------------------------------------------------------
 bool Running()
 {
-	// (th4): Classic never runs -- always walk. This is checked FIRST and unconditionally,
-	// because BattleTrance below is OR'd in and would otherwise force a run even with
-	// IsFastWalkEnabled == 0. The Jog row is also hidden from the options menu in Classic
-	// (SetupMenuHandler in menu.cpp).
-	if( GameMode == GM_CLASSIC ) return false;
 
 	return /*MaxCountOfPlayersInGame == 1 && */(IsFastWalkEnabled 
 		&& ( !(Dungeon->genType || Dungeon->isQuest) 
@@ -3949,15 +3888,6 @@ void __fastcall StartAttack(int playerIndex, int orientationToTarget)
 	if( playerIndex >= 4 ){
 		TerminateWithError("StartAttack: illegal player %d", playerIndex);
 	}
-	// (th4) DARK CAMPAIGN HUB: no attacking in the Hideout. Blocked here, at the entry to the
-	// attack state, so every route dies at once -- clicks on kin, barrels, queued destActions,
-	// gamepad. Damage is dealt on a frame DURING this state, so never entering it means no
-	// damage is possible, not merely that the swing is invisible. StartStand rather than a
-	// bare return so the player does not sit in a stale action.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		StartStand(playerIndex, orientationToTarget);
-		return;
-	}
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
 	}
@@ -3977,11 +3907,6 @@ void __fastcall StartRangeAttack(int playerIndex, int orientationToTarget, int t
 	Player& player = Players[playerIndex];
 	if( playerIndex >= 4 ){
 		TerminateWithError("StartRangeAttack: illegal player %d", playerIndex);
-	}
-	// (th4) DARK CAMPAIGN HUB: no attacking in the Hideout -- see StartAttack.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){
-		StartStand(playerIndex, orientationToTarget);
-		return;
 	}
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
@@ -4433,7 +4358,7 @@ void __fastcall StartPlayerHit( int playerIndex, int damage, int needStun )
 	// ------------ end of Enclave Soldier hit sfx -------------------
 
 	// --------------- Default (non-Classic) hit sfx ---------------
-	else if (GameMode != GM_CLASSIC) {
+	else {
 		bool enemyHitDetected = false;
 
 		for (int spellIndexIndex = 0; spellIndexIndex < MissileAmount; spellIndexIndex++) {
@@ -4600,10 +4525,6 @@ std::tuple<int, int> GetPlayerStunThreshold(const Player& player) {
 		stunResist_min += 1;
 		stunResist_max += 2;
 	}
-	if (GameMode == GM_CLASSIC) {
-		stunResist_min = player.CharLevel;
-		stunResist_max = stunResist_min;
-	}
 	
 	return std::make_tuple(stunResist_min, stunResist_max);
 }
@@ -4733,9 +4654,6 @@ void __fastcall StartPlayerKill(int playerIndex, int earFlag)
 	player.notHittableInTransition = true;
 	SetPlayerHitPoints(playerIndex, 0);
 	player.currentActionFrame = 1;
-	if( player.lastAttacker > 0 && player.lastAttacker <= PlayersMax_4 ){
-		KillPlayerByPlayerEffect(playerIndex, player.lastAttacker - 1);
-	}
 	if( playerIndex != CurrentPlayerIndex && !earFlag && (MaxCountOfPlayersInGame <= 1) ){
 		for( int itemIndex = 0; itemIndex < IS_Inventory; itemIndex++ ){
 			Item& item = player.OnBodySlots[itemIndex];
@@ -5082,14 +5000,8 @@ void __fastcall RestartInTown(uint playerIndex)
 	player.CurMana = 0;
 	player.BaseMana = player.MaxBaseMana + player.CurMana - player.MaxCurMana;
 	RecalcPlayer(playerIndex, 0);
-	if (is(GameMode, GM_COLISEUM, GM_CLASSIC)) {
-		player.CurLife = 64;
-		player.CurMana = 64;
-	}
-	else {
-		player.CurLife = player.MaxCurLife;
-		player.CurMana = player.MaxCurMana;
-	}
+	player.CurLife = player.MaxCurLife;
+	player.CurMana = player.MaxCurMana;
 	if( playerIndex == CurrentPlayerIndex ){
 		TakeCurrentPlayerDeathToll ();
 		player.CurAction = PCA_10_NEW_LEVEL;
@@ -5139,7 +5051,7 @@ int __fastcall PM_DoWalkUp(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){
 		PM_ChangeOffset(playerIndex);
 		return 0;
@@ -5187,7 +5099,7 @@ int __fastcall PM_DoWalkDown(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){
 		PM_ChangeOffset(playerIndex);
 		result = 0;
@@ -5233,7 +5145,7 @@ int __fastcall PM_DoWalkHorizontal(int playerIndex)
 			player.currentAnimationFrame = 0;
 		}
 	}
-	int numberOfSubSteps = (!UsesTownAnimations() || ForcesAngryAnimations(player)) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
+	int numberOfSubSteps = (!UsesTownAnimations()) ? PlayerClasses[player.ClassID].NumberOfSubSteps : 8; // (th4)
 	if( player.currentActionFrame < numberOfSubSteps ){// (rt) If still walking between tiles, call the sub that changes the picture
 		PM_ChangeOffset(playerIndex);
 		result = 0;
@@ -5421,7 +5333,7 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 	|| ((baseMonsterIndex == BM_257_SHROUDED) && monster.goal == MG_2_RETREAT && GameMode == GM_HARD)
 	|| monsterIndex < SummonMonsters_Count
 	 || monster.CurAction == A_14_CHARGE
-	 || monster.CurAction == A_15_STONE && (!HasTrait(playerIndex, TraitId::Petrifier)) && !(GameMode == GM_CLASSIC) 
+	 || monster.CurAction == A_15_STONE && (!HasTrait(playerIndex, TraitId::Petrifier)) 
 		){
 		return IMMUNE_TO_MELEE_ATTACK;
 	}
@@ -5435,7 +5347,6 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 		monsterArmorClass += RNG(21);
 	}
 	int toHitChance = player.CurDexterity + player.CharLevel - monsterArmorClass;
-	if (GameMode == GM_CLASSIC) { toHitChance -= player.CurDexterity / 2; }
 	if( isSweepAttack ){
 		int levelDiff = monster.MonsterLevel - player.CharLevel;
 		LimitToMin(levelDiff, 0);
@@ -5446,7 +5357,7 @@ int CalcPvM_MeleeHitChance( int playerIndex, int monsterIndex, bool isSweepAttac
 		default:
 		case PC_1_ARCHER:
 		case PC_2_MAGE:		toHitChance += 30;	break;
-		case PC_0_WARRIOR:	toHitChance += GameMode == GM_CLASSIC ? 50 : 40;	break;
+		case PC_0_WARRIOR:	toHitChance += 40;	break;
 		case PC_5_SAVAGE:	toHitChance += 45;	break;
 		case PC_3_MONK:		toHitChance += 50;	break;
 		case PC_4_ROGUE:	toHitChance += 55;	break;
@@ -5613,7 +5524,7 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 		}
 
 		// Hack & Slash GC skips damage modifiers...
-		if (!(player.gameChanger & BIT(GC_10_HACKNSLASH)) && GameMode != GM_COLISEUM) {
+		if (!(player.gameChanger & BIT(GC_10_HACKNSLASH))) {
 			if (!(HasTrait(playerIndex, TraitId::Mamluk))) {
 				// total damage modifier against undead (inquisitors skip dmg modification)
 				if (monsterClass == MON_0_UNDEAD && player.fullClassId != PFC_INQUISITOR && player.fullClassId != PFC_DRUID) {
@@ -5707,8 +5618,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 	if (canCrit_melee) { // ability to score crits in melee
 		ActCriticalHit(damage, playerIndex, monster.Row, monster.Col, true, 0, -1);// -1 melee damage (?)
 	} 
-	// if( baseMonsterIndex == BM_137_UBER_DIABLO ){ damage /= MaxCountOfPlayersInGame != 1 && Difficulty == DL_2_DOOM ? 8 : 4; // Mor: not deleting the old variant of the condition.
-	if (GameMode == GM_CLASSIC) { goto CLASSIC_DAMAGE_MODIFY_SKIP; }
 	if( baseMonsterIndex == BM_137_UBER_DIABLO ) {
 		//(rt) damage /= MaxCountOfPlayersInGame != 1 ? by (Difficulty, 4, 6, 8) : 4; // the new variant adds a /6 resistance on purgatory, for a smoother progression of Uber's resistance (in single player /4)				
 		if (GameMode == GM_HARD) {
@@ -6057,30 +5966,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 					damage -= damage / 4;
 				}
 			}
-			else if (is(baseMonsterIndex, BM_H_404_WAR_M_MS, BM_H_406_SCOUT, BM_H_408_WAR_M_SS, BM_H_413_SOR_H_T)) {
-				damage -= 1 + Difficulty;
-				damage -= damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_H_407_MONK_M_X, BM_H_410_MONK_H_SS, BM_H_411_ROG_H_B, BM_H_415_ROG_H_B_ELITE_ARCHER, BM_H_416_MON_H_MS, BM_H_418_SOR_H_T_SORC_ELITE, BM_H_419_ROG_H_B_SS_ELITE)) {
-				damage -= 2 + Difficulty * 2;
-				damage -= damage / 3;
-			}
-			else if (is(baseMonsterIndex, BM_H_409_MONK_H_T, BM_H_414_WAR_H_MS, BM_H_417_WAR_H_SS_WARRIOR_ELITE)) {
-				damage -= 3 + Difficulty * 3;
-				damage -= damage / 2;
-			}
-			else if (is(baseMonsterIndex, BM_H_412_WAR_H_X_EXEC, BM_H_421_WAR_H_X_EXEC_ELITE, BM_H_423_ROG_H_B_BLACK_ARCHER)) {
-				damage -= 15 + Difficulty * 4;
-				damage -= 3 * damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_H_422_WAR_H_ROYAL_GUARD)) {
-				damage -= 20 + Difficulty * 5;
-				damage -= 4 * damage / 5;
-			}
-			else if (is(baseMonsterIndex, BM_NPC_420_GRISWOLD)) {
-				damage -= 25 + Difficulty * 7;
-				damage -= 5 * damage / 6;
-			}
 		}
 
 		if (HasTrait(playerIndex, TraitId::Hunger)) { // trait 'Hunger', only available to Shugoki class
@@ -6147,7 +6032,6 @@ int __fastcall PvM_Melee( int playerIndex, uint monsterIndex, bool isSweepAttack
 			damage = damage * 67 / 100;
 		}
 	}
-	CLASSIC_DAMAGE_MODIFY_SKIP:
 	// damage modification according to number of players in game
 	if( MaxCountOfPlayersInGame != 1 ){
 		if(       NetPlayerCount == 2 ){ damage -= damage/4; // -25% damage // 150%
@@ -6329,12 +6213,7 @@ int __fastcall PvP_Melee( uint attackerPlayerIndex, int targetPlayerIndex )
 	}
 	// was: realDamage = (realDamage / 16) * 64;
 	realDamage <<= 6;// conversion to subpoints
-	if (GameMode == GM_COLISEUM) {
-		//realDamage /= 2;// lets try full damage for now!
-	}
-	else { 
-		realDamage /= 16; 
-	}
+	realDamage /= 16;
 	if( attackerPlayerIndex == CurrentPlayerIndex ){
         NetSendCmdDamage( 1, targetPlayerIndex, realDamage );
 	}
@@ -6342,40 +6221,6 @@ int __fastcall PvP_Melee( uint attackerPlayerIndex, int targetPlayerIndex )
 	defender.lastAttacker = 1 + attackerPlayerIndex;
 
 	return 1;
-}
-
-//----- (th3) -------------------------------------------------------------
-void __fastcall KillPlayerByPlayerEffect(int victimIndex, int killerIndex)
-{
-	if( GameMode != GM_COLISEUM ) return;
-	Player& victim = Players[victimIndex]; 
-	Player& killer = Players[killerIndex]; 
-
-	
-	if (killerIndex == CurrentPlayerIndex) { // check if the current player deserves the experience and gold as a reward
-	// calc xp
-		i64 xp = victim.CharLevel * victim.CharLevel * victim.CharLevel * victim.CharLevel * 1000;
-		i64 levelUpXp = LevelUp(killer.CharLevel) - LevelUp(killer.CharLevel - 1);
-		i64 limitXp = i64(levelUpXp / (1 + 2 * killer.CharLevel) + 1);
-		LimitToMax(xp, limitXp);
-
-		AddPlayerExperience(killerIndex, xp, victim.Row, victim.Col);
-	
-	// calc gold
-		int gold = victim.CharLevel * 50;
-		int levelDiff = victim.CharLevel - killer.CharLevel; // just level difference, no percentage yet
-		gold += levelDiff * gold / 10; // +10% of gold reward for every level of clvl difference (so the reward decreases if level difference is negative!)
-		LimitToMin(gold, 25); // reward cannot be less the 25 gold piece
-	
-		// dropping piles of gold
-		while( gold > 0 ){
-			int goldIndex = CreateTypeItem(victim.Row, victim.Col, 0, IC_11_GOLD, 0, 0, 1);
-			if( goldIndex == -1 ) break;
-			int goldInCell = std::min(gold, MaxGoldInCell);
-			Items[goldIndex].amount = goldInCell;
-			gold -= goldInCell;
-		}
-	}
 }
 
 //----- (0045C100) --------------------------------------------------------
@@ -7386,13 +7231,6 @@ void __fastcall CheckNewPath( int playerIndex )
 	if( player.fullClassId == PFC_DRUID && player.activeBuffFlag & BF_3_FURY_LETARGY ) return;
 
 
-	// (th4) DARK CAMPAIGN HUB: clicking a kin must WALK UP to him first, then talk. The ranged
-	// action has no distance check -- it resolves wherever the player is standing -- so a bow
-	// or spell equipped would trigger a vendor panel (or a Dark Lord briefing) from across the
-	// room. Rewriting it to the melee action reuses the walk path and the < 2 tile gate below.
-	if( Dungeon == DUN_117_DARKLORD_HIDEOUT && player.destAction == PCMD_22_RANGE_ATTACK_TO_MONSTER ){
-		player.destAction = PCMD_20_MELEE_ATTACK_TO_MONSTER;
-	}
 	if (player.destAction == PCMD_20_MELEE_ATTACK_TO_MONSTER) {// (rt) If the next action is a melee attack on a monster, build a path to it 
 		MakePlayerPath(playerIndex, monsterTarget.NextRow, monsterTarget.NextCol, 0);
 	}else if (player.destAction == PCMD_21_MELEE_ATTACK_TO_PLAYER) {// (rt) If the next action is to attack the selected player at close range. More precisely, to go where the selected player is heading
@@ -7415,14 +7253,7 @@ void __fastcall CheckNewPath( int playerIndex )
 				}
 				if( distanceToTargetX < 2 && distanceToTargetY < 2 ){
 					ClearPlayerPath(playerIndex);
-					// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck. Guarded on
-					// PCMD_20 as well as the hub, because this block also serves PCMD_21,
-					// where destParam1 is a PLAYER index -- feeding that to a monster
-					// lookup would read the wrong array.
-					if( Dungeon == DUN_117_DARKLORD_HIDEOUT && player.destAction == PCMD_20_MELEE_ATTACK_TO_MONSTER ){
-						DarkCampaignTalk(player.destParam1);
-					}
-					else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+					if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 						TalkWithMonster(player.destParam1);
 					}else{
 						StartAttack(playerIndex, orientation);
@@ -7470,9 +7301,7 @@ void __fastcall CheckNewPath( int playerIndex )
 					distanceToTargetY = abs(player.Col - monsterTarget.NextCol);
 					if( distanceToTargetX < 2 && distanceToTargetY < 2 ){ // near
 						orientation = OrientationToTarget(player.NextRow, player.NextCol, monsterTarget.NextRow, monsterTarget.NextCol);
-						// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck.
-						if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ DarkCampaignTalk(player.destParam1); }
-						else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+						if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 							TalkWithMonster(player.destParam1);// (rt) Quest chatter with monsters
 						}else{
 							StartAttack(playerIndex, orientation);
@@ -7491,9 +7320,7 @@ void __fastcall CheckNewPath( int playerIndex )
 					StartRangeAttack(playerIndex, OrientationToTarget(player.Row, player.Col, player.destParam1, player.destParam2), player.destParam1, player.destParam2);				break;
 				case PCMD_22_RANGE_ATTACK_TO_MONSTER:/* (rt) Ranged attack on a monster without shift (bow) */
 					orientation = OrientationToTarget(player.NextRow, player.NextCol, monsterTarget.NextRow, monsterTarget.NextCol);
-					// (th4) DARK CAMPAIGN HUB: kin are talked to, never struck.
-					if( Dungeon == DUN_117_DARKLORD_HIDEOUT ){ DarkCampaignTalk(player.destParam1); }
-					else if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
+					if( not(monsterTarget.speechIndex, SP_0, SP_36) ){
 						TalkWithMonster(player.destParam1);// (rt) Some quest chatter
 					}else{
 						StartRangeAttack(playerIndex, orientation, monsterTarget.NextRow, monsterTarget.NextCol);
@@ -8040,10 +7867,6 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 			life = (2 * vitality + 2 * clvl + 18) << 6; // 2*bVit +2*clvl + 18
 			mana = ((3 * magic / 2) + 2 * clvl + 8) << 6; // 1,5*bMAG + 2*clv + 8
 		}
-		else if (GameMode == GM_CLASSIC){
-			life = (2 * vitality + 2 * clvl + 18) << 6; // 2*bVit +2*clvl + 18
-			mana = (magic + clvl - 1) << 6; // 1*bMAG + 2*clv + 8
-		}
 		else {
 			life = (3 * vitality + 2 * clvl + 18) << 6; // 3*bVit +2*clvl + 18
 			mana = (magic + clvl - 1) << 6; // bMAG + clv - 1
@@ -8054,14 +7877,8 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 		mana = (magic + (magic / 2) + clvl - 1) << 6; // (bMAG / 2) + clvl -1
 	}
 	else if (player.fullClassId == PFC_ARCHER || player.fullClassId == PFC_SCOUT || player.fullClassId == PFC_SHARPSHOOTER) {
-		if (GameMode == GM_CLASSIC) {
-			life = (vitality + 2 * clvl + 23) << 6; // 2*bVit +2*clvl + 18
-			mana = (magic + 2 * clvl + 5) << 6; // 1*bMAG + 2*clv + 8
-		}
-		else {
-			life = (2 * vitality + 2 * clvl + 8) << 6; // 2*bVIT + 2*clvl + 8
-			mana = (magic + 2 * clvl + 3) << 6; // bMAG + 2 * clvl + 3
-		}
+		life = (2 * vitality + 2 * clvl + 8) << 6; // 2*bVIT + 2*clvl + 8
+		mana = (magic + 2 * clvl + 3) << 6; // bMAG + 2 * clvl + 3
 	}
 	else if (player.fullClassId == PFC_BOMBARDIER) {
 		life = (vitality * 3 / 2 + clvl + 22) << 6; // 1,5 * bVIT + clvl + 22
@@ -8072,11 +7889,7 @@ void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int c
 		mana = ((magic * 7 / 4) + (HasTrait(playerIndex, TraitId::Engineer) ? 0 : (clvl * 3 / 2)) - 11) << 6; // (bMAG * 1,75) + (1,5 * clvl) + 4
 	}
 	else if (player.fullClassId == PFC_MAGE || player.fullClassId == PFC_ELEMENTALIST || player.fullClassId == PFC_WARLOCK) {
-		if (GameMode == GM_CLASSIC) {
-			life = (vitality + clvl + 9) << 6; // 2*bVit +2*clvl + 18
-			mana = (2 * magic + 2 * clvl - 2) << 6; // 1*bMAG + 2*clv + 8
-		}
-		else if (HasTrait(playerIndex, TraitId::Mamluk)) {
+		if (HasTrait(playerIndex, TraitId::Mamluk)) {
 			life = (7 * vitality / 2 + clvl + 14) << 6;	// bVIT*3,5 + clv + 19 (85 on start by default)
 			mana = (magic + clvl + 4) << 6; // bMAG + clvl + 4
 		}
@@ -8207,7 +8020,7 @@ void __fastcall LimitPlayerParams(int playerIndex)
 		int lithe = HasTrait(playerIndex, TraitId::LitheBuild) ? 100 : 0;
 		int statSum = CalcCharBaseStatSum(player);
 		int extra_mode_boost = 0;
-		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
+		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 			extra_mode_boost = player.CharLevel / 2 + 50;
 		}
 		int statSumLimit = (10 * player.CharLevel)
@@ -8237,7 +8050,6 @@ void __fastcall LimitPlayerParams(int playerIndex)
 			statSumLimit += PerkValue(PERK_RAISE_THE_BAR, playerIndex);
 		}
 		statSumLimit += 4 * PerkValue(SYNERGY_OSTENTATION, playerIndex);
-		if (GameMode == GM_CLASSIC) { statSumLimit = 460; }
 		if (player.gameChanger & BIT(GC_27_TERMINATOR)) { statSumLimit = 2'810; }
 		// below is the stat decrease loop!
 		if( statSum <= statSumLimit ) break;
@@ -8315,8 +8127,6 @@ void __fastcall ClearPlayerPath(int playerIndex)
 
 //----- (0045DE66) --------------------------------------------------------
 // (th4) IsPlayerSideMonster rather than IsPlayerSummon: the player walks through his own
-// minions, and the Dark Campaign mission 10 escort must not block him either. Outside DC the
-// two predicates are identical, so ordinary monsters still stop the player everywhere.
 int __fastcall CellFreeForPlayer(int playerIndex, int row, int col)
 {
 	if( ! In112(row,col) ) return false;
@@ -8331,20 +8141,7 @@ int __fastcall CellFreeForPlayer(int playerIndex, int row, int col)
 	  && ( ! playerNum || otherPlayerIndex == playerIndex || !Players[otherPlayerIndex].CurLife )
 	  && ( monsterNum == 0 || (Dungeon != DUN_0_TOWN && monsterNum != 0
 	  && ( (Monsters[abs(monsterNum) - 1].CurrentLife & 0xFFFFFFC0) <= 0
-	    || ( IsPlayerSideMonster(abs(monsterNum) - 1)
-	         // (th4) DC mission 13: Lazarus and the two succubi are solid in his lair. They
-	         // are player-side, so the clause above would let the player walk straight through
-	         // them like his own minions -- here they are meant to be people standing in a room.
-	         // (th4) DC mission 25: and the Butcher, on every level he follows the player to --
-	         // he is a person, not a minion. Being solid also keeps the walk-to-him click from
-	         // routing onto his tile: FindPath simply will not path through him.
-	         // (th4) DC mission 26: and the Dark Lord, waiting in the ruins of Ravenholm.
-	         && !( GameMode == GM_DARK_CAMPAIGN
-	            && ( ( ( Dungeon == DUN_121_UNHOLY_ALTAR_DC || Dungeon == DUN_43_HEPHASTO )
-	                   && (Monsters[abs(monsterNum) - 1].flag & MF_6_FRIENDLY) )
-	              || Monsters[abs(monsterNum) - 1].newBossId - 1 == UM_9_The_Butcher
-	              || ( Dungeon == DUN_44_RAVENHOLM
-	                   && Monsters[abs(monsterNum) - 1].newBossId - 1 == UM_773_The_Dark_Lord ) ) ) ) ) ) )
+	    || ( IsPlayerSideMonster(abs(monsterNum) - 1) ) ) ) )
 	  && ( ! objectNum || ! Objects[objectIndex].isBlockWalking || isDoor );
 }
 
@@ -8410,6 +8207,8 @@ void __fastcall SyncPlrAnim( uint playerIndex )
 		case SA_2_MAGIC:        curAnim = player.magicSpellAnimationsPointers[orientation];     break;
 		case SA_3_TURN:         curAnim = player.turningAnimationsPointers[orientation];        break;
 		}
+// minions, and the Dark Campaign mission 10 escort must not block him either. Outside DC the
+// two predicates are identical, so ordinary monsters still stop the player everywhere.
 	case PCA_7_GOT_HIT:			curAnim = player.gotHitAnimationsPointers[orientation];			break;
 	case PCA_8_DEATH:			curAnim = player.deathAnimationsPointers[orientation];			break;
 	case PCA_0_STAND:

@@ -466,14 +466,14 @@ void ApplyGemEffects( Item& item )
 bool CanGrind()
 {
 	#if CHEATS
-	return GameMode != GM_CLASSIC;
+	return true;
 	#endif
     // mor: 3 lines below is old code. i left it for reference
     //return not(GameModeType(), GAME_MODE_TYPE::NIGHTMARE, GAME_MODE_TYPE::IRON)
      //   && !(Players[CurrentPlayerIndex].gameChanger & BIT( GC_9_NIGHT_KIN ))
      //   && !HasTrait(CurrentPlayerIndex, TraitId::Barbarian);
     
-    if( is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_COLISEUM, GM_CLASSIC, GM_OUTBREAK) ){ // There is no sense in grinding in special modes (original crafting condition)
+    if( is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE) ){ // There is no sense in grinding in special modes (original crafting condition)
         return false;
     }
     

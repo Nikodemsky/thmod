@@ -33,7 +33,7 @@
   <PropertyGroup>
     <OutDir>$(GameFolder)</OutDir>
     <IntDir>.\$(Configuration)\</IntDir>
-    <TargetName>TH4</TargetName>
+    <TargetName>Sanctuary</TargetName>
     <LinkIncremental>true</LinkIncremental>
     <CopyOutputSymbolsToOutputDirectory>false</CopyOutputSymbolsToOutputDirectory>
   </PropertyGroup>
@@ -127,8 +127,6 @@
     <FxCompile />
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\AffixesClassic.cpp" />
-    <ClCompile Include="src\AffixesColiseum.cpp" />
     <ClCompile Include="src\AffixesSigil.cpp" />
     <ClCompile Include="src\CXBOXController.cpp" />
     <ClCompile Include="src\difficulty.cpp" />

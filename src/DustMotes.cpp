@@ -143,7 +143,7 @@ void Plot( uchar* frame, uchar* light, int W, int H, int P, int z, int x1, int y
 // (th4) The one place that decides the levels (see the header).
 bool DustMotes_Active()
 {
-	if( Dungeon == DUN_0_TOWN || GameMode == GM_CLASSIC ) return false;	// never in Classic (Mordor's call)
+	if( Dungeon == DUN_0_TOWN ) return false;	// never in Classic (Mordor's call)
 	return Dungeon->graphType == DT_1_CHURCH || Dungeon->graphType == DT_2_CATACOMB;
 }
 

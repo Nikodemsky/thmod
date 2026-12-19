@@ -141,18 +141,9 @@ void __fastcall LoadGame( int loadFromMainMenu )
 	for( int index = loadQuestCount; index < Quest_Count; index++ ){
 		Quests[index].status = QS_0_NO;
 	}
-	// (th4) Dark Campaign mission states, written by SaveGame after the quest block.
-	// The count is stored so the array can grow later without another format change.
-	// MUST be version-guarded like the quest block above: a pre-v29 save has no mission
-	// block here, so reading one would consume the first bytes of the PORTAL block instead
-	// and desync every read after it (portals, TotalSlain, dungeon data) with no error.
-	for( auto& m: DarkMissionState ) m = DCM_0_UNTOUCHED;
 	if( SaveVersion >= 29 ){
 		int stored = GetNextByte();
-		for( int index = 0; index < stored; index++ ){
-			uchar v = (uchar)GetNextByte();
-			if( index < DARK_MISSION_MAX_50 ) DarkMissionState[index] = v;
-		}
+		for( int index = 0; index < stored; index++ ) GetNextByte();
 	}
 	for( int index = 0; index < PlayersMax_4; index++){		
 		LoadPortal(index);
@@ -283,17 +274,6 @@ void __fastcall LoadGame( int loadFromMainMenu )
 			LoadPlayerVisibility(index);		
 		}
 	}
-
-	// (th4) DC mission 25: the monsters are back now. Add the Butcher if the save predates
-	// him joining, and in either case put his colours back -- his LightTable row is runtime
-	// state that nothing else refills, and an empty row draws him solid black.
-	DarkCampaignSpawnButcherIfMissing();
-	// (th4) ...and if anything upstream already put one here, make sure we did not end up
-	// with two. Must run BEFORE the TRN refresh below, so the colours are put back on the
-	// Butcher that survives rather than on one about to be retired.
-	DarkCampaignCollapseDuplicateButchers();
-	DarkCampaignRefreshButcherTrn();
-	DarkCampaignRefreshEndLordTrn();
 
 	LoadItemsActive();
 
@@ -963,11 +943,9 @@ void SaveGame()
 	for( int index = 0; index < Quest_Count; index++){ // TODO: continue here, add Quest_Count saving
 		SaveQuest(index);	
 	}
-	// (th4) Dark Campaign mission states. World state, saved with the game rather than with
-	// the character, so New Game restarts the campaign while the hero keeps his progress.
 	PutNextByte(DARK_MISSION_MAX_50);
 	for( int index = 0; index < DARK_MISSION_MAX_50; index++ ){
-		PutNextByte(DarkMissionState[index]);
+		PutNextByte(DCM_0_UNTOUCHED);
 	}
 	for( int index = 0; index < PlayersMax_4; index++){		
 		SavePortal(index);	

@@ -204,7 +204,7 @@ void __fastcall SelectRandomLevelPalette(int dungeonType)
 			return;
 		}
 	}
-	else if (original_palettes || GameMode == GM_CLASSIC) {
+	else if (original_palettes) {
 		if (dungeonType) {
 			switch (dungeonType) {
 			case DT_1_CHURCH:			palRange = 5;	break;
@@ -706,7 +706,7 @@ static int DayNight_LightNight = 0;		// 0..256 night-ness handed to the light bu
 // runs in Classic: this static is
 // written only there and never reset, so a town night from an earlier game in the same session
 // would otherwise stay frozen over a Classic town (Draw.cpp TownNight_ApplyToLight, Enriched Light).
-int DayNight_LightNightQ8() { return GameMode == GM_CLASSIC ? 0 : DayNight_LightNight; }
+int DayNight_LightNightQ8() { return DayNight_LightNight; }
 // Light-buffer darkness (0..255) matching the palette night at full strength: the palette method
 // scaled RAW colours by NIGHT_BRIGHT/256 before gamma, i.e. by (NIGHT_BRIGHT/256)^gamma on screen.
 int DayNight_LightNightMaxL()
@@ -796,7 +796,7 @@ void AnimateTownPalette()
 // the terrain blend, so sprites fade with dusk in lockstep with the ground.
 int DayNight_TownSpriteDark()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
+	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
 	int night = DayNight_PhaseQ8( GetTickCountTh() ); // 0..256, smoothstep-eased
 	night = night * ( 256 - Weather_FlashQ8() ) >> 8;	// (th4) lightning lights the sprites too (Weather.cpp)
 	night = DayNight_IceAgeScale( night );	// (th4) lighter Ice Age nights
@@ -828,7 +828,7 @@ int DayNight_NightIndex()
 // night, dawn by weight), linear. Used by Fireflies.cpp (first half of the night only).
 int DayNight_NightPosQ8()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
+	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
 	const i64 cycle = DAYNIGHT_CYCLE_TICKS > 0 ? DAYNIGHT_CYCLE_TICKS : 1;
 	i64 pos = GetTickCountTh() % cycle; if( pos < 0 ) pos += cycle;
 	const i64 wTotal = DAYNIGHT_DAY_WEIGHT + 1 + DAYNIGHT_NIGHT_WEIGHT + 1;	// day, dusk, night, dawn
@@ -846,7 +846,7 @@ int DayNight_NightPosQ8()
 // Weather.cpp Weather_WetQ8 (the town dries out over the day after a storm).
 int DayNight_DayPosQ8()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
+	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
 	const i64 cycle = DAYNIGHT_CYCLE_TICKS > 0 ? DAYNIGHT_CYCLE_TICKS : 1;
 	i64 pos = GetTickCountTh() % cycle; if( pos < 0 ) pos += cycle;
 	const i64 wTotal = DAYNIGHT_DAY_WEIGHT + 1 + DAYNIGHT_NIGHT_WEIGHT + 1;	// day, dusk, night, dawn
@@ -859,17 +859,12 @@ int DayNight_DayPosQ8()
 
 int DayNight_NightQ8()
 {
-	if( GameMode == GM_CLASSIC || Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
+	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
 	return DayNight_PhaseQ8( GetTickCountTh() );
 }
 
 bool DayNight_IsNight()
 {
-	// Classic mode has no day/night cycle, so AnimateTownPalette never runs and the
-	// latch below would keep a stale value from an earlier non-Classic game. Classic
-	// town is always day -- answer authoritatively here so every caller agrees with
-	// what's actually on screen.
-	if( GameMode == GM_CLASSIC ) return false;
 	return DayNight_IsNightAmb;
 }
 
