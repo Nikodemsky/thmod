@@ -14021,6 +14021,63 @@ static void HeroList_DrawButtons( HWND hdlg )
 }
 
 //----- (thmod) -----------------------------------------------------------
+// SELECT HERO LAYOUT: the hero panel scrollbar (ID_DESC_SCROLL on SELLIST_DIALOG) stands between the
+// left column (portrait + panel) and the hero list, the full height of the column. To make room the
+// left edge of the hero list frame -- 2 px at x 238..239 of ui_art\\selhero.pcx -- moves 9 px right.
+// Done on the loaded background (DialogSelectHero), so no edited copy of selhero.pcx is needed; a
+// background without such an edge is left alone. The child dialogs of the Select Hero screen (class,
+// game mode, traits...) share this background, so they get the narrower frame too.
+static void HeroList_NarrowFrame( uchar* surface, int width, int height )
+{
+	constexpr int EDGE = 238, SHIFT = 9;
+	if( ! surface || width < 640 || height < 480 ) return;
+	const uchar bg = surface[ 300 * width + EDGE - 2 ];		// the background left of the edge
+	int rows = 0;
+	for( int y = 0; y < height; ++y ){
+		const uchar* row = surface + y * width;
+		if( row[ EDGE ] != bg || row[ EDGE + 1 ] != bg ) ++rows;
+	}
+	if( rows < 150 ) return;									// no frame edge there
+	for( int y = 0; y < height; ++y ){
+		uchar* row = surface + y * width;
+		if( row[ EDGE ] == bg && row[ EDGE + 1 ] == bg ) continue;
+		row[ EDGE + SHIFT ] = row[ EDGE ];
+		row[ EDGE + 1 + SHIFT ] = row[ EDGE + 1 ];
+		for( int x = EDGE; x < EDGE + SHIFT; ++x ) row[ x ] = bg;	// the old edge, and the ends of the
+	}																// horizontal lines left of the new one
+}
+
+// The arrow scrollbar is gold (ui_art\\sb_*.pcx); the hero panel one is silver like the frames of the
+// left column: its sprites, loaded by InitScroll, get every warm colour moved to the menu grey ramp
+// (palette 224..239) by brightness, a little lighter.
+static void HeroInfo_SilverScroll( HWND hDlg, int id )
+{
+	const HWND scroll = GetDlgItem( hDlg, id );
+	ScrollWin* sw = scroll ? (ScrollWin*) GetWindowLongA( scroll, GWL_USERDATA ) : nullptr;
+	if( ! sw ) return;
+	uchar lut[ 256 ];
+	for( int i = 0; i < 256; ++i ){
+		lut[ i ] = (uchar) i;
+		const PALETTEENTRY& e = MenuPalette[ i ];
+		if( e.peRed - e.peBlue <= 25 ) continue;					// not gold
+		const int lum = std::min( 243, ( e.peRed * 30 + e.peGreen * 59 + e.peBlue * 11 ) * 115 / 10000 );
+		int best = i, bestD = 0x7FFFFFFF;
+		for( int k = 224; k <= 239; ++k ){
+			const int d = abs( MenuPalette[ k ].peRed - lum );
+			if( d < bestD ){ bestD = d; best = k; }
+		}
+		lut[ i ] = (uchar) best;
+	}
+	auto remap = []( uchar* sprite, const SIZE& size, const uchar* lut ){
+		if( ! sprite ) return;
+		for( int i = 0; i < size.cx * size.cy; ++i ) sprite[ i ] = lut[ sprite[ i ] ];
+	};
+	remap( sw->bgSprite, sw->bgSize, lut );
+	remap( sw->thumbSprite, sw->thumbSize, lut );
+	remap( sw->arrowSprite, sw->arrowSize, lut );
+}
+
+//----- (thmod) -----------------------------------------------------------
 // No hero (the empty "New Hero" slot): an empty panel, no scrollbar
 static void HeroInfo_Clear( HWND parent )
 {
@@ -14301,6 +14358,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					&heroDialogWin->surface,
 					&heroDialogWin->size,
 					0 );
+				HeroList_NarrowFrame( heroDialogWin->surface, heroDialogWin->size.cx, heroDialogWin->size.cy ); // (thmod)
 				CheckPressKey( hdlg, 1 );
 			}
 			InitTextElemList( hdlg, TitleList, 5 );
@@ -16535,6 +16593,7 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
                 ShowWindow( GetDlgItem( hdlg, ID_SCROLL ), 0 );
             }
             InitScroll( hdlg, ID_DESC_SCROLL );                          // (thmod) hero panel scrollbar
+            HeroInfo_SilverScroll( hdlg, ID_DESC_SCROLL );
             ShowWindow( GetDlgItem( hdlg, ID_DESC_SCROLL ), SW_HIDE );   // shown by HeroInfo_Draw if needed
             HeroInfoScrollDlg = hdlg;
             needToCallDefDialogProc = false;

@@ -841,8 +841,10 @@ BEGIN
     CTEXT           "Select Hero",ID_CAPTION,106,89,128,14,WS_DISABLED
     CONTROL         "",ID_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,234,103,10,75
     PUSHBUTTON      "Murder",ID_MURDER,146,180,48,15,BS_NOTIFY | WS_DISABLED | NOT WS_TABSTOP
-    // (thmod) scrollbar of the hero panel (ID_HERO_INFO on the parent), see HeroInfo_Draw
-    CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,85,130,10,62
+    // (thmod) scrollbar of the hero panel (ID_HERO_INFO on the parent), see HeroInfo_Draw: silver, the
+    // full height of the left column (portrait + panel), between it and the hero list frame, which
+    // HeroList_NarrowFrame moves 9 px right to make room
+    CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,87,88,10,108
 END
 
 SELLOAD_DIALOG DIALOGEX 0, 0, 256, 203
