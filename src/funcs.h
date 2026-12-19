@@ -2641,11 +2641,13 @@ void CharPanelTabs_Tooltip();
 void CharPanel_PadCycle();
 void CharStats_Tick();
 void CharStats_AddKill( int monsterIndex );
+void CharStats_AddDeath();
 void CharStats_ActionStart( int playerIndex, int action );
 void CharStats_ActionEnd( int playerIndex, int action );
 void CharStats_WriteToSave();
 void CharStats_WriteEmptyToSave();
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected );
+void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info ); // (thmod) Select Hero panel
 bool StashPanel_IsSharedStashSlot( int slotId ); // (thmod)
 bool StashPanel_IsLockedSlot( int slotId ); // (thmod)
 bool __fastcall CursorIntoStashButton(const DisplayObject& button);

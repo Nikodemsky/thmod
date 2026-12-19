@@ -4591,6 +4591,7 @@ void __fastcall StartPlayerKill(int playerIndex, int earFlag)
 	if( CurrentPlayerIndex == playerIndex ){
 		RemoveGolemAndMissilesMayBe( playerIndex );
         NetSendCmdParam1( 1, CMD_38_PLRDEAD, earFlag );
+		CharStats_AddDeath(); // (thmod) death counter
 	}
 
 	int soundIndex = -1;

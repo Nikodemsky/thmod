@@ -170,6 +170,7 @@
 #define ID_TRAIT_5                      1190
 #define ID_TRAIT_6                      1191
 #define ID_DESC_SCROLL                  1215   // (th4) scrollbar on the trait description field
+#define ID_HERO_INFO                    1216   // (thmod) left panel of the Select Hero screen, one rich text field
 #define ID_GAME_CHANGER_1               1192
 #define ID_GAME_CHANGER_2               1193
 #define ID_GAME_CHANGER_3               1194
