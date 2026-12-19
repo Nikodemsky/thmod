@@ -58,6 +58,16 @@ struct CharStatsSave
 static_assert( sizeof(CharStatsSave) == 64, "CharStatsSave is a part of the hero save" );
 
 static CharStatsSave CharStats {};
+// The kill counters as they are in the hero archive now. The kills go back with Load Game, so the
+// write on leaving without a save (CharStats_SaveProgress) must keep the saved ones, not these.
+static uint SavedKills[3] {};	// bosses, champions, grunts
+
+static void CharStats_KeepSavedKills( const CharStatsSave& stats )
+{
+	SavedKills[0] = stats.bossKills;
+	SavedKills[1] = stats.championKills;
+	SavedKills[2] = stats.gruntKills;
+}
 static i64 SessionPlaytimeUs = 0;
 static bool SessionCounted = false;	// sessionCount already raised for the current session
 static bool PlaytimeClockRunning = false;
@@ -155,6 +165,25 @@ static void CharStats_WriteEntry( const CharStatsSave& stats )
 void CharStats_WriteToSave()
 {
 	CharStats_WriteEntry( CharStats );
+	CharStats_KeepSavedKills( CharStats );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Called from RunGameLoop when the game ends without a hero save (single player, no auto save):
+// only this entry is written, so the playtime, the session count and the deaths of a game left
+// without saving are not lost. The kill counters stay as they were saved, as the rest of the
+// hero does. A crash or a killed process still loses the session.
+void CharStats_SaveProgress()
+{
+	if( EnforceNoSave ) return;
+	const int slotIndex = GetSlotByHeroName( Players[CurrentPlayerIndex].playerName );
+	if( ! OpenArchiveWrite( false, slotIndex ) ) return;
+	CharStatsSave out = CharStats;
+	out.bossKills = SavedKills[0];
+	out.championKills = SavedKills[1];
+	out.gruntKills = SavedKills[2];
+	CharStats_WriteEntry( out );
+	CloseArchiveWrite( true, slotIndex ); // as WriteSaveFile: one entry, the rest of the archive untouched
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -163,6 +192,7 @@ void CharStats_WriteEmptyToSave()
 {
 	CharStatsSave empty {};
 	CharStats_WriteEntry( empty );
+	CharStats_KeepSavedKills( empty );
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -216,6 +246,7 @@ void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 	const bool ok = CharStats_ReadEntry( save, loaded );
 	if( heroSelected ){
 		CharStats = loaded; // zero when there is no entry
+		CharStats_KeepSavedKills( loaded );
 		SessionPlaytimeUs = 0;
 		SessionCounted = false;
 		PlaytimeClockRunning = false;
@@ -226,6 +257,7 @@ void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 		CharStats.bossKills = loaded.bossKills;
 		CharStats.championKills = loaded.championKills;
 		CharStats.gruntKills = loaded.gruntKills;
+		CharStats_KeepSavedKills( loaded );
 		PlaytimeClockRunning = false; // the loading screen is not playtime
 		ActionStartType = -1;
 	}

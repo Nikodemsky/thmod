@@ -2619,6 +2619,8 @@ void __fastcall RunGameLoop(int gameMessage) // run_game_loop
 		|| (Players[CurrentPlayerIndex].gameChanger & BIT(GC_1_AUTO_SAVE)) 
 		|| (Players[CurrentPlayerIndex].gameChanger & BIT(GC_26_ASCETICISM)) ){
 		UpdatePlayerFile();
+	}else{
+		CharStats_SaveProgress(); // (thmod) playtime / sessions / deaths of a game left without saving
 	}
 	ReleasePlayerFile();
 
