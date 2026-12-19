@@ -10282,9 +10282,6 @@ void __fastcall ActIncinerate(int missileIndex)
 	if (GameMode == GM_HARD) {
 		incinerate_range = 6;
 	}
-	else if (GameMode == GM_OUTBREAK) {
-		incinerate_range = 4;
-	}
 	else {
 		incinerate_range = 3;
 	}

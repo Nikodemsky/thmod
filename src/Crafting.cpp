@@ -473,7 +473,7 @@ bool CanGrind()
      //   && !(Players[CurrentPlayerIndex].gameChanger & BIT( GC_9_NIGHT_KIN ))
      //   && !HasTrait(CurrentPlayerIndex, TraitId::Barbarian);
     
-    if( is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_COLISEUM, GM_CLASSIC, GM_OUTBREAK) ){ // There is no sense in grinding in special modes (original crafting condition)
+    if( is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_COLISEUM, GM_CLASSIC) ){ // There is no sense in grinding in special modes (original crafting condition)
         return false;
     }
     

@@ -124,29 +124,6 @@ bool IfCellFreeToSummonMonster( int row, int col )
 	return !PlayerMap[row][col] && !ObjectsMap[row][col] && !IsCellBlocking(row, col) && !MonsterMap[row][col];
 }
 
-MapCoord Outbreak_Spawn_Positions[] = {
-	{ 20, 28 },
-	{ 22, 56 },
-	{ 24, 42 },
-	{ 26, 20 },
-	{ 31, 49 },
-	{ 39, 37 },
-	{ 41, 20 },
-	{ 46, 30 },
-	{ 48, 52 },
-	{ 53, 25 },
-	{ 54, 41 },
-	{ 60, 36 },
-	{ 60, 52 },
-	{ 68, 32 },
-	{ 68, 54 },
-	{ 74, 60 },
-	{ 77, 44 },
-	{ 83, 23 },
-	{ 83, 32 },
-	{ 83, 59 },
-};
-
 //----- (th2) -------------------------------------------------------------
 template<typename T, int N> inline void Summon_Den_Monster(const T(&arr)[N]){ Summon_Den_Monster(arr, N); }
 void Summon_Den_Monster( const BASE_MONSTER baseMonsterIndices[], int n )
@@ -155,18 +132,10 @@ void Summon_Den_Monster( const BASE_MONSTER baseMonsterIndices[], int n )
 	// (th4) was `DUN_73_LAVA_PITS ? 150 : 70` -- a bare enum constant (73), always
 	// truthy, so every caller silently got 150. The Den ran at 150 instead of 70.
 	int mon_limit = Dungeon == DUN_73_LAVA_PITS ? 150 : 70;// change if required for Lava Pits
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) { 
-		mon_limit = 180; 
-	}
     if( monsterLeft < mon_limit){
 		for( int i = 0; i < 100; ++i ){			
 			MapCoord coord;
-			if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-				coord = Outbreak_Spawn_Positions[RNG(countof(Outbreak_Spawn_Positions))];
-			}
-			else {
-				coord = TheDenPortalPositions[RNG(countof(TheDenPortalPositions))];
-			}
+			coord = TheDenPortalPositions[RNG(countof(TheDenPortalPositions))];
 			//if( IfCellFreeToSummonMonster( coord.Row, coord.Col ) ){
 				int baseMonsterIndex = baseMonsterIndices[ RNG(n) ];
 				int direction = 0;
@@ -347,136 +316,6 @@ void Lava_Pits_Script()
 				Summon_Orzog(target.Row, target.Col);
 			}
 		}
-	}
-}
-/*
-Outbreak arena scenario (GM_OUTBREAK, DUN_1_CHURCH_1). Driven from Quests.cpp:584,
-which calls Outbreak_Script() once per game frame. Game logic runs at 20 fps
-(ENGINE_FPS, Net.cpp), so every frame count below divides by 20 for seconds.
-
-State 0 -- waiting on the starting monsters.
-    The arena is loaded from Levels\\L1Data\\ob_01.DUN by ChurchLevelGeneration()
-    (GenerateMap.cpp), which returns early and skips procedural generation. The
-    starting monsters come from that .dun file, so their count lives in the data,
-    not here. Nothing spawns until GetNumberOfMonstersInDungeon() == 0. Then
-    OutbreakWave = 1 and we fall through to state 1.
-
-State 1 -- pause before the next wave.
-    OutbreakPauseTimer counts to 60 * 20 = 1200 frames = 60 seconds.
-
-State 2 -- spawning the wave.
-    Every OutbreakSpawnTimer == 14 frames (0.7 s) we increment OutbreakSpawned and
-    call Summon_Den_Monster() with the group for the current wave. The group picks
-    one of its three monsters at random per spawn.
-
-    NOTE: OutbreakSpawned++ is unconditional, but Summon_Den_Monster() only actually
-    places a monster while (MonstersCount - SummonMonsters_Count) < mon_limit, which
-    is 180 in Outbreak. If the arena is already at that cap the tick is consumed and
-    nothing appears -- so 175 is a spawn-attempt budget, not a guaranteed body count.
-
-    The wave ends when OutbreakSpawned >= 175 AND the arena is empty. Killing faster
-    than monsters spawn does not end the wave early: the counter still has to reach
-    175. Then OutbreakWave++ and back to state 1. Past wave 24 the script returns and
-    the game is won.
-
-Wave groups -- keep in sync with ob_Monsters[] in Monster.cpp (AddQuestMonsters).
-Every monster named here must be registered there, or FindSpriteIndexByBaseMonsterIndex()
-returns -1 and CreateMonster() reads MonsterSprites[-1].
-
-    waves  1     : BM_0_BURNED_CORPSE,  BM_147_FIEND,          BM_5_FALLEN_ONE
-    waves  2     : BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER,  BM_281_FALLEN_BOW
-    waves  3-4   : BM_140_GHOUL,        BM_126_PLAGUE_EATER,   BM_189_CARVER
-    waves  5-7   : BM_30_SHADOW,        BM_33_MOON_CLAN,       BM_42_NIGHT_CLAN
-    waves  8-10  : BM_56_PIT_DEMON,     BM_76_DEATH_CLAW,      BM_18_VORTEX_ROGUE
-    waves 11-13  : BM_90_CAVE_SNAKE,    BM_106_CORRUPT_ORDER,  BM_156_IMP_ROGUE
-    waves 14-16  : BM_284_SIN_SPAWN,    BM_122_BLOOD_SPECTRE,  BM_299_TENTACLIST2
-    waves 17-20  : BM_278_LEAPER,       BM_135_GROTESQUE,      BM_260_ARMAGEDDON_WALKER
-    waves 21-24  : BM_234_STEEL_LORD,   BM_85_BALOR,           BM_73_DEATH_ANGEL
-
-    27 distinct types. Sprite budget on this level: 11 preamble sprites (golem, the
-    9 class summons, warlord merc) + 27 here = 38 of Monsters_Sprites_Max_Count (40).
-    ob_Monsters claims its slots before the .dun monster loop and before
-    GetDungeonMonsterTypes(), so these 27 are safe. Only 2 slots remain: any monster
-    type in ob_01.DUN that is not in this list consumes one of them.
-
-No wave progress is saved. Leaving to the menu and starting a new game restarts at
-state 0.
-*/
-void Outbreak_Script()
-{
-	// (rt) State 0: waiting for the starting monsters to be killed
-	if (OutbreakState == 0) {
-		if (GetNumberOfMonstersInDungeon() == 0) {
-			OutbreakState = 1;
-			OutbreakPauseTimer = 0;
-			OutbreakWave = 1;
-		}
-		return;
-	}
-
-	// (rt) State 1: pause between waves (th4) 60 * 20 = 1200 frames = 60 s at 20 fps
-	if (OutbreakState == 1) {
-		if (OutbreakPauseTimer < 60 * 20) {
-			OutbreakPauseTimer++;
-			return;
-		}
-		OutbreakState = 2;
-		OutbreakSpawned = 0;
-		OutbreakSpawnTimer = 0;
-		return;
-	}
-
-	// (rt) State 2: spawning the wave's monsters
-	if (OutbreakState == 2) {
-		if (OutbreakSpawnTimer < 14) {
-			OutbreakSpawnTimer++;
-			return;
-		}
-		OutbreakSpawnTimer = 0;
-
-		if (OutbreakSpawned < 175) {
-			OutbreakSpawned++;
-
-			if (OutbreakWave == 1) {
-				Summon_Den_Monster({ BM_0_BURNED_CORPSE, BM_147_FIEND, BM_5_FALLEN_ONE });
-			}
-			else if (OutbreakWave == 2) {
-				Summon_Den_Monster({ BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER, BM_281_FALLEN_BOW });
-			}
-			else if (OutbreakWave <= 4) {
-				Summon_Den_Monster({ BM_140_GHOUL, BM_126_PLAGUE_EATER, BM_189_CARVER });
-			}
-			else if (OutbreakWave <= 7) { // waves 5-7
-				Summon_Den_Monster({ BM_30_SHADOW, BM_33_MOON_CLAN, BM_42_NIGHT_CLAN });
-			}
-			else if (OutbreakWave <= 10) { // waves 8-10
-				Summon_Den_Monster({ BM_56_PIT_DEMON, BM_76_DEATH_CLAW, BM_18_VORTEX_ROGUE });
-			}
-			else if (OutbreakWave <= 13) { // waves 11-13
-				Summon_Den_Monster({ BM_90_CAVE_SNAKE, BM_106_CORRUPT_ORDER, BM_156_IMP_ROGUE });
-			}
-			else if (OutbreakWave <= 16) { // waves 14-16
-				Summon_Den_Monster({ BM_284_SIN_SPAWN, BM_122_BLOOD_SPECTRE, BM_299_TENTACLIST2 });
-			}
-			else if (OutbreakWave <= 20) { // waves 17-20
-				Summon_Den_Monster({ BM_278_LEAPER, BM_135_GROTESQUE, BM_260_ARMAGEDDON_WALKER });
-			}
-			else {							// waves 21-24
-				Summon_Den_Monster({ BM_234_STEEL_LORD, BM_85_BALOR, BM_73_DEATH_ANGEL });
-			}
-		}
-
-		if (OutbreakSpawned >= 175 && GetNumberOfMonstersInDungeon() == 0) {
-			OutbreakWave++;
-
-			if (OutbreakWave > 24) {
-				return;
-			}
-
-			OutbreakState = 1;
-			OutbreakPauseTimer = 0;
-		}
-		return;
 	}
 }
 
@@ -844,7 +683,7 @@ int GetStatSumLimit( int playerIndex, int clvl )
 	int leper = HasTrait(playerIndex, TraitId::Leper) ? 150 : 0; 
 	int lithe = HasTrait(playerIndex, TraitId::LitheBuild) ? 100 : 0;
 	int extra_mode_boost = 0;
-	if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
+	if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 		extra_mode_boost = clvl / 2 + 50;
 	}
 	int statSumLimit = (10 * clvl)
@@ -2975,7 +2814,7 @@ void DrawInfoRight()
 			// do nothing -- (th4) the Deep Sanctum is the Dark Campaign's town: its kin are
 			// vendors, not enemies, so there is nothing to count.
 		}
-		else if (DisplayMonstersLeft || GameMode == GM_OUTBREAK) {
+		else if (DisplayMonstersLeft) {
 			// (th4) DC mission 13: suppressed on DUN_121. The three friendlies are spawned
 			// awake, so IsSomeMonstersActivated() stays true for the whole mission and this
 			// line would sit there permanently -- including long after the last hero is dead.
@@ -3018,15 +2857,6 @@ void DrawInfoRight()
         draw( C_0_White, "Timer_1 %02i:%02i", TheDenMonsterSpawnTimer / 60, TheDenMonsterSpawnTimer % 60 );
     }
 
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		if (/*OutbreakPauseTimer != 0 &&*/ OutbreakWave <= 24 && GetNumberOfMonstersInDungeon() == 0) {
-			int seconds = (60 * 20 - OutbreakPauseTimer) / 20;
-			draw(C_5_Yellow, "Wave %i starts in %i seconds", OutbreakWave, seconds);
-		}
-		else if (OutbreakWave > 24) {
-			draw(C_5_Yellow, "Victory! You survived all 24 waves!");
-		}
-	}
 	
 	if( Dungeon != DUN_0_TOWN ){
         const int playerSummonsOffset = CurrentPlayerIndex * SummonMonstersPerPlayer_Count;

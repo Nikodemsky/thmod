@@ -416,16 +416,14 @@ void __fastcall InitObjects()
 		}
 
 		//------------ remove sarchophagi and barrels in Oubreak
-		if (GameMode != GM_OUTBREAK) {
-			AddSomeTwoTilesSizeObjectOnMap(10, 15, BO_48_SARCOPHAGUS);
-			if (Dungeon->graphType == DT_5_CRYPT) {
-				AddCryptDoors(0, 0, 112, 112);
-			}
-			else {
-				AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
-			}
-			AddSomeBarrelsOnLevel();
+		AddSomeTwoTilesSizeObjectOnMap(10, 15, BO_48_SARCOPHAGUS);
+		if (Dungeon->graphType == DT_5_CRYPT) {
+			AddCryptDoors(0, 0, 112, 112);
 		}
+		else {
+			AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
+		}
+		AddSomeBarrelsOnLevel();
 		//-------------------
 
 	}

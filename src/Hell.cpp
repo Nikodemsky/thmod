@@ -4780,7 +4780,6 @@ int NewHeroTitle()
 		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_80_New_hero_coliseum;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_83_New_hero_classic;
-		if (OutbreakInMainMenu && GameMode == GM_OUTBREAK) titleId = STR_86_New_hero_outbreak;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_89_New_hero_dark_campaign; // (th4)
 	}
 	return titleId;
@@ -4852,7 +4851,6 @@ int CharSelectTitle()
 		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_79_Coliseum_char;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_84_Classic_char;
-		if (OutbreakInMainMenu && GameMode == GM_OUTBREAK) titleId = STR_87_Outbreak_char;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_90_Dark_campaign_char; // (th4)
 	}
 	return titleId;
@@ -15411,7 +15409,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					CharSaveInfo* saveInfo = HeroSaveHead;
 					while( saveInfo ){
 						if( ! strcmp( SelectedHeroName, saveInfo->Name ) ){
-							if ((saveInfo->GameChanger & BIT(GC_1_AUTO_SAVE)) || (saveInfo->GameMode == GM_OUTBREAK)) {
+							if ((saveInfo->GameChanger & BIT(GC_1_AUTO_SAVE))) {
 								PostMessageA(hdlg, MSG_NEW_GAME, 0, 0);
 							}
 							else {
@@ -15929,7 +15927,6 @@ void __fastcall MurderHeroMenu( HWND hdlg )
 		if( ColiseumInMainMenu && GameMode == GM_COLISEUM ) titleId = STR_81_Murder_coliseum;
 	}else{
 		if( ClassicInMainMenu  && GameMode == GM_CLASSIC  ) titleId = STR_85_Murder_classic;
-		if (OutbreakInMainMenu && GameMode == GM_OUTBREAK) titleId = STR_88_Murder_outbreak;
 		if( GameMode == GM_DARK_CAMPAIGN ) titleId = STR_91_Murder_dark_campaign; // (th4)
 	}
 	LoadStringA( HInstance, titleId, title, 31 );
@@ -16058,7 +16055,7 @@ int __fastcall NewGame( HWND hdlg )
 			result = SDlgEndDialog( hdlg,  1 );
 		}
 	}else{
-		if (CurCharSaveInfo && ((CurCharSaveInfo->GameChanger & BIT(GC_1_AUTO_SAVE)) || (CurCharSaveInfo->GameMode == GM_OUTBREAK))) {
+		if (CurCharSaveInfo && ((CurCharSaveInfo->GameChanger & BIT(GC_1_AUTO_SAVE)))) {
 			result = PostMessageA(hdlg, MSG_SELECT_HERO, 0, 0);
 		}
 		else {

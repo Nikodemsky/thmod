@@ -542,7 +542,6 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (!has(NewSaveInfo.Traits, TraitId::Leper)
         && (!(NewSaveInfo.GameChanger & BIT(GC_14_CLEAN_HANDS)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_26_ASCETICISM)))
-        && NewSaveInfo.GameMode != GM_OUTBREAK
         ) {
         GameChangersAvailableList.emplace_back(GC_5_LOTL);
     }
@@ -553,7 +552,6 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)) 
-        && NewSaveInfo.GameMode != GM_OUTBREAK
         ) {
         GameChangersAvailableList.emplace_back(GC_7_PROHIBITION);
     }
@@ -660,7 +658,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_SURVIVAL, GM_OUTBREAK))
+        (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_SURVIVAL))
         && (!(NewSaveInfo.GameChanger & BIT(GC_9_NIGHT_KIN)))
         ) {
         GameChangersAvailableList.emplace_back(GC_18_INDESTR_ITM);

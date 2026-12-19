@@ -2708,7 +2708,7 @@ void __fastcall NextPlayerLevel(int playerIndex)
 	int bluebloodTraitPenalty = HasTrait(playerIndex, TraitId::BlueBlood) ? 1 : 0;
 	int default_points = 5;
 	int paladin_bonus_fur_extra_modes = 0;
-	if ( is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN, GM_OUTBREAK) && HasTrait(playerIndex, TraitId::Paladin) ) {
+	if ( is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_SPEEDRUN) && HasTrait(playerIndex, TraitId::Paladin) ) {
 		paladin_bonus_fur_extra_modes = 1;
 	}
 	if (is(GameMode, GM_EASY, /*GM_CLASSIC,*/ GM_NORMAL, GM_HARD, GM_HARDCORE) 
@@ -2719,7 +2719,7 @@ void __fastcall NextPlayerLevel(int playerIndex)
 	else if (GameMode == GM_NIGHTMARE) {
 		default_points = RngFromRange(3, 7);
 	}
-	else if (is(GameMode, GM_IRONMAN, GM_OUTBREAK)) {
+	else if (is(GameMode, GM_IRONMAN)) {
 		int ironman_extra_points = 2 * player.CharLevel / 15;
 		if (player.gameChanger & BIT(GC_24_RUTHLESS)) {//  with Ruthless GC no extra stats in Ironman
 			ironman_extra_points = 0;
@@ -2834,7 +2834,6 @@ void __fastcall AddPlayerExperience(int playerIndex, i64 monsterXp, int row, int
 				if (player.CharLevel < 60)	{newXpValue -= newXpValue / 3;}
 				else						{newXpValue += newXpValue / 2;}
 			}
-			if (GameMode == GM_OUTBREAK) { newXpValue *= 2; }
 			LimitToMin(newXpValue, 1ll);
 			xpGain = newXpValue;
 			if( MaxCountOfPlayersInGame > 1 ){ // multiplayer
@@ -7909,7 +7908,7 @@ void __fastcall LimitPlayerParams(int playerIndex)
 		int lithe = HasTrait(playerIndex, TraitId::LitheBuild) ? 100 : 0;
 		int statSum = CalcCharBaseStatSum(player);
 		int extra_mode_boost = 0;
-		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
+		if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 			extra_mode_boost = player.CharLevel / 2 + 50;
 		}
 		int statSumLimit = (10 * player.CharLevel)

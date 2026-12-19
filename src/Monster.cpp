@@ -1031,10 +1031,6 @@ void InitMonsters()
 		CheckMonsterAndPlayerMapsClearForMultiplayer(); // Disable this to enter MP quest area without crash.  This may create other issues...
 	}
 	#endif
-	// (rt) Outbreak: don't generate procedural monsters
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		return;
-	}
 	
 	if( !Dungeon->isQuest ){
 	    if( !SummonMonstersAdded ){
@@ -2806,7 +2802,7 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 			boss->CurrentLife = baseLife;
 
 			// ------------------- boss XP formula (TH3 v0.662+) --------------------------
-			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE, GM_OUTBREAK)) {
+			if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_NIGHTMARE)) {
 				switch (Difficulty) {
 				case 0:
 				case 1:
@@ -4056,23 +4052,6 @@ void __fastcall AddQuestMonsters(ushort* dunData, int startRow, int startCol) //
 		}
 	}
 
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		auto ob_Monsters = {
-					BM_0_BURNED_CORPSE, BM_147_FIEND, BM_5_FALLEN_ONE, //wave 1
-					BM_9_SKELETON_WARRIOR, BM_139_BONE_GASHER, BM_281_FALLEN_BOW, // wave 2
-					BM_140_GHOUL, BM_126_PLAGUE_EATER, BM_189_CARVER, // wave 3-4
-					BM_30_SHADOW, BM_33_MOON_CLAN, BM_42_NIGHT_CLAN, // wave 5-7
-					BM_56_PIT_DEMON, BM_76_DEATH_CLAW, BM_18_VORTEX_ROGUE, // wave 8-10
-					BM_90_CAVE_SNAKE, BM_106_CORRUPT_ORDER, BM_156_IMP_ROGUE, // wave 11-13
-					BM_284_SIN_SPAWN, BM_122_BLOOD_SPECTRE, BM_299_TENTACLIST2, // wave 14-16
-					BM_278_LEAPER, BM_135_GROTESQUE, BM_260_ARMAGEDDON_WALKER, // wave 17-20
-					BM_234_STEEL_LORD, BM_85_BALOR, BM_73_DEATH_ANGEL // wave 21-24
-		};
-
-		for (int i : ob_Monsters) {
-			AddMonsterTypeToDungeon(i, MPF_2_DONT);
-		}
-	}
 
 	// quest dungeons
 	if( Dungeon->isQuest ){
@@ -11772,7 +11751,6 @@ void __fastcall Ai_12_Gargoyle(uint monsterIndex)
 		case GM_HARD:		garg_retreat_chance = 20; break;
 		case GM_IRONMAN:
 		case GM_SPEEDRUN:
-		case GM_OUTBREAK:
 		case GM_HARDCORE:	garg_retreat_chance =  60; break;
 		case GM_SURVIVAL:	garg_retreat_chance =  50; break;
 		case GM_NIGHTMARE:	garg_retreat_chance =  40; break;
@@ -13768,7 +13746,7 @@ ushort AuraMordorExtraChecks(ushort auraIndex, int baseMonsterIndex)
 		if (GameMode == GM_HARD) { 
 			valueToAdd += 2; 
 		}
-		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE, GM_OUTBREAK)) {
+		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE)) {
 			valueToAdd /= 2;
 		}
 		break;
@@ -13826,7 +13804,7 @@ ushort AuraMordorExtraChecks(ushort auraIndex, int baseMonsterIndex)
 		if (GameMode == GM_HARD) {
 			valueToAdd += 2;
 		}
-		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE, GM_OUTBREAK)) {
+		else if (is(GameMode, GM_IRONMAN, GM_SPEEDRUN, GM_EASY, /*GM_CLASSIC,*/ GM_NIGHTMARE)) {
 			valueToAdd /= 2;
 		}
 		break;

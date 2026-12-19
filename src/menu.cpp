@@ -98,19 +98,6 @@ void SPMainMenuHandler()
 			|| SaveAlwaysEnabled;
 		Menu_SetItemAvailability(&SPMainMenu[0], isSaveGameEnabled);
 	}
-	else if (GameMode == GM_OUTBREAK) {
-		Menu_SetItemAvailability(&SPMainMenu[0], 0);
-		Menu_SetItemAvailability(&SPMainMenu[2], 1);
-		//Menu_SetItemAvailability(&SPMainMenu[3], gbValidSaveFile);
-		Menu_SetItemAvailability(&SPMainMenu[3], 0); // load game forbidden completely now (so you can't mess up your wave timers)
-		isSaveGameEnabled = (Players[CurrentPlayerIndex].CurAction != PCA_8_DEATH
-			&& !IsPlayerDead
-			//&& GetNumberOfObjectsInDungeon() <= MaxIronmanObjects
-			&& GetNumberOfMonstersInDungeon() == 0
-			&& EnforceNoSave == false)
-			|| SaveAlwaysEnabled;
-		Menu_SetItemAvailability(&SPMainMenu[0], isSaveGameEnabled);
-	}
 	else if( GameMode == GM_NIGHTMARE || GameMode == GM_SPEEDRUN){
 		EnforceNoSave = ! UberDiabloKilled; 
 		Menu_SetItemAvailability(&SPMainMenu[0], 0);

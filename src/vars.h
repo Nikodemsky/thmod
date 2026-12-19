@@ -699,10 +699,8 @@ extern bool CharPanelMorePage; // (thmod) the character panel shows the More pag
 extern DisplayObject CharPanelTabsRect; // (thmod) the tabs above the character panel (both)
 extern bool LimitCpuCore;
 extern bool ClassicInMainMenu;
-extern bool OutbreakInMainMenu;
 extern bool ColiseumInMainMenu;
 extern bool ClassicSaveFolder;
-extern bool OutbreakSaveFolder;
 extern bool DarkCampaignSaveFolder;
 extern bool ColiseumSaveFolder;
 extern bool SelectGameModeLater;
@@ -1958,11 +1956,6 @@ extern bool IsSigilPanelVisible;
 extern char* SigilGridCEL;
 extern char* LitheBuildCoverCEL;
 // OB
-extern int OutbreakState;
-extern int OutbreakWave;
-extern int OutbreakSpawned;
-extern int OutbreakPauseTimer;
-extern int OutbreakSpawnTimer;
 
 
 extern bool Display_Player_HP_bars;

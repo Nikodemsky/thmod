@@ -204,7 +204,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_HERE_AND_NOW:				available = (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
-		case PERK_EDUCATED:					available = (GameMode != GM_IRONMAN) && (GameMode != GM_OUTBREAK)
+		case PERK_EDUCATED:					available = (GameMode != GM_IRONMAN)
 											&& (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK)))
 											&& (!(player.gameChanger & BIT(GC_27_TERMINATOR))); break;
@@ -460,7 +460,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 											&& (!(player.gameChanger & BIT(GC_9_NIGHT_KIN)))
 											&& GameMode != GM_COLISEUM
 											&& (!(player.gameChanger & BIT(GC_23_TOUGH_LUCK))); break;
-		case SYNERGY_HIGHER_EDUCATION:		available = GameMode != GM_IRONMAN && GameMode != GM_COLISEUM && GameMode != GM_OUTBREAK
+		case SYNERGY_HIGHER_EDUCATION:		available = GameMode != GM_IRONMAN && GameMode != GM_COLISEUM
 											&& (!HasTrait(playerIndex, TraitId::Sisyphean))
 											&& (!(HasTrait(playerIndex, TraitId::Barbarian, TraitId::Mamluk)))
 											&& (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS)))

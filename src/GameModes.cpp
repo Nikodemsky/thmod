@@ -177,7 +177,6 @@ vector<GAME_MODE> GetAvailableGameModes()
 		if( ! ColiseumInMainMenu ) modes.push_back(GM_COLISEUM);
 	}else{ // single
 		if( ! ClassicInMainMenu ) modes.push_back(GM_CLASSIC);
-        if( ! OutbreakInMainMenu) modes.push_back(GM_OUTBREAK);
 	}
 	modes.push_back(GM_HARD);
 	modes.push_back(GM_SURVIVAL);

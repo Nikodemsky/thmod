@@ -5055,7 +5055,6 @@ LABEL_73:
 			}
 			break;
 		case GM_NIGHTMARE: 
-		case GM_OUTBREAK:
 			if (player.CharLevel < 60) {
 				player.xpGainPercent += 90 + ((player.CharLevel * player.CharLevel * player.CharLevel) / 10'000) + (player.CharLevel * player.CharLevel / 4);
 			}
@@ -5373,7 +5372,7 @@ LABEL_73:
 	int unshakable_trait_penalty_ac = HasTrait(playerIndex, TraitId::Unshakable) ? player.CharLevel : 0;
 	int mamluk_ac = HasTrait(playerIndex, TraitId::Mamluk) ? player.CharLevel : 0;
 	int dimachaerus_extra_ac = 0;
-		if ((is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL, GM_OUTBREAK)) && player.fullClassId == PFC_DIMACHAERUS) {
+		if ((is(GameMode, GM_IRONMAN, GM_NIGHTMARE, GM_SURVIVAL)) && player.fullClassId == PFC_DIMACHAERUS) {
 			dimachaerus_extra_ac = 2 * player.CharLevel / 3;
 		}
 	int kamikazeTraitPenalty = HasTrait(playerIndex, TraitId::Kamikaze) ? (player.CharLevel / 3) : 0;
@@ -7027,7 +7026,7 @@ void __fastcall Item_AddSpellCastAbility(Item& item, int maxAffixQLVL, int isMag
 			int itemQLVL = Spells[curSpell_ID].ItemQuality;
 			if (itemQLVL != -1 && itemQLVL <= maxSpellQlvl
 				&& Spells[curSpell_ID].RequiredClassMask & playerFullClassMask /*& baseItem.RequiredClassMask*/ //replacing baseitem mask with player mask for more precise spell req
-				&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN, GM_OUTBREAK) ? curSpell_ID != PS_7_TOWN_PORTAL : true) //removing townportal generation on certain game modes
+				&& (is(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE, GM_SPEEDRUN) ? curSpell_ID != PS_7_TOWN_PORTAL : true) //removing townportal generation on certain game modes
 				&& !IsSpellBannedInDarkCampaign(curSpell_ID) // (th4) Dark Campaign ban list
 				// (th4) Warlocks are barred from holy magic, as they already are for books (BookSpellSkip)
 				&& !(player.fullClassId == PFC_WARLOCK && is(curSpell_ID, PS_31_HOLY_BOLT, PS_39_HOLY_NOVA))
@@ -9053,9 +9052,6 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 		return -1 - (specialDrop & 0xFFF);// (rt) unique drop
 	}
 	int drop_chance = 40;
-	if (GameMode == GM_OUTBREAK) {
-		drop_chance = 28;
-	}
 	if( specialDrop & 0x4000 || RNG(100) > drop_chance ){
 		return 0;// (rt) no drop
 	}
@@ -9120,38 +9116,36 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 			//-------------------------------------------------basic monster drop limits (from above and from below)-------------------------------
 			// cut from above
 			int itemCode = baseItem.ItemCode;
-			if (GameMode != GM_OUTBREAK) {// Outbreak allows for dropping items that exceed dungeon limitation in item stat requirements formula
-				int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-				if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_1; }
-				if (maxReqParam < baseItem.RequiredStrengthMax
-					|| maxReqParam < baseItem.RequiredMagicMax
-					|| maxReqParam < baseItem.RequiredDexterityMax
-					|| maxReqParam < baseItem.RequiredVitalityMax) {
+			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+			if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_1; }
+			if (maxReqParam < baseItem.RequiredStrengthMax
+				|| maxReqParam < baseItem.RequiredMagicMax
+				|| maxReqParam < baseItem.RequiredDexterityMax
+				|| maxReqParam < baseItem.RequiredVitalityMax) {
+				continue;
+			}
+			DC_OUTTAKE_1:
+			// no elixirs on Horror (or never - with Prohibition GC)
+			if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
+				int magicCode = baseItem.MagicCode;
+				if (magicCode == MC_10_ELIXIR_OF_STRENGTH
+					|| magicCode == MC_11_ELIXIR_OF_MAGIC
+					|| magicCode == MC_12_ELIXIR_OF_DEXTERITY
+					|| magicCode == MC_13_ELIXIR_OF_VITALITY
+					|| magicCode == MC_44_SPECTRAL_ELIXIR) {
 					continue;
 				}
-				DC_OUTTAKE_1:
-				// no elixirs on Horror (or never - with Prohibition GC)
-				if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
-					int magicCode = baseItem.MagicCode;
-					if (magicCode == MC_10_ELIXIR_OF_STRENGTH
-						|| magicCode == MC_11_ELIXIR_OF_MAGIC
-						|| magicCode == MC_12_ELIXIR_OF_DEXTERITY
-						|| magicCode == MC_13_ELIXIR_OF_VITALITY
-						|| magicCode == MC_44_SPECTRAL_ELIXIR) {
-						continue;
+			}
+			// cut from below
+			else if (Difficulty >= DL_1_PURGATORY) {
+				if (is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
+					IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) {
+					int limiter = Difficulty * 6 + Dungeon->level / 4;
+					if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
+						limiter = Difficulty * 8 + Dungeon->level / 3;
 					}
-				}
-				// cut from below
-				else if (Difficulty >= DL_1_PURGATORY) {
-					if (is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
-						IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) {
-						int limiter = Difficulty * 6 + Dungeon->level / 4;
-						if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
-							limiter = Difficulty * 8 + Dungeon->level / 3;
-						}
-						if (baseItem.itemLevel < limiter) {
-							continue;
-						}
+					if (baseItem.itemLevel < limiter) {
+						continue;
 					}
 				}
 			}
@@ -9554,26 +9548,24 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 		}
 		//------------------------------------------------- boss drop limits (from above and from below)---------------------------------
 		// cut from above
-		if (GameMode != GM_OUTBREAK) {
-			int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
-			if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_2; }
-			if (maxReqParam < baseItem.RequiredStrengthMax
-				|| maxReqParam < baseItem.RequiredMagicMax
-				|| maxReqParam < baseItem.RequiredDexterityMax
-				|| maxReqParam < baseItem.RequiredVitalityMax) {
-				continue;
+		int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
+		if (GameMode == GM_DARK_CAMPAIGN) { goto DC_OUTTAKE_2; }
+		if (maxReqParam < baseItem.RequiredStrengthMax
+			|| maxReqParam < baseItem.RequiredMagicMax
+			|| maxReqParam < baseItem.RequiredDexterityMax
+			|| maxReqParam < baseItem.RequiredVitalityMax) {
+			continue;
+		}
+		DC_OUTTAKE_2:
+		// cut from below
+		if ((is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
+			IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) && Difficulty >= DL_1_PURGATORY) {
+			int limiter = Difficulty * 8 + Dungeon->level / 3;
+			if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
+				limiter = Difficulty * 10 + 5 * Dungeon->level / 12;
 			}
-			DC_OUTTAKE_2:
-			// cut from below
-			if ((is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
-				IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) && Difficulty >= DL_1_PURGATORY) {
-				int limiter = Difficulty * 8 + Dungeon->level / 3;
-				if (is(GameMode, GM_IRONMAN, GM_NIGHTMARE)) {
-					limiter = Difficulty * 10 + 5 * Dungeon->level / 12;
-				}
-				if (baseItem.itemLevel < limiter) {
-					continue;
-				}
+			if (baseItem.itemLevel < limiter) {
+				continue;
 			}
 		}
 		//-----------------------------------------------------------extra conditions----------------------------------------------------------
@@ -9931,7 +9923,7 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 		 && goodItemsCount < GOOD_ITEM_COUNT ){
 
 			if (GameMode == GM_CLASSIC) goto SKIP_CHECKS;
-			if (GameMode != GM_OUTBREAK && GameMode != GM_DARK_CAMPAIGN) {
+			if (GameMode != GM_DARK_CAMPAIGN) {
 				int maxReqParam = 20 + 110 * Difficulty + 5 * Dungeon->level;
 				if (maxReqParam < baseItem.RequiredStrengthMax
 					|| maxReqParam < baseItem.RequiredMagicMax

@@ -2621,40 +2621,9 @@ int MatchLevelSeed[ DungeonCount ] = {
 	/* 24 */ 0
 };
 
-// Outbreak timers
-int OutbreakState = 0;
-int OutbreakWave = 1;
-int OutbreakSpawned = 0;
-int OutbreakPauseTimer = 0;
-int OutbreakSpawnTimer = 0;
-
 //----- (0040C07F) --------------------------------------------------------
 void __fastcall ChurchLevelGeneration(int lvlDir) // DRLG_L5
 {
-	// (rt) Outbreak: load the arena instead of a normal level
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		// (rt) Load the map (it adds the monsters from the DUN file)
-		LoadQuestDungeonMainMapChurch("Levels\\L1Data\\ob_01.DUN", 40, 40);
-
-		LoadPalette("Levels\\L1Data\\L1_1.pal");
-		AddDoorsAndLibrazObjectInChurch(0, 0, 112, 112);
-		PlayerRowPos = 23;
-		PlayerColPos = 28;
-				
-		// (rt) Remove procedural monsters but keep the ones from the DUN file
-		// (rt) For that we need to know how many monsters the DUN file added.
-		// (rt) Simplest way: reload the monsters from the DUN file.
-
-		// (rt) Remember how many monsters there were BEFORE the procedural ones were added
-		// (rt) But the procedural ones are added AFTER this function returns.
-		// (rt) So procedural generation has to be prevented.
-
-		// (rt) Set a flag that the level is already fully loaded
-		// (rt) Main.cpp has a variable "levelGenerated" or similar
-
-		return;
-	}
-
 	int isGenerationEnd;
 	int maxLevelArea;
 	switch( (DUNGEON)Dungeon ){ //(rt) The dungeon's area depends on the floor

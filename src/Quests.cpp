@@ -287,13 +287,6 @@ void InitQuests()
 	Lava_Pits_OneSecondTimer = 0;
 	Lava_Pits_MonsterSpawnTimer = 0;
 	WaterPaletteInPoizonRiverQuestCave = 0;
-	// OB-----------------------
-	OutbreakState = 0;
-	OutbreakWave = 0;
-	OutbreakSpawned = 0;
-	OutbreakPauseTimer = 0;
-	OutbreakSpawnTimer = 0;
-	//--------------------------
 
 	//int multiPlayerCounter = 0;
 	for( int questIndex = 0; questIndex < Quest_Count; ++questIndex ){
@@ -858,11 +851,6 @@ void QuestsActions()
 				lazarusQuest.status2 = LQS_3_MAKE_PORTAL_TO_UNHOLY_ALTAR;
 			}
 		}
-	}
-
-	// (rt) Add a call for Outbreak
-	if (GameMode == GM_OUTBREAK && Dungeon == DUN_1_CHURCH_1) {
-		Outbreak_Script();
 	}
 
 	if( Dungeon->isQuest ){

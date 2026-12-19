@@ -217,10 +217,8 @@ bool DuplicateSounds = true;
 bool SharedStash = false; // (thmod)
 bool LimitCpuCore = false;
 bool ClassicInMainMenu = true;
-bool OutbreakInMainMenu = true;
 bool ColiseumInMainMenu = true;
 bool ClassicSaveFolder = true;
-bool OutbreakSaveFolder = true;
 bool DarkCampaignSaveFolder = true; // (th4)
 bool ColiseumSaveFolder = true;
 bool SelectGameModeLater = true;
@@ -409,10 +407,8 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "SharedStash", "Shared stash for single player heroes of the Easy and Normal game modes (Gillian: Open safe deposit box)", &cfg<SharedStash>, OFF }, // (thmod)
 	{ cfgString, MO_BOOL, "LimitCpuCore", 0, &cfg<LimitCpuCore>, OFF },
 	{ cfgString, MO_BOOL, "ClassicInMainMenu", 0, &cfg<ClassicInMainMenu>, ON },
-	{ cfgString, MO_BOOL, "OutbreakInMainMenu", 0, &cfg<OutbreakInMainMenu>, ON },
 	{ cfgString, MO_BOOL, "ColiseumInMainMenu", 0, &cfg<ColiseumInMainMenu>, ON },
 	{ cfgString, MO_BOOL, "ClassicSaveFolder", 0, &cfg<ClassicSaveFolder>, ON },
-	{ cfgString, MO_BOOL, "OutbreakSaveFolder", 0, &cfg<OutbreakSaveFolder>, ON },
 	{ cfgString, MO_BOOL, "DarkCampaignSaveFolder", 0, &cfg<DarkCampaignSaveFolder>, ON }, // (th4)
 	{ cfgString, MO_BOOL, "ColiseumSaveFolder", 0, &cfg<ColiseumSaveFolder>, ON },
 	{ cfgString, MO_BOOL, "SelectGameModeLater", 0, &cfg<SelectGameModeLater>, ON },

@@ -2478,7 +2478,7 @@ GAME_MODE_TYPE GameModeType()
 
 bool isTownPortalForbidden()
 {
-	return GameModeType() == GAME_MODE_TYPE::NIGHTMARE || GameModeType() == GAME_MODE_TYPE::IRON || GameMode == GM_OUTBREAK;
+	return GameModeType() == GAME_MODE_TYPE::NIGHTMARE || GameModeType() == GAME_MODE_TYPE::IRON;
 }
 
 double FramePart;

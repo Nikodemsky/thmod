@@ -87,7 +87,6 @@ void AddWarpsToTown()
 	};
 	int ddCount = DD_COUNT;
 	if (GameMode == GM_CLASSIC) { ddCount -= 2; }
-	else if (GameMode == GM_OUTBREAK) { ddCount -= 5; }
 
 	for( int door = 0; door < ddCount; ++door ){
 		TownDoorOpen[door] = false;

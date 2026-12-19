@@ -151,19 +151,7 @@ int DifCount()
 	}
 	if( IsMultiplayer() ){
 		return dlCount;
-	}else if( GameMode == GM_OUTBREAK ){
-		// (th4) OUTBREAK cannot advance difficulty the normal way: allowedDifficulty is only
-		// raised by killing Uber Diablo (MonsterHitToDeath -> UpdateAllowedDifficulty), and
-		// Outbreak never generates DUN_24_CRYPT_4 -- its only level is the Church 1 arena.
-		// So it uses the MULTIPLAYER policy instead: difficulties unlock by character level,
-		// with the same thresholds enforced for multi in UiAuthCallback (Hell.cpp).
-		// tags (for finding) multiplayer difficulty clvl requirements
-		static const int difClvl[DL_COUNT] = { 0, 20, 35, 43, 51, 59, 67, 75, 83 };
-		int clvl = curCharSaveInfo->Level;
-		int allowed = 1;
-		while( allowed < dlCount && clvl >= difClvl[allowed] ) ++allowed;
-		return allowed;
-	}else{
+	}else {
 		return std::min(1 + curCharSaveInfo->allowedDifficulty, (int)dlCount);
 	}
 	#endif

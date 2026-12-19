@@ -3021,5 +3021,4 @@ void __fastcall Powerup_MouseClick();
 void __fastcall Powerups_LButtonDown();
 void __fastcall Powerup_MouseMove();
 void TryToDropSigil(int row, int col);
-void Outbreak_Script();
 
