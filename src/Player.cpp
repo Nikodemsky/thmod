@@ -930,12 +930,14 @@ bool UsesTownAnimations()
 }
 
 // (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait gets his own sprites (LoadPlayerGFX). Not with the
-// Super Mutant / Enclave soldier game changers, which have their own looks.
+// Super Mutant / Enclave soldier game changers, which have their own looks, nor with the Terminator one, who keeps
+// the default warrior sprites.
 bool IsPistoleerLook( int playerIndex )
 {
 	if( (uint) playerIndex >= PlayersMax_4 ) return false;
 	const Player& player = Players[ playerIndex ];
 	return player.fullClassId == PFC_GUARDIAN && HasTrait( player, TraitId::Pistoleer )
+		&& !(player.gameChanger & BIT(GC_27_TERMINATOR))
 		&& !(player.gameChanger & BIT(GC_28_SUPERMUTANT)) && !(player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER));
 }
 
