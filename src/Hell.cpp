@@ -14064,6 +14064,33 @@ static void HeroList_NarrowFrame( uchar* surface, int width, int height )
 	}																// horizontal lines left of the new one
 }
 
+//----- (thmod) -----------------------------------------------------------
+// TALLER LIST FRAME: the bottom edge of the right-hand list frame (2 px at y 421..422 of
+// ui_art\\selhero.pcx) moves 7 px down, to y 428..429, and the side edges are stretched to meet it.
+// The list area becomes 103..181 dialog units (y 245..427), so the seven classes get the same margin
+// above and below, and the six-row lists and their scrollbars (234,103,10,78 in thehell4.rc) are
+// centred in it. Like HeroList_NarrowFrame it is done on the loaded background; a background whose
+// frame is not where expected, or with something drawn below it, is left alone.
+static void HeroList_TallFrame( uchar* surface, int width, int height )
+{
+	constexpr int TOP = 421, LINE = 2, SHIFT = 7, FROM_X = 230;
+	if( ! surface || width < 640 || height < TOP + LINE + SHIFT ) return;
+	const uchar bg = surface[ 300 * width + FROM_X ];
+	uchar* line = surface + TOP * width;
+	int left = -1, right = -1;
+	for( int x = FROM_X; x < width; ++x ) if( line[ x ] != bg ){ if( left < 0 ) left = x; right = x; }
+	if( left < 0 || right - left < 300 ) return;				// no bottom edge there
+	for( int x = left; x <= right; ++x )						// a full line, two rows thick...
+		for( int k = 0; k < LINE; ++k ) if( line[ k * width + x ] == bg ) return;
+	for( int y = TOP + LINE; y < TOP + LINE + SHIFT; ++y )		// ...with nothing below it
+		for( int x = left; x <= right; ++x ) if( surface[ y * width + x ] != bg ) return;
+	for( int k = LINE - 1; k >= 0; --k )						// the line goes down
+		memcpy( surface + ( TOP + k + SHIFT ) * width + left, surface + ( TOP + k ) * width + left, right - left + 1 );
+	const uchar* above = surface + ( TOP - 1 ) * width;		// and the row above it (the two side
+	for( int y = TOP; y < TOP + SHIFT; ++y )					// edges, empty between) fills the gap
+		memcpy( surface + y * width + left, above + left, right - left + 1 );
+}
+
 // The arrow scrollbar is gold (ui_art\\sb_*.pcx); the hero panel one is silver like the frames of the
 // left column: its sprites, loaded by InitScroll, get every warm colour moved to the menu grey ramp
 // (palette 224..239) by brightness, a little lighter.
@@ -14381,6 +14408,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					&heroDialogWin->size,
 					0 );
 				HeroList_NarrowFrame( heroDialogWin->surface, heroDialogWin->size.cx, heroDialogWin->size.cy ); // (thmod)
+				HeroList_TallFrame( heroDialogWin->surface, heroDialogWin->size.cx, heroDialogWin->size.cy ); // (thmod)
 				CheckPressKey( hdlg, 1 );
 			}
 			InitTextElemList( hdlg, TitleList, 5 );
