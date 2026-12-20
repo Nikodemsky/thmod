@@ -96,6 +96,8 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 06. **Custom sprites for Guardian**
 
+![Guardian sprite 1](/github-repo-assets/img/guardian-sprite-1.gif) ![Guardian sprite 2](/github-repo-assets/img/guardian-sprite-2.gif) ![Guardian sprite 3](/github-repo-assets/img/guardian-sprite-3.gif)
+
 * Based on completely new 3D model
 * Uses profesionally made (paid) animations
 * <ins>Absorbed into the main mod, as of v0.870</ins>
@@ -178,7 +180,7 @@ _________________
 ### Known issues
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
-* Some of the bugs, that was left in TH4 v.744 might be still in here; those will be either fixed later with the new source or done by hand
+* Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or done by hand
 
 _________________
 
@@ -197,11 +199,13 @@ _________________
 
 ### Special thanks to
 
-* [Medalmonkey](https://d2mods.info/forum/memberlist.php?mode=viewprofile&u=52356&sid=a36b4d8cc4a68f2317a38c07511f3242) from [The Phrozen Keep](https://d2mods.info/forum/viewtopic.php?t=69547) forums, for the Spin Spell Pack animations, some of them were used for new sprites
-* [Samuel Couture](https://www.behance.net/scoutart) for great art of Gunsliger, which was used as reference for new Pistoleer
-* [Mam BA](https://www.artstation.com/mamamba) for outstanding art of old warrior, which was used as reference for new Guardian
-* [brush dog](https://www.artstation.com/brushdog) for terrific art of heavy armour, which was used as reference for heavy armour variant for Guardian
+\- [Medalmonkey](https://d2mods.info/forum/memberlist.php?mode=viewprofile&u=52356&sid=a36b4d8cc4a68f2317a38c07511f3242) from [The Phrozen Keep](https://d2mods.info/forum/viewtopic.php?t=69547) forums, for the Spin Spell Pack animations, some of them were used for new sprites<br>
+\- [Samuel Couture](https://www.behance.net/scoutart) for great art of Gunsliger, which was used as reference for new Pistoleer<br>
+\- [Mam BA](https://www.artstation.com/mamamba) for outstanding art of old warrior, which was used as reference for new Guardian<br>
+\- [brush dog](https://www.artstation.com/brushdog) for terrific art of heavy armour, which was used as reference for heavy armour variant for Guardian<br>
 
-* [Mordor]() for making The Hell mod and keeping it alive for so long
-* All of the other people, who contributed to The Hell mod over the years - I probably don't even know most of you, but just so you know, I really appreciate all of your work
-* Original/old Blizzard team, you made my childhood awesome
+<br>
+
+\- [Mordor](https://www.patreon.com/cw/thmod) for making The Hell mod and keeping it alive for so long<br>
+\- All of the other people, who contributed to The Hell mod over the years - I probably don't even know most of you, but just so you know, I really appreciate all of your work<br>
+\- Original/old Blizzard team, you made my childhood awesome
