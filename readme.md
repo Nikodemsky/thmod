@@ -1,6 +1,6 @@
-# Niko's submod
+![Sanctuary-logo](/github-repo-assets/img/sanctuary-title1.png)
 
-Submod for The Hell 4 based on source provided for v.744
+Custom mod for Diablo/Hellfire, based on The Hell 4 source.
 
 ## Installation
 
@@ -55,10 +55,10 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 01. **Shared stash**
 
 > [!NOTE]
-> disabled by default, enable by adding:
+> disabled by default, enable by toggle:
 `set SharedStash on` in the config
 
-* available only for default single player mode (no Classic/Colosseum etc.)
+* available only for default single player mode
 * each new stash tab costs 3x more, than personal equivalent
 * items, that could morph or would be incompatible with current character will simply be locked
 * Access via "Open safe deposit box" option, Gillian
@@ -69,8 +69,8 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 ![Rich presence - Discord 2](/github-repo-assets/img/rich-presence-2.jpg)
 
 > [!NOTE]
-> disabled by default, enable by adding:
-`set DiscordRichPresence on` to the config file
+> disabled by default, enable by setting:
+`set DiscordRichPresence on` in the config file
 
 03. **Linux compability layer for wine/proton**
 * Works with `set DDraw off`
@@ -85,11 +85,32 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 * <ins>Incorporated into main mod, as of v0.820</ins>
 
 ![Ravenholm 1](/github-repo-assets/img/ravenholm-1.jpg)
+
+05. **Custom sprites for pistoleer**
+
+![Pistoleer sprite 1](/github-repo-assets/img/pistoleer-sprite-1.gif) ![Pistoleer sprite 2](/github-repo-assets/img/pistoleer-sprite-2.gif) ![Pistoleer sprite 3](/github-repo-assets/img/pistoleer-sprite-3.gif)
+
+* Based on completely new 3D model
+* Uses profesionally made (paid) animations
+* <ins>Absorbed into the main mod, as of v0.853</ins>
+
+06. **Custom sprites for Guardian**
+
+* Based on completely new 3D model
+* Uses profesionally made (paid) animations
+* <ins>Absorbed into the main mod, as of v0.870</ins>
+
+07. **Custom meta menu for character selection**
+
+* More informative, than vanilla equivalent
+* Adds custom values: playtime overall, sessions and deaths
+* Adds quick list of chosen traits/GS's
+
+![Character select meta menu](/github-repo-assets/img/character-select-meta-menu.png)
 _________________
 
 ### TO DO's
 
-- [ ] Come up with proper title for the submod
 - [ ] Add image reference to custom functionalities in readme / Partially done
 - [ ] Show current debuffs as icons or text infos in UI
 - [ ] Further works on Siegemaster (as of now, it's just baseline)
@@ -100,6 +121,7 @@ _________________
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Batch transmutes in at Cain (idea from StArchon/Godroll)
+- [ ] More custom sprites for characters
 
 ## Under Consideration
 
@@ -125,13 +147,13 @@ _________________
 - [ ] Temporary buff system from Ogden - maybe cooking from ingredients (original idea from Mordor/TH)
 - [ ] Inventory sorting
 - [ ] Allow jogging/run for SM/Terminator
-- [ ] Playtime/Sessions on character selection
 - [ ] Allow teleport in Town
 - [ ] More statpoints for shrooms on each difficulty
 - [ ] Double-pistol/Shield for Pistoleer
 - [ ] Quick identify-all and repair-all through hotkeys (for example shift+lclick)
 - [ ] Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
+- [ ] Redesign of the ingame UI (the always visible one)
 
 <br>
 and more.
@@ -145,12 +167,18 @@ and more.
 - [x] ~~Revamp house textures for Ravenholm~~ done: [pull-2](https://github.com/Nikodemsky/thmod/pull/2/changes) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
 - [x] ~~Fix collision for Ravenholm buildings~~ done: [4693d34](https://github.com/Nikodemsky/thmod/pull/4/changes/4693d34553dede3308488787e20208faf344263c) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
 - [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: [pull-3](https://github.com/Nikodemsky/thmod/pull/3/changes) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: [pull-5](https://github.com/Nikodemsky/thmod/pull/5)
+- [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: [pull-6](https://github.com/Nikodemsky/thmod/pull/6)
+- [x] ~~Sessions and deaths number for characters~~ done: [pull-9](https://github.com/Nikodemsky/thmod/pull/9), [pull-10](https://github.com/Nikodemsky/thmod/pull/10); the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
+- [x] ~~New character selection meta info~~ done: [pull-11](https://github.com/Nikodemsky/thmod/pull/11)
+- [x] ~~Come up with proper title for the submod~~ done: It's "Sanctuary".
 
 _________________
 
 ### Known issues
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
+* Some of the bugs, that was left in TH4 v.744 might be still in here; those will be either fixed later with the new source or done by hand
 
 _________________
 
@@ -158,9 +186,22 @@ _________________
 
 Currently on the scope:
 
-1. Visualization of debuffs
-2. Small changes - ubers in SP, custom rule for normal mode, Midas set
-3. Siegemaster // starting with custom sprites
-4. Custom sprites for pistoleer (including custom casting animations)
+1. Small changes - ubers in SP, custom rules for normal mode, Midas set, etc.
+2. Ground work for v.10 of the mod
+
+Siegemaster is currently on hold.
 
 \+ sometime in the future, update mod base along with newly provided source (for now latest is v.744).
+
+_________________
+
+### Special thanks to
+
+* [Medalmonkey](https://d2mods.info/forum/memberlist.php?mode=viewprofile&u=52356&sid=a36b4d8cc4a68f2317a38c07511f3242) from [The Phrozen Keep](https://d2mods.info/forum/viewtopic.php?t=69547) forums, for the Spin Spell Pack animations, some of them were used for new sprites
+* [Samuel Couture](https://www.behance.net/scoutart) for great art of Gunsliger, which was used as reference for new Pistoleer
+* [Mam BA](https://www.artstation.com/mamamba) for outstanding art of old warrior, which was used as reference for new Guardian
+* [brush dog](https://www.artstation.com/brushdog) for terrific art of heavy armour, which was used as reference for heavy armour variant for Guardian
+
+* [Mordor]() for making The Hell mod and keeping it alive for so long
+* All of the other people, who contributed to The Hell mod over the years - I probably don't even know most of you, but just so you know, I really appreciate all of your work
+* Original/old Blizzard team, you made my childhood awesome
