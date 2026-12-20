@@ -69,8 +69,8 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 ![Rich presence - Discord 2](/github-repo-assets/img/rich-presence-2.jpg)
 
 > [!NOTE]
-> disabled by default, enable by setting:
-`set DiscordRichPresence on` in the config file
+> enabled by default, disable by setting:
+`set DiscordRichPresence off` in the config file
 
 03. **Linux compability layer for wine/proton**
 * Works with `set DDraw off`

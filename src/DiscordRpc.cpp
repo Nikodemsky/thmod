@@ -13,14 +13,14 @@
 // presence updates). If Discord is not running the thread retries every 15 seconds.
 //
 // Off by default. config.ini:
-//   set DiscordRichPresence on
+//   set DiscordRichPresence off   // on by default
 //   set DiscordAppId 1234567890   // optional: your own Discord application, default = the mod's
 
 const char* DiscordAppIdFromConfig(); // Config.cpp
 
 namespace {
 
-const char DefaultDiscordAppId[] = "1566481693655699506";
+const char DefaultDiscordAppId[] = "1584005262002364438";
 
 enum : uint32_t { OP_HANDSHAKE = 0, OP_FRAME = 1, OP_CLOSE = 2, OP_PING = 3, OP_PONG = 4 };
 

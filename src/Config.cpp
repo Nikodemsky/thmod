@@ -221,7 +221,7 @@ bool DuplicateSounds = true;
 bool SharedStash = false; // (thmod)
 bool LimitCpuCore = false;
 bool SelectGameModeLater = true;
-bool DiscordRichPresence = false; // (integrations) DiscordRpc.cpp
+bool DiscordRichPresence = true; // (integrations) DiscordRpc.cpp
 char* DiscordAppId = nullptr; // (integrations) only its cfg<> text is used: an optional own Discord application id
 
 // (rt) cfg<ParamName> is now used instead of manually creating a variable for each parameter's string buffer
@@ -411,7 +411,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "SharedStash", "Shared stash for single player heroes of the Easy and Normal game modes (Gillian: Open safe deposit box)", &cfg<SharedStash>, OFF }, // (thmod)
 	{ cfgString, MO_BOOL, "LimitCpuCore", 0, &cfg<LimitCpuCore>, OFF },
 	{ cfgString, MO_BOOL, "SelectGameModeLater", 0, &cfg<SelectGameModeLater>, ON },
-	{ cfgString, 0, "DiscordRichPresence", 0, &cfg<DiscordRichPresence>, OFF }, // (integrations) DiscordRpc.cpp
+	{ cfgString, 0, "DiscordRichPresence", 0, &cfg<DiscordRichPresence>, ON }, // (integrations) DiscordRpc.cpp
 	{ cfgString, 0, "DiscordAppId", 0, &cfg<DiscordAppId> }, // (integrations) empty = the mod's own application
 
 	// (fixes) Wine / Proton meta menu compatibility, LinuxCompat.cpp. auto (default) = on under Wine, off on Windows (MenuClipCursor: auto = on everywhere)

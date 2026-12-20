@@ -7,12 +7,12 @@ Shows what you are doing in TH4 on your Discord profile:
   played in the current session, and the number of players (e.g. "2 of 4") in multiplayer.
 - The large image is the art asset named `logo` of the Discord application.
 
-## Turning it on
+## Turning it off
 
-It is **off by default**. Add to `config.ini`:
+It is **on by default**. To turn it off, add to `config.ini`:
 
 ```
-set DiscordRichPresence on // show your class, level and location on your Discord profile
+set DiscordRichPresence off // do not show your class, level and location on your Discord profile
 ```
 
 Optional, to use your own Discord application (its name and `logo` image are then shown):
