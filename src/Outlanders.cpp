@@ -59,6 +59,10 @@ static const OutlanderDef OutlanderTable[ OL_COUNT ] = {
 	/* OL_18_SIEGEMASTER    */ { "Siegemaster",     PC_0_WARRIOR, PSC_WARRIOR_GUARDIAN,     PSCL_NO_SPECIALIZATION,          TraitId::Siegemaster,  GC_0_CONTINUE,          true  }, // (thmod, mechanics) SP only like the trait
 };
 
+// (thmod) Siegemaster is temporarily left off the Outlander list. Existing Siegemaster heroes
+// still load and play; set to true to offer it again on hero creation.
+static constexpr bool OUTLANDER_SHOW_SIEGEMASTER = false;
+
 uchar SelectedOutlander = OL_0_NONE;
 
 //----- (thmod) ---------------------------------------------------------------
@@ -142,6 +146,7 @@ vector<uchar> GetAvailableOutlanders()
 	list.reserve( OL_COUNT );
 	for( int id = OL_0_NONE + 1; id < OL_COUNT; ++id ){
 		if( OutlanderTable[ id ].spOnly && IsMultiplayer() ) continue;
+		if( id == OL_18_SIEGEMASTER && !OUTLANDER_SHOW_SIEGEMASTER ) continue; // (thmod) temporarily hidden
 		list.push_back( uchar( id ) );
 	}
 	std::sort( list.begin(), list.end(), []( uchar a, uchar b ){ return strcmp( OutlanderTable[ a ].name, OutlanderTable[ b ].name ) < 0; } );
