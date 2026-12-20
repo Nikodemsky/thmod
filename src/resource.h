@@ -171,6 +171,13 @@
 #define ID_TRAIT_6                      1191
 #define ID_DESC_SCROLL                  1215   // (th4) scrollbar on the trait description field
 #define ID_HERO_INFO                    1216   // (thmod) left panel of the Select Hero screen, one rich text field
+#define ID_CLASS_OUTLANDERS             1217   // (thmod) Outlanders entry of the Choose Class screen
+#define ID_OUTLANDER_1                  1218   // (thmod) Outlanders list (SELOUTLANDER_LIST_DIALOG)
+#define ID_OUTLANDER_2                  1219
+#define ID_OUTLANDER_3                  1220
+#define ID_OUTLANDER_4                  1221
+#define ID_OUTLANDER_5                  1222
+#define ID_OUTLANDER_6                  1223
 #define ID_GAME_CHANGER_1               1192
 #define ID_GAME_CHANGER_2               1193
 #define ID_GAME_CHANGER_3               1194

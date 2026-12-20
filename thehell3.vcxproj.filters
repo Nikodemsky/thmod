@@ -435,6 +435,9 @@
     <ClCompile Include="src\GameModes.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Outlanders.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\Crafting.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

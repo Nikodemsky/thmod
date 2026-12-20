@@ -1161,9 +1161,29 @@ Portrait GetTraitPicId( TraitId id )
 }
 
 //----- (th2) ------------------------------------------------------------
+// (thmod) OUTLANDERS: would the Outlander's game changer still be offered if `traitId` went
+// into the slot being picked? Keeps every trait condition of Terminator, Super Mutant,
+// Enclave Soldier and Night Kin in force, though those heroes now get their GC first.
+static bool OutlanderGcAllowsTrait( TraitId traitId, GAME_CHANGER outlanderGc )
+{
+    const auto savedTraits = NewSaveInfo.Traits;
+    const i64  savedGc     = NewSaveInfo.GameChanger;
+    if( TraitIndexToSelect >= 0 && TraitIndexToSelect < (int) size( NewSaveInfo.Traits ) ){
+        NewSaveInfo.Traits[ TraitIndexToSelect ] = traitId;
+    }
+    NewSaveInfo.GameChanger &= ~BIT( outlanderGc );
+    const bool allowed = IsGameChangerAvailableForNewHero( outlanderGc );
+    NewSaveInfo.Traits      = savedTraits;
+    NewSaveInfo.GameChanger = savedGc;
+    return allowed;
+}
+
 std::vector<TraitId> CalcAvailableTraitList( PLAYER_FULL_CLASS fullClass, decltype(Player::traits) traits )
 {
     const uint playerFullClassMask = (1u << static_cast<uint>( fullClass ) );
+    // (thmod) OUTLANDERS: the hero being created may carry an implicit trait and a game changer
+    const TraitId      outlanderTrait = OutlanderTraitOf( NewSaveInfo.Specialization );
+    const GAME_CHANGER outlanderGc    = OutlanderGcOf( NewSaveInfo.Specialization );
     
     std::vector<TraitId> result;
     
@@ -1171,12 +1191,14 @@ std::vector<TraitId> CalcAvailableTraitList( PLAYER_FULL_CLASS fullClass, declty
     {
 		// Nothing to exclude if other trait is not selected
         if( traitId == TraitId::NoTrait ) return false;
+        // (thmod) Outlander traits are only given by the Outlanders list (no doubled choices)
+        if( IsOutlanderTrait( traitId ) ) return true;
         // Exclude the same trait
-        if( has(traits, traitId) ) return true;
+        if( has(traits, traitId) || traitId == outlanderTrait ) return true;
 
 		// Conditions for specific traits
 		switch( traitId ){
-            case TraitId::Warlord:
+            // (thmod) Warlord: multiplayer too (Outlanders)
             case TraitId::Fatality:
 		    case TraitId::Siegemaster: // (thmod) SP only, like the Warlord
 		    case TraitId::Thief:       // (th4) SP only, per design -- stealth has no place in co-op
@@ -1187,10 +1209,13 @@ std::vector<TraitId> CalcAvailableTraitList( PLAYER_FULL_CLASS fullClass, declty
         // Exclude trait if it is from groups that conflicted with other trait groups !! Need to dig deeper here. Much more easier way to exclude trait from trait list after picking up first one
         auto groups = GetTraitGroups( traitId );
 		for(auto& trait: traits) groups |= GetTraitGroups(trait);
+		if( outlanderTrait != TraitId::NoTrait ) groups |= GetTraitGroups( outlanderTrait ); // (thmod) the implicit trait counts too
 		if( std::any_of( TraitsExcludedCombinations.begin(), TraitsExcludedCombinations.end(),
                          [groups]( auto excluded ){ return (groups & excluded) == excluded; } ) ){
             return true;
         }
+        // (thmod) every condition of the Outlander's game changer stays in force
+        if( outlanderGc != GC_0_CONTINUE && !OutlanderGcAllowsTrait( traitId, outlanderGc ) ) return true;
         // Not exclude otherwise
         return false;
     };

@@ -711,6 +711,9 @@ uchar getSpecializationIdForButtonId( uchar classId, uchar subclassId, int butto
 Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= CSM_SPECIALIZATION*/ )
 {
     Portrait portrait;
+	// (thmod) OUTLANDERS: the Choose Class screen marks the Outlanders entry with Class == PC_COUNT.
+	// Its portrait is the last one of hero_pix.pcx (Sanctuary assets: ui_art\hero_pix.pcx).
+	if( saveInfo->Class == PC_COUNT ) return PcxHero_pix[ 374 ];
     switch( saveInfo->Class )
     {
 	case PC_0_WARRIOR:
@@ -740,7 +743,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		case PSC_MAGE_ELEMENTALIST:					portrait = PcxHero_pix[354]; break;
 		case PSC_MAGE_SUMMONER:
 			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[122]; break; }
-			switch( saveInfo->Specialization ){
+			switch( RealSpecialization( saveInfo->Specialization ) ){
 			case PSCL_MAGE_SUMMONER_DEMONOLOGIST:	portrait = PcxHero_pix[265/*106*/]; break;
 			case PSCL_MAGE_SUMMONER_NECROMANCER:	portrait = PcxHero_pix[267/*165*/]; break;
 			case PSCL_MAGE_SUMMONER_BEASTMASTER:	portrait = PcxHero_pix[257/* 38*/]; break;
@@ -779,7 +782,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		case PSC_SAVAGE_EXECUTIONER:				portrait = PcxHero_pix[ 75]; break;
 		case PSC_SAVAGE_GLADIATOR:
 			if( mode == CSM_SUBCLASS ){				portrait = PcxHero_pix[101]; break; }
-			switch( saveInfo->Specialization ){
+			switch( RealSpecialization( saveInfo->Specialization ) ){
 			case PSCL_SAVAGE_GLADIATOR_THRAEX:		portrait = PcxHero_pix[326]; break;
 			case PSCL_SAVAGE_GLADIATOR_MURMILLO:	portrait = PcxHero_pix[294/* 96*/]; break;
 			case PSCL_SAVAGE_GLADIATOR_DIMACHAERUS:	portrait = PcxHero_pix[335/*272*//* 95*/]; break;
@@ -798,14 +801,14 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 	if (saveInfo->Class == PC_0_WARRIOR) {
 		// warrior
 		if (saveInfo->SubClass == PSC_WARRIOR_WARRIOR) {
-			if (has(saveInfo->Traits, TraitId::Ranger)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Ranger)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {portrait = PcxHero_pix[163];}
 				else { portrait = PcxHero_pix[9]; }
 				if (!strcmpi(saveInfo->Name, "Aragorn")) {
 					portrait = PcxHero_pix[172];
 				}
 			}
-			else if (has(saveInfo->Traits, TraitId::Fechtmeister)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Fechtmeister)) {
 				if ((!strcmpi(saveInfo->Name, "Joxer")) && MaxCountOfPlayersInGame > 1) {
 					portrait = PcxHero_pix[245];
 				}
@@ -825,12 +828,12 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// inquisitor
 		else if (saveInfo->SubClass == PSC_WARRIOR_INQUISITOR) {
-			if (has(saveInfo->Traits, TraitId::Warlord)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Warlord)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
 					portrait = PcxHero_pix[332]; 
 				}
 				else { 
-					if (has(saveInfo->Traits, TraitId::FearTheReaper)) {
+					if (SaveInfoHasTrait(*saveInfo, TraitId::FearTheReaper)) {
 						portrait = PcxHero_pix[333];
 					}
 					else {
@@ -838,7 +841,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 					}
 				}
 			}
-			else if (has(saveInfo->Traits, TraitId::Devastator)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Devastator)) {
 				portrait = PcxHero_pix[312/*88*/];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[278/*237*/]; }
@@ -848,7 +851,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// guardian
 		else if (saveInfo->SubClass == PSC_WARRIOR_GUARDIAN) {
-			if (has(saveInfo->Traits, TraitId::Pistoleer)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Pistoleer)) {
 				portrait = PcxHero_pix[304/*159*/];
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE))					{ portrait = PcxHero_pix[273]; }
 				if (!strcmpi(saveInfo->Name, "Clint Eastwood"))					{ portrait = PcxHero_pix[187]; }
@@ -859,13 +862,13 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 					else { portrait = PcxHero_pix[309]; }
 				}
 			}
-			else if (has(saveInfo->Traits, TraitId::Juggernaut)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Juggernaut)) {
 				portrait = PcxHero_pix[158];
 			}
-			else if (has(saveInfo->Traits, TraitId::ThickSkinned)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::ThickSkinned)) {
 				portrait = PcxHero_pix[146];
 			}
-			else if (has(saveInfo->Traits, TraitId::CrossbowTraining)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::CrossbowTraining)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[170]; }
 				else { portrait = PcxHero_pix[169]; }
 			}
@@ -875,8 +878,8 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// templar
 		else if (saveInfo->SubClass == PSC_WARRIOR_TEMPLAR) {
-			if (has(saveInfo->Traits, TraitId::Paladin)) { portrait = PcxHero_pix[313/*86*/];	}
-			else if (has(saveInfo->Traits, TraitId::HolyAura)) { portrait = PcxHero_pix[138]; }
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Paladin)) { portrait = PcxHero_pix[313/*86*/];	}
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::HolyAura)) { portrait = PcxHero_pix[138]; }
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[236]; }
 		}
 	}
@@ -894,7 +897,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// ss
 		else if (saveInfo->SubClass == PSC_ARCHER_SHARPSHOOTER) {
-			if (has(saveInfo->Traits, TraitId::Thief)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Thief)) {
 				portrait = PcxHero_pix[344];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[179]; }
@@ -906,10 +909,10 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 	else if (saveInfo->Class == PC_2_MAGE) {
 		// mage
 		if (saveInfo->SubClass == PSC_MAGE_MAGE) {
-			if (has(saveInfo->Traits, TraitId::Psion)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Psion)) {
 				portrait = PcxHero_pix[263/*57*/];
 			}
-			else if (has(saveInfo->Traits, TraitId::WildSorcery)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::WildSorcery)) {
 				portrait = PcxHero_pix[114];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
@@ -919,15 +922,15 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// elementalist
 		else if (saveInfo->SubClass == PSC_MAGE_ELEMENTALIST) {
-			if (has(saveInfo->Traits, TraitId::Mamluk)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Mamluk)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE))			{ portrait = PcxHero_pix[261]; } 
-				else if (has(saveInfo->Traits, TraitId::TreasureHunter)){ portrait = PcxHero_pix[127]; }
-				else if (has(saveInfo->Traits, TraitId::Gifted))		{ portrait = PcxHero_pix[190]; }
-				else if (has(saveInfo->Traits, TraitId::BlueBlood))		{ portrait = PcxHero_pix[191]; }
-				else if (has(saveInfo->Traits, TraitId::SmallFrame))	{ portrait = PcxHero_pix[192]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::TreasureHunter)){ portrait = PcxHero_pix[127]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::Gifted))		{ portrait = PcxHero_pix[190]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::BlueBlood))		{ portrait = PcxHero_pix[191]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::SmallFrame))	{ portrait = PcxHero_pix[192]; }
 				else													{ portrait = PcxHero_pix[296/* 90*/]; }
 			}
-			else if (has(saveInfo->Traits, TraitId::AvatarOfCold)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::AvatarOfCold)) {
 				portrait = PcxHero_pix[353];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
@@ -936,19 +939,19 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		// warlock
 		else if (saveInfo->SubClass == PSC_MAGE_WARLOCK) {
-			if (has(saveInfo->Traits, TraitId::Hydramancer)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Hydramancer)) {
 				portrait = PcxHero_pix[264/*113*/];
 			}
 		}
-		else if (saveInfo->Specialization == PSCL_MAGE_SUMMONER_DEMONOLOGIST) {
+		else if (RealSpecialization( saveInfo->Specialization ) == PSCL_MAGE_SUMMONER_DEMONOLOGIST) {
 			if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
 				portrait = PcxHero_pix[268/*107*/]; 
 			}
-			else if (has(saveInfo->Traits, TraitId::BestDefense)) { 
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::BestDefense)) { 
 				portrait = PcxHero_pix[270]; 
 			}
 		}
-		else if (saveInfo->Specialization == PSCL_MAGE_SUMMONER_BEASTMASTER) {
+		else if (RealSpecialization( saveInfo->Specialization ) == PSCL_MAGE_SUMMONER_BEASTMASTER) {
 			if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
 				portrait = PcxHero_pix[269]; 
 			}
@@ -961,7 +964,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 	else if (saveInfo->Class == PC_3_MONK) {
 		// shinobi
 		if (saveInfo->SubClass == PSC_MONK_SHINOBI) {
-			if (has(saveInfo->Traits, TraitId::Petrifier)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Petrifier)) {
 				portrait = PcxHero_pix[140];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
@@ -984,14 +987,14 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 	else if (saveInfo->Class == PC_4_ROGUE) {
 		// rogue
 		if (saveInfo->SubClass == PSC_ROGUE_ROGUE) {
-			if (has(saveInfo->Traits, TraitId::Axepertise)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Axepertise)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[161]; }
 				else { portrait = PcxHero_pix[300/*132*/]; }
 			}
-			else if (has(saveInfo->Traits, TraitId::BigFrame)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::BigFrame)) {
 				portrait = PcxHero_pix[142];
 			}
-			else if (has(saveInfo->Traits, TraitId::GoldDigger)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::GoldDigger)) {
 				portrait = PcxHero_pix[301/*137*/];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {
@@ -1000,7 +1003,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		else if (saveInfo->SubClass == PSC_ROGUE_ASSASSIN) {
 			//assassin
-			if (has(saveInfo->Traits, TraitId::Black_Witchery)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Black_Witchery)) {
 				portrait = PcxHero_pix[131];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {
@@ -1009,7 +1012,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		else if (saveInfo->SubClass == PSC_ROGUE_IRON_MAIDEN) {
 			//maiden
-			if (has(saveInfo->Traits, TraitId::TwoTowers)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::TwoTowers)) {
 				portrait = PcxHero_pix[319/*275*//*181*/];
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { 
 					portrait = PcxHero_pix[276]; 
@@ -1021,7 +1024,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		}
 		else if (saveInfo->SubClass == PSC_ROGUE_BOMBARDIER) {
 			// bombardier
-			if (has(saveInfo->Traits, TraitId::Pyromaniac)) {				
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Pyromaniac)) {				
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {
 					portrait = PcxHero_pix[282];
 				}
@@ -1029,7 +1032,7 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 					portrait = PcxHero_pix[258/*180*/]; 
 				}
 			}
-			else if (has(saveInfo->Traits, TraitId::Toxic_at_Heart)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Toxic_at_Heart)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {
 					portrait = PcxHero_pix[283];
 				}
@@ -1054,8 +1057,8 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 	else if (saveInfo->Class == PC_5_SAVAGE) {
 		// savages
 		if (saveInfo->SubClass == PSC_SAVAGE_SAVAGE) {
-			if (has(saveInfo->Traits, TraitId::Barbarian)) {
-				if (has(saveInfo->Traits, TraitId::MonkeyGrip)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Barbarian)) {
+				if (SaveInfoHasTrait(*saveInfo, TraitId::MonkeyGrip)) {
 					if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[168]; }
 					else { portrait = PcxHero_pix[135]; }
 				}
@@ -1065,26 +1068,26 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 				}
 				if (!strcmpi(saveInfo->Name, "Arnold")) { portrait = PcxHero_pix[188]; }
 			}
-			else if (has(saveInfo->Traits, TraitId::MonkeyGrip)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::MonkeyGrip)) {
 				portrait = PcxHero_pix[134];
 			}
-			else if (has(saveInfo->Traits, TraitId::ThickSkinned)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::ThickSkinned)) {
 				portrait = PcxHero_pix[128];
 			}
-			else if (has(saveInfo->Traits, TraitId::Destroyer)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Destroyer)) {
 				portrait = PcxHero_pix[144];
 			}
-			else if (has(saveInfo->Traits, TraitId::Bouncer)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Bouncer)) {
 				if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[186]; }
 				else { portrait = PcxHero_pix[185]; }
 			}
 		}
 		// bers
 		else if (saveInfo->SubClass == PSC_SAVAGE_BERSERKER) {
-			if (has(saveInfo->Traits, TraitId::Armadillo)) {
+			if (SaveInfoHasTrait(*saveInfo, TraitId::Armadillo)) {
 				portrait = PcxHero_pix[139];
 			}
-			else if (has(saveInfo->Traits, TraitId::Psychotic)) {
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Psychotic)) {
 				portrait = PcxHero_pix[302/*143*/];
 			}
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) { portrait = PcxHero_pix[284]; }
@@ -1092,35 +1095,35 @@ Portrait getHeroPortrait( CharSaveInfo* saveInfo, CLASS_SELECTION_MODE mode /*= 
 		// executioners
 		else if (saveInfo->SubClass == PSC_SAVAGE_EXECUTIONER) {
 			if (saveInfo->GameChanger & BIT(GC_9_NIGHT_KIN)) {			portrait = PcxHero_pix[ 80]; }
-			else if (has(saveInfo->Traits, TraitId::Leper)) {			portrait = PcxHero_pix[303/* 84*/]; }
-			else if (has(saveInfo->Traits, TraitId::ThickSkinned)) {	portrait = PcxHero_pix[150]; }
-			else if (has(saveInfo->Traits, TraitId::Rabid)) {			portrait = PcxHero_pix[ 44]; }
-			else if (has(saveInfo->Traits, TraitId::OldHabit)) {		portrait = PcxHero_pix[ 31]; }
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Leper)) {			portrait = PcxHero_pix[303/* 84*/]; }
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::ThickSkinned)) {	portrait = PcxHero_pix[150]; }
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::Rabid)) {			portrait = PcxHero_pix[ 44]; }
+			else if (SaveInfoHasTrait(*saveInfo, TraitId::OldHabit)) {		portrait = PcxHero_pix[ 31]; }
 			else if (saveInfo->GameChanger & BIT(GC_15_ICE_AGE)) {		portrait = PcxHero_pix[285]; }
 		}
 		// gladiators		
 		else if (saveInfo->SubClass == PSC_SAVAGE_GLADIATOR) {
 			// trax
-			if (saveInfo->Specialization == PSCL_SAVAGE_GLADIATOR_THRAEX) {
-				if (has(saveInfo->Traits, TraitId::BloodForBlood)) { portrait = PcxHero_pix[141]; }
-				else if (has(saveInfo->Traits, TraitId::OldFashioned)) { portrait = PcxHero_pix[175]; }
+			if (RealSpecialization( saveInfo->Specialization ) == PSCL_SAVAGE_GLADIATOR_THRAEX) {
+				if (SaveInfoHasTrait(*saveInfo, TraitId::BloodForBlood)) { portrait = PcxHero_pix[141]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::OldFashioned)) { portrait = PcxHero_pix[175]; }
 			}
 			// murmillo
-			else if (saveInfo->Specialization == PSCL_SAVAGE_GLADIATOR_MURMILLO) {
-				if (has(saveInfo->Traits, TraitId::Crupellarius)) { portrait = PcxHero_pix[293/*145*/]; }
-				else if (has(saveInfo->Traits, TraitId::BloodAndSand)) {
-					if (has(saveInfo->Traits, TraitId::ThickSkinned)) {	portrait = PcxHero_pix[149]; }
+			else if (RealSpecialization( saveInfo->Specialization ) == PSCL_SAVAGE_GLADIATOR_MURMILLO) {
+				if (SaveInfoHasTrait(*saveInfo, TraitId::Crupellarius)) { portrait = PcxHero_pix[293/*145*/]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::BloodAndSand)) {
+					if (SaveInfoHasTrait(*saveInfo, TraitId::ThickSkinned)) {	portrait = PcxHero_pix[149]; }
 					else {	portrait = PcxHero_pix[32];	}
 				}
-				else if (has(saveInfo->Traits, TraitId::OldFashioned)) { portrait = PcxHero_pix[174]; }
-				else if (has(saveInfo->Traits, TraitId::Sandman)) { portrait = PcxHero_pix[177]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::OldFashioned)) { portrait = PcxHero_pix[174]; }
+				else if (SaveInfoHasTrait(*saveInfo, TraitId::Sandman)) { portrait = PcxHero_pix[177]; }
 			}
-			else if (saveInfo->Specialization == PSCL_SAVAGE_GLADIATOR_DIMACHAERUS) {
-				if (has(saveInfo->Traits, TraitId::Sandman)) { portrait = PcxHero_pix[176]; }
+			else if (RealSpecialization( saveInfo->Specialization ) == PSCL_SAVAGE_GLADIATOR_DIMACHAERUS) {
+				if (SaveInfoHasTrait(*saveInfo, TraitId::Sandman)) { portrait = PcxHero_pix[176]; }
 				if (!strcmpi(saveInfo->Name, "Gannicus")) {	portrait = PcxHero_pix[173]; }
 			}
-			else if (saveInfo->Specialization == PSCL_SAVAGE_GLADIATOR_SECUTOR) {
-				if (has(saveInfo->Traits, TraitId::Scissor)) { portrait = PcxHero_pix[324]; }
+			else if (RealSpecialization( saveInfo->Specialization ) == PSCL_SAVAGE_GLADIATOR_SECUTOR) {
+				if (SaveInfoHasTrait(*saveInfo, TraitId::Scissor)) { portrait = PcxHero_pix[324]; }
 			}
 		}
 		else if (saveInfo->SubClass == PSC_SAVAGE_DRUID) {
@@ -7827,7 +7830,7 @@ int __stdcall DialogSelectClass( HWND hDlg, unsigned int Msg, WPARAM wParam, LPA
 	XinputVirtualKeyboard();
     
     static int ClassElemList[] = { ID_CAPTION, 0 };
-	static int ClassButtonList[] = { ID_CLASS_WARRIOR, ID_CLASS_ARCHER, ID_CLASS_MAGE, ID_CLASS_MONK, ID_CLASS_ROGUE, ID_CLASS_SAVAGE, 0 };
+	static int ClassButtonList[] = { ID_CLASS_WARRIOR, ID_CLASS_ARCHER, ID_CLASS_MAGE, ID_CLASS_MONK, ID_CLASS_ROGUE, ID_CLASS_SAVAGE, ID_CLASS_OUTLANDERS, 0 }; // (thmod) + Outlanders
     static int SubclassButtonList[] = 
     { 
         ID_SUBCLASS_WARRIOR,
@@ -9551,9 +9554,16 @@ if( GameLanguage == LANG_BG ){
 					}
 				}
 			}
+			// (thmod) OUTLANDERS: the seventh entry of the Choose Class screen (SELCLASS_DIALOG3; the
+			// subclass / specialization screens have no such control). That screen also uses the
+			// 16 px font so all seven entries fit without a scrollbar.
+			const bool hasOutlanders = GetDlgItem( hDlg, ID_CLASS_OUTLANDERS ) != 0;
+			if( hasOutlanders ){
+				SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_OUTLANDERS ), LMenu( "Outlanders" ) );
+			}
 			InitTextElemList( hDlg, ClassElemList, 5 );
 			InitButtonListText( hDlg, ClassElementList, 4, 0 );
-			InitButtonListText( hDlg, buttons, 2, 1 );
+			InitButtonListText( hDlg, buttons, hasOutlanders ? 0 : 2, 1 );
 			InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
 			SDlgSetTimer( hDlg, 1, 55, 0 );
 			needToCallDefDialogProc = false;
@@ -9612,6 +9622,7 @@ if( GameLanguage == LANG_BG ){
                         case ID_CLASS_MONK:					    classId = PC_3_MONK;					break;
                         case ID_CLASS_ROGUE:					classId = PC_4_ROGUE;					break;
                         case ID_CLASS_SAVAGE:					classId = PC_5_SAVAGE;					break;
+                        case ID_CLASS_OUTLANDERS:				classId = PC_COUNT;						break; // (thmod) see getHeroPortrait
                         default:					                                                    break;
                         }
 
@@ -13785,6 +13796,7 @@ static void HeroInfo_Set( CharSaveInfo* saveInfo )
 	any = false;
 	for( int gc = GC_1_AUTO_SAVE; gc < GC_COUNT; ++gc ){
 		if( ! ( saveInfo->GameChanger & BIT( gc ) ) ) continue;
+		if( gc == OutlanderGcOf( saveInfo->Specialization ) ) continue; // (thmod) an Outlander's GC is its class
 		if( any ) HeroInfo_Add( HI_LABEL, ", " );
 		HeroInfo_Add( HI_VALUE, LMenu( GC_Names_InfoWindow[ gc ] ) );
 		any = true;
@@ -14167,11 +14179,11 @@ void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELE
             case CSM_SPECIALIZATION:
                 if( saveInfo->Class == PC_2_MAGE && saveInfo->SubClass == PSC_MAGE_SUMMONER )
                 {
-                    descriptionIndex = STR_1076_Summoners_Descriptions_Start + saveInfo->Specialization;
+                    descriptionIndex = STR_1076_Summoners_Descriptions_Start + RealSpecialization( saveInfo->Specialization );
                 }
                 else if( saveInfo->Class == PC_5_SAVAGE && saveInfo->SubClass == PSC_SAVAGE_GLADIATOR )
                 {
-                    descriptionIndex = STR_1079_Gladiators_Descriptions_Start + saveInfo->Specialization;
+                    descriptionIndex = STR_1079_Gladiators_Descriptions_Start + RealSpecialization( saveInfo->Specialization );
                 }
                 break;
             }
@@ -14186,6 +14198,11 @@ void __fastcall SetHeroInfoText( HWND parent, CharSaveInfo *saveInfo, CLASS_SELE
                 buffer[ BUFFER_SIZE - 1 ] = 0;
             }else{
                 LoadStringA( HInstance, descriptionIndex, buffer, BUFFER_SIZE );
+            }
+            // (thmod) OUTLANDERS entry of the Choose Class screen (Class == PC_COUNT)
+            if( classSelectionMode == CSM_CLASS && saveInfo->Class == PC_COUNT ){
+                strncpy( buffer, LMenu( "Heroes, who either lost their way to the battlefield or got into Lord of Terror's domain by a twist of fate." ), BUFFER_SIZE - 1 );
+                buffer[ BUFFER_SIZE - 1 ] = 0;
             }
 
             SetWindowTextA( GetDlgItem( parent, ID_CLASS_DESCRIPTION ), buffer );
@@ -14492,6 +14509,8 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			ClassSelectionMode = CSM_CLASS;
 			const char* classDialogId = "SELCLASS_DIALOG3";
 			int selClassResult = SDlgDialogBoxParam(HInstance, classDialogId, hdlg, DialogSelectClass, 0);
+			// (thmod) the Outlanders entry marks Class with PC_COUNT while it has the focus; never keep that
+			if( NewSaveInfo.Class >= PC_COUNT ) NewSaveInfo.Class = PC_0_WARRIOR;
 			if( selClassResult == -1 || selClassResult == ID_EXIT_CANCEL_BUTTON ){
 				if( GameModeFilter > 0 && GameModeFilter & B(GameMode)
 				 || SelectGameModeLater ){
@@ -14514,6 +14533,13 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					case ID_CLASS_ROGUE:		classId = PC_4_ROGUE;				break;
 					case ID_CLASS_SAVAGE:	    classId = PC_5_SAVAGE;				break;
 					default:					classId = PC_0_WARRIOR;				break;
+				}
+				// (thmod) OUTLANDERS: leaving the Outlanders path clears the Outlander id and its game changer
+				NewSaveInfo.Specialization = 0u;
+				OutlanderApplyGc( NewSaveInfo );
+				if( selClassResult == ID_CLASS_OUTLANDERS ){
+					PostMessageA( hdlg, MSG_SELECT_OUTLANDER, 0, 0 );
+					return 0;
 				}
                 NewSaveInfo.Class = classId;
 				PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 0 );
@@ -14559,6 +14585,24 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             return 0;
         }
 
+        // (thmod) OUTLANDERS: second list of the Outlanders entry. Sets Class / SubClass /
+        // Specialization of the hero (Outlander id in the upper bits) and its game changer.
+        case MSG_SELECT_OUTLANDER:
+        {
+            ClassSelectionMode = CSM_SPECIALIZATION;
+            NewSaveInfo.Specialization = 0u;
+            OutlanderApplyGc( NewSaveInfo );
+            const int selOutlanderResult = SDlgDialogBoxParam( HInstance, "SELOUTLANDER_LIST_DIALOG", hdlg, DialogSelectOutlander, 0 );
+            if( selOutlanderResult != 1 || SelectedOutlander == OL_0_NONE ){
+                PostMessageA( hdlg, MSG_SELECT_CLASS, 0, 0 );
+            }else{
+                OutlanderSetToSaveInfo( NewSaveInfo, SelectedOutlander );
+                std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
+                PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 0 );
+            }
+            return 0;
+        }
+
         case MSG_SELECT_SPECIALIZATION:
         {   
             ClassSelectionMode = CSM_SPECIALIZATION;
@@ -14593,7 +14637,12 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
         {
             int selTraitsResult = SDlgDialogBoxParam( HInstance, "SELTRAITS_DIALOG", hdlg, DialogSelectTraits, lParam );
             if( selTraitsResult == -1 || selTraitsResult == ID_EXIT_CANCEL_BUTTON ){
-                if( hasSpecialization( NewSaveInfo.Class, NewSaveInfo.SubClass ) )
+                if( OutlanderOf( NewSaveInfo.Specialization ) ) // (thmod) back to the Outlanders list
+                {
+					std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
+					PostMessageA( hdlg, MSG_SELECT_OUTLANDER, 0, 0 );
+                }
+                else if( hasSpecialization( NewSaveInfo.Class, NewSaveInfo.SubClass ) )
                 {
 					std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
 					PostMessageA( hdlg, MSG_SELECT_SPECIALIZATION, 0, 0 );
@@ -14619,6 +14668,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
         case MSG_SELECT_TRAIT:
         {
 			NewSaveInfo.GameChanger = GC_0_CONTINUE;
+			OutlanderApplyGc( NewSaveInfo ); // (thmod) an Outlander keeps its game changer
             int selTraitResult = SDlgDialogBoxParam( HInstance, "SELTRAIT_LIST_DIALOG", hdlg, DialogSelectTrait, 0 );
             if( selTraitResult == -1 || selTraitResult == ID_EXIT_CANCEL_BUTTON ){
                 PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 0 );
@@ -14631,6 +14681,7 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 
 		case MSG_GAME_CHANGERS:
 		{
+			OutlanderApplyGc( NewSaveInfo ); // (thmod) the game mode screen clears GameChanger; put the Outlander's back
 			int selGameChangerResult = SDlgDialogBoxParam(HInstance, "SELGAMECHANGER_LIST_DIALOG", hdlg, DialogSelectGameChangers, lParam);
 			if (selGameChangerResult == -1 || selGameChangerResult == ID_EXIT_CANCEL_BUTTON) {
 				if( SelectGameModeLater ){

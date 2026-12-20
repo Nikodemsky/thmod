@@ -514,7 +514,7 @@ void WriteSummonSpellBookInfo(PLAYER_SPELL minionTypeSpell, int LINE_HEIGHT, int
 	// MonsterLevel is the BaseMonster row value for BM_392 -- a flat 4, not the owner's
 	// clvl -- so in practice AC dominates this.
 	if (minionTypeSpell == PS_52_LESSER_SUMMON && HasTrait(CurrentPlayerIndex, TraitId::Warlord)
-	 && MaxCountOfPlayersInGame == 1) {
+	 /*(thmod) MP too*/) {
 		const int mercDfe = Dungeon->level / 2 + Difficulty * 12
 		                  + PerkValue(PERK_MERC_DFE, CurrentPlayerIndex);
 		sprintf(InfoPanelBuffer, L("Damage from enemies: -%i"), mercDfe);

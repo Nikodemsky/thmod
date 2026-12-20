@@ -283,6 +283,11 @@ void __fastcall HealOther( int casterPlayerIndex, int healedPlayerIndex )
 	if( healedPlayer.CurLife <= 0 ){
 		return;
 	}
+	// (thmod) Outlanders: the Terminator can be in multiplayer now, and it cannot be healed (no potions,
+	// shrines, Pepin...) -- a teammate's Heal Other must not get around that either
+	if( healedPlayer.gameChanger & BIT(GC_27_TERMINATOR) ){
+		return;
+	}
 	uint healValue = (RNG(10) + 1) << 6;
 	for( int i = 0; i < caster.CharLevel; i++ ){
 		healValue += (RNG(4) + 1) << 6;

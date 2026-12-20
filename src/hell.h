@@ -123,6 +123,7 @@ enum MSG_META_MENU
 	MSG_WTF                     = 3035,
 	MSG_MURDER_HERO             = 3036,
 	MSG_GAME_CHANGERS           = 3037,
+	MSG_SELECT_OUTLANDER        = 3038,   // (thmod) the Outlanders list (Outlanders.cpp)
 
 	MSG_SELECT_DIALUP           = 3024,
 	MSG_ENTER_DIALUP            = 3025,

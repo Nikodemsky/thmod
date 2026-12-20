@@ -449,7 +449,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_MERC_CRITS:
 		case PERK_MERC_ARMOR:
 		case PERK_MERC_ACCURACY:
-		case PERK_FRESH_RESERVES:			available = MaxCountOfPlayersInGame == 1 && HasTrait(playerIndex, TraitId::Warlord); break;
+		case PERK_FRESH_RESERVES:			available = /*(thmod) MP too*/ HasTrait(playerIndex, TraitId::Warlord); break;
 
 		// ************************** SYNERGIES ************************//
 		case SYNERGY_STAR_ALIGNMENT:
@@ -604,7 +604,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_CONJURATION_OVERLOAD:
 		case SYNERGY_WYVERN_WHISPERER:      available = HasTrait(playerIndex, TraitId::Hydramancer); break;
 		case SYNERGY_ONE_MORE:
-		case SYNERGY_REGENERATION:			available = MaxCountOfPlayersInGame == 1 && HasTrait(playerIndex, TraitId::Warlord); break;
+		case SYNERGY_REGENERATION:			available = /*(thmod) MP too*/ HasTrait(playerIndex, TraitId::Warlord); break;
 		default: available = true;
 		}
 		// (thmod) a Hydramancer takes ONLY the hydra synergies (LimitPlayerPerks refunds points spent on others)
@@ -973,7 +973,7 @@ const char* getSpellName_en( int spell )
 int getSpellIcon( int spell )
 {
 	auto& fc = Players[CurrentPlayerIndex].fullClassId;
-	if (fc == PFC_INQUISITOR && MaxCountOfPlayersInGame == 1 && HasTrait(CurrentPlayerIndex, TraitId::Warlord) && spell == PS_52_LESSER_SUMMON) {
+	if (fc == PFC_INQUISITOR && /*(thmod) MP too*/ HasTrait(CurrentPlayerIndex, TraitId::Warlord) && spell == PS_52_LESSER_SUMMON) {
 		return 239;
 	}
 	else if (is(spell, PS_52_LESSER_SUMMON, PS_53_COMMON_SUMMON) && IsSiegemaster(CurrentPlayerIndex)) { // (thmod) placeholders B1 / T1

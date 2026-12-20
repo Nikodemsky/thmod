@@ -108,6 +108,7 @@ add_executable(th2
         src/PerksData.cpp
         src/Traits.cpp
         src/GameModes.cpp
+        src/Outlanders.cpp
         src/vorbis.cpp
         src/ScreenShotMaker.cpp
         src/Crafting.cpp

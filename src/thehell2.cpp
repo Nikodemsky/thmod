@@ -631,11 +631,11 @@ int GetStatSumLimit( int playerIndex, int clvl )
 	int giant_limit = HasTrait(playerIndex, TraitId::Giant) ? 100 : 0;
 	int paladin_limit = HasTrait(playerIndex, TraitId::Paladin) ? (200 + PerkValue(SYNERGY_THAUMATURGY, playerIndex)) : 0;
 	int nightkin_limit = 0; 
-	if (MaxCountOfPlayersInGame == 1 && (Players[playerIndex].gameChanger & BIT(GC_9_NIGHT_KIN))) { 
+	if (/*(thmod) MP too*/ (Players[playerIndex].gameChanger & BIT(GC_9_NIGHT_KIN))) { 
 		nightkin_limit = 140; 
 	}
 	int mutie_limit = 0;
-	if (MaxCountOfPlayersInGame == 1 && (Players[playerIndex].gameChanger & BIT(GC_28_SUPERMUTANT))) {
+	if (/*(thmod) MP too*/ (Players[playerIndex].gameChanger & BIT(GC_28_SUPERMUTANT))) {
 		mutie_limit = 200;
 	}
 	int oldfashioned = HasTrait(playerIndex, TraitId::OldFashioned) ? 40 : 0;
