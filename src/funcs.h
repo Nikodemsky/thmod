@@ -2833,8 +2833,6 @@ int MonsterDrawPitch( const Monster& monster );
 // MakeGolem rolls between them, the spell book shows the range. life is in 1/64 HP like BaseLife.
 struct SiegeMinionStats { int life, toHit, minDamage, maxDamage, armorClass; };
 void SiegeMinionStatRange( int baseMonsterIndex, int clvl, SiegeMinionStats& lo, SiegeMinionStats& hi );
-// (thmod) the traits to SHOW for a hero: the Outlander's own (or NoTrait) first, then the four slots
-__forceinline std::array<TraitId, 5> OutlanderShownTraits( const Player& player ){ return { OutlanderTraitOf( player.specializationID ), player.traits[0], player.traits[1], player.traits[2], player.traits[3] }; }
 void HeroInfo_SilverScroll( HWND hDlg, int id ); // (thmod) silver scrollbar sprites, Hell.cpp
 
 bool IsMonsterImmuneToMissile(int monsterIndex, int damageType, int playerIndex);

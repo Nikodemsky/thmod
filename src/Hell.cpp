@@ -13787,9 +13787,7 @@ static void HeroInfo_Set( CharSaveInfo* saveInfo )
 	sprintf( buf, "%s ", LMenu( "Traits:" ) );
 	HeroInfo_Add( HI_LABEL, buf );
 	bool any = false;
-	const TraitId shownTraits[ 5 ] = { OutlanderTraitOf( saveInfo->Specialization ), // (thmod) the Outlander's own first
-	                                   saveInfo->Traits[0], saveInfo->Traits[1], saveInfo->Traits[2], saveInfo->Traits[3] };
-	for( TraitId trait: shownTraits ){
+	for( TraitId trait: saveInfo->Traits ){
 		if( trait == TraitId::NoTrait ) continue;
 		if( any ) HeroInfo_Add( HI_LABEL, ", " );
 		HeroInfo_Add( HI_VALUE, GetTraitName( trait ) );
@@ -14605,6 +14603,9 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             }else{
                 OutlanderSetToSaveInfo( NewSaveInfo, SelectedOutlander );
                 std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
+                // (thmod) the Outlander's own trait takes the first slot, locked, as for any hero that has
+                // it: three slots stay free. (It is also implicit through the Specialization byte.)
+                NewSaveInfo.Traits[ 0 ] = OutlanderTraitOf( NewSaveInfo.Specialization );
                 PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 0 );
             }
             return 0;
@@ -14659,8 +14660,8 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
 					PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 0 );
                 }
-            }else if( selTraitsResult == ID_SELECT_TRAIT_LOCKED ){
-                PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 1 ); // (thmod) the Outlander's own trait cannot be changed
+            }else if( selTraitsResult == ID_SELECT_TRAIT_1 && OutlanderTraitOf( NewSaveInfo.Specialization ) != TraitId::NoTrait ){
+                PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 1 ); // (thmod) slot 1 holds the Outlander's own trait: locked
             }else if( selTraitsResult == ID_TRAITS_CONTINUE ){
 				if( SelectGameModeLater ){
 					PostMessageA( hdlg, MSG_SELECT_GAME_MODE, 0, 0 );
