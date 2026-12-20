@@ -2911,7 +2911,7 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 	if( player.effectFlag[EA_LIFE_REGEN_DOUBLE] ){ //double life regen affix flag now calced after class bonuses
 		lifeAdd *= 2;
 	}
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_13_NO_REGENS)) {
+	if (player.gameChanger & BIT(GC_13_NO_REGENS)) { // (thmod) MP: this player, not the local one
 		lifeAdd = 0;
 	}
 	// DLVL related life regen malus removed
@@ -3027,7 +3027,7 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 	}
 
 	// terminator: no regen
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
+	if (player.gameChanger & BIT(GC_27_TERMINATOR)) { // (thmod) MP: this player, not the local one
 		lifeAdd = 0;
 		if (Dungeon == DUN_0_TOWN && player.Xp == 0) {
 			lifeAdd = 250;
@@ -3102,7 +3102,7 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 	if (HasTrait(playerIndex, TraitId::Necropathy)) {
 		manaAdd /= 2;	
 	}
-	else if (HasTrait(playerIndex, TraitId::Psion) || Players[CurrentPlayerIndex].gameChanger & BIT(GC_13_NO_REGENS)) {
+	else if (HasTrait(playerIndex, TraitId::Psion) || player.gameChanger & BIT(GC_13_NO_REGENS)) { // (thmod) MP: this player, not the local one
 		manaAdd = 0;
 	}
 
@@ -3164,7 +3164,7 @@ void __fastcall Character_Passive_Life_and_Mana_Regeneration( int playerIndex ) 
 	if( player.CurMana <= 0 && manaAdd <= 0 ){
 		manaAdd = 0;
 	}
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
+	if (player.gameChanger & BIT(GC_27_TERMINATOR)) { // (thmod) MP: this player, not the local one
 		manaAdd = 1;
 	}
 	player.CurMana += manaAdd;

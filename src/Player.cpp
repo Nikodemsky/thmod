@@ -4242,7 +4242,7 @@ void __fastcall StartPlayerHit( int playerIndex, int damage, int needStun )
 	}
 	// TODO: combine these 4 blocks below into one
 	//---------------Terminator hit sfx ---------------
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
+	if (player.gameChanger & BIT(GC_27_TERMINATOR)) { // (thmod) MP: this player, not the local one
 		soundIndex = RandFrom(S_1856_TERM_HIT_1, S_1857_TERM_HIT_2);
 		bool enemyHitDetected = false;
 
@@ -4281,7 +4281,7 @@ void __fastcall StartPlayerHit( int playerIndex, int damage, int needStun )
 	// ------------ end of Terminator hit sfx--------------------------
 
 	// --------------- Super Mutant hit sfx ---------------
-	else if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
+	else if (player.gameChanger & BIT(GC_28_SUPERMUTANT)) { // (thmod) MP: this player, not the local one
 		soundIndex = RandFrom(S_1885_MUTIE_HIT_1, S_1886_MUTIE_HIT_2, S_1887_MUTIE_HIT_3,
 			S_1888_MUTIE_HIT_4, S_1889_MUTIE_HIT_5, S_1890_MUTIE_HIT_6);
 		bool enemyHitDetected = false;
@@ -4322,7 +4322,7 @@ void __fastcall StartPlayerHit( int playerIndex, int damage, int needStun )
 	// ------------ end of Super Mutant hit sfx ----------------------
 
 	// --------------- Enclave Soldier hit sfx ---------------
-	else if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+	else if (player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) { // (thmod) MP: this player, not the local one
 		// Keep default class-based sound from the switch above
 		bool enemyHitDetected = false;
 
@@ -4631,7 +4631,7 @@ void __fastcall StartPlayerKill(int playerIndex, int earFlag)
 		case PFC_SHUGOKI:
 		case PFC_MONK:		soundIndex = S_909_MONK_DC;	break;
 	}
-	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) { 
+	if (player.gameChanger & BIT(GC_27_TERMINATOR)) { // (thmod) MP: this player, not the local one
 		soundIndex = S_1856_TERM_HIT_1; 
 	}
 
