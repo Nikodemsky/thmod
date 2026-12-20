@@ -9559,11 +9559,16 @@ if( GameLanguage == LANG_BG ){
 			// 16 px font so all seven entries fit without a scrollbar.
 			const bool hasOutlanders = GetDlgItem( hDlg, ID_CLASS_OUTLANDERS ) != 0;
 			if( hasOutlanders ){
-				SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_OUTLANDERS ), LMenu( "Outlanders" ) );
+				// with the " >" the other entries have in this language (it leads to a second list too)
+				char warriorLabel[ 64 ] = { 0 }, outlandersLabel[ 64 ];
+				GetWindowTextA( GetDlgItem( hDlg, ID_CLASS_WARRIOR ), warriorLabel, sizeof( warriorLabel ) );
+				const size_t wl = strlen( warriorLabel );
+				snprintf( outlandersLabel, sizeof( outlandersLabel ), "%s%s", LMenu( "Outlanders" ), wl && warriorLabel[ wl - 1 ] == '>' ? " >" : "" );
+				SetWindowTextA( GetDlgItem( hDlg, ID_CLASS_OUTLANDERS ), outlandersLabel );
 			}
 			InitTextElemList( hDlg, ClassElemList, 5 );
 			InitButtonListText( hDlg, ClassElementList, 4, 0 );
-			InitButtonListText( hDlg, buttons, hasOutlanders ? 0 : 2, 1 );
+			InitButtonListText( hDlg, buttons, 2, 1 );
 			InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
 			SDlgSetTimer( hDlg, 1, 55, 0 );
 			needToCallDefDialogProc = false;
@@ -13782,7 +13787,9 @@ static void HeroInfo_Set( CharSaveInfo* saveInfo )
 	sprintf( buf, "%s ", LMenu( "Traits:" ) );
 	HeroInfo_Add( HI_LABEL, buf );
 	bool any = false;
-	for( TraitId trait: saveInfo->Traits ){
+	const TraitId shownTraits[ 5 ] = { OutlanderTraitOf( saveInfo->Specialization ), // (thmod) the Outlander's own first
+	                                   saveInfo->Traits[0], saveInfo->Traits[1], saveInfo->Traits[2], saveInfo->Traits[3] };
+	for( TraitId trait: shownTraits ){
 		if( trait == TraitId::NoTrait ) continue;
 		if( any ) HeroInfo_Add( HI_LABEL, ", " );
 		HeroInfo_Add( HI_VALUE, GetTraitName( trait ) );
@@ -14062,7 +14069,7 @@ static void HeroList_NarrowFrame( uchar* surface, int width, int height )
 // The arrow scrollbar is gold (ui_art\\sb_*.pcx); the hero panel one is silver like the frames of the
 // left column: its sprites, loaded by InitScroll, get every warm colour moved to the menu grey ramp
 // (palette 224..239) by brightness, a little lighter.
-static void HeroInfo_SilverScroll( HWND hDlg, int id )
+void HeroInfo_SilverScroll( HWND hDlg, int id ) // (thmod) also the Outlanders list
 {
 	const HWND scroll = GetDlgItem( hDlg, id );
 	ScrollWin* sw = scroll ? (ScrollWin*) GetWindowLongA( scroll, GWL_USERDATA ) : nullptr;
@@ -14652,6 +14659,8 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 					std::fill( std::begin( NewSaveInfo.Traits ), std::end( NewSaveInfo.Traits ), TraitId::NoTrait );
 					PostMessageA( hdlg, MSG_SELECT_SUBCLASS, 0, 0 );
                 }
+            }else if( selTraitsResult == ID_SELECT_TRAIT_LOCKED ){
+                PostMessageA( hdlg, MSG_SELECT_TRAITS, 0, 1 ); // (thmod) the Outlander's own trait cannot be changed
             }else if( selTraitsResult == ID_TRAITS_CONTINUE ){
 				if( SelectGameModeLater ){
 					PostMessageA( hdlg, MSG_SELECT_GAME_MODE, 0, 0 );

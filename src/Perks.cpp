@@ -1081,9 +1081,10 @@ void DrawPerksPanel()
 	}
 	#endif
     
-	for( int i = size(player.traits) - 1, x = 0; i >= 0; --i ){
-		if( player.traits[i] != TraitId::NoTrait ){
-			DrawSpellIcon(offsetX + 559 - x, offsetY + 581, Data_SpelIconCEL, GetTraitSpellIcon(player.traits[i]), 56, SO_5_TRAIT);
+	const auto shownTraits = OutlanderShownTraits( player ); // (thmod) + the Outlander's own trait
+	for( int i = size(shownTraits) - 1, x = 0; i >= 0; --i ){
+		if( shownTraits[i] != TraitId::NoTrait ){
+			DrawSpellIcon(offsetX + 559 - x, offsetY + 581, Data_SpelIconCEL, GetTraitSpellIcon(shownTraits[i]), 56, SO_5_TRAIT);
 			x += 56 + 8;
 		}
 	}
@@ -1310,8 +1311,9 @@ void PerksPanel_MouseMove()
     MaybeNeedDrawInfoPanel = 0;
 	InfoPanel_ClearBody();
 	
-	for( int i = size(player.traits) - 1, buttonLeft = offsetX + 559; i >= 0; --i ){
-		TraitId trait = player.traits[i];
+	const auto shownTraits = OutlanderShownTraits( player ); // (thmod) + the Outlander's own trait
+	for( int i = size(shownTraits) - 1, buttonLeft = offsetX + 559; i >= 0; --i ){
+		TraitId trait = shownTraits[i];
 		if( trait != TraitId::NoTrait ){
 			if( CursorX >= buttonLeft && CursorX <= buttonLeft + 56 && CursorY >= buttonDown - 56 && CursorY <= buttonDown ){
 				Tooltip_Clear();

@@ -1322,6 +1322,15 @@ void __fastcall SetTraitInfoText( HWND parent, CharSaveInfo* saveInfo, TraitId t
 	case ID_TRAITS_CONTINUE:
 		description = LMenu("Choose up to 4 Traits. This is optional. Traits stay with your character forever. Traits can activate or deactivate some gamechangers, perks and synergies.");
 		break;
+    case ID_SELECT_TRAIT_LOCKED: // (thmod) the Outlander's own trait
+	{
+		static char lockedDesc[ MENU_TEXT_CAP ];
+		const TraitId locked = OutlanderTraitOf( saveInfo->Specialization );
+		snprintf( lockedDesc, sizeof( lockedDesc ), "%s\n\n%s", LMenu( "Trait of the Outlander, it cannot be changed." ), GetTraitDescription( locked ) );
+		description = lockedDesc;
+		portrait    = GetTraitPicId( locked );
+		break;
+	}
     case ID_SELECT_TRAIT_1 or ID_SELECT_TRAIT_2 or ID_SELECT_TRAIT_3 or ID_SELECT_TRAIT_4:
 		description = GetTraitDescription( saveInfo->Traits[buttonId - ID_SELECT_TRAIT_1] );
 		portrait    = GetTraitPicId      ( saveInfo->Traits[buttonId - ID_SELECT_TRAIT_1] );
@@ -1665,6 +1674,7 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 {
     static int classElemList[] = { ID_CAPTION, 0 };
     static int buttons[] = { ID_TRAITS_CONTINUE, ID_SELECT_TRAIT_1, ID_SELECT_TRAIT_2, ID_SELECT_TRAIT_3, ID_SELECT_TRAIT_4, 0 };
+    static int lockedButtons[] = { ID_SELECT_TRAIT_LOCKED, 0 }; // (thmod) Outlander's own trait, silver font
 	static int classElementList[] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };
     
     int result;
@@ -1693,6 +1703,19 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 			InitTextElemList( hdlg, classElemList, 5 );
 			InitButtonListText( hdlg, classElementList, 4, 0 );
 			InitButtonListText( hdlg, buttons, 2, 1 );
+			// (thmod) OUTLANDERS: the hero's own trait under the four slots -- shown, selectable for
+			// its description, but locked (Hell.cpp MSG_SELECT_TRAITS ignores it). Hidden otherwise.
+			if( const HWND lockedWin = GetDlgItem( hdlg, ID_SELECT_TRAIT_LOCKED ) ){
+				const TraitId locked = OutlanderTraitOf( NewSaveInfo.Specialization );
+				if( locked != TraitId::NoTrait ){
+					SetWindowTextA( lockedWin, GetTraitName( locked ) );
+					InitButtonListProc( hdlg, lockedButtons );
+					InitButtonListText( hdlg, lockedButtons, 3, 1 );
+				}else{
+					EnableWindow( lockedWin, FALSE );
+					ShowWindow( lockedWin, SW_HIDE );
+				}
+			}
 			InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
 			InitScroll( hdlg, ID_DESC_SCROLL );                         // (th4) description scrollbar
 			ShowWindow( GetDlgItem( hdlg, ID_DESC_SCROLL ), SW_HIDE );  // shown by the first draw if needed
@@ -1709,6 +1732,7 @@ int __stdcall DialogSelectTraits( HWND hdlg, unsigned int Msg, WPARAM wParam, LP
 			DeleteScroll( hdlg, ID_DESC_SCROLL );                       // (th4)
 			DeletePentagram();
 			DeleteElementListData( hdlg, buttons );
+			DeleteElementListData( hdlg, lockedButtons ); // (thmod)
 			DeleteElementListData( hdlg, classElementList );
 			DeleteElementListData( hdlg, classElemList );
 			WriteAndDrawDialogTitle( GetParent( hdlg ), 0 );

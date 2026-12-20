@@ -178,6 +178,7 @@
 #define ID_OUTLANDER_4                  1221
 #define ID_OUTLANDER_5                  1222
 #define ID_OUTLANDER_6                  1223
+#define ID_SELECT_TRAIT_LOCKED          1224   // (thmod) Outlander's own trait on the Choose Traits screen (locked)
 #define ID_GAME_CHANGER_1               1192
 #define ID_GAME_CHANGER_2               1193
 #define ID_GAME_CHANGER_3               1194
