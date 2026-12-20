@@ -53,6 +53,7 @@
 #define ID_HERO_4						1050
 #define ID_HERO_5						1051
 #define ID_HERO_6						1052
+#define ID_HERO_7						1053   // (thmod) seventh row of the hero list
 #define ID_CANCEL_BUTTON				1054
 #define ID_OK_BUTTON					1056
 #define ID_HERO_LEVEL_LABEL				1057
