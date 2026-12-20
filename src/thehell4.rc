@@ -433,14 +433,16 @@ STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
 EXSTYLE WS_EX_TRANSPARENT
 FONT 13, "Times New Roman", 700, 0, 0x1
 BEGIN
-    // (thmod) seven entries in the 16 px font (Hell.cpp, DialogSelectClass), 10 units apart
-    PUSHBUTTON      "Warrior >",ID_CLASS_WARRIOR,106,106,128,10,BS_NOTIFY
-    PUSHBUTTON      "Archer >",ID_CLASS_ARCHER,106,116,128,10,BS_NOTIFY
-    PUSHBUTTON      "Mage >",ID_CLASS_MAGE,106,126,128,10,BS_NOTIFY
-    PUSHBUTTON      "Monk >",ID_CLASS_MONK,106,136,128,10,BS_NOTIFY
-    PUSHBUTTON      "Rogue >",ID_CLASS_ROGUE,106,146,128,10,BS_NOTIFY
-    PUSHBUTTON      "Savage >",ID_CLASS_SAVAGE,106,156,128,10,BS_NOTIFY
-    PUSHBUTTON      "Outlanders >",ID_CLASS_OUTLANDERS,106,166,128,10,BS_NOTIFY
+    // (thmod) seven entries in the usual 24 px font, 10 units apart. The buttons stay 11 units tall
+    // (the font is 26 px and DrawFontString draws nothing that does not fit), so they overlap by one
+    // unit -- only the empty bottom rows of the font cell, nothing is drawn there.
+    PUSHBUTTON      "Warrior >",ID_CLASS_WARRIOR,106,103,128,11,BS_NOTIFY
+    PUSHBUTTON      "Archer >",ID_CLASS_ARCHER,106,113,128,11,BS_NOTIFY
+    PUSHBUTTON      "Mage >",ID_CLASS_MAGE,106,123,128,11,BS_NOTIFY
+    PUSHBUTTON      "Monk >",ID_CLASS_MONK,106,133,128,11,BS_NOTIFY
+    PUSHBUTTON      "Rogue >",ID_CLASS_ROGUE,106,143,128,11,BS_NOTIFY
+    PUSHBUTTON      "Savage >",ID_CLASS_SAVAGE,106,153,128,11,BS_NOTIFY
+    PUSHBUTTON      "Outlanders >",ID_CLASS_OUTLANDERS,106,163,128,11,BS_NOTIFY
     PUSHBUTTON      "OK",ID_OK_BUTTON,112,180,56,15,WS_DISABLED | NOT WS_TABSTOP
     PUSHBUTTON      "Cancel",ID_CANCEL_BUTTON,172,180,56,15,BS_NOTIFY | WS_DISABLED | NOT WS_TABSTOP
     CTEXT           "Choose Class",ID_CAPTION,106,89,128,14,WS_DISABLED
@@ -767,6 +769,8 @@ PUSHBUTTON      "Select Trait",ID_SELECT_TRAIT_1,106,119,128,11,BS_NOTIFY
 PUSHBUTTON      "Select Trait",ID_SELECT_TRAIT_2,106,130,128,11,BS_NOTIFY
 PUSHBUTTON      "Select Trait",ID_SELECT_TRAIT_3,106,141,128,11,BS_NOTIFY
 PUSHBUTTON      "Select Trait",ID_SELECT_TRAIT_4,106,152,128,11,BS_NOTIFY
+// (thmod) an Outlander's own trait, shown in silver and locked; hidden for everyone else
+PUSHBUTTON      "",ID_SELECT_TRAIT_LOCKED,106,163,128,11,BS_NOTIFY
 PUSHBUTTON      "OK",ID_OK_BUTTON,112,180,56,15,WS_DISABLED | NOT WS_TABSTOP
 PUSHBUTTON      "Cancel",ID_CANCEL_BUTTON,172,180,56,15,BS_NOTIFY | WS_DISABLED | NOT WS_TABSTOP
 CTEXT           "Choose Traits",ID_CAPTION,106,89,128,14,WS_DISABLED
@@ -807,7 +811,8 @@ PUSHBUTTON      "",ID_OUTLANDER_6,106,163,128,11,BS_NOTIFY
 PUSHBUTTON      "OK",ID_OK_BUTTON,96,180,48,15,WS_DISABLED | NOT WS_TABSTOP
 CTEXT           "Choose Outlander",ID_CAPTION,106,89,128,14,WS_DISABLED
 CONTROL         "",ID_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,234,103,10,75
-CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,85,130,10,62
+// (thmod) description scrollbar like the Select Hero panel one: silver, full height of the left column
+CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,87,88,10,108
 END
 
 SELGAMEMODE_LIST_DIALOG DIALOGEX 0, 0, 256, 203

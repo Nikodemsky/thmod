@@ -2824,6 +2824,9 @@ template<typename... T> __forceinline bool HasTrait(const Player& player, T&&...
 template<typename... T> __forceinline bool HasTrait(uint playerIndex, T&&... val){ return playerIndex > 3 ? false : HasTrait(Players[playerIndex], val...); }
 template<typename... T> __forceinline bool CurTrait(T&&... val){ return HasTrait(Players[CurrentPlayerIndex], val...); }
 template<typename... T> __forceinline bool SaveInfoHasTrait(const CharSaveInfo& saveInfo, T&&... val) { return has(saveInfo.Traits, val...) || OutlanderHasTrait(saveInfo.Specialization, val...); }
+// (thmod) the traits to SHOW for a hero: the Outlander's own (or NoTrait) first, then the four slots
+__forceinline std::array<TraitId, 5> OutlanderShownTraits( const Player& player ){ return { OutlanderTraitOf( player.specializationID ), player.traits[0], player.traits[1], player.traits[2], player.traits[3] }; }
+void HeroInfo_SilverScroll( HWND hDlg, int id ); // (thmod) silver scrollbar sprites, Hell.cpp
 
 bool IsMonsterImmuneToMissile(int monsterIndex, int damageType, int playerIndex);
 

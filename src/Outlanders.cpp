@@ -583,6 +583,7 @@ int __stdcall DialogSelectOutlander( HWND hdlg, unsigned int Msg, WPARAM wParam,
 			InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
 			SDlgSetTimer( hdlg, 1, 55, 0 );
 			InitScroll( hdlg, ID_DESC_SCROLL );
+			HeroInfo_SilverScroll( hdlg, ID_DESC_SCROLL ); // like the Select Hero panel scrollbar
 			ShowWindow( GetDlgItem( hdlg, ID_DESC_SCROLL ), SW_HIDE );
 			InitScroll( hdlg, ID_SCROLL );
 			if( OutlandersShown.size() <= 6 ){
