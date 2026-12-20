@@ -46,9 +46,12 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 ### Mechanics:
 
-01. **New GC for Hydramancer - Inquisitor's favour**; converts Acid element to holy one for hydras
-02. **Redesigned synergies for hydramancer**
-03. **New GC for Guardian - Siegemaster**, allows to summon Trapper and Bombardier minions [**WIP**]
+01. **New GC for Hydramancer - Inquisitor's favour**, converts Acid element to holy one for hydras;
+02. **Redesigned synergies for hydramancer**;
+03. ~~**New GC for Guardian - Siegemaster**, allows to summon Trapper and Bombardier minions~~ [**WIP**] // Temporarily disabled;
+04. **Terminator/ES/SM are alowed in multiplayer**, probably gonna feel OP as hell, but who am I to stop you?
+05. **Nightkin GC/subclass is allowed in multiplayer**, of course it required additional failsafe changes, to prevent desync, but he's mostly untouched;
+06. **Warlord is allowed in multiplayer**, probably might feel OP in case of multiple Warlord players, but again - that's your choice;
 
 ### Custom functionalities
 
@@ -109,6 +112,14 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 * Adds quick list of chosen traits/GS's
 
 ![Character select meta menu](/github-repo-assets/img/character-select-meta-menu.png)
+
+08. **Streamlined choosing of "hidden" subclasses/GC's**
+
+![Streamlined hidden classes 01](/github-repo-assets/img/hidden-classes-01.png)<br>
+![Streamlined hidden classes 02](/github-repo-assets/img/hidden-classes-02.png)
+
+All of the "hidden" sublasses can be found under "Outlanders" category in Class selection tab.<br>
+They keep all the native mechanics - it's just have been made easier to find/play them from get-go.
 _________________
 
 ### TO DO's
@@ -156,6 +167,7 @@ _________________
 - [ ] Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
 - [ ] Redesign of the ingame UI (the always visible one)
+- [ ] Shared stash/loot for Multiplayer
 
 <br>
 and more.
@@ -180,7 +192,7 @@ _________________
 ### Known issues
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
-* Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or done by hand
+* Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or plucked by hand
 
 _________________
 
@@ -191,7 +203,8 @@ Currently on the scope:
 1. Small changes - ubers in SP, custom rules for normal mode, Midas set, etc.
 2. Ground work for v.10 of the mod
 
-Siegemaster is currently on hold.
+Siegemaster is currently on hold and temporarily hidden.<br>
+As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later.
 
 \+ sometime in the future, update mod base along with newly provided source (for now latest is v.744).
 
