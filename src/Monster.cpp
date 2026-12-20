@@ -7788,7 +7788,7 @@ void __fastcall MvM_Melee( int attackerIndex, int defenderIndex, int hitChance, 
 		damage -= PerkValue(PERK_DAMAGE_SOAK, defenderIndex) * damage / 100;
 	}*/
 	// new version (previous commented above)
-	if (defender.SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC && MaxCountOfPlayersInGame == 1) {
+	if (defender.SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC /*(thmod) MP too: owner's perks*/) {
 		if (defenderIndex < SummonMonsters_Count) {
 			const int ownerIndex = defenderIndex / SummonMonstersPerPlayer_Count;
 			damage -= ((Dungeon->level / 2 + Difficulty * 12 + PerkValue(PERK_MERC_DFE, ownerIndex)) << 6);
@@ -7869,7 +7869,11 @@ void __fastcall DamageMonsterByMonster(int monsterIndex, int casterIndex, int da
 			// plus a 6-43%-of-HP trigger); reading that one for a minion gives numbers an
 			// order of magnitude too high. The spellbook merc panel (SpellPanel.cpp) mirrors
 			// the formula below -- keep the two in step.
-			int merc_ST = MaxCountOfPlayersInGame == 1 ? PerkValue(PERK_INDOMITABLE_SPIRIT, CurrentPlayerIndex) : 0;
+			// (thmod) multiplayer: only a merc defender gets its OWNER's bonus (the local player would differ per
+			// computer). Single player keeps the original rule untouched.
+			int merc_ST = MaxCountOfPlayersInGame == 1 ? PerkValue(PERK_INDOMITABLE_SPIRIT, CurrentPlayerIndex)
+			            : ( monsterIndex < SummonMonsters_Count && monster.SpritePtr && monster.SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC )
+			              ? PerkValue(PERK_INDOMITABLE_SPIRIT, monsterIndex / SummonMonstersPerPlayer_Count) : 0;
 			if( /*is ( monsterSprite->baseMonsterIndex, BM_29_HIDDEN, BM_30_SHADOW, BM_31_UNSEEN, BM_32_NIGHTMARE) // hidden, always stunned
 				// MvM stun formula: (if) damage >= mAC / 2 + MLVL + Rnd [ DLVL/4 + 6*DIFF + 2 ]
 				||*/ (damage >> 6) >= monster.ArmorClass / 2 + monster.MonsterLevel + RNG(Dungeon->level / 4 + 6 * Difficulty + 2) + merc_ST ){ 
@@ -10369,7 +10373,7 @@ void __fastcall Ai_3_Skeleton_Archer(uint monsterIndex)
 
 		int keep_distance = Difficulty + 3 + (GameMode == GM_HARD ? 1 : 0);
 		LimitToMax(keep_distance, 6);
-		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) && (is(monster.SpritePtr->baseMonsterIndex, BM_20_RISEN_SKELETON, BM_21_SKELETON_WARRIOR, BM_22_BURNING_DEAD, BM_23_MALICE))) {
+		if (MaxCountOfPlayersInGame == 1 /*(thmod) MP: they retreat as usual (no desync)*/ && Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) && (is(monster.SpritePtr->baseMonsterIndex, BM_20_RISEN_SKELETON, BM_21_SKELETON_WARRIOR, BM_22_BURNING_DEAD, BM_23_MALICE))) {
 			keep_distance = 1; // skeletal archers don't run away from Night Kin
 		}
 		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_8_FULL_CONTACT)) {
@@ -11214,6 +11218,21 @@ bool IsShooterAi(int ai)
 
 
 //----- (00441416) --------------------------------------------------------
+//----- (thmod) WARLORD IN MULTIPLAYER --------------------------------------------
+// Monsters retreat less from Warlord mercenaries. In single player that was "the local
+// player is a Warlord", which in multiplayer would differ from computer to computer and
+// desync the monster AI. There it is decided by the monster's own target instead: a
+// Warlord's mercenary, or a Warlord himself. Every computer sees the same target.
+static bool MonsterFightsWarlord( const Monster& monster )
+{
+	if( MaxCountOfPlayersInGame == 1 ) return HasTrait( CurrentPlayerIndex, TraitId::Warlord ); // as before
+	const int target = monster.TargetIndex;
+	if( monster.flag & MF_5_TARGET_MONSTER ){
+		return target >= 0 && target < SummonMonsters_Count && HasTrait( target / SummonMonstersPerPlayer_Count, TraitId::Warlord );
+	}
+	return target >= 0 && target < PlayersMax_4 && HasTrait( target, TraitId::Warlord );
+}
+
 void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSecondAttack)
 {
 	if( (unsigned int)monsterIndex >= Monsters_Max_Count ){
@@ -11290,13 +11309,13 @@ void __fastcall RangerRetreatsOften(int monsterIndex, int missileIndex, int isSe
 			|| (Players[CurrentPlayerIndex].gameChanger & BIT(GC_8_FULL_CONTACT))) { // no retreat
 			retreat_chances = 0;
 		}
-		if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) && (is(monster.SpritePtr->baseMonsterIndex, 
+		if (MaxCountOfPlayersInGame == 1 /*(thmod) MP: they retreat as usual (no desync)*/ && Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) && (is(monster.SpritePtr->baseMonsterIndex, 
 			BM_20_RISEN_SKELETON, BM_21_SKELETON_WARRIOR, BM_22_BURNING_DEAD, BM_23_MALICE, 
 			BM_14_SOUL_HUNTER, BM_98_IMMORTAL, BM_114_FROZEN_HORROR, BM_119_DARK_GHOST, BM_129_LICH, BM_170_LICH, BM_220_SNOW_LICH))) {
 			retreat_chances = 0; // undead shooters don't run from Night Kin
 		}
 		// Warlord's mercs face less kiting from monsters..
-		if (MaxCountOfPlayersInGame == 1 && HasTrait(CurrentPlayerIndex, TraitId::Warlord)) {
+		if (MonsterFightsWarlord(monster)) { // (thmod) MP: decided by the monster's target, see MonsterFightsWarlord
 			retreat_chances -= (20 + Difficulty * 3);
 		}
 		// old code for action after shooting >>>>>>>>>
@@ -12254,7 +12273,7 @@ void __fastcall Ai_60_Invisible_Stalker(uint monsterIndex)
 		//			retreat_chances = 0; // Full Contact: no retreat
 		//		}
 				// Warlord's mercs face less kiting from monsters
-				if (MaxCountOfPlayersInGame == 1 && HasTrait(CurrentPlayerIndex, TraitId::Warlord)) {
+				if (MonsterFightsWarlord(monster)) { // (thmod) MP: decided by the monster's target
 					retreat_chances -= (15 + Difficulty * 2);
 				}
 				monster.goal = (RNG(100) < retreat_chances) ? MG_2_RETREAT : MG_1_ATTACK;
@@ -14128,8 +14147,8 @@ void ProcessMonsters() // ProcessMonsters
 			if (monsterIndex >= SummonMonsters_Count) {
 				monster.CurrentLife += 1 + monster.MonsterLevel / 4 + Difficulty * 12;
 			}
-			else if (monster.SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC && MaxCountOfPlayersInGame == 1) {
-				int regenPerk = PerkValue(SYNERGY_REGENERATION, CurrentPlayerIndex);
+			else if (monster.SpritePtr->baseMonsterIndex == BM_392_WARLORD_MERC /*(thmod) MP too*/) {
+				int regenPerk = PerkValue(SYNERGY_REGENERATION, monsterIndex / SummonMonstersPerPlayer_Count); // (thmod) the owner, not the local player
 				if (regenPerk > 0) {
 					monster.CurrentLife += regenPerk * 64 / 20; //(monster.BaseLife * regenPerk) / (28 * 64);
 				}

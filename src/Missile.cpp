@@ -783,7 +783,7 @@ int __fastcall MvM_Ranged( int defenderIndex, int attackerIndex, int minDamage, 
 			hasResistApplied = true; // Golem already has its own resist logic
 		}
 		else if (monsterSprite.baseMonsterIndex == BM_392_WARLORD_MERC) {
-			if (MaxCountOfPlayersInGame == 1) {
+			if (true /*(thmod) MP too: everything below is the owner's*/) {
 				// 1. Flat reduction
 				damage -= (Dungeon->level / 2 + Difficulty * 12 + PerkValue(PERK_MERC_DFE, ownerIndex)) << 6;
 				// 2. Limit minimum
@@ -1647,7 +1647,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 	}	
 	else { // spells and magic arrow/melee elemental explosion
 		// ---------------------------ENCLAVE SOLDIER ---------------------------------
-		if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {// ES gets physical boosts for his elemental damage
+		if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {// ES gets physical boosts for his elemental damage
 			damage += damage * player.ItemsAddDamagePercents / 100; // +%ED effect
 			int weapon_damage = RngFromRange(player.MinDamageFromItem, player.MaxDamageFromItem);// weapon damage
 			damage += player.BaseDamage; // base damage 
@@ -4209,7 +4209,7 @@ void __fastcall MissileAttack( int missileIndex, int minDamage, int maxDamage, c
 		}
 	}
 	if (missile.CasterType == CT_0_PLAYER && HasTrait(missile.CasterIndex, TraitId::Pistoleer)) {
-		if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+		if (/*(thmod) MP too; the shooter, not the local player*/ Players[missile.CasterIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 			const int acid_RNG = RNG(100);
 			if (acid_RNG < PerkValue(PERK_OVERPENETRATION, missile.CasterIndex)) {
 				PiercingShot = true;

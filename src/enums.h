@@ -5706,6 +5706,34 @@ enum PLAYER_SPECIALIZATION : char
     PSCL_SAVAGE_GLADIATOR_SPECIALIZATIONS_COUNT,
 };
 
+// (thmod) OUTLANDERS: the Outlander id of a hero lives in the upper bits of its Specialization
+// byte, the real specialization (Murmillo / Secutor...) in the low bits. See Outlanders.cpp.
+// The values are SAVED: never reorder them, append new ones before OL_COUNT.
+enum OUTLANDER : uchar
+{
+	OL_0_NONE = 0,
+	OL_1_BARBARIAN,
+	OL_2_CRUPELLARIUS,
+	OL_3_DEVASTATOR,
+	OL_4_ENCLAVE_SOLDIER,
+	OL_5_FECHTMEISTER,
+	OL_6_HYDRAMANCER,
+	OL_7_MAMLUK,
+	OL_8_NIGHT_KIN,
+	OL_9_PALADIN,
+	OL_10_PISTOLEER,
+	OL_11_PSION,
+	OL_12_RANGER,
+	OL_13_SCISSOR,
+	OL_14_SUPER_MUTANT,
+	OL_15_TERMINATOR,
+	OL_16_THIEF,
+	OL_17_WARLORD,
+	OL_COUNT
+};
+constexpr int OUTLANDER_SPEC_SHIFT = 3;          // 3 low bits: real specialization (max 4 today)
+constexpr int OUTLANDER_SPEC_MASK  = ( 1 << OUTLANDER_SPEC_SHIFT ) - 1;
+
 enum PLAYER_FULL_CLASS : char
 {
     PFC_WARRIOR = 0,        // WARRIOR

@@ -39,13 +39,13 @@ PlayerStat GetStartStat( PLAYER_FULL_CLASS fullClassId, decltype(Player::traits)
     PlayerStat result = FullPlayerClasses[fullClassId].StartStat;
 	const Player& player = Players[playerIndex];
 
-	if( has(traits, TraitId::Paladin   ) ){ result.Strength	  = 20; result.Magic = 15; result.Dexterity = 10; result.Vitality = 20; }
-	if( has(traits, TraitId::Mamluk    ) ){ result.Strength	  = 20; result.Magic =  5; result.Dexterity = 20; result.Vitality = 20; }
-	if( has(traits, TraitId::Pistoleer ) ){ result.Strength	  = 20; result.Magic =  0; result.Dexterity = 20; result.Vitality = 25; }
-	if( has(traits, TraitId::Gifted    ) ){ result           +=  5; } // +5 to starting stats
-	if( has(traits, TraitId::BlueBlood ) ){ result			 += 10; } // +10 to starting stats 
-	if( has(traits, TraitId::Rudiarius ) ){ result.Vitality  -=  5; } // start game with -5 to base Vitality
-	if( has(traits, TraitId::LitheBuild) ){ result.Dexterity +=  5; } // start game with +5 to base Dexterity
+	if( HasTrait(player, TraitId::Paladin   ) ){ result.Strength	  = 20; result.Magic = 15; result.Dexterity = 10; result.Vitality = 20; }
+	if( HasTrait(player, TraitId::Mamluk    ) ){ result.Strength	  = 20; result.Magic =  5; result.Dexterity = 20; result.Vitality = 20; }
+	if( HasTrait(player, TraitId::Pistoleer ) ){ result.Strength	  = 20; result.Magic =  0; result.Dexterity = 20; result.Vitality = 25; }
+	if( HasTrait(player, TraitId::Gifted    ) ){ result           +=  5; } // +5 to starting stats
+	if( HasTrait(player, TraitId::BlueBlood ) ){ result			 += 10; } // +10 to starting stats 
+	if( HasTrait(player, TraitId::Rudiarius ) ){ result.Vitality  -=  5; } // start game with -5 to base Vitality
+	if( HasTrait(player, TraitId::LitheBuild) ){ result.Dexterity +=  5; } // start game with +5 to base Dexterity
 	if (player.gameChanger & BIT(GC_23_TOUGH_LUCK)) {
 		result.Strength = 5;
 		result.Magic = 5;
@@ -86,21 +86,21 @@ PlayerStat GetPlayerMaxStat( int playerIndex )
     const Player& player = Players[playerIndex];
 	PlayerStat result = FullPlayerClasses[player.fullClassId].MaxStat;
 
-	if( has(player.traits, TraitId::Mamluk        )){ result.Strength  =  475; result.Magic  = 150; result.Dexterity  = 475; result.Vitality  = 400; }
-	if( has(player.traits, TraitId::Pistoleer     )){ result.Strength  =  600; result.Magic  =  50; result.Dexterity  = 400; result.Vitality  = 450; }
-	if( has(player.traits, TraitId::Black_Witchery)){ result.Strength  =  300; result.Magic  = 400; result.Dexterity  = 500; result.Vitality  = 300; }
-	if( has(player.traits, TraitId::Scissor		  )){ result.Strength  =  600; result.Magic  =  50; result.Dexterity  = 400; result.Vitality  = 450; }
-	if( has(player.traits, TraitId::BendTheRules  )){ result.Strength  =  900; result.Magic  = 900; result.Dexterity  = 900; result.Vitality  = 900; } // all max stats = 900
-	if( has(player.traits, TraitId::Gifted        )){ result += 25; } // +25 to maximum stats
-	if( has(player.traits, TraitId::OldFashioned  )){                                               result.Dexterity +=  40; } // +(CLVL*3) to AC, +(CLVL*2) to damage, +40 to maximum base Dexterity
-	if( has(player.traits, TraitId::LitheBuild    )){                                               result.Dexterity += 100; }
-	if( has(player.traits, TraitId::Bruiser       )){ result.Strength += 150;                       result.Dexterity -= 150; } // +150 maximum base Strength, -150 maximum base Dexterity
-	if( has(player.traits, TraitId::Negotiant     )){                                                                        result.Vitality -=  50; } // -50 maximum base Vitality
-	if( has(player.traits, TraitId::Paladin       )){                          result.Magic += 200 + PerkValue(SYNERGY_THAUMATURGY, playerIndex);  } // +70 maximum base Magic + value from Thaumaturgy synergy
-	if( has(player.traits, TraitId::Leper         )){                          result.Magic +=  75; result.Dexterity +=  75; } // +75 maximum base Dexterity, +75 maximum base Magic
-	if( has(player.traits, TraitId::Ranger        )){                          result.Magic +=  40;                          result.Vitality -=  40; }
-	if (has(player.traits, TraitId::Crupellarius  )){ result.Strength -= 100;												 result.Vitality += 100; }
-	if (has(player.traits, TraitId::Giant))			{																		 result.Vitality += 100; }
+	if( HasTrait(player, TraitId::Mamluk        )){ result.Strength  =  475; result.Magic  = 150; result.Dexterity  = 475; result.Vitality  = 400; }
+	if( HasTrait(player, TraitId::Pistoleer     )){ result.Strength  =  600; result.Magic  =  50; result.Dexterity  = 400; result.Vitality  = 450; }
+	if( HasTrait(player, TraitId::Black_Witchery)){ result.Strength  =  300; result.Magic  = 400; result.Dexterity  = 500; result.Vitality  = 300; }
+	if( HasTrait(player, TraitId::Scissor		  )){ result.Strength  =  600; result.Magic  =  50; result.Dexterity  = 400; result.Vitality  = 450; }
+	if( HasTrait(player, TraitId::BendTheRules  )){ result.Strength  =  900; result.Magic  = 900; result.Dexterity  = 900; result.Vitality  = 900; } // all max stats = 900
+	if( HasTrait(player, TraitId::Gifted        )){ result += 25; } // +25 to maximum stats
+	if( HasTrait(player, TraitId::OldFashioned  )){                                               result.Dexterity +=  40; } // +(CLVL*3) to AC, +(CLVL*2) to damage, +40 to maximum base Dexterity
+	if( HasTrait(player, TraitId::LitheBuild    )){                                               result.Dexterity += 100; }
+	if( HasTrait(player, TraitId::Bruiser       )){ result.Strength += 150;                       result.Dexterity -= 150; } // +150 maximum base Strength, -150 maximum base Dexterity
+	if( HasTrait(player, TraitId::Negotiant     )){                                                                        result.Vitality -=  50; } // -50 maximum base Vitality
+	if( HasTrait(player, TraitId::Paladin       )){                          result.Magic += 200 + PerkValue(SYNERGY_THAUMATURGY, playerIndex);  } // +70 maximum base Magic + value from Thaumaturgy synergy
+	if( HasTrait(player, TraitId::Leper         )){                          result.Magic +=  75; result.Dexterity +=  75; } // +75 maximum base Dexterity, +75 maximum base Magic
+	if( HasTrait(player, TraitId::Ranger        )){                          result.Magic +=  40;                          result.Vitality -=  40; }
+	if (HasTrait(player, TraitId::Crupellarius  )){ result.Strength -= 100;												 result.Vitality += 100; }
+	if (HasTrait(player, TraitId::Giant))			{																		 result.Vitality += 100; }
 	if( player.gameChanger & BIT(GC_9_NIGHT_KIN)    ){                         result.Magic += 225; result.Dexterity += 125; result.Strength -= 200; }
 	if (player.gameChanger & BIT(GC_27_TERMINATOR)) { result.Strength = 1800;  result.Magic = 10;   result.Dexterity =  500; result.Vitality =  500; }
 	if (player.gameChanger & BIT(GC_28_SUPERMUTANT)) { result.Strength = 850;  result.Magic = 25;   result.Dexterity =  125; result.Vitality =  700; }
@@ -288,7 +288,7 @@ int MaxAcidDPS( int monsterIndex, int playerIndex )
 			divider -= divider * 40 / 100;
 		}
 		divider -= (divider * (PerkValue(PERK_ACID_BURN, playerIndex)) / 100);
-		if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+		if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 			divider -= divider / 2;
 		}
 		LimitToMin(divider, 3 * Difficulty / 2 + 5); // minimum time to kill any boss = 5 sec + 150% Difficulty
@@ -325,7 +325,7 @@ int MaxAcidDPS( int monsterIndex, int playerIndex )
 		}
 		divider -= PerkValue(PERK_ACID_BURN, playerIndex) / 10;
 		divider -= (divider * (PerkValue(PERK_ACID_BURN, playerIndex)) / 100);
-		if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+		if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 			divider -= divider / 2;
 		}
 		LimitToMin(divider, 1 + Difficulty / 2);
@@ -1186,7 +1186,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		// ==================== END OF CUSTOM ASSASSIN ANIMATION ===================
 
 		// ================== CUSTOM SUPER MUTANT ANIMATION =====================
-		else if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_28_SUPERMUTANT)) {
+		else if (/*(thmod) MP too, see SelectPlrAnimation*/ player.gameChanger & BIT(GC_28_SUPERMUTANT)) {
 			// this also requires support (or else it's freezing game) in "SelectPlrAnimation" func
 			static const char* suffix[] = { "as","aw","at","ht","fm","lm","qm" };
 			static const uint  mask[] = { PAF_1_STAY, PAF_2_WALK, PAF_3_ATTACK, PAF_4_GOT_HIT, PAF_6_FIRE_CAST, PAF_5_LIGHT_CAST, PAF_7_MAGIC_CAST };
@@ -1205,7 +1205,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		// ================== END OF CUSTOM SUPER MUTANT ANIMATION =====================
 
 		// ================== CUSTOM ENCLAVE SOLDIER ANIMATION =====================
-		else if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+		else if (/*(thmod) MP too, see SelectPlrAnimation*/ player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 			static const char* animSuffix[] = { "as", "aw", "at", "ht", "fm", "lm", "qm" };
 			static const uint animMaskMap[] = { PAF_1_STAY, PAF_2_WALK, PAF_3_ATTACK, PAF_4_GOT_HIT, PAF_6_FIRE_CAST, PAF_5_LIGHT_CAST, PAF_7_MAGIC_CAST };
 			static const char* armorCode[] = { "L_H", "L_U", "M_H", "M_U", "H_H", "H_U" };
@@ -1736,7 +1736,9 @@ uint __fastcall SelectPlrAnimation(char* animType)
 	}
 
 	// ===== Scan mutie folder for SUPER MUTANT animations =====
-	if (CurrentPlayerIndex != -1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
+	// (thmod) In multiplayer any player can be a Super Mutant / Enclave Soldier now, and the buffers sized here
+	// are shared by all players: size them for those sprites too, or a remote one would overflow them.
+	if ((CurrentPlayerIndex != -1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) || MaxCountOfPlayersInGame > 1) {
 		if (strcmp(animType, "AS") == 0 || strcmp(animType, "AW") == 0 || strcmp(animType, "AT") == 0 ||
 			strcmp(animType, "ST") == 0 || strcmp(animType, "WL") == 0 || strcmp(animType, "HT") == 0 ||
 			strcmp(animType, "FM") == 0 || strcmp(animType, "LM") == 0 || strcmp(animType, "QM") == 0 ||
@@ -1785,7 +1787,7 @@ uint __fastcall SelectPlrAnimation(char* animType)
 	// ===== END OF MUTIE SCAN =====
 
 		// ===== Scan folders for ENCLAVE SOLDIER animations =====
-	if (CurrentPlayerIndex != -1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+	if ((CurrentPlayerIndex != -1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) || MaxCountOfPlayersInGame > 1) { // (thmod) see above
 		if (strcmp(animType, "AS") == 0 || strcmp(animType, "AW") == 0 || strcmp(animType, "AT") == 0 ||
 			strcmp(animType, "ST") == 0 || strcmp(animType, "WL") == 0 || strcmp(animType, "HT") == 0 ||
 			strcmp(animType, "FM") == 0 || strcmp(animType, "LM") == 0 || strcmp(animType, "QM") == 0 ||
@@ -7898,11 +7900,11 @@ void __fastcall LimitPlayerParams(int playerIndex)
 		int giant_limit = HasTrait(playerIndex, TraitId::Giant) ? 100 : 0;
 		int paladin_limit = HasTrait(playerIndex, TraitId::Paladin) ? (200 + PerkValue(SYNERGY_THAUMATURGY, playerIndex)) : 0;
 		int nightkin_limit = 0;
-		if( MaxCountOfPlayersInGame == 1 && (player.gameChanger & BIT(GC_9_NIGHT_KIN)) ){
+		if( /*(thmod) MP too*/ (player.gameChanger & BIT(GC_9_NIGHT_KIN)) ){
 			nightkin_limit = 140;
 		}
 		int mutie_limit = 0;
-		if (MaxCountOfPlayersInGame == 1 && (player.gameChanger & BIT(GC_28_SUPERMUTANT))) {
+		if (/*(thmod) MP too*/ (player.gameChanger & BIT(GC_28_SUPERMUTANT))) {
 			mutie_limit = 200;
 		}
 		int oldfashioned = HasTrait(playerIndex, TraitId::OldFashioned) ? 40 : 0;

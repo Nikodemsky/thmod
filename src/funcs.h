@@ -2804,9 +2804,26 @@ const char* GetTraitBenefitDescription( TraitId id );
 const char* GetTraitPenaltyDescription( TraitId id );
 const char* GetTraitDescription( TraitId id );
 int GetTraitSpellIcon( TraitId id );
-template<typename... T> __forceinline bool HasTrait(uint playerIndex, T&&... val){ return playerIndex > 3 ? false : has(Players[playerIndex].traits, val...); }
-template<typename... T> __forceinline bool CurTrait(T&&... val){ return has(Players[CurrentPlayerIndex].traits, val...); }
-template<typename... T> __forceinline bool HasTrait(const Player& player, T&&... val) { return has(player.traits, val...); }
+// (thmod) OUTLANDERS (Outlanders.cpp). An Outlander's defining trait is implicit: it is not in
+// one of the four trait slots, but HasTrait / CurTrait / SaveInfoHasTrait answer true for it.
+__forceinline uchar OutlanderOf( int specializationId ){ return uchar( specializationId ) >> OUTLANDER_SPEC_SHIFT; }
+__forceinline PLAYER_SPECIALIZATION RealSpecialization( int specializationId ){ return PLAYER_SPECIALIZATION( uchar( specializationId ) & OUTLANDER_SPEC_MASK ); }
+TraitId OutlanderTraitOf( int specializationId );
+GAME_CHANGER OutlanderGcOf( int specializationId );
+const char* GetOutlanderName( int id );
+bool IsOutlanderTrait( TraitId trait );
+bool IsOutlanderGameChanger( int gc );
+void OutlanderApplyGc( CharSaveInfo& saveInfo );
+void OutlanderSetToSaveInfo( CharSaveInfo& saveInfo, int id );
+int __stdcall DialogSelectOutlander( HWND hdlg, unsigned int Msg, WPARAM wParam, LPARAM lParam );
+extern uchar SelectedOutlander;
+const char* getGameChangerDescription( const GAME_CHANGER gameChanger );
+bool IsGameChangerAvailableForNewHero( GAME_CHANGER gameChanger );
+template<typename... T> __forceinline bool OutlanderHasTrait( int specializationId, T&&... val ){ if( ! OutlanderOf( specializationId ) ) return false; const TraitId t = OutlanderTraitOf( specializationId ); return t != TraitId::NoTrait && ( ... || ( t == val ) ); }
+template<typename... T> __forceinline bool HasTrait(const Player& player, T&&... val) { return has(player.traits, val...) || OutlanderHasTrait(player.specializationID, val...); }
+template<typename... T> __forceinline bool HasTrait(uint playerIndex, T&&... val){ return playerIndex > 3 ? false : HasTrait(Players[playerIndex], val...); }
+template<typename... T> __forceinline bool CurTrait(T&&... val){ return HasTrait(Players[CurrentPlayerIndex], val...); }
+template<typename... T> __forceinline bool SaveInfoHasTrait(const CharSaveInfo& saveInfo, T&&... val) { return has(saveInfo.Traits, val...) || OutlanderHasTrait(saveInfo.Specialization, val...); }
 
 bool IsMonsterImmuneToMissile(int monsterIndex, int damageType, int playerIndex);
 

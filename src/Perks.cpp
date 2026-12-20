@@ -395,7 +395,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_MERC_CRITS:
 		case PERK_MERC_ARMOR:
 		case PERK_MERC_ACCURACY:
-		case PERK_FRESH_RESERVES:			available = MaxCountOfPlayersInGame == 1 && HasTrait(playerIndex, TraitId::Warlord); break;
+		case PERK_FRESH_RESERVES:			available = /*(thmod) MP too*/ HasTrait(playerIndex, TraitId::Warlord); break;
 
 		// ************************** SYNERGIES ************************//
 		case SYNERGY_STAR_ALIGNMENT:
@@ -553,7 +553,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case SYNERGY_COMBAT_LOGS:
 		case SYNERGY_ALLOY_MEMORY:			available = player.gameChanger & BIT(GC_27_TERMINATOR); break;
 		case SYNERGY_ONE_MORE:
-		case SYNERGY_REGENERATION:			available = MaxCountOfPlayersInGame == 1 && HasTrait(playerIndex, TraitId::Warlord); break;
+		case SYNERGY_REGENERATION:			available = /*(thmod) MP too*/ HasTrait(playerIndex, TraitId::Warlord); break;
 		default: available = true;
 		}
 	}
@@ -927,7 +927,7 @@ const char* getSpellName_en( int spell )
 int getSpellIcon( int spell )
 {
 	auto& fc = Players[CurrentPlayerIndex].fullClassId;
-	if (fc == PFC_INQUISITOR && MaxCountOfPlayersInGame == 1 && HasTrait(CurrentPlayerIndex, TraitId::Warlord) && spell == PS_52_LESSER_SUMMON) {
+	if (fc == PFC_INQUISITOR && /*(thmod) MP too*/ HasTrait(CurrentPlayerIndex, TraitId::Warlord) && spell == PS_52_LESSER_SUMMON) {
 		return 239;
 	}
 	else if( spell >= PS_52_LESSER_SUMMON && spell <= PS_54_GREATER_SUMMON && fc >= PFC_DEMONOLOGIST && fc <= PFC_BEASTMASTER ){

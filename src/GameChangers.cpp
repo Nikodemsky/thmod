@@ -516,7 +516,10 @@ void __fastcall SetGameChangerInfoText(HWND parent, const GAME_CHANGER gameChang
 	MenuPortrait_Set( portrait.pcx ? portrait.pcx->name : 0, portrait.id, portraitWin, portrait.pcx ? portrait.pcx->data : 0, portrait.pcx ? (int) portrait.pcx->size.cx : 0 );
 }
 
-void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
+// (thmod) The game changer list, built from NewSaveInfo. Was the first half of
+// ResetGameChangerButtons; split out so the Outlanders can ask "would this still be
+// available?" without touching the dialog.
+static void BuildGameChangersAvailableList()
 {
     GameChangersAvailableList.clear();
     GameChangersAvailableList.emplace_back(GC_0_CONTINUE);
@@ -539,7 +542,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
         GameChangersAvailableList.emplace_back(GC_4_EFFORTLESS);
     }
 
-    if (!has(NewSaveInfo.Traits, TraitId::Leper)
+    if (!SaveInfoHasTrait(NewSaveInfo, TraitId::Leper)
         && (!(NewSaveInfo.GameChanger & BIT(GC_14_CLEAN_HANDS)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_26_ASCETICISM)))
         && NewSaveInfo.GameMode != GM_OUTBREAK
@@ -563,16 +566,16 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
         GameChangersAvailableList.emplace_back(GC_8_FULL_CONTACT);
     }
 
-    if (MaxCountOfPlayersInGame == 1 && (NewSaveInfo.Class == PC_5_SAVAGE && NewSaveInfo.SubClass == PSC_SAVAGE_EXECUTIONER)) {
+    if (/*(thmod) Outlanders: multiplayer too*/ (NewSaveInfo.Class == PC_5_SAVAGE && NewSaveInfo.SubClass == PSC_SAVAGE_EXECUTIONER)) {
         if (
-            (!has(NewSaveInfo.Traits, TraitId::Leper))
-            && (!has(NewSaveInfo.Traits, TraitId::Barbarism))
-            && (!has(NewSaveInfo.Traits, TraitId::Weird))
-            && (!has(NewSaveInfo.Traits, TraitId::Scrounger))
-            && (!has(NewSaveInfo.Traits, TraitId::TreasureHunter))
-            && (!has(NewSaveInfo.Traits, TraitId::NastyDisposition))
-            && (!has(NewSaveInfo.Traits, TraitId::CrowdSeeker))
-            && (!has(NewSaveInfo.Traits, TraitId::LitheBuild))
+            (!SaveInfoHasTrait(NewSaveInfo, TraitId::Leper))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Barbarism))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Weird))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Scrounger))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::TreasureHunter))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::NastyDisposition))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::CrowdSeeker))
+            && (!SaveInfoHasTrait(NewSaveInfo, TraitId::LitheBuild))
             //&& (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_HARD, GM_HARDCORE))
             ) {
             GameChangersAvailableList.emplace_back(GC_9_NIGHT_KIN);
@@ -582,10 +585,10 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (MaxCountOfPlayersInGame == 1 // SP
         && NewSaveInfo.GameMode == GM_EASY // EASY
         && (!is(NewSaveInfo.Class, PC_1_ARCHER, PC_2_MAGE)) // not archers or magi
-        && (!has(NewSaveInfo.Traits, TraitId::Axepertise)) // Axe Rogue doesn't need it (axe is neutral damage)
-        && (!has(NewSaveInfo.Traits, TraitId::Bestiarius)) // Bestiarius can't have it..
-        && (!has(NewSaveInfo.Traits, TraitId::Pistoleer)) 
-        && (!has(NewSaveInfo.Traits, TraitId::TwoTowers)) // Maiden with 2 shields does not use weapons
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Axepertise)) // Axe Rogue doesn't need it (axe is neutral damage)
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Bestiarius)) // Bestiarius can't have it..
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Pistoleer)) 
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::TwoTowers)) // Maiden with 2 shields does not use weapons
         && (!(NewSaveInfo.Class == PC_0_WARRIOR && NewSaveInfo.SubClass == PSC_WARRIOR_INQUISITOR)) // not Inquisitor
         && (!(NewSaveInfo.Class == PC_3_MONK && NewSaveInfo.SubClass == PSC_MONK_SHUGOKI)) // not Shugoki
         && (!(NewSaveInfo.Class == PC_4_ROGUE && NewSaveInfo.SubClass == PSC_ROGUE_BOMBARDIER)) // not Bombardier
@@ -614,30 +617,30 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        (!has(NewSaveInfo.Traits, TraitId::Adrenaline))
-        && (!has(NewSaveInfo.Traits, TraitId::Necropathy))
-        && (!has(NewSaveInfo.Traits, TraitId::GrimDeal))
-        && (!has(NewSaveInfo.Traits, TraitId::DarkPact))
-        && (!has(NewSaveInfo.Traits, TraitId::Barbarism))
-        && (!has(NewSaveInfo.Traits, TraitId::Survivor))
-        && (!has(NewSaveInfo.Traits, TraitId::FastMetabolism))
-        && (!has(NewSaveInfo.Traits, TraitId::BlisteredSkin))
-        && (!has(NewSaveInfo.Traits, TraitId::Black_Witchery))
-        && (!has(NewSaveInfo.Traits, TraitId::Psion)) 
-        && (!has(NewSaveInfo.Traits, TraitId::Paladin))
-        && (!has(NewSaveInfo.Traits, TraitId::Insensitive))
-        && (!has(NewSaveInfo.Traits, TraitId::BloodOath))
-        && (!has(NewSaveInfo.Traits, TraitId::Warlord))
+        (!SaveInfoHasTrait(NewSaveInfo, TraitId::Adrenaline))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Necropathy))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::GrimDeal))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::DarkPact))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Barbarism))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Survivor))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::FastMetabolism))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BlisteredSkin))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Black_Witchery))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Psion)) 
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Paladin))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Insensitive))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BloodOath))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Warlord))
         && (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)))
         ) {
         GameChangersAvailableList.emplace_back(GC_13_NO_REGENS);
     }
 
     if (
-        (!has(NewSaveInfo.Traits, TraitId::Scrounger))
-        && (!has(NewSaveInfo.Traits, TraitId::TreasureHunter))
-        && (!has(NewSaveInfo.Traits, TraitId::Barbarian))
-        && (!has(NewSaveInfo.Traits, TraitId::NastyDisposition))
+        (!SaveInfoHasTrait(NewSaveInfo, TraitId::Scrounger))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::TreasureHunter))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Barbarian))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::NastyDisposition))
         && (!(NewSaveInfo.Class == PC_5_SAVAGE && NewSaveInfo.SubClass == PSC_SAVAGE_EXECUTIONER)) // executioner cannot have clean hands
         && (!(NewSaveInfo.GameChanger & BIT( GC_5_LOTL )))
         && (is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_HARD, GM_HARDCORE))
@@ -671,9 +674,9 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (
         MaxCountOfPlayersInGame == 1
         && NewSaveInfo.GameMode == GM_EASY
-        && (!has(NewSaveInfo.Traits, TraitId::Psion))
-        && (!has(NewSaveInfo.Traits, TraitId::Devastator))
-        && (!has(NewSaveInfo.Traits, TraitId::HolyAura))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Psion))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Devastator))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::HolyAura))
         ) {
         GameChangersAvailableList.emplace_back(GC_20_2X_DAMAGE);
     }
@@ -684,13 +687,13 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
 
     if (
         NewSaveInfo.GameMode != GM_EASY
-        && (!has(NewSaveInfo.Traits, TraitId::Sisyphean))
-        && (!has(NewSaveInfo.Traits, TraitId::Forgetful))
-        && (!has(NewSaveInfo.Traits, TraitId::Adrenaline))
-        && (!has(NewSaveInfo.Traits, TraitId::Prodigy)) 
-        && (!has(NewSaveInfo.Traits, TraitId::Insensitive))
-        && (!has(NewSaveInfo.Traits, TraitId::RawPower))
-        && (!has(NewSaveInfo.Traits, TraitId::FearTheReaper))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Sisyphean))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Forgetful))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Adrenaline))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Prodigy)) 
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Insensitive))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::RawPower))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::FearTheReaper))
         && (!(NewSaveInfo.Class == PC_5_SAVAGE && NewSaveInfo.SubClass == PSC_SAVAGE_EXECUTIONER)) // not executioner
         && (!(NewSaveInfo.Class == PC_2_MAGE && NewSaveInfo.SubClass == PSC_MAGE_WARLOCK)) // not warlock
         && (!(NewSaveInfo.GameChanger & BIT(GC_23_TOUGH_LUCK)))
@@ -702,15 +705,15 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
 
     if (
         (is(NewSaveInfo.GameMode, GM_NORMAL, GM_HARD))
-        && (!has(NewSaveInfo.Traits, TraitId::GrimDeal))
-        && (!has(NewSaveInfo.Traits, TraitId::Gifted))
-        && (!has(NewSaveInfo.Traits, TraitId::Adventurer))
-        && (!has(NewSaveInfo.Traits, TraitId::Forgetful))
-        && (!has(NewSaveInfo.Traits, TraitId::BlueBlood))
-        && (!has(NewSaveInfo.Traits, TraitId::Domesticated))
-        && (!has(NewSaveInfo.Traits, TraitId::Rudiarius))
-        && (!has(NewSaveInfo.Traits, TraitId::Sisyphean))
-        && (!has(NewSaveInfo.Traits, TraitId::FearTheReaper))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::GrimDeal))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Gifted))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Adventurer))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Forgetful))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BlueBlood))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Domesticated))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Rudiarius))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Sisyphean))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::FearTheReaper))
         && (!(NewSaveInfo.GameChanger & BIT(GC_22_BLACK_DEATH)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_28_SUPERMUTANT)))
@@ -729,7 +732,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (
         MaxCountOfPlayersInGame == 1
         && NewSaveInfo.GameMode == GM_EASY
-        && (!has(NewSaveInfo.Traits, TraitId::Sisyphean))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Sisyphean))
         ) {
         GameChangersAvailableList.emplace_back(GC_25_ACCELERATION);
     }
@@ -737,7 +740,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     if (
         MaxCountOfPlayersInGame == 1
         && is(NewSaveInfo.GameMode, GM_NORMAL, GM_HARD)
-        && (!has(NewSaveInfo.Traits, TraitId::Sisyphean))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Sisyphean))
         && (!(NewSaveInfo.GameChanger & BIT(GC_22_BLACK_DEATH)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_23_TOUGH_LUCK)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_9_NIGHT_KIN)))
@@ -749,28 +752,28 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        MaxCountOfPlayersInGame == 1
+        true // (thmod) Outlanders: multiplayer too (was MaxCountOfPlayersInGame == 1)
         //&& not(NewSaveInfo.GameMode, GM_HARD)
-        && (!has(NewSaveInfo.Traits, TraitId::Sisyphean))
-        && (!has(NewSaveInfo.Traits, TraitId::CrossbowTraining))
-        && (!has(NewSaveInfo.Traits, TraitId::Juggernaut))
-        && (!has(NewSaveInfo.Traits, TraitId::FearTheReaper))
-        && (!has(NewSaveInfo.Traits, TraitId::NastyDisposition))
-        && (!has(NewSaveInfo.Traits, TraitId::GrimDeal))
-        && (!has(NewSaveInfo.Traits, TraitId::Giant))
-        && (!has(NewSaveInfo.Traits, TraitId::LitheBuild))
-        && (!has(NewSaveInfo.Traits, TraitId::Gifted))
-        && (!has(NewSaveInfo.Traits, TraitId::Survivor))
-        && (!has(NewSaveInfo.Traits, TraitId::Weird))
-        && (!has(NewSaveInfo.Traits, TraitId::Domesticated))
-        && (!has(NewSaveInfo.Traits, TraitId::Negotiant))
-        && (!has(NewSaveInfo.Traits, TraitId::Adventurer))
-        && (!has(NewSaveInfo.Traits, TraitId::RatelHide))
-        && (!has(NewSaveInfo.Traits, TraitId::FastMetabolism))
-        && (!has(NewSaveInfo.Traits, TraitId::BendTheRules))
-        && (!has(NewSaveInfo.Traits, TraitId::BlueBlood))
-        && (!has(NewSaveInfo.Traits, TraitId::Coinbound))
-        && (has(NewSaveInfo.Traits, TraitId::Pistoleer))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Sisyphean))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::CrossbowTraining))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Juggernaut))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::FearTheReaper))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::NastyDisposition))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::GrimDeal))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Giant))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::LitheBuild))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Gifted))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Survivor))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Weird))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Domesticated))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Negotiant))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Adventurer))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::RatelHide))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::FastMetabolism))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BendTheRules))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BlueBlood))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Coinbound))
+        && (SaveInfoHasTrait(NewSaveInfo, TraitId::Pistoleer))
         && (!(NewSaveInfo.GameChanger & BIT(GC_22_BLACK_DEATH)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_1_AUTO_SAVE)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_23_TOUGH_LUCK)))
@@ -782,21 +785,21 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        MaxCountOfPlayersInGame == 1
-        && (!has(NewSaveInfo.Traits, TraitId::CrossbowTraining))
-        && (!has(NewSaveInfo.Traits, TraitId::GrimDeal))
-        && (!has(NewSaveInfo.Traits, TraitId::LitheBuild))
-        && (!has(NewSaveInfo.Traits, TraitId::SmallFrame))
-        && (!has(NewSaveInfo.Traits, TraitId::Vigorous))
-        && (!has(NewSaveInfo.Traits, TraitId::Zealot))
-        && (!has(NewSaveInfo.Traits, TraitId::Adventurer))
-        && (!has(NewSaveInfo.Traits, TraitId::Scrounger))
-        && (!has(NewSaveInfo.Traits, TraitId::Negotiant))
-        && (!has(NewSaveInfo.Traits, TraitId::RatelHide))
-        && (!has(NewSaveInfo.Traits, TraitId::BendTheRules))
-        && (!has(NewSaveInfo.Traits, TraitId::BlueBlood))
-        && (!has(NewSaveInfo.Traits, TraitId::Gifted))
-        && (has(NewSaveInfo.Traits, TraitId::Pistoleer))
+        true // (thmod) Outlanders: multiplayer too (was MaxCountOfPlayersInGame == 1)
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::CrossbowTraining))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::GrimDeal))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::LitheBuild))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::SmallFrame))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Vigorous))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Zealot))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Adventurer))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Scrounger))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Negotiant))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::RatelHide))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BendTheRules))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BlueBlood))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Gifted))
+        && (SaveInfoHasTrait(NewSaveInfo, TraitId::Pistoleer))
         && (!(NewSaveInfo.GameChanger & BIT(GC_22_BLACK_DEATH)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_23_TOUGH_LUCK)))
@@ -806,17 +809,17 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
     }
 
     if (
-        MaxCountOfPlayersInGame == 1
-        && (!has(NewSaveInfo.Traits, TraitId::CrossbowTraining))
-        //&& (!has(NewSaveInfo.Traits, TraitId::Juggernaut))
-        //&& (!has(NewSaveInfo.Traits, TraitId::NastyDisposition))
-        //&& (!has(NewSaveInfo.Traits, TraitId::GrimDeal))
-        //&& (!has(NewSaveInfo.Traits, TraitId::LitheBuild))
-        //&& (!has(NewSaveInfo.Traits, TraitId::SmallFrame))
-        && (!has(NewSaveInfo.Traits, TraitId::Vigorous))
-        && (!has(NewSaveInfo.Traits, TraitId::Zealot))
-        && (!has(NewSaveInfo.Traits, TraitId::BendTheRules))
-        && (has(NewSaveInfo.Traits, TraitId::Pistoleer))
+        true // (thmod) Outlanders: multiplayer too (was MaxCountOfPlayersInGame == 1)
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::CrossbowTraining))
+        //&& (!SaveInfoHasTrait(NewSaveInfo, TraitId::Juggernaut))
+        //&& (!SaveInfoHasTrait(NewSaveInfo, TraitId::NastyDisposition))
+        //&& (!SaveInfoHasTrait(NewSaveInfo, TraitId::GrimDeal))
+        //&& (!SaveInfoHasTrait(NewSaveInfo, TraitId::LitheBuild))
+        //&& (!SaveInfoHasTrait(NewSaveInfo, TraitId::SmallFrame))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Vigorous))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::Zealot))
+        && (!SaveInfoHasTrait(NewSaveInfo, TraitId::BendTheRules))
+        && (SaveInfoHasTrait(NewSaveInfo, TraitId::Pistoleer))
         && (!(NewSaveInfo.GameChanger & BIT(GC_22_BLACK_DEATH)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_23_TOUGH_LUCK)))
@@ -826,6 +829,50 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
         GameChangersAvailableList.emplace_back(GC_29_ENCLAVE_SOLDIER);
     }
     // ----- END OF DATA -----
+}
+
+//----- (thmod) OUTLANDERS -------------------------------------------------------------
+// Would `gameChanger` be on the list for the hero being created, as NewSaveInfo stands?
+// Used to keep every condition of an Outlander's game changer (Terminator, Super Mutant,
+// Enclave Soldier, Night Kin) in force: those conditions are written as "this GC is
+// offered when...", and an Outlander gets its GC before picking traits and other GCs.
+bool IsGameChangerAvailableForNewHero( GAME_CHANGER gameChanger )
+{
+    auto saved = GameChangersAvailableList;
+    BuildGameChangersAvailableList();
+    const bool available = std::find( GameChangersAvailableList.begin(), GameChangersAvailableList.end(), gameChanger ) != GameChangersAvailableList.end();
+    GameChangersAvailableList = std::move( saved );
+    return available;
+}
+
+//----- (thmod) OUTLANDERS -------------------------------------------------------------
+// Outlander game changers are only given by the Outlanders list, never picked here. For an
+// Outlander that has one, also drop every other game changer that would have made it
+// unavailable (e.g. Black Death for a Super Mutant: Black Death itself does not check for
+// Super Mutant, only Super Mutant checks for Black Death).
+static void OutlanderFilterGameChangers()
+{
+    const GAME_CHANGER outlanderGc = OutlanderGcOf( NewSaveInfo.Specialization );
+    vector<GAME_CHANGER> kept;
+    kept.reserve( GameChangersAvailableList.size() );
+    for( GAME_CHANGER gc: GameChangersAvailableList ){
+        if( IsOutlanderGameChanger( gc ) ) continue;
+        if( outlanderGc != GC_0_CONTINUE && gc != GC_0_CONTINUE && !( NewSaveInfo.GameChanger & BIT( gc ) ) ){
+            const i64 savedGc = NewSaveInfo.GameChanger;
+            NewSaveInfo.GameChanger = ( savedGc | BIT( gc ) ) & ~BIT( outlanderGc );
+            const bool keep = IsGameChangerAvailableForNewHero( outlanderGc );
+            NewSaveInfo.GameChanger = savedGc;
+            if( !keep ) continue;
+        }
+        kept.push_back( gc );
+    }
+    GameChangersAvailableList = std::move( kept );
+}
+
+void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
+{
+    BuildGameChangersAvailableList();
+    OutlanderFilterGameChangers(); // (thmod)
 
 	for (int i = 0; GameChangerButtonList[i] != 0; ++i) {
         int saveButtonId = GameChangerButtonList[i];

@@ -3296,6 +3296,7 @@ void PutFragmentsOfReconstructedNote()
 PLAYER_FULL_CLASS GetPlayerFullClass( PLAYER_CLASS classId, PLAYER_SUBLASS subclassId, PLAYER_SPECIALIZATION specializationId )
 {
     PLAYER_FULL_CLASS fullClassId;
+    specializationId = RealSpecialization( specializationId ); // (thmod) drop the Outlander id kept in the upper bits
 
     switch( classId )
     {
@@ -9223,17 +9224,17 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 					continue;
 				}
 				else if (itemCode == IC_23_PISTOL) {
-					if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_27_TERMINATOR)) {
+					if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_27_TERMINATOR)) {
 						if ( baseItem.baseId <= BI_2446_INFERNAL_PISTOL || baseItem.baseId > BI_2732_PROTOPLASMA_THROWER) {
 							continue;// terminator doesn't get old guns
 						}
 					}
-					else if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_28_SUPERMUTANT)) {
+					else if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_28_SUPERMUTANT)) {
 						if (baseItem.baseId < BI_2733_MINIGUN_01 || baseItem.baseId > BI_2757_F7_MINIGUN) {
 							continue;
 						}
 					}
-					else if (MaxCountOfPlayersInGame == 1 && player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+					else if (/*(thmod) MP too*/ player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 						if (baseItem.baseId <= BI_2757_F7_MINIGUN) {
 							continue;
 						}
@@ -9645,17 +9646,17 @@ int __fastcall GetRandomBaseForHiQualityObjectAndBossDrop( int monsterIndex )
 				continue;
 			}
 			else if (itemCode == IC_23_PISTOL) {
-				if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
+				if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
 					if (baseItem.baseId <= BI_2446_INFERNAL_PISTOL || baseItem.baseId > BI_2732_PROTOPLASMA_THROWER) {
 						continue;// terminator doesn't get old guns
 					}
 				}
-				else if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
+				else if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
 					if (baseItem.baseId < BI_2733_MINIGUN_01 || baseItem.baseId > BI_2757_F7_MINIGUN) {
 						continue;
 					}
 				}
-				else if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+				else if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 					if (baseItem.baseId <= BI_2757_F7_MINIGUN) {
 						continue;
 					}
@@ -10020,17 +10021,17 @@ int GetRandomBaseForLowQualityObjectDrop() // drop from objects
 					continue;
 				}
 				else if (baseItem.ItemCode == IC_23_PISTOL) {
-					if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
+					if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)) {
 						if (baseItem.baseId <= BI_2446_INFERNAL_PISTOL || baseItem.baseId > BI_2732_PROTOPLASMA_THROWER) {
 							continue;// terminator doesn't get old guns
 						}
 					}
-					else if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
+					else if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)) {
 						if (baseItem.baseId < BI_2733_MINIGUN_01 || baseItem.baseId > BI_2757_F7_MINIGUN) {
 							continue;
 						}
 					}
-					else if (MaxCountOfPlayersInGame == 1 && Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
+					else if (/*(thmod) MP too*/ Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER)) {
 						if (baseItem.baseId <= BI_2757_F7_MINIGUN) {
 							continue;
 						}
@@ -10346,6 +10347,10 @@ void __fastcall SetRandomDurability(int itemIndex)
 enum DROP_CHANCE { ChanceMagicBase = 5, ChanceUniqueMob = 1, MagicFindUniqueDiv = 4 };
 constexpr int ChanceUniqueBoss[CurItemGenVersion + 1] = { 10, 10, 6, 6, 10, 10, 6, 8 }; // last value is current chance
 //----- (004272CE) - Item regeneration from seed info, should not have any player specific filters
+// (thmod) True while RecreateItem rebuilds an item that already exists (received from another
+// player, or from the level delta). See the Clean Hands / Night Kin rule in SetupAllItems.
+static bool ItemRecreating = false;
+
 void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int qlvl, int chanceInPercent, int IsGoodMagicItem, int allowDup, int pregen, bool identified, int playerMask, int magicFind, int rare, int genVersion, int uniqIndex, uchar difficulty, uchar magicLevel /*= 0*/ )
 {
 	Item& item = Items[itemIndex];
@@ -10353,7 +10358,11 @@ void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int ql
 
 	// TODO: move player specific to smart drop filter function
 	// (rt) removing equippable item drops for characters with "Clean Hands" GCs
-	if( ( (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) || Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) ) // << check for th GC
+	// (thmod) Not when an existing item is rebuilt in multiplayer: a sword a partner throws on the
+	// floor would otherwise turn into gold on this computer only, and the two games would disagree
+	// about the same item. Fresh drops (generated on each computer for its own player) keep the rule.
+	if( !( ItemRecreating && MaxCountOfPlayersInGame > 1 )
+	 && ( (Players[CurrentPlayerIndex].gameChanger & BIT(GC_14_CLEAN_HANDS)) || Players[CurrentPlayerIndex].gameChanger & BIT(GC_9_NIGHT_KIN) ) // << check for th GC
 	 && (is(baseItem.EquippedLocation, EL_10_HANDS, EL_11_FEET, EL_1_ONE_HANDED, EL_2_TWO_HANDED, EL_3_TORSO, EL_4_HEAD, EL_5_FINGER, EL_6_NECK, EL_9_WAIST)) // check for item types (equippable on body slots)
 	 && (BaseItems[baseItemIndex].MagicCode != MC_27_QUEST_UNIQUE) ){ // and this is for quest uniques (otherwise they morph to gold in inventory within seconds)
 		item.ItemCode = IC_11_GOLD;
@@ -10734,7 +10743,9 @@ void __fastcall RecreateItem( int itemIndex, short baseItemIndex, int dropType, 
 		bool dup    = dropType & D_ALLOW_DUP;
 		bool pregen = dropType & D_PREGEN;
 		bool rare   = dropType & D_RARE;
+		ItemRecreating = true;  // (thmod) see SetupAllItems
 		SetupAllItems(itemIndex, baseItemIndex, seed, quality, chanceToUniq, good, dup, pregen, identified, 0, magicFind, rare, genVersion, uniqIndex, difficulty, magicLevel);
+		ItemRecreating = false;
 	}
 
 	// sockets array recreation has been moved here from LoadItem for correct network sync
