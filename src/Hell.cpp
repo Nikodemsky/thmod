@@ -363,7 +363,9 @@ int IpxGameButtonList[ 7 ] = { ID_IPX_1, ID_IPX_2, ID_IPX_3, ID_IPX_4, ID_IPX_5,
 int SelectHeroTitleList[ 2 ] = { ID_CAPTION, 0 };
 int HeroOkCancelList[ 3 ] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };
 int MurderButtonList[ 2 ] = { ID_MURDER, 0 };
-int SaveButtonList[ 7 ] = { ID_HERO_1, ID_HERO_2, ID_HERO_3, ID_HERO_4, ID_HERO_5, ID_HERO_6, 0 };
+// (thmod) seven rows (SaveRowCount); the ids must stay consecutive, the code does arithmetic on them
+int SaveButtonList[ 8 ] = { ID_HERO_1, ID_HERO_2, ID_HERO_3, ID_HERO_4, ID_HERO_5, ID_HERO_6, ID_HERO_7, 0 };
+constexpr int SaveRowCount = 7;
 int SelectLoadTitleList[ 2 ] = { ID_CAPTION, 0 };
 int LoadOkCancelList[ 3 ] = { ID_OK_BUTTON, ID_CANCEL_BUTTON, 0 };
 int LoadNewList[ 3 ] = { ID_LOAD_GAME, ID_NEW_GAME, 0 };
@@ -594,15 +596,17 @@ constexpr std::array nextSaveOrder = {
     ID_HERO_4,
     ID_HERO_5,
     ID_HERO_6,
+    ID_HERO_7,
     ID_HERO_1,
 };
 constexpr std::array prevSaveOrder = {
-    ID_HERO_6,
+    ID_HERO_7,
     ID_HERO_1,
     ID_HERO_2,
     ID_HERO_3,
     ID_HERO_4,
     ID_HERO_5,
+    ID_HERO_6,
 };
 
 CLASS_SELECTION_MODE ClassSelectionMode;
@@ -13998,11 +14002,14 @@ static void HeroInfo_DrawRuns( const DiabloFont* fonts, TextWin* tw, const char*
 // The empty "New Hero" slot is its name alone. The line stays between the selection pentagrams
 // (ClearSelectionPentagram repaints those strips from the background): when it does not fit, the
 // game mode goes first, then the name is cut. Without the panel fonts (HeroInfo_Rich: CJK /
-// Arabic / Cyrillic) the list is drawn as before, 24 px gold, the name only.
+// Arabic / Cyrillic) the list is drawn as before, gold, the name only -- in the 16 px font, the 24 px
+// one does not fit the 9-unit rows.
 static void HeroList_DrawButtons( HWND hdlg )
 {
 	if( ! HeroInfo_Rich() || ! HeroListFonts[ 0 ].fontLoaded || ! HeroListFonts[ 1 ].fontLoaded || ! HeroListFonts[ 2 ].fontLoaded ){
-		ResetButtonText( hdlg, SaveButtonList, 2, 1 );
+		// the rows are 9 units (21 px) now, seven of them: the 26 px font no longer fits (DrawFontString
+		// would draw nothing), so these languages get the 16 px gold one
+		ResetButtonText( hdlg, SaveButtonList, 0, 1 );
 		return;
 	}
 	for( int i = 0; SaveButtonList[ i ]; ++i ){
@@ -16677,7 +16684,7 @@ int __stdcall DialogSelectSave( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
             InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
             SDlgSetTimer( hdlg, 1, 55, 0 );
             InitScroll( hdlg, ID_SCROLL );
-            if( GetSaveLineCount() <= MaxScrollCount_6 )
+            if( GetSaveLineCount() <= SaveRowCount )
             {
                 ShowWindow( GetDlgItem( hdlg, ID_SCROLL ), 0 );
             }
@@ -16896,14 +16903,14 @@ void __fastcall SavePageDown( const HWND button )
         return;
     }
     
-    auto heroWin = (HeroWin *) GetWindowLongA( GetDlgItem( hdlg, ID_HERO_6 ), GWL_USERDATA );
+    auto heroWin = (HeroWin *) GetWindowLongA( GetDlgItem( hdlg, ID_HERO_7 ), GWL_USERDATA );
     if( !heroWin ){
         return;
     }
     
     if( auto save = heroWin->saveInfo; save && save->next ){
         const int topSaveIndex = GetSaveElemIndex( firstBut );
-        const int nextTopSaveIndex = std::min( topSaveIndex + MaxScrollCount_6, GetSaveLineCount() - MaxScrollCount_6 );
+        const int nextTopSaveIndex = std::min( topSaveIndex + SaveRowCount, GetSaveLineCount() - SaveRowCount );
         if( const auto newTopSavePointer = GetSaveInfoByIndex( nextTopSaveIndex ); newTopSavePointer ){
             PlaySoundTitleMove();
             ResetSaveButtons( hdlg, newTopSavePointer );
@@ -16939,11 +16946,11 @@ void __fastcall SavePageUp( const HWND button )
     }
     
     if( save == HeroSaveHead ){
-        const auto lastBut = GetDlgItem( hdlg, ID_HERO_6 );
+        const auto lastBut = GetDlgItem( hdlg, ID_HERO_7 );
         SaveSelectNextSave( hdlg, lastBut, 1 );
     }else{
         const int topSaveIndex = GetSaveElemIndex( firstBut );
-        const int nextTopSaveIndex = std::max( topSaveIndex - MaxScrollCount_6, 0 );
+        const int nextTopSaveIndex = std::max( topSaveIndex - SaveRowCount, 0 );
         if( const auto newTopSavePointer = GetSaveInfoByIndex( nextTopSaveIndex ); newTopSavePointer ){
             PlaySoundTitleMove();
             ResetSaveButtons( hdlg, newTopSavePointer );
@@ -16960,7 +16967,7 @@ void __fastcall SaveDown( const HWND button )
 
 	if( auto heroWin = (HeroWin *) GetWindowLongA( button, GWL_USERDATA ); heroWin ){
 		if( auto saveInfo = heroWin->saveInfo; saveInfo && saveInfo->next ){
-            if( GetWindowLongA( button, GWL_ID ) < ID_HERO_6 ){
+            if( GetWindowLongA( button, GWL_ID ) < ID_HERO_7 ){
                 SaveSelectNextSave( hdlg, button, 1 );
             }else{
                 if( auto newBut = GetDlgItem( hdlg, ID_HERO_2 ); newBut ){
