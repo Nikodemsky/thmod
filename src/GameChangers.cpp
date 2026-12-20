@@ -853,9 +853,13 @@ bool IsGameChangerAvailableForNewHero( GAME_CHANGER gameChanger )
 static void OutlanderFilterGameChangers()
 {
     const GAME_CHANGER outlanderGc = OutlanderGcOf( NewSaveInfo.Specialization );
+    // A COPY is walked: IsGameChangerAvailableForNewHero below rebuilds GameChangersAvailableList and
+    // assigns the old contents back, which frees the buffer a loop over the list itself would still be
+    // reading ("wrong gc index" rows for Terminator / Super Mutant / Enclave Soldier / Night Kin).
+    const vector<GAME_CHANGER> source = GameChangersAvailableList;
     vector<GAME_CHANGER> kept;
-    kept.reserve( GameChangersAvailableList.size() );
-    for( GAME_CHANGER gc: GameChangersAvailableList ){
+    kept.reserve( source.size() );
+    for( GAME_CHANGER gc: source ){
         if( IsOutlanderGameChanger( gc ) ) continue;
         if( outlanderGc != GC_0_CONTINUE && gc != GC_0_CONTINUE && !( NewSaveInfo.GameChanger & BIT( gc ) ) ){
             const i64 savedGc = NewSaveInfo.GameChanger;
