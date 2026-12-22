@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ItemOverlay.h"	// (th4) the menu must sit above inventory item overlays
+#include "OptionsMenu.h"	// (thmod) the options window
 
 //----- (0041C99A) --------------------------------------------------------
 void Menu_ShowPause()
@@ -86,6 +87,7 @@ char __fastcall Font_DrawText(int aXpos, int aYpos, char* aText)
 //----- (0041CA26) --------------------------------------------------------
 void FreeMenuGraphics()
 {
+	OptionsMenu_Free(); // (thmod)
 	FreeMemZero(Hf_logo3CELPtr);
 	FreeMemZero(FontSpriteBig);
 	FreeMemZero(PentSpinCELPtr);
@@ -124,6 +126,7 @@ void __fastcall Menu_SetupMenuWindow(Menu *a1, void (__cdecl *aMenuHandlerPtr)()
 	int v4;         // edx@4
 	int s;          // [sp+0h] [bp+0h]@7
 
+	OptionsMenu_SaveNow(); // (thmod)
 	GamePaused = 0;
 	IsMenuVisible = false;
 	v2 = a1;
@@ -187,6 +190,7 @@ LABEL_10:
 //----- (0041CBD2) --------------------------------------------------------
 void Menu_Draw()
 {
+	if( OptionsMenu_IsOpen() ){ OptionsMenu_Draw(); return; } // (thmod)
 	if( CurrentMenuWindowPtr ){
 		// (th4) The menu is 8-bit ink in WorkingSurface; the true-colour item overlay is
 		// drawn afterwards, so an item lying in the inventory behind the menu covered the
@@ -366,6 +370,7 @@ int __fastcall Menu_DispatchKey(int KeyPressed)
 {
 	if( !CurrentMenuWindowPtr )
 		return 0;
+	if( OptionsMenu_IsOpen() ) return OptionsMenu_Key( KeyPressed ); // (thmod)
 
 	switch( KeyPressed ){
 	case VK_RETURN:
@@ -432,6 +437,7 @@ int __fastcall Menu_ItemMouseClick(int a1)
 	int result;      // eax@2
 	unsigned int v2; // edx@3
 	unsigned int v3; // [sp+0h] [bp-4h]@1
+	if( OptionsMenu_IsOpen() ){ OptionsMenu_MouseMove(); return 1; } // (thmod)
 	v3 = a1;
 	if( IsMenuVisible ){
 		Menu_SetNewRegulatorPos(&v3);
@@ -469,6 +475,7 @@ bool __fastcall Menu_SetNewRegulatorPos(uint* a1)
 //----- (0041CF55) --------------------------------------------------------
 int __fastcall Menu_CheckMouseClick(bool mouseButtonState)
 {
+	if( OptionsMenu_IsOpen() ) return OptionsMenu_MouseButton( mouseButtonState == MOUSE_BUTTON_DOWN ); // (thmod)
 	if( mouseButtonState == MOUSE_BUTTON_UP ){
 		if( IsMenuVisible == false ){
 			return false;
@@ -479,7 +486,7 @@ int __fastcall Menu_CheckMouseClick(bool mouseButtonState)
 	// (rt) everything below runs only on MOUSE_BUTTON_DOWN
 
 	int menuTop = 117 + (ScreenHeight - GUI_Height)/2; // (rt) Possibly the other way round; not certain whether screen height 0 is at the top as usual or at the bottom
-	int menuDown = 352 + (ScreenHeight - GUI_Height)/2 + (39 + 45) * (CurrentMenuWindowPtr == OptionsMenu);
+	int menuDown = 352 + (ScreenHeight - GUI_Height)/2;
 	int screenWidthCenter = ScreenWidth/2;
 	uint cursorAbsDistanceToWidthCentr = abs(screenWidthCenter - CursorX);
 	const uchar menuItemHeight = 45;

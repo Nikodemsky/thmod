@@ -590,24 +590,7 @@ extern HANDLE DeltaThreadHandle;//
 extern int IsFastWalkEnabled;//	
 extern Menu SPMainMenu[6];//
 extern Menu MPMainMenu[5];//
-extern Menu OptionsMenu[8];//
 extern Menu MurderConfirmationMenu[5];
-extern Menu ConfigPage1[6];
-extern Menu VideoOptions1[6];
-extern Menu VideoOptions2[6];
-extern Menu GameplayOptions1[6];
-extern Menu GameplayOptions2[6];
-extern Menu VisualOptions1[6];
-extern Menu VisualOptions2[6];
-extern Menu VisualOptions3[6];
-extern Menu CombatTextOptions1[6];
-extern Menu CombatTextOptions2[6];
-extern Menu CombatTextOptions3[6];
-extern Menu SavedInfoMenu[6];
-extern char* MusicMenu[2];//	
-extern char* AmbientMenu[2];//	
-extern char* SoundMenu[2];//	
-extern char* WalkMenu[2];//	
 extern char GameVersionString[MAX_PATH];//	
 extern char TheHellVersion[MAX_PATH];//	
 extern char InstallKey[14];//	
@@ -1079,6 +1062,7 @@ extern char MpqPath_8[MAX_PATH];//
 extern HANDLE diabdatMPQPtr;//	(rt) all mpqPtr must be of type MPQ*
 extern HANDLE hfmonkMPQPtr;//	
 extern char MpqPath_5[MAX_PATH];//	
+extern HANDLE thlangMPQPtr;// (thmod) TH_lang.mor, texts of the languages
 extern HANDLE hellgfxMPQPtr;//	
 extern HANDLE thlocRusMPQPtr;// (th4) RU audio pack
 extern HANDLE thlocIdMPQPtr;// (th4) ID audio pack

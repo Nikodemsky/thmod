@@ -251,7 +251,8 @@ void SetScreenDesc(DDSURFACEDESC& screenDesc)
 }
 
 // ---- th2 ----------------------------------------
-void ChangeScreenRes()
+// (thmod) out of ChangeScreenRes: the options window changes ScreenCenterUserShiftVertical during the game
+void SetupViewShift()
 {
 	// calc screen ratio offset for automap and item higlighting
 	HeightShift = (ScreenWidth / 64 - (ScreenHeight - 128) / 32) / 2 - (ScreenWidth > 800 ? 1 : 0) + ScreenCenterUserShiftVertical;
@@ -260,6 +261,12 @@ void ChangeScreenRes()
 	Xofs = (ScreenWidth - ScreenWidth % 64) / 2 + Screen_LeftBorder;
 	Yofs = Screen_TopBorder - int( w * w + w ) + int( double( ScreenHeight - GUI_MainPanelHeight ) / 2.0 * (w / h) ) + 8; // 8 is an automap vertical adjust ?
 	Yofs -= HeightShift * 32;
+}
+
+// ---- th2 ----------------------------------------
+void ChangeScreenRes()
+{
+	SetupViewShift();
 	WorkingWidth = ScreenWidth + Screen_LeftBorder + Screen_RightBorder; //768
 	WorkingHeight = ScreenHeight + Screen_TopBorder + Screen_BottomBorder; // 656
 

@@ -429,6 +429,24 @@ ConfigLine ConfigStructure[] = {
 // (rt) only original-optimization functions and small functions that call nothing else are worth inlining
 // (rt) the rest must be marked specially in the table (e.g. a th2 address with a special value)
 // (rt) so they are accounted for in the automatic comparison
+//----- (thmod) -----------------------------------------------------------
+// Out of GetUserParameters: the options window changes these options during the game. The two options that need the
+// blue background are taken from the text, because without it their variables are forced.
+void SetupInventoryBackground()
+{
+	extern BackLightColor blColor;
+	static const BackLightColor redColors = blColor;
+	if( InventoryBackgroundColorBlue ){
+		blColor = { BLC_BLUE, BLC_YELLOW, BLC_ORANGE, BLC_RED, BLC_MAGENTA };
+		InventoryBackgroundOldStyle = _stricmp( cfg<InventoryBackgroundOldStyle>, "on" ) == 0;
+		InventoryTurnOffRedColorItems = _stricmp( cfg<InventoryTurnOffRedColorItems>, "on" ) == 0;
+	}else{
+		blColor = redColors;
+		InventoryBackgroundOldStyle = true;
+		InventoryTurnOffRedColorItems = false;
+	}
+}
+
 // ---- th2 ----------------------------------------
 void GetUserParameters()
 {
@@ -480,13 +498,7 @@ void GetUserParameters()
 	int singleLog = atoi( cfg<SingleLog> );
 	if( singleLog == 1 || singleLog == 2 ) SingleLog = singleLog;
 	
-	if (InventoryBackgroundColorBlue) {
-		extern BackLightColor blColor;
-		blColor = { BLC_BLUE, BLC_YELLOW, BLC_ORANGE, BLC_RED, BLC_MAGENTA };
-	} else {
-		InventoryBackgroundOldStyle = true;
-		InventoryTurnOffRedColorItems = false;
-	}
+	SetupInventoryBackground();
 	FullscreenFX = atoi(cfg<FullscreenFX>);
 	// (th4) Antialiasing: off / fxaa / smaa, or 0 / 1 / 2; "on" means the best (SMAA). An absent
 	// key reads as "" (ZeroCfg) = off.
@@ -636,6 +648,7 @@ const char* DiscordAppIdFromConfig()
 void GetParamsFromConfig()
 {
 	if( !ConfigLoaded ){
+		ConfigFile_Upgrade( "config.ini" ); // (thmod) add missing options, drop obsolete ones
 		ConfigLoad( ConfigStructure, "config.ini" );
 		GetUserParameters();// (rt) Two subs handle the config: one reads it, the other parses what was read
 		ConfigLoaded = true;

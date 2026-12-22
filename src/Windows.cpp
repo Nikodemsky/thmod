@@ -6,7 +6,7 @@
 static HANDLE thmodMPQPtr = NULL;
 static char MpqPath_thmod[MAX_PATH];
 // (thmod) texts of the languages other than English, see LangPack.h
-static HANDLE thlangMPQPtr = NULL;
+HANDLE thlangMPQPtr = NULL;
 static char MpqPath_lang[MAX_PATH];
 
 //----- (0041D2FF) -------------------------------------------------------- FileIO

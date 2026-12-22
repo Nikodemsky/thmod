@@ -559,62 +559,6 @@ void __fastcall SaveGameMenuHandler( int a1, int a2	);//	Menu
 void __fastcall RestartMenuHandler( int a1, int a2	);//	Menu		
 void __fastcall SetupMenuHandler( int a1, int a2	);//	Menu
 void MurderHeroInGame();
-void __fastcall ConfigMenuHandler(int a1, int a2);//	Menu
-void __fastcall VideoOptions1MenuHandler(int a1, int a2);
-void __fastcall VideoOptions2MenuHandler(int a1, int a2);
-void __fastcall GameplayOptions1MenuHandler(int a1, int a2);
-void __fastcall ScreenHeightHandler(int a1, int a2);
-void __fastcall ScreenWidthHandler(int a1, int a2);
-void __fastcall FullScreenHandler(int a1, int a2);
-void __fastcall FPSHandler(int a1, int a2);
-void __fastcall ShowFPSHandler(int a1, int a2);
-void __fastcall RunindungeonHandler(int a1, int a2);
-void __fastcall AutopickupHandler(int a1, int a2);
-void __fastcall EasyclickHandler(int a1, int a2);
-void __fastcall AltholdHandler(int a1, int a2);
-void __fastcall SwapSpellsOnScrollHandler(int a1, int a2);
-void __fastcall GameplayOptions2MenuHandler(int a1, int a2);
-void __fastcall VisualOptions1MenuHandler(int a1, int a2);
-void __fastcall VisualOptions2MenuHandler(int a1, int a2);
-void __fastcall VisualOptions3MenuHandler(int a1, int a2);
-void __fastcall PanelHandler(int a1, int a2);
-void __fastcall PotionHandler(int a1, int a2);
-void __fastcall MapblendHandler(int a1, int a2);
-void __fastcall ShowNumbersOnHealthHandler(int a1, int a2);
-void __fastcall ShowNumbersOnManaHandler(int a1, int a2);
-void __fastcall AlwaysHighlightGolemHandler(int a1, int a2);
-void __fastcall ShowMonsterHealthBarHandler(int a1, int a2);
-void __fastcall ShowVersionOnScreenHandler(int a1, int a2);
-void __fastcall CombatTextOptions1MenuHandler(int a1, int a2);
-void __fastcall CombatTextOptions2MenuHandler(int a1, int a2);
-void __fastcall CombatTextOptions3MenuHandler(int a1, int a2);
-void __fastcall showCombatTextHandler(int a1, int a2);
-void __fastcall showCombatExpHandler(int a1, int a2);
-void __fastcall ShowPercentExpGainHandler(int a1, int a2);
-void __fastcall ShowReceivedDamageHandler(int a1, int a2);
-void __fastcall ReceivedDamageThresholdHandler(int a1, int a2);
-void __fastcall mergeCombatTextsHandler(int a1, int a2);
-void __fastcall showInflictedDamageHandler(int a1, int a2);
-void __fastcall MonsterReceivedDamageThresholdHandler(int a1, int a2);
-void __fastcall FloatingHPRegenThresholdHandler(int a1, int a2);
-void __fastcall FloatingManaRegenThresholdHandler(int a1, int a2);
-void __fastcall ShowBreakWarningHandler(int a1, int a2);
-void __fastcall RedInactiveSpellIconsHandler(int a1, int a2);
-void __fastcall SaveToConfigHandler(int a1, int a2);
-void SetMusicMenu( );//	Menu		
-void SetAmbientMenu( );//	Menu		
-void __fastcall SetVolumeMenu( char** text, Menu* menu, int volume	);//	Menu		
-void SetSoundMenu( );//	Menu		
-void SetWalkMenu( );//	Menu		
-void SetGammaMenu( );//	Menu		
-void SetContrastMenu( );//	Menu		
-void __fastcall MusicMenuHandler( int a1, int a2	);//	Menu		
-void __fastcall AmbientMenuHandler( int a1, int a2	);//	Menu		
-int __fastcall Menu_GetVolume( Menu* menuItem	);//	Menu		
-void __fastcall SoundMenuHandler( int a1, int a2	);//	Menu		
-void __fastcall WalkMenuHandler( int a1, int a2	);//	Menu		
-void __fastcall GammaMenuHandler( int a1, int a2	);//	Menu		
-void __fastcall ContrastMenuHandler( int a1, int a2	);//	Menu		
 void  FillSolidBlockTables( );//	Halls		
 void  InitDarkenDungeonTiles( );//	Halls		
 void __fastcall SortTileLightmap( int count	);//	Halls		
@@ -2424,6 +2368,8 @@ void LoadDragonMenuPalette();//
 void LoadMainMenuPalette();//   
 void LoadQuestDungeonMainMapAbyss( char* dunNamePtr, int a2 );//   
 void LoadQuestDungeonMainMapTown( char* dunFileName, int playerRowPos, int playerColPos );//   
+void SetupViewShift();// dx (thmod) HeightShift, Xofs, Yofs from the resolution and ScreenCenterUserShiftVertical
+void SetupInventoryBackground();// Config (thmod) blColor and the options that depend on it
 void SetupDisplayObjects();//   
 BOOL __stdcall SinglePlayerDialogProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );//   
 void FreeCharacterTable();//

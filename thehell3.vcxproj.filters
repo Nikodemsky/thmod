@@ -123,6 +123,15 @@
     <ClCompile Include="src\dx_utility.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\ConfigFile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ConfigTemplate.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OptionsMenu.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\IniFile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -535,6 +544,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\common.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ConfigFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\OptionsMenu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\IniFile.h">

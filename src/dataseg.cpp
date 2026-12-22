@@ -1193,10 +1193,6 @@ char* OnScreenMessages[120] = {
 };
 
 int IsFastWalkEnabled = 0;
-char* MusicMenu[2] = { "Music", "Music Disabled" };
-char* AmbientMenu[2] = { "Ambient", "Ambient Disabled" };
-char* SoundMenu[2] = { "Sound", "Sound Disabled" };
-char* WalkMenu[2] =	{ "Jog",	"Walk"};
 
 int MaxGoldInCell = 100'000'000;		// ...
 // 004A5628
@@ -4047,18 +4043,6 @@ Menu MPMainMenu[5] = {
 		{0x80000000,  "Quit", ExitGameMenuHandler},// 3
 		{0x80000000, 0, 0}// 4
 };
-// 004A0540
-Menu OptionsMenu[8] = {
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	0,  MusicMenuHandler},
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	0,  AmbientMenuHandler},
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	0,  SoundMenuHandler},
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	"Gamma",  GammaMenuHandler},
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	"Contrs",	ContrastMenuHandler},
-		{(uint)(MENU_ENABLED | MENU_SLIDER),	0,  WalkMenuHandler},
-		{(uint)(MENU_ENABLED),	 "Previous Menu",	 GoBackMenuHandler},// 0 // "Go Back"
-		//{MENU_ENABLED,	 "More Options",	 ConfigMenuHandler},
-		{(uint)(MENU_ENABLED), 0, 0}
-};
 
 Menu MurderConfirmationMenu[5] = {
 		{0x20000000,  "Press F12", 	NullMenuHandler},
@@ -4068,102 +4052,6 @@ Menu MurderConfirmationMenu[5] = {
 		{0x80000000, 0, 0}
 };
 
-Menu ConfigPage1[6] = {
-		{0x80000000,  "VIDEO OPTIONS", 	VideoOptions1MenuHandler},
-		{0x80000000,  "GAMEPLAY OPTIONS",  GameplayOptions1MenuHandler},
-		{0x80000000,  "VISUAL OPTIONS",	 VisualOptions1MenuHandler},
-		{0x80000000,  "FLOATING TEXTS", 	CombatTextOptions1MenuHandler},
-		{0x80000000,   "Back to Menu", GoBackMenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu VideoOptions1[6] = {
-		{0x80000000,  "screen width", 	ScreenWidthHandler},
-		{0x80000000,  "screen height",  ScreenHeightHandler},
-		{0x80000000,  "fullscreen",	 FullScreenHandler},
-		{0x80000000,  "fps", 	FPSHandler},
-		{0x80000000,   "next page", VideoOptions2MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu VideoOptions2[6] = {
-		{0x80000000,  "showfps", 	ShowFPSHandler},
-		{0x80000000,  " ", SaveToConfigHandler},
-		{0x80000000,  " ", SaveToConfigHandler},
-		{0x80000000,  " ", SaveToConfigHandler},
-		{0x80000000,   "Back to options", ConfigMenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu GameplayOptions1[6] = {
-		{0x80000000,  "runindungeon", 	RunindungeonHandler},
-		{0x80000000,  "autopickup",  AutopickupHandler},
-		{0x80000000,  "easyclick",	 EasyclickHandler},
-		{0x80000000,  "althold", 	AltholdHandler},
-		{0x80000000,  "next page", GameplayOptions2MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu GameplayOptions2[6] = {
-		{0x80000000,  "swapSpellsOnScroll", SwapSpellsOnScrollHandler},
-		{0x80000000,  " ", SaveToConfigHandler},
-		{0x80000000,  " ", SaveToConfigHandler },
-		{0x80000000,  " ", 	SaveToConfigHandler},
-		{0x80000000,   "Back to options", ConfigMenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu VisualOptions1[6] = {
-		{0x80000000,  "panel ", PanelHandler},
-		{0x80000000,  "potion ", PotionHandler},
-		{0x80000000,  "mapblend ", MapblendHandler },
-		{0x80000000,  "showNumbersOnHealth ", ShowNumbersOnHealthHandler},
-		{0x80000000,   "Next page", VisualOptions2MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu VisualOptions2[6] = {
-		{0x80000000,  "showNumbersOnMana ", 	ShowNumbersOnManaHandler},
-		{0x80000000,  "alwaysHighlightGolem ", AlwaysHighlightGolemHandler},
-		{0x80000000,  "showMonsterHealthBar ", ShowMonsterHealthBarHandler },
-		{0x80000000,  " ", 	SaveToConfigHandler},
-		{0x80000000,   "Next Page", VisualOptions3MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu VisualOptions3[6] = {
-		{0x80000000,  "showVersionOnScreen ", 	ShowVersionOnScreenHandler},
-		{0x80000000,  "RedInactiveSpellIcons", RedInactiveSpellIconsHandler},
-		{0x80000000,  " ", SaveToConfigHandler },
-		{0x80000000,  " ", 	SaveToConfigHandler },
-		{0x80000000,   "Back to options", ConfigMenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu CombatTextOptions1[6] = {
-		{0x80000000,  "showCombatText  ", 	showCombatTextHandler},
-		{0x80000000,  "showCombatExp ", showCombatExpHandler},
-		{0x80000000,  "showPercentExpGain ", ShowPercentExpGainHandler },
-		{0x80000000,  "showReceivedDamage ", 	ShowReceivedDamageHandler},
-		{0x80000000,   "Next Page", CombatTextOptions2MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu CombatTextOptions2[6] = {
-		{0x80000000,  "receivedDamageThreshold  ", 	ReceivedDamageThresholdHandler},
-		{0x80000000,  "mergeCombatTexts ", mergeCombatTextsHandler},
-		{0x80000000,  "showInflictedDamage ", showInflictedDamageHandler },
-		{0x80000000,  "MonsterReceivedDamageThreshold ", 	MonsterReceivedDamageThresholdHandler},
-		{0x80000000,   "Next Page", CombatTextOptions3MenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu CombatTextOptions3[6] = {
-		{0x80000000,  "floatingHPRegenThreshold  ", 	FloatingHPRegenThresholdHandler},
-		{0x80000000,  "floatingManaRegenThreshold ", FloatingManaRegenThresholdHandler},
-		{0x80000000,  "showBreakWarning ", ShowBreakWarningHandler },
-		{0x80000000,  " ", CombatTextOptions3MenuHandler	},
-		{0x80000000,  "Back to options", ConfigMenuHandler},
-		{0x80000000, 0, 0}
-};
-Menu SavedInfoMenu[6] = {
-		{0x80000000,  "Changes saved", 	SaveToConfigHandler},
-		{0x80000000,  "Restart the game ", SaveToConfigHandler},
-		{0x80000000,  "To apply changes ", SaveToConfigHandler },
-		{0x80000000,  " ", 	SaveToConfigHandler},
-		{0x80000000,  "Back to options", ConfigMenuHandler},
-		{0x80000000, 0, 0}
-};
 HMODULE DirectSoundModule;
 IDirectSoundBuffer* IDirectSoundBufferPtr;
 SoundDup SoundDups[MaxDupSounds];
