@@ -1,9 +1,13 @@
 ﻿#include "stdafx.h"
 #include "LinuxCompat.h" // (fixes) Wine / Proton
+#include "LangPack.h"
 
 // (thmod) optional archive with the submod's own assets (sprites, tiles, panels...), see OpenMPQ calls below
 static HANDLE thmodMPQPtr = NULL;
 static char MpqPath_thmod[MAX_PATH];
+// (thmod) texts of the languages other than English, see LangPack.h
+static HANDLE thlangMPQPtr = NULL;
+static char MpqPath_lang[MAX_PATH];
 
 //----- (0041D2FF) -------------------------------------------------------- FileIO
 void __fastcall CloseGameArchives(bool exitGame)
@@ -65,6 +69,10 @@ void __fastcall CloseGameArchives(bool exitGame)
 	if( thmodMPQPtr ){ // (thmod)
 		SFileCloseArchive(thmodMPQPtr);
 		thmodMPQPtr = NULL;
+	}
+	if( thlangMPQPtr ){ // (thmod)
+		SFileCloseArchive(thlangMPQPtr);
+		thlangMPQPtr = NULL;
 	}
 	UiDestroy();
 	FreeAllSound();
@@ -318,6 +326,16 @@ void OpenGameArchives()
 	// Optional -- absent file => OpenMPQ no-ops and the features that need it fall back.
 	thmodMPQPtr		= OpenMPQ( MpqPath_thmod, "\\Sanctuary.mor", InstallKey, 8800, 0 );
 	if( ! thmodMPQPtr ) thmodMPQPtr = OpenMPQ( MpqPath_thmod, "\\TH_ns_assets.mor", InstallKey, 8800, 0 ); // old name of Sanctuary.mor
+	// (thmod) the texts of every language but English are in TH_lang.mor. Without the file, or without this language
+	// in it, the whole game goes back to English: this has to happen before the font / voice packs below are chosen
+	// by GameLanguage.
+	if( GameLanguage != LANG_EN ){
+		thlangMPQPtr = OpenMPQ( MpqPath_lang, "\\TH_lang.mor", InstallKey, 8850, 0 );
+		if( ! LangPack_Load( LanguageNames[ GameLanguage ], GameLanguage ) ){
+			GameLanguage = LANG_EN;
+			InitLocalization(); // back to the English font tables
+		}
+	}
 	//----- (th4) ----- Russian localization audio pack: higher priority than
 	// TH_base.mor (8500) so its sfx override the originals when language == RU.
 	if( GameLanguage == LANG_RU )

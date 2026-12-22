@@ -26,6 +26,7 @@ add_executable(th2
         src/serialize.cpp
         src/BaseItems.cpp
         src/BaseMonster.cpp
+        src/LangPack.cpp
         src/Localization.cpp
         src/UniqueItems.cpp
         src/Affixes.cpp

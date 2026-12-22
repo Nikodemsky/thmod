@@ -104,8 +104,11 @@ def write_archive(out_path, files):
     with open(tmp_path, 'wb') as out:
         out.write(b'\0' * HEADER_SIZE)
         for index, (name, path) in enumerate(files):
-            with open(path, 'rb') as src:
-                data = src.read()
+            if isinstance(path, bytes):  # build_lang.py hands over the content itself
+                data = path
+            else:
+                with open(path, 'rb') as src:
+                    data = src.read()
             offset = out.tell()
             out.write(data)
             block_table.append((offset, len(data), len(data), MPQ_FILE_EXISTS))
