@@ -21,6 +21,8 @@ add_executable(th2
         src/dataseg.cpp
         src/dx_utility.cpp
         src/IniFile.cpp
+        src/ConfigFile.cpp
+        src/ConfigTemplate.cpp
         src/menu.cpp
         src/palette.cpp
         src/serialize.cpp

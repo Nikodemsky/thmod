@@ -133,6 +133,7 @@ typedef int LSTATUS;
 #include "structs.h"
 #include "item.h"
 #include "IniFile.h"
+#include "ConfigFile.h"
 #include "lib/pklib/pklib.h"
 #include "vars.h" 
 #include "funcs.h"

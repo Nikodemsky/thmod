@@ -636,6 +636,7 @@ const char* DiscordAppIdFromConfig()
 void GetParamsFromConfig()
 {
 	if( !ConfigLoaded ){
+		ConfigFile_Upgrade( "config.ini" ); // (thmod) add missing options, drop obsolete ones
 		ConfigLoad( ConfigStructure, "config.ini" );
 		GetUserParameters();// (rt) Two subs handle the config: one reads it, the other parses what was read
 		ConfigLoaded = true;

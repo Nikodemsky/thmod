@@ -135,11 +135,7 @@ void ConfigLoad(ConfigLine* configStructure, char* iniFileName /*= "config.ini"*
 				if( var ){
 				ConfigLine& cl = *(ConfigLine*)var;
 				char** v = (char**) cl.value; 
-				if( *v == ZeroCfg ){
-					*v = _strdup( data );
-				}else{
-					strncpy_s( *v, strlen(*v) + 1, data, _TRUNCATE );
-				}
+				*v = _strdup( data ); // (thmod) always a new text: copied over the old one, a repeated key was cut to its length ("off" after "on" -> "of")
 				void* p = ((CfgParam*)cl.value)->param;
 				switch( cl.def ){ // (rt) try reworking this into a lambda call via a define
 				case ON: *(bool*)p = !(_stricmp( *v, "off" ) == 0); break; // default on
