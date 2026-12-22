@@ -1209,8 +1209,6 @@ void MayBeViewInit()
 // ---- th2 -------------------------------------------------------------------------------
 void SetupDisplayObjects()
 {
-	SetupInvPanel(CurrentPlayerIndex);
-
 	SetupPanelRect(QuestPanelRect, LeftPanel, GUI_QuestPanelWidth, GUI_QuestPanelHeight);
 	const int questPanelTextAreaPadding = 32;
 	const int questPanelTextAreaDoublePadding = questPanelTextAreaPadding * 2;
@@ -1282,6 +1280,8 @@ void SetupDisplayObjects()
 		, GUI_SpellBook_SpellButtonsHeight);
 
 	SetupPanelRect(PerksPanelPos, CenteredPanel, GUI_PerksPanelWidth, GUI_PerksPanelHeight);
+
+	SetupInvPanel(CurrentPlayerIndex); // (thmod) last: the slots lie on MainPanelRect (belt) and InventoryPanelRect
 }
 
 //----- (00404D06) -------------------------------------------------------- interface

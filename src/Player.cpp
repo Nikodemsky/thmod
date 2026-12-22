@@ -584,7 +584,7 @@ void DrawCombatTextAbovePlayer()
 	constexpr float DurationOfTextInSeconds = 2;
 	constexpr int PercentOfTheScreenToTravel = 20;
 	constexpr int percentToMerge = 80;
-	static double DistanceToTravel = ScreenHeight * PercentOfTheScreenToTravel / 100;
+	const double DistanceToTravel = ScreenHeight * PercentOfTheScreenToTravel / 100;
 
 	vector<int> indexes; indexes.reserve(CombatTextQueue.size());
 
