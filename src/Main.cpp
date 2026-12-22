@@ -3913,7 +3913,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	if( msg == WM_RBUTTONDOWN ){
 		if( CurrentMenuWindowPtr ){ // (rt) right button in the in-game menu
 			PlayGlobalSound( S_75_I_TITLEMOV );
-			if( CurrentMenuWindowPtr == OptionsMenu || OptionsMenu_IsOpen() ){
+			if( OptionsMenu_IsOpen() ){
 				SelectMainMenu(); // (rt) exit to the main menu
 			}else{
 				Menu_SetupMenuWindow( 0, 0 ); // (rt) close the menu

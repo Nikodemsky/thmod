@@ -486,7 +486,7 @@ int __fastcall Menu_CheckMouseClick(bool mouseButtonState)
 	// (rt) everything below runs only on MOUSE_BUTTON_DOWN
 
 	int menuTop = 117 + (ScreenHeight - GUI_Height)/2; // (rt) Possibly the other way round; not certain whether screen height 0 is at the top as usual or at the bottom
-	int menuDown = 352 + (ScreenHeight - GUI_Height)/2 + (39 + 45) * (CurrentMenuWindowPtr == OptionsMenu);
+	int menuDown = 352 + (ScreenHeight - GUI_Height)/2;
 	int screenWidthCenter = ScreenWidth/2;
 	uint cursorAbsDistanceToWidthCentr = abs(screenWidthCenter - CursorX);
 	const uchar menuItemHeight = 45;

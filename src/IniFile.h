@@ -40,7 +40,6 @@ struct CfgParam { char* str; void* param; operator char*(){ return str; } };
 template<auto& p> CfgParam cfg { Cfg( p ), &p };
 
 void ConfigLoad(ConfigLine* configStructure, char* iniFileName = "config.ini");
-void ConfigSave(ConfigLine* configStructure, char* iniFileName = "config.ini");
 
 // some not yet used funcs from my input module from my project (Dragon) ------------
 struct KeyMap {

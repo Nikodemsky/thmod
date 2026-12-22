@@ -163,25 +163,3 @@ void ConfigLoad(ConfigLine* configStructure, char* iniFileName /*= "config.ini"*
 		fclose(ini);
 	}
 }
-
-// (rt) Writing the configuration file
-void ConfigSave(ConfigLine* configStructure, char* iniFileName /*= "config.ini"*/ )
-{
-	if( FILE* ini = fopen(iniFileName,"w") ){
-		for( int i = 0; configStructure[i].type && i < 1024; i++ ){
-			switch( configStructure[i].type ){
-			case cfgString:
-				fprintf(ini, "set %s %s\n", configStructure[i].name, (char*)configStructure[i].value);
-				break;
-			case cfgBind:
-				for( int key = 1; key < 256 ; key++ ){
-					if( configStructure[i].value == (void*)GetControl(key) ){
-						fprintf(ini, "bind %s %s\n", GetKeyNameByNumber(key), configStructure[i].name);
-					}
-				}
-				break;
-			}
-		}
-		fclose(ini);
-	}
-}
