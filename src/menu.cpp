@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "OptionsMenu.h"
 
 Menu* CurrentMenuItem;
 Menu* CurrentMenuWindowPtr;
@@ -386,6 +387,8 @@ void __fastcall RestartMenuHandler(int a1, int a2)
 //----- (0041B495) -------------------------------------------------------- menu
 void __fastcall SetupMenuHandler(int a1, int a2)
 {
+	OptionsMenu_Open(); // (thmod) the options window instead of the list of sliders below
+	return;
 	SetMusicMenu();
 	SetAmbientMenu();
 	SetSoundMenu();

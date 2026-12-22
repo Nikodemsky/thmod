@@ -1079,6 +1079,7 @@ extern char MpqPath_8[MAX_PATH];//
 extern HANDLE diabdatMPQPtr;//	(rt) all mpqPtr must be of type MPQ*
 extern HANDLE hfmonkMPQPtr;//	
 extern char MpqPath_5[MAX_PATH];//	
+extern HANDLE thlangMPQPtr;// (thmod) TH_lang.mor, texts of the languages
 extern HANDLE hellgfxMPQPtr;//	
 extern HANDLE thlocRusMPQPtr;// (th4) RU audio pack
 extern HANDLE thlocIdMPQPtr;// (th4) ID audio pack

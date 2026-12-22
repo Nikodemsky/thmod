@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "OptionsMenu.h"
 #include "LinuxCompat.h" // (fixes) Wine / Proton meta menu compatibility
 #include "AnimOrbs.h"
 
@@ -2657,6 +2658,7 @@ void FreeGame()
 	FreePanels();
 	FreeInvPanelCEL();
 	FreeMenuGraphics();
+	OptionsMenu_ApplyOnLoad(); // (thmod) no hero is loaded from here on
 	FreeSpeechPanelPtrs();
 	FreeCELPtr();
 	for( uint i = 0; i < PlayersMax_4; ++i ) FreePlayerGFX(i);
@@ -3911,7 +3913,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	if( msg == WM_RBUTTONDOWN ){
 		if( CurrentMenuWindowPtr ){ // (rt) right button in the in-game menu
 			PlayGlobalSound( S_75_I_TITLEMOV );
-			if( CurrentMenuWindowPtr == OptionsMenu ){
+			if( CurrentMenuWindowPtr == OptionsMenu || OptionsMenu_IsOpen() ){
 				SelectMainMenu(); // (rt) exit to the main menu
 			}else{
 				Menu_SetupMenuWindow( 0, 0 ); // (rt) close the menu

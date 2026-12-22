@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "OptionsMenu.h"
 
 // 0x004A08C0
 char TheHellVersion[MAX_PATH] = SANCTUARY_VERSION_HUMAN_STRING;
@@ -3679,6 +3680,7 @@ void __fastcall OnMouseWheel (uint wParam)
 	// transmute -- but the pause/options menu has none, so scrolling did nothing
 	// there in ANY language. It is modal, so it takes priority over the rest, and
 	// it moves by the same path the arrow keys use.
+	if( OptionsMenu_IsOpen() ){ OptionsMenu_Wheel( wheelDelta ); return; } // (thmod)
 	if( CurrentMenuWindowPtr ){
 		if( wheelDelta > 0 )      Menu_DispatchKey( VK_UP );
 		else if( wheelDelta < 0 ) Menu_DispatchKey( VK_DOWN );

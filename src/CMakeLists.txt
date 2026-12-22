@@ -24,6 +24,7 @@ add_executable(th2
         src/ConfigFile.cpp
         src/ConfigTemplate.cpp
         src/menu.cpp
+        src/OptionsMenu.cpp
         src/palette.cpp
         src/serialize.cpp
         src/BaseItems.cpp

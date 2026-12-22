@@ -238,6 +238,7 @@
     <ClCompile Include="src\ConfigFile.cpp" />
     <ClCompile Include="src\ConfigTemplate.cpp" />
     <ClCompile Include="src\IniFile.cpp" />
+    <ClCompile Include="src\OptionsMenu.cpp" />
     <ClCompile Include="src\InventoryPanel.cpp" />
     <ClCompile Include="src\Item.cpp" />
     <ClCompile Include="src\Lights.cpp" />
@@ -388,6 +389,7 @@
     <ClInclude Include="src\funcs.h" />
     <ClInclude Include="src\ConfigFile.h" />
     <ClInclude Include="src\IniFile.h" />
+    <ClInclude Include="src\OptionsMenu.h" />
     <ClInclude Include="src\rad.h" />
     <ClInclude Include="src\stdafx.h" />
     <ClInclude Include="src\resource.h" />

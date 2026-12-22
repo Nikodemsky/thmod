@@ -2424,6 +2424,8 @@ void LoadDragonMenuPalette();//
 void LoadMainMenuPalette();//   
 void LoadQuestDungeonMainMapAbyss( char* dunNamePtr, int a2 );//   
 void LoadQuestDungeonMainMapTown( char* dunFileName, int playerRowPos, int playerColPos );//   
+void SetupViewShift();// dx (thmod) HeightShift, Xofs, Yofs from the resolution and ScreenCenterUserShiftVertical
+void SetupInventoryBackground();// Config (thmod) blColor and the options that depend on it
 void SetupDisplayObjects();//   
 BOOL __stdcall SinglePlayerDialogProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );//   
 void FreeCharacterTable();//
