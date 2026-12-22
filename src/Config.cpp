@@ -166,7 +166,6 @@ bool NewDunConfirm = false;
 bool AltOnlyItemPick = false;
 bool BackgroundDraw = true;
 bool OriginalMusic = false;
-bool Doom_Music = false;
 bool total_kills = false;	// (th4) show lifetime kill count tooltip on the char panel name
 bool original_palettes = false;
 bool SecondaryTooltip = true;
@@ -350,7 +349,6 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "AltOnlyItemPick", 0, &cfg<AltOnlyItemPick>, OFF },
 	{ cfgString, MO_BOOL, "BackgroundDraw", 0, &cfg<BackgroundDraw>, ON },
 	{ cfgString, MO_BOOL, "OriginalMusic", 0, &cfg<OriginalMusic>, OFF },
-	{ cfgString, MO_BOOL, "Doom_Music", 0, &cfg<Doom_Music>, OFF },
 	{ cfgString, MO_BOOL, "total_kills", 0, &cfg<total_kills>, OFF },
 	{ cfgString, MO_BOOL, "original_palettes", 0, &cfg<original_palettes>, OFF },
 	{ cfgString, MO_BOOL, "SecondaryTooltip", 0, &cfg<SecondaryTooltip>, ON },

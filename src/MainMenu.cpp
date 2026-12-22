@@ -15,21 +15,12 @@ char* MainMenuOrigMusic[] = {
 	"Music\\or\\dintro.ogg",
 };
 
-char* MainMenuDoomMusic[] = {
-    "Music\\doom\\0_menu.ogg",
-    "Music\\doom\\0_1_menu.ogg",
-    "Music\\doom\\0_2_menu.ogg",
-};
-
 //----- (0042E2ED) --------------------------------------------------------
 void StartMenuMusic()
 {
    srand(GetTickCount());
    StopAmbient();
-   if (Doom_Music) {
-       PlayMusic(MainMenuDoomMusic[RandSound(countof(MainMenuDoomMusic))]);
-   }
-   else if (OriginalMusic) {
+   if (OriginalMusic) {
        PlayMusic(MainMenuOrigMusic[RandSound(countof(MainMenuOrigMusic))]);
    }
    else {

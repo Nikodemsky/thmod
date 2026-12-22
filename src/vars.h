@@ -1720,7 +1720,6 @@ extern bool DDraw;
 extern bool NewDunConfirm;
 extern bool AltOnlyItemPick;
 extern bool OriginalMusic;
-extern bool Doom_Music;
 extern bool total_kills;	// (th4)
 extern bool original_palettes;
 extern bool SecondaryTooltip;

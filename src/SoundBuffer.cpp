@@ -454,69 +454,7 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
 		// TOWN = 0, CHURCH = 1, CATACOMB = 2, CAVE = 3, HELL = 4, CRYPT = 5, ABYSS = 6
         int dungeonType = Dungeon->graphType;
         MusicGraphType = dungeonType;	// (th4) see Music_GraphType
-        if (Doom_Music) {
-            if (Dungeon->isQuest) {
-                switch ((DUNGEON)Dungeon) {
-                case DUN_52_MOSSY_GROTTO:
-                case DUN_109_HALL_OF_HEROES:
-                case DUN_26_BONE_CHAMBER:
-                case DUN_53_VAULTKEEP:                      musicName = (char*)RandFrom("Music\\doom\\quest_BarrelsOFun.ogg", "Music\\doom\\quest_BarrelsOFun2.ogg"); break;
-                case DUN_34_THE_PIT:
-                case DUN_51_FETID_CAVERN:                   musicName = "Music\\doom\\quest_Waste.ogg";                                                         break;
-                case DUN_50_TEMPLE_OF_SUNSET:
-                case DUN_49_SICK_VILLAGERS_BASEMENT:
-                case DUN_28_POISONED_WATER_SUPPLY:          musicName = "Music\\doom\\quest_DonnatotheRescue.ogg";                                              break;
-                case DUN_29_ARCHBISHOP_LAZARUS_LAIR:        
-                case DUN_44_RAVENHOLM:
-                case DUN_25_KING_LEORICS_TOMB:
-                case DUN_37_DISUSED_RELIQUARY:              musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_SignDARv2.ogg");  break;
-                case DUN_43_HEPHASTO:
-                case DUN_54_ABANDONED_FANE:                 musicName = "Music\\doom\\quest_AtDoomsGate.ogg";                                                   break;
-                case DUN_33_SUMMONING_ROOMS:
-                case DUN_41_FLESHDOOM:
-                case DUN_42_WIELDER:                        musicName = (char*)RandFrom("Music\\doom\\quest_DemonsonthePrey.ogg", "Music\\w4r2pv2.ogg");        break;
-                case DUN_35_PASSAGE_OF_FIRE:
-                case DUN_45_THE_DEN:                        musicName = "Music\\POFv2.ogg";                                                                     break;
-                case DUN_111_CHURCH_SACRISTY:
-                case DUN_30_HALLS_OF_ANGUISH: 
-                case DUN_31_ANDARIELS_THRONE:               musicName = "Music\\doom\\quest_Sini.ogg";                                                          break;
-                case DUN_55_DEEP_HOLLOW:
-                case DUN_59_HALL_OF_FIRE:
-                case DUN_58_GATEWAY_OF_BLOOD:
-                case DUN_32_HORAZONS_HAVEN:
-                case DUN_47_DARK_NEST:                      musicName = (char*)RandFrom("Music\\doom\\quest_Crusher.ogg", "Music\\doom\\quest_Crusher_2.ogg");  break;
-                case DUN_48_BLOOD_HIVE:                     musicName = (char*)RandFrom("Music\\doom\\quest_DS2.ogg", "Music\\doom\\quest_DeadSimple.ogg");     break;
-                case DUN_27_THE_INFESTED_CELLAR:
-                case DUN_56_WEB_TUNNELS:
-                case DUN_57_ARACHNID_LAIR:
-                case DUN_36_VALLEY_OF_DESPAIR:              musicName = "Music\\doom\\quest_SignAH.ogg";                                                        break;
-                case DUN_110_BLACK_CHAPEL:
-                case DUN_40_ISLAND:                         musicName = "Music\\doom\\quest_Id.ogg";                                                            break; 
-                case DUN_38_GLACIAL_CAVERNS:
-                case DUN_39_FROZEN_LOCH:
-                default:                                    musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_DeepIntoTheCode_v2_75vol.ogg"); break;
-                }
-                if (Dungeon >= DUN_60_HAUNTED_LABYRINTH && Dungeon <= DUN_108_ARCANE_PRISON) {
-                    musicName = (char*)RandFrom("Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_DeepIntoTheCode_v2_75vol.ogg", "Music\\doom\\quest_Id.ogg", 
-                        "Music\\doom\\quest_SignAH.ogg", "Music\\doom\\quest_DS2.ogg", "Music\\doom\\quest_DeadSimple.ogg", "Music\\doom\\quest_Crusher.ogg", 
-                        "Music\\doom\\quest_Crusher_2.ogg", "Music\\doom\\quest_Sini.ogg", "Music\\POFv2.ogg", "Music\\doom\\quest_DemonsonthePrey.ogg", "Music\\w4r2pv2.ogg", 
-                        "Music\\doom\\quest_AtDoomsGate.ogg", "Music\\doom\\quest_SignofEvil.ogg", "Music\\doom\\quest_SignDARv2.ogg", "Music\\doom\\quest_DonnatotheRescue.ogg", 
-                        "Music\\doom\\quest_Waste.ogg", "Music\\doom\\quest_BarrelsOFun.ogg", "Music\\doom\\quest_BarrelsOFun2.ogg");
-                }
-            }
-            else {
-                switch (dungeonType) {
-                case DT_0_TOWN:         musicName = "Music\\doom\\0.ogg";                                                                                                           break; 
-                case DT_1_CHURCH:       musicName = (char*)RandFrom("Music\\doom\\01-1.ogg", "Music\\doom\\01-2.ogg", "Music\\doom\\01-3.ogg");                                     break; 
-                case DT_2_CATACOMB:     musicName = (char*)RandFrom("Music\\doom\\02-1.ogg", "Music\\doom\\02-2.ogg", "Music\\doom\\02-3.ogg", "Music\\doom\\quest_Traps_v2.ogg");  break;
-                case DT_3_CAVE:         musicName = (char*)RandFrom("Music\\doom\\03-1.ogg", "Music\\doom\\03-2.ogg", "Music\\doom\\03-3.ogg", "Music\\doom\\03-4v2.ogg");          break;
-                case DT_4_HELL:         musicName = (char*)RandFrom("Music\\doom\\04-1.ogg", "Music\\doom\\04-2.ogg");                                                              break; 
-                case DT_5_CRYPT:        musicName = (char*)RandFrom("Music\\doom\\06-1.ogg", "Music\\doom\\06-2.ogg");                                                              break; 
-                case DT_6_ABYSS:        musicName = (char*)RandFrom("Music\\doom\\05-1.ogg", "Music\\doom\\05-2.ogg", "Music\\doom\\05-3.ogg");                                     break;
-                }
-            }
-        }
-        else if (terminator) {
+        if (terminator) {
             switch (dungeonType) {
             case DT_0_TOWN:             musicName = "Music\\term\\eye_surgery_v2.ogg";    break;
             case DT_1_CHURCH:           musicName = "Music\\term\\xplore.ogg";            break;
