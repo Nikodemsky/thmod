@@ -4617,3 +4617,14 @@ uchar* TownWater_MirrorSurface()
 	MPrevWarped = true;	// the warp spreads it beyond MPrevBox; the next mirror frame clears all of it
 	return MSurf;
 }
+
+//----- (thmod) -----------------------------------------------------------
+// The masks are erased only where they were drawn the last time, found with the length of a screen row. With another
+// length that place is somewhere else.
+void TownWater_OnNewScreenSize()
+{
+	if( Surf )  memset( Surf, 0, SurfSize );
+	if( PSurf ) memset( PSurf, 0, PSurfSize );
+	if( MSurf ) memset( MSurf, 0, MSurfSize );
+	PrevBox = PPrevBox = MPrevBox = { 0, 0, 0, 0 };
+}

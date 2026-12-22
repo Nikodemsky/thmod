@@ -11,6 +11,7 @@ int  OptionsMenu_Key( int key );              // Menu_DispatchKey
 int  OptionsMenu_MouseButton( bool isDown );  // Menu_CheckMouseClick
 void OptionsMenu_MouseMove();                 // Menu_ItemMouseClick
 void OptionsMenu_Wheel( int delta );          // OnMouseWheel
+void OptionsMenu_Update();                    // main loop, between two frames: a new resolution or window mode
 void OptionsMenu_SaveNow();                   // write the last changes; when any menu window opens or closes
 void OptionsMenu_ApplyOnLoad();               // FreeGame: the options that must not change under a loaded hero
 void OptionsMenu_Free();                      // FreeMenuGraphics

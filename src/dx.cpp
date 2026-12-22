@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ItemOverlay.h"
 #include <intrin.h> // (th4) diagnostics: _ReturnAddress() for the D3dReset call-site log
 // (th4) A8L8 only shaders, used by g_A8L8Lighting=true and g_ARGBLighting=false path
 #include "PaletteShader.h"
@@ -261,6 +262,87 @@ void SetupViewShift()
 	Xofs = (ScreenWidth - ScreenWidth % 64) / 2 + Screen_LeftBorder;
 	Yofs = Screen_TopBorder - int( w * w + w ) + int( double( ScreenHeight - GUI_MainPanelHeight ) / 2.0 * (w / h) ) + 8; // 8 is an automap vertical adjust ?
 	Yofs -= HeightShift * 32;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Can ChangeVideoMode be used now? Otherwise a new mode needs a restart: DirectDraw and the surface mode have
+// surfaces of a fixed size, and the second window is never resized.
+bool CanChangeVideoMode()
+{
+	return D3dDevice && ! DDraw && DrawMode == 1 && ! IsSecondWin;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The resolution and the window mode during a game, for the options window. Only between two frames (main loop).
+// isBigWin: with fullscreen the borderless mode; without it only what Alt+Enter changes to.
+// false = the monitor refused it, the caller has to set another mode.
+//
+// The game's surfaces have room for 4096x2400 from the start, so they are only cleared: many layers erase just the
+// place they drew the last time, and they would look for it with the new row length. D3D textures of the pool
+// DEFAULT are made again by D3dReset, the effects compare the size themselves (dx_utility.cpp, TownWater.cpp).
+bool ChangeVideoMode( int width, int height, bool isFullScreen, bool isBigWin )
+{
+	extern int PrevWinWidth, PrevWinHeight;
+	bool D3dReset(); // below
+	if( ! CanChangeVideoMode() ) return false;
+	const bool isNewSize = width != ScreenWidth || height != ScreenHeight;
+	const bool isNewWindow = isFullScreen != IsFullScreen || ( isFullScreen && isBigWin != BigWin );
+	const bool isWindowUnscaled = WinWidth == ScreenWidth && WinHeight == ScreenHeight;
+	const bool wasFullScreen = IsFullScreen;
+
+	if( isNewSize ){
+		CursorX = CursorX * width / ScreenWidth;
+		CursorY = CursorY * height / ScreenHeight;
+		ScreenWidth = width;
+		ScreenHeight = height;
+		SetupViewShift();
+		WorkingWidth = ScreenWidth + Screen_LeftBorder + Screen_RightBorder;
+		WorkingHeight = ScreenHeight + Screen_TopBorder + Screen_BottomBorder;
+		int row = 0; for( auto& y : YOffsetHashTable ){ y = row; row += WorkingWidth; }
+		SetupDisplayObjects();
+		WorkingSurfaceDrawBegin = WorkingSurface + WorkingWidth * Screen_TopBorder; // the clipping of the tiles and sprites
+		WorkingSurfaceDrawEnd = WorkingSurface + WorkingHeight * WorkingWidth;
+
+		const size_t pixels = (size_t) ( MaxWorkingHeight + 256 ) * MaxWorkingWidth; // as allocated in this file
+		for( uchar* surface : { SoftSrcSurfacePtr, LightSurface, LightSurfaceBase, WallOcclusionSurface, IndexFlagSurface, AlphaSurface } )
+			if( surface ) memset( surface, 0, pixels );
+		for( uint* surface : { SpriteLayerSurface, LightTintSurface } )
+			if( surface ) memset( surface, 0, pixels * sizeof(uint) );
+		TownWater_OnNewScreenSize();
+		ItemOverlay_ForgetHeldQueue();
+
+		// the textures that D3dReset leaves alone (pool MANAGED); it also binds them
+		LPDIRECT3DTEXTURE9& texture = g_ARGBLighting ? D3dTextureFlag : D3dTexture;
+		if( texture ){ texture->Release(); texture = 0; }
+		const D3DFORMAT format = ! g_ARGBLighting && g_A8L8Lighting ? D3DFMT_A8L8 : D3DFMT_L8;
+		if( D3dDevice->CreateTexture( ScreenWidth, ScreenHeight, 1, 0, format, D3DPOOL_MANAGED, &texture, 0 ) != D3D_OK )
+			TerminateWithError( "Unable to create Direct 3D texture %dx%d", ScreenWidth, ScreenHeight );
+		D3DLOCKED_RECT lr;
+		if( D3D_OK == texture->LockRect( 0, &lr, 0, 0 ) ){
+			memset( lr.pBits, 0, (size_t) lr.Pitch * ScreenHeight );
+			texture->UnlockRect( 0 );
+		}
+	}
+
+	bool isDone;
+	if( isNewWindow || ( IsFullScreen && ! BigWin ) ){ // the exclusive mode: the size of the window is the resolution
+		IsFullScreen = isFullScreen;
+		BigWin = isBigWin;
+		const int oldWidth = PrevWinWidth, oldHeight = PrevWinHeight;
+		SwitchFullscreen();
+		if( wasFullScreen && isFullScreen ){ PrevWinWidth = oldWidth; PrevWinHeight = oldHeight; } // the size of the window for windowed mode, not of the monitor
+		isDone = IsFullScreen == isFullScreen && ( ! isFullScreen || BigWin == isBigWin ); // SwitchFullscreen goes to borderless when the exclusive mode fails
+	}else{
+		BigWin = isBigWin;
+		if( isNewSize && ! IsFullScreen && isWindowUnscaled && width <= GetSystemMetrics( SM_CXSCREEN ) && height <= GetSystemMetrics( SM_CYSCREEN ) ){
+			RECT r = { 0, 0, width, height };
+			AdjustWindowRectEx( &r, WS_OVERLAPPEDWINDOW, 0, 0 );
+			SetWindowPos( ghMainWnd, 0, 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
+		}
+		isDone = D3dReset();
+	}
+	PrevRestrictState = false;
+	return isDone;
 }
 
 // ---- th2 ----------------------------------------

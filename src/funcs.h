@@ -86,6 +86,7 @@ int DayNight_LightNightQ8();//	palette (th4) 0..256 town night-ness for the ligh
 int DayNight_LightNightMaxL();//	palette (th4) light-buffer darkness at full night, gamma-matched to the palette night//	dx_utility (th4) call right after DrawIsoLand, before any UI
 bool HeatHaze_LevelHasLava();//	dx_utility (th4) cave levels whose palette 1..31 is burning lava
 // (th4) TownWater.cpp -- town river ripples + hero reflections; the per-frame call order is in its header
+void TownWater_OnNewScreenSize();//	TownWater (thmod) dx.cpp ChangeVideoMode
 void TownWater_OnTownLoaded( const TileSquare* tiles, int tileCount );//	TownWater (th4) TownMap.cpp LoadTownMap, while Town.TIL is loaded
 bool BloodNight_Active();//	Fireflies (th4) blood moon night in the normal town (Weather.cpp WEATHER_BLOOD)
 bool GlowNight_Active();//	Fireflies (th4) bioluminescent night in the normal town (Weather.cpp WEATHER_GLOW)
@@ -2369,6 +2370,8 @@ void LoadMainMenuPalette();//
 void LoadQuestDungeonMainMapAbyss( char* dunNamePtr, int a2 );//   
 void LoadQuestDungeonMainMapTown( char* dunFileName, int playerRowPos, int playerColPos );//   
 void SetupViewShift();// dx (thmod) HeightShift, Xofs, Yofs from the resolution and ScreenCenterUserShiftVertical
+bool CanChangeVideoMode();// dx (thmod)
+bool ChangeVideoMode( int width, int height, bool isFullScreen, bool isBigWin );// dx (thmod) resolution and window mode during a game
 void SetupInventoryBackground();// Config (thmod) blColor and the options that depend on it
 void SetupDisplayObjects();//   
 BOOL __stdcall SinglePlayerDialogProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );//   

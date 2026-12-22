@@ -2501,6 +2501,7 @@ void __fastcall RunGameLoop(int gameMessage) // run_game_loop
 	while( gbRunGame ){
 		XinputMain();
 		DiscordRpc_Update(); // (integrations) cheap, rebuilds the presence every 2 s
+		OptionsMenu_Update(); // (thmod) a new resolution or window mode, between two frames
 		AnimateLevelPalette(); // palette cycling
 
 		// if there are any messages in the queue, process them all

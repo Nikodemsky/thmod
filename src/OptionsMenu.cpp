@@ -19,7 +19,7 @@ namespace {
 		OT_CHOICE,
 		OT_MUSIC, OT_AMBIENT, OT_SOUND, OT_GAMMA, OT_CONTRAST, // 0 ... 10, not in config.ini
 		OT_WALK,       // on / off, not in config.ini
-		OT_RESOLUTION, OT_LIGHTING, OT_LANGUAGE,
+		OT_RESOLUTION, OT_WINDOW, OT_LIGHTING, OT_LANGUAGE,
 	};
 	enum ApplyTime { AT_ONCE, AT_LOAD, AT_RESTART };
 
@@ -31,7 +31,7 @@ namespace {
 	};
 
 	const Choice PlayerRunningSoundsChoices[] = { { "0", "Never", 0 }, { "1", "Walking", 1 }, { "2", "Always", 2 }, { nullptr } };
-	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "off", "Window", 2 }, { "winoff", "Large window", 3 }, { nullptr } };
+	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "winoff", "Window", 2 }, { nullptr } }; // enum WindowMode; "off": see WindowModeFromText
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
 	const Choice GrassResolutionChoices[] = { { "0", "High", 0 }, { "1", "Medium", 1 }, { "2", "Low", 2 }, { nullptr } };
 	const Choice FullscreenFXChoices[] = { { "0", "None", 0 }, { "1", "Vignette", 1 }, { "2", "Fog of war", 2 }, { "3", "Both", 3 }, { "5", "Bloom", 5 }, { nullptr } };
@@ -52,8 +52,8 @@ namespace {
 	// Display
 	{ 1, OT_GAMMA, AT_ONCE, "", "Gamma", "Overall brightness of the picture." },
 	{ 1, OT_CONTRAST, AT_ONCE, "", "Contrast", "Difference between dark and bright areas." },
-	{ 1, OT_RESOLUTION, AT_RESTART, "screenwidth", "Resolution", "A higher resolution shows more of the map, not more detail." },
-	{ 1, OT_CHOICE, AT_RESTART, "fullscreen", "Window mode", "Fullscreen, borderless window or a normal window.", fullscreenChoices },
+	{ 1, OT_RESOLUTION, AT_ONCE, "screenwidth", "Resolution", "A higher resolution shows more of the map, not more detail." },
+	{ 1, OT_WINDOW, AT_ONCE, "fullscreen", "Window mode", "Fullscreen, borderless window or a normal window.", fullscreenChoices },
 	{ 1, OT_NUMBER, AT_ONCE, "fps", "Frame rate limit", "More frames per second need a faster processor.", nullptr, 40, 500, 20 },
 	{ 1, OT_BOOL, AT_ONCE, "Vsync", "Vertical sync", "Removes torn frames. Can add a slight delay." },
 	{ 1, OT_LIGHTING, AT_RESTART, "PixelLight", "Lighting quality", "Classic, Smooth, Enhanced or Ultra with coloured light." },
@@ -244,6 +244,19 @@ namespace {
 	struct TextChoice { string text, label; };
 	vector<TextChoice> Resolutions, Languages;
 
+	// The resolution and the window mode: a choice waits a moment (one can go through the list), then the main loop
+	// changes the mode and the window asks to keep it. Without a yes the old mode comes back; only a yes is saved.
+	enum WindowMode { WINDOW_BORDERLESS, WINDOW_FULLSCREEN, WINDOW_NORMAL };
+	struct VideoMode {
+		int width, height, window;
+		bool operator==( const VideoMode& m ) const { return width == m.width && height == m.height && window == m.window; }
+	};
+	enum VideoState { VIDEO_IDLE, VIDEO_WAITING, VIDEO_ASKING };
+	VideoState Video = VIDEO_IDLE;
+	VideoMode NewMode, OldMode;            // WAITING: NewMode is the choice; ASKING: NewMode is on the screen
+	i64  VideoTime = 0;                    // WAITING: when it is changed; ASKING: when OldMode comes back
+	bool IsYesSelected = false, IsAnswered = false, IsModeRefused = false;
+
 	int  CountOf( int section ){ return section < SECTIONS ? (int) Visible[ section ].size() : 0; }
 	int  MaxFirst(){ return max( 0, CountOf( Section ) - ROWS ); }
 	bool HasBar(){ return MaxFirst() > 0; }
@@ -301,6 +314,42 @@ namespace {
 		}
 	}
 
+	// ---- resolution and window mode ----
+	VideoMode CurrentMode(){ return { ScreenWidth, ScreenHeight, ! IsFullScreen ? WINDOW_NORMAL : BigWin ? WINDOW_BORDERLESS : WINDOW_FULLSCREEN }; }
+	int WindowModeFromText() // as in GetUserParameters
+	{
+		const string text = TextOf( "fullscreen" );
+		return ! _stricmp( text.c_str(), "on" ) ? WINDOW_FULLSCREEN
+		     : ! _stricmp( text.c_str(), "win" ) || ! _stricmp( text.c_str(), "winon" ) ? WINDOW_BORDERLESS : WINDOW_NORMAL;
+	}
+	VideoMode ShownMode()
+	{
+		if( ! CanChangeVideoMode() ) return { atoi( TextOf( "screenwidth" ) ), atoi( TextOf( "screenheight" ) ), WindowModeFromText() };
+		return Video == VIDEO_WAITING ? NewMode : CurrentMode();
+	}
+	void SaveMode( const VideoMode& mode )
+	{
+		SetText( "screenwidth", to_string( mode.width ).c_str() );
+		SetText( "screenheight", to_string( mode.height ).c_str() );
+		if( mode.window != WindowModeFromText() ) SetText( "fullscreen", fullscreenChoices[ mode.window ].text );
+	}
+	void ChooseMode( const VideoMode& mode )
+	{
+		if( ! CanChangeVideoMode() ){ SaveMode( mode ); return; } // after a restart
+		NewMode = mode;
+		Video = VIDEO_WAITING;
+		VideoTime = GetTickCountTh() + 1000_ms;
+		IsModeRefused = false;
+	}
+	bool SetMode( const VideoMode& mode ){ return ChangeVideoMode( mode.width, mode.height, mode.window != WINDOW_NORMAL, mode.window != WINDOW_FULLSCREEN ); }
+	void Answer( bool isYes )
+	{
+		IsYesSelected = isYes;
+		IsAnswered = true; // OptionsMenu_Update does the rest
+		PlayGlobalSound( S_75_I_TITLEMOV );
+	}
+	ApplyTime WhenOf( const Option& o ){ return ( o.type == OT_RESOLUTION || o.type == OT_WINDOW ) && ! CanChangeVideoMode() ? AT_RESTART : o.when; }
+
 	// ---- volumes ----
 	int  VolumeLevel( int volume ){ return ( ( volume - VOL_MIN ) * PIPS + ( VOL_MAX - VOL_MIN ) / 2 ) / ( VOL_MAX - VOL_MIN ); }
 	int  LevelVolume( int level ){ return VOL_MIN + ( VOL_MAX - VOL_MIN ) * level / PIPS; }
@@ -327,6 +376,7 @@ namespace {
 		case OT_NUMBER:     return ( o.max - o.min ) / o.step + 1;
 		case OT_CHOICE:     { int n = 0; while( o.choices[ n ].text ) ++n; return n; }
 		case OT_RESOLUTION: return (int) Resolutions.size();
+		case OT_WINDOW:     return WINDOW_NORMAL + 1;
 		case OT_LANGUAGE:   return (int) Languages.size();
 		case OT_LIGHTING:   return LIGHT_COUNT;
 		default:            return PIPS + 1;
@@ -354,7 +404,10 @@ namespace {
 			for( int i = 0; o.choices[ i ].text; ++i )
 				if( IsTextOnly( o ) ? ! _stricmp( o.choices[ i ].text, TextOf( o.key ) ) : o.choices[ i ].value == Variable<int>( o.key ) ) return i;
 			return 0;
-		case OT_RESOLUTION: return FindText( Resolutions, string( TextOf( "screenwidth" ) ) + "x" + TextOf( "screenheight" ) );
+		case OT_RESOLUTION: {
+			const VideoMode mode = ShownMode();
+			return FindText( Resolutions, to_string( mode.width ) + "x" + to_string( mode.height ) ); }
+		case OT_WINDOW:     return ShownMode().window;
 		case OT_LANGUAGE:   return FindText( Languages, TextOf( o.key ) );
 		case OT_LIGHTING:
 			return BoolFromText( "EnrichedLightUltra" ) ? LIGHT_ULTRA : BoolFromText( "EnrichedLightEnhanced" ) ? LIGHT_ENHANCED
@@ -371,7 +424,7 @@ namespace {
 		case OT_NUMBER:
 			if( ! strcmp( o.key, "RetroPixel" ) && ! pos ) return "Auto";
 			return to_string( Variable<int>( o.key ) ); // may be outside min ... max
-		case OT_CHOICE:     return o.choices[ pos ].label;
+		case OT_CHOICE: case OT_WINDOW: return o.choices[ pos ].label;
 		case OT_RESOLUTION: return Resolutions[ pos ].label;
 		case OT_LANGUAGE:   return Languages[ pos ].label;
 		case OT_LIGHTING:   return LightNames[ pos ];
@@ -425,9 +478,15 @@ namespace {
 		case OT_CONTRAST: SetContrastByPos( LevelPicture( pos ) ); break;
 		case OT_RESOLUTION: {
 			const string& size = Resolutions[ pos ].text;
-			const size_t x = size.find( 'x' );
-			SetText( "screenwidth", size.substr( 0, x ).c_str() );
-			SetText( "screenheight", size.substr( x + 1 ).c_str() );
+			VideoMode mode = ShownMode();
+			mode.width = atoi( size.c_str() );
+			mode.height = atoi( size.c_str() + size.find( 'x' ) + 1 );
+			ChooseMode( mode );
+			break; }
+		case OT_WINDOW: {
+			VideoMode mode = ShownMode();
+			mode.window = pos;
+			ChooseMode( mode );
 			break; }
 		case OT_LANGUAGE: SetText( o.key, Languages[ pos ].text.c_str() ); break;
 		case OT_LIGHTING:
@@ -458,7 +517,8 @@ namespace {
 			if( w >= 800 && h >= 594 && w <= 3840 && h <= 2160 && w > h ) sizes.insert( { w, h } );
 		}
 		const int w = atoi( TextOf( "screenwidth" ) ), h = atoi( TextOf( "screenheight" ) );
-		sizes.insert( w > 0 && h > 0 ? pair<int, int>( w, h ) : pair<int, int>( ScreenWidth, ScreenHeight ) );
+		if( w > 0 && h > 0 ) sizes.insert( { w, h } );
+		sizes.insert( { ScreenWidth, ScreenHeight } );
 		Resolutions.clear();
 		for( auto& size : sizes ){
 			const string text = to_string( size.first ) + "x" + to_string( size.second );
@@ -702,8 +762,41 @@ namespace {
 	}
 	void Close()
 	{
+		if( Video == VIDEO_WAITING ){ VideoTime = 0; return; } // first the mode that was just chosen
 		PlayGlobalSound( S_75_I_TITLEMOV );
 		SelectMainMenu();
+	}
+
+	// ---- the question about the new mode ----
+	enum { ASK_W = 300, ASK_H = 88, ANSWER_W = 80 };
+	int AskLeft( const Layout& l ){ return l.x + ( BOX_W + 12 - ASK_W ) / 2; }
+	int AskTop( const Layout& l ){ return l.inside + ( l.y - l.inside - ASK_H ) / 2; }
+	int AnswerLeft( const Layout& l, bool isYes ){ return AskLeft( l ) + ( isYes ? 50 : ASK_W - 50 - ANSWER_W ); }
+	int AnswerUnderCursor( const Layout& l ) // 1: yes, 0: no, -1: none
+	{
+		if( CursorY < AskTop( l ) + 52 || CursorY >= AskTop( l ) + 78 ) return -1;
+		for( int isYes = 0; isYes < 2; ++isYes )
+			if( CursorX >= AnswerLeft( l, isYes ) && CursorX < AnswerLeft( l, isYes ) + ANSWER_W ) return isYes;
+		return -1;
+	}
+	void DrawQuestion( const Layout& l, int pentagram )
+	{
+		const int x = AskLeft( l ), y = AskTop( l );
+		const uchar edge[] = { 201, 197, 207 };
+		for( int i = 0; i < (int) countof( edge ); ++i ) Fill( x + i, y + i, ASK_W - i * 2, ASK_H - i * 2, edge[ i ] );
+		Fill( x + 3, y + 3, ASK_W - 6, ASK_H - 6, 0 );
+		const int seconds = (int) max( (i64) 0, ( VideoTime - GetTickCountTh() + 1000_ms - 1 ) / 1000_ms );
+		const char* question = "Keep this display mode?";
+		const string rest = "The old one returns in " + to_string( seconds );
+		DrawString( Gold16, SelectedColors, x + ( ASK_W - TextWidth( Gold16, question ) ) / 2, y + 10, question );
+		DrawString( Silver16, OptionColors, x + ( ASK_W - TextWidth( Silver16, rest.c_str() ) ) / 2, y + 28, rest.c_str() );
+		for( int isYes = 0; isYes < 2; ++isYes ){
+			const char* text = isYes ? "Yes" : "No";
+			const int left = AnswerLeft( l, isYes ) + ( ANSWER_W - TextWidth( Gold16, text ) ) / 2;
+			const bool isSelected = ( isYes != 0 ) == IsYesSelected;
+			DrawString( Gold16, isSelected ? SelectedColors : SectionColors, left, y + 57, text );
+			if( isSelected ) DrawCel( PentSpn2CELPtr, left - 19, y + 70, pentagram );
+		}
 	}
 
 	void ScrollStep() // the arrow or the track is held
@@ -740,6 +833,7 @@ void OptionsMenu_Open()
 	if( Section == BACK ) Section = 0;
 	OnSections = false;
 	Drag = DRAG_NONE;
+	IsModeRefused = false;
 	Menu_SetupMenuWindow( Window, 0 );
 }
 
@@ -747,6 +841,34 @@ void OptionsMenu_Open()
 bool OptionsMenu_IsOpen()
 {
 	return CurrentMenuWindowPtr == Window;
+}
+
+//----- (thmod) -----------------------------------------------------------
+void OptionsMenu_Update()
+{
+	if( Video == VIDEO_IDLE ) return;
+	const i64 now = GetTickCountTh();
+	if( Video == VIDEO_WAITING ){
+		if( ! OptionsMenu_IsOpen() || NewMode == CurrentMode() ){ Video = VIDEO_IDLE; return; }
+		if( now < VideoTime ) return;
+		OldMode = CurrentMode();
+		if( SetMode( NewMode ) ){
+			Video = VIDEO_ASKING;
+			VideoTime = GetTickCountTh() + 15000_ms;
+			IsYesSelected = IsAnswered = false;
+		}else{
+			Video = VIDEO_IDLE;
+			IsModeRefused = true;
+			SetMode( OldMode );
+		}
+		return;
+	}
+	const bool isYes = IsAnswered && IsYesSelected;
+	if( ! IsAnswered && now < VideoTime && OptionsMenu_IsOpen() ) return;
+	Video = VIDEO_IDLE;
+	if( isYes ) SaveMode( NewMode );
+	else SetMode( OldMode );
+	OptionsMenu_SaveNow();
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -769,6 +891,8 @@ void OptionsMenu_ApplyOnLoad()
 void OptionsMenu_Free()
 {
 	OptionsMenu_SaveNow();
+	if( Video == VIDEO_ASKING ) SetMode( OldMode ); // the game ended before the answer
+	Video = VIDEO_IDLE;
 	Silver16 = Gold16 = Gold24 = Font();
 	BarBack = BarArrows = BarThumb = Sprite();
 	IsArtLoaded = false;
@@ -835,20 +959,35 @@ void OptionsMenu_Draw()
 		first = o.description;
 		second = LockedReason( o );
 		if( ! second ){
-			isWarning = o.when != AT_ONCE;
-			second = o.when == AT_RESTART ? "Takes effect after you restart the game."
-			       : o.when == AT_LOAD    ? "Takes effect the next time you load a hero." : "Left / Right: change";
+			const ApplyTime when = WhenOf( o );
+			isWarning = when != AT_ONCE;
+			second = when == AT_RESTART ? "Takes effect after you restart the game."
+			       : when == AT_LOAD    ? "Takes effect the next time you load a hero."
+			       : Video == VIDEO_WAITING && ( o.type == OT_RESOLUTION || o.type == OT_WINDOW ) ? "Changes in a moment..." : "Left / Right: change";
 		}
 	}else if( Section < SECTIONS ) first = "Up / Down: section     Right: options";
+	if( IsModeRefused ){ second = "This display mode does not work here. The old one was kept."; isWarning = true; }
 	if( SaveFailed ){ second = "Could not save config.ini. The change is lost when you leave the game."; isWarning = true; }
 	const int middle = l.x + ( BOX_W + 12 ) / 2;
 	DrawString( Silver16, OptionColors, middle - TextWidth( Silver16, first ) / 2, l.separator + 6, first );
 	DrawString( Silver16, isWarning ? WarningColors : OptionColors, middle - TextWidth( Silver16, second ) / 2, l.separator + 24, second );
+	if( Video == VIDEO_ASKING ) DrawQuestion( l, pentagram );
 }
 
 //----- (thmod) -----------------------------------------------------------
 int OptionsMenu_Key( int key )
 {
+	if( Video == VIDEO_ASKING ){
+		switch( key ){
+		case VK_ESCAPE: Answer( false ); break;
+		case VK_RETURN: Answer( IsYesSelected ); break;
+		case VK_LEFT: case VK_RIGHT: case VK_TAB:
+			IsYesSelected = ! IsYesSelected;
+			PlayGlobalSound( S_75_I_TITLEMOV );
+			break;
+		}
+		return 1;
+	}
 	const int count = CountOf( Section );
 	int& selected = Selected[ Section ];
 	const int old = selected;
@@ -888,7 +1027,10 @@ int OptionsMenu_Key( int key )
 	case VK_END:    selected = count - 1; break;
 	case VK_LEFT:   Step( OptionAt( selected ), -1, true ); break;
 	case VK_RIGHT:  Step( OptionAt( selected ), 1, true ); break;
-	case VK_RETURN: Step( OptionAt( selected ), 1, true ); break;
+	case VK_RETURN:
+		if( Video == VIDEO_WAITING && WhenOf( OptionAt( selected ) ) == AT_ONCE && is( OptionAt( selected ).type, OT_RESOLUTION, OT_WINDOW ) ) VideoTime = 0; // now
+		else Step( OptionAt( selected ), 1, true );
+		break;
 	default: return 1;
 	}
 	LimitToRange( selected, 0, count - 1 );
@@ -906,6 +1048,11 @@ int OptionsMenu_MouseButton( bool isDown )
 		return wasDragging;
 	}
 	const Layout l = GetLayout();
+	if( Video == VIDEO_ASKING ){
+		const int answer = AnswerUnderCursor( l );
+		if( answer >= 0 ) Answer( answer != 0 );
+		return 1;
+	}
 	if( ! IsInWindow( l ) ) return 1; // nothing under the window reacts while it is open
 	const int section = SectionUnderCursor( l );
 	if( section == BACK ){ Close(); return 1; }
@@ -957,6 +1104,11 @@ void OptionsMenu_MouseMove()
 	if( CursorX == oldX && CursorY == oldY ) return;
 	oldX = CursorX; oldY = CursorY;
 	const Layout l = GetLayout();
+	if( Video == VIDEO_ASKING ){
+		const int answer = AnswerUnderCursor( l );
+		if( answer >= 0 ) IsYesSelected = answer != 0;
+		return;
+	}
 	if( Drag == DRAG_LEVEL ){
 		SetPosition( OptionAt( Selected[ Section ] ), LevelUnderCursor( l ) );
 	}else if( Drag == DRAG_THUMB ){
@@ -972,7 +1124,7 @@ void OptionsMenu_MouseMove()
 //----- (thmod) -----------------------------------------------------------
 void OptionsMenu_Wheel( int delta )
 {
-	if( ! HasBar() || ! delta || Drag != DRAG_NONE ) return;
+	if( ! HasBar() || ! delta || Drag != DRAG_NONE || Video == VIDEO_ASKING ) return;
 	ScrollTo( First[ Section ] + ( delta > 0 ? -3 : 3 ) );
 	const int row = RowUnderCursor( GetLayout() );
 	if( row >= 0 ) Selected[ Section ] = row;
