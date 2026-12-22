@@ -492,6 +492,9 @@
     <ClCompile Include="src\AffixesSigil.cpp">
       <Filter>Resource Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\LangPack.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\Localization.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -592,6 +595,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\MenuPortrait.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\LangPack.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\LinuxCompat.h">

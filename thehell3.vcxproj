@@ -143,27 +143,69 @@
     <ClCompile Include="src\automap.cpp" />
     <ClCompile Include="src\BaseItems.cpp" />
     <ClCompile Include="src\BaseMonster.cpp" />
+    <ClCompile Include="src\LangPack.cpp" />
     <ClCompile Include="src\Localization.cpp" />
-    <ClCompile Include="src\LocalizationID.cpp" />
-    <ClCompile Include="src\LocalizationPT.cpp" />
-    <ClCompile Include="src\LocalizationES.cpp" />
-    <ClCompile Include="src\LocalizationIT.cpp" />
-    <ClCompile Include="src\LocalizationFR.cpp" />
-    <ClCompile Include="src\LocalizationPL.cpp" />
-    <ClCompile Include="src\LocalizationCHI.cpp" />
-    <ClCompile Include="src\LocalizationDE.cpp" />
-    <ClCompile Include="src\LocalizationTR.cpp" />
-    <ClCompile Include="src\LocalizationDA.cpp" />
-    <ClCompile Include="src\LocalizationBG.cpp" />
-    <ClCompile Include="src\LocalizationNL.cpp" />
-    <ClCompile Include="src\LocalizationUK.cpp" />
-    <ClCompile Include="src\LocalizationKO.cpp" />
-    <ClCompile Include="src\LocalizationJA.cpp" />
-    <ClCompile Include="src\LocalizationAR.cpp" />
-    <ClCompile Include="src\LocalizationHIN.cpp" />
-    <ClCompile Include="src\LocalizationSW.cpp" />
-    <ClCompile Include="src\LocalizationCS.cpp" />
-    <ClCompile Include="src\LocalizationHR.cpp" />
+    <!-- (thmod) read by tools/build_lang.py, not compiled: see LANG_TABLES_IN_EXE in Localization.cpp -->
+    <ClCompile Include="src\LocalizationID.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationPT.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationES.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationIT.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationFR.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationPL.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationCHI.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationDE.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationTR.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationDA.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationBG.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationNL.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationUK.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationKO.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationJA.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationAR.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationHIN.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationSW.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationCS.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\LocalizationHR.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\DynamicZoom.cpp" />
     <ClCompile Include="src\HindiText.cpp" />
     <ClCompile Include="src\ArabicText.cpp" />
@@ -312,6 +354,7 @@
     <ClInclude Include="src\BitsBytes.h" />
     <ClInclude Include="src\AnimOrbs.h" />
     <ClInclude Include="src\MenuPortrait.h" />
+    <ClInclude Include="src\LangPack.h" />
     <ClInclude Include="src\LinuxCompat.h" />
     <ClInclude Include="src\ItemOverlay.h" />
     <ClInclude Include="src\stb_image.h" />

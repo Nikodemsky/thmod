@@ -21,3 +21,5 @@ lib/oggvorbis/
 ipch/
 x64/
 github-repo-assets/
+# built by tools/build_lang.py
+/TH_lang.mor

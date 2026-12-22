@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "LangPack.h"
 
 // =============================================================================
 //  Localization.cpp  ó  The Hell 4 localization data & lookups (th4)
@@ -10,6 +11,13 @@
 //      overlay mechanisms, what is done, terminology, and how to continue.
 //
 //  Language is an index; English (LANG_EN=0) is the guaranteed fallback.
+//
+//  (thmod) The translations are NOT compiled in. tools/build_lang.py reads them from this file
+//  (Russian) and from Localization??.cpp (the rest) and packs them into TH_lang.mor; the game
+//  loads the active language from there (LangPack.cpp). So: edit the tables as before, then run
+//  the script instead of rebuilding the exe. LANG_TABLES_IN_EXE marks the parts that only the
+//  script reads; defining it, and building Localization??.cpp again, brings back the old exe.
+//
 //  This file owns:
 //    * GameLanguage / LanguageNames         (the active-language state)
 //    * MonsterNameLoc[BM_COUNT][LANG_COUNT]  (per-monster name translations)
@@ -28,13 +36,17 @@ int GameLanguage = LANG_EN;
 // Per-monster name translations, keyed [BASE_MONSTER id][language].
 // Column 0 (English) is left null: the English name lives in BaseMonsters[].name
 // and is the canonical fallback. A null entry => fall back to English.
+#ifdef LANG_TABLES_IN_EXE
 const char* MonsterNameLoc[ BM_COUNT ][ LANG_COUNT ] = {};
+#endif
 
 //----- (th4) ------------------------------------------------------------
 // Populate translation tables + select the font script for the active language.
 // Called once at startup, AFTER config (GameLanguage known) and BEFORE monsters spawn.
+#ifdef LANG_TABLES_IN_EXE
 static void InitUniqueMonsterNames(); // fwd decl (defined below)
 static void InitLanguageOverlays();   // fwd decl (defined at file end, after all tables)
+#endif
 //----- (th4) ----- Chinese (GB2312) text iteration --------------------------------------
 // Every text loop in the engine walks BYTES and maps each one Codepage[b] -> FontIndex[..]
 // -> letterID. GB2312 is TWO bytes per character, so those loops feed a lead byte into an
@@ -184,7 +196,9 @@ int ChiNextBig( const unsigned char* s, int* letterID, int* pixW )
 
 void InitLocalization()
 {
+#ifdef LANG_TABLES_IN_EXE
 	InitLanguageOverlays(); // register per-language string/index overlay tables
+#endif
 	// --- In-game font SCRIPT selection (pipeline A). English/Latin keep defaults;
 	//     Russian uses the Cyrillic (CP1251) tables. Add a script = add a case. ---
 	switch( GameLanguage ){
@@ -347,6 +361,7 @@ void InitLocalization()
 			break;
 	}
 
+#ifdef LANG_TABLES_IN_EXE
 	// --- Russian (LANG_RU) base-monster names (CP1251 bytes) ---
 	MonsterNameLoc[ BM_0_BURNED_CORPSE ][ LANG_RU ] = "\xCE\xE1\xE3\xEE\xF0\xE5\xE2\xF8\xE8\xE9 \xD2\xF0\xF3\xEF"; // Œ·„ÓÂ‚¯ËÈ “ÛÔ
 	MonsterNameLoc[ BM_1_OBLIVION_KNIGHT ][ LANG_RU ] = "\xD0\xFB\xF6\xE0\xF0\xFC \xC7\xE0\xE1\xE2\xE5\xED\xE8\xFF"; // –˚ˆ‡¸ «‡·‚ÂÌËˇ
@@ -773,11 +788,13 @@ void InitLocalization()
 	MonsterNameLoc[ BM_H_423_ROG_H_B_BLACK_ARCHER ][ LANG_RU ] = "\xD7\xB8\xF0\xED\xFB\xE9 \xEB\xF3\xF7\xED\xE8\xEA";	// (th4) DC mission 26
 	MonsterNameLoc[ BM_H_412_WAR_H_X_EXEC ][ LANG_RU ] = "\xCF\xE0\xEB\xE0\xF7";	// (th4) DC mission 12
 	InitUniqueMonsterNames();
+#endif
 }
 //----- (th4) ------------------------------------------------------------
 // Single lookup seam for monster display names. Returns a translated name for
 // the active language, or the English name when there is no translation.
 // (th4) Indonesian monster/boss names (defined in LocalizationID.cpp)
+#ifdef LANG_TABLES_IN_EXE
 extern const char* ID_MonsterName( int id );
 extern const char* ID_UniqueMonsterName( int id );
 extern const char* PT_MonsterName( int id );        // (th4) Portuguese
@@ -885,6 +902,13 @@ const char* LocalizedMonsterName( const BaseMonster* bm )
 	}
 	return bm->name;                       // English fallback
 }
+#else
+const char* LocalizedMonsterName( const BaseMonster* bm )
+{
+	const char* t = LangPack_ByNumber( LPN_MONSTER, bm->id );
+	return t && t[0] ? t : bm->name;
+}
+#endif
 
 // =============================================================================
 //  Unique (boss) monster name translations.  Keyed [UNIQUE_MONSTER id][language].
@@ -892,6 +916,7 @@ const char* LocalizedMonsterName( const BaseMonster* bm )
 //  is the fallback. Style: proper names transliterated; coined gothic names
 //  translated by meaning. Names with …/® use the current font fallback (»/≈).
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 const char* UniqueMonsterNameLoc[ UM_count ][ LANG_COUNT ] = {};
 
 //----- (th4) ------------------------------------------------------------
@@ -1943,6 +1968,14 @@ const char* LocalizedUniqueMonsterName( const UniqueMonster* um )
 	}
 	return um ? um->NamePtr : 0;
 }
+#else
+const char* LocalizedUniqueMonsterName( const UniqueMonster* um )
+{
+	if( !um ) return 0;
+	const char* t = LangPack_ByNumber( LPN_UNIQUE_MONSTER, um->id );
+	return t && t[0] ? t : um->NamePtr;
+}
+#endif
 
 
 // =============================================================================
@@ -1987,6 +2020,7 @@ enum {
 };
 enum { OVL_SPEECH = 0, OVL_ONSCREEN, OVL_QUEST, OVL_IDX_COUNT };
 
+#ifdef LANG_TABLES_IN_EXE
 struct StrTableRef { const UiStr*  tbl; int n; };
 struct IdxTableRef { const IdxStr* tbl; int n; };
 
@@ -2059,7 +2093,22 @@ extern const UiStr*  CS_GetStrTable( int ovlId, int* n );   // (th4) Czech, Loca
 extern const IdxStr* CS_GetIdxTable( int ovlId, int* n );
 extern const UiStr*  HR_GetStrTable( int ovlId, int* n );   // (th4) Croatian, LocalizationHR.cpp
 extern const IdxStr* HR_GetIdxTable( int ovlId, int* n );
+#else
+static const char* xlate( int id, const char* en )
+{
+	if( GameLanguage == LANG_EN || !en || !en[0] ) return en;
+	const char* t = LangPack_ByText( id, en );
+	return t ? t : en;
+}
+static char* xlateIdx( int id, int index, char* en )
+{
+	if( GameLanguage == LANG_EN ) return en;
+	const char* t = LangPack_ByNumber( id, index );
+	return t ? (char*)t : en;
+}
+#endif
 
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr UiStrings[] = {
 	{ "You have %u gold", "\xD3 \xE2\xE0\xF1 %u \xE7\xEE\xEB\xEE\xF2\xE0" },
 	{ "How many coins", "\xD1\xEA\xEE\xEB\xFC\xEA\xEE \xEC\xEE\xED\xE5\xF2" },
@@ -3260,8 +3309,10 @@ static const UiStr UiStrings[] = {
 	{ "T%i: %s, %i gold", "\xD2%i: %s, %i \xE7\xEE\xEB\xEE\xF2\xE0" },
 	{ "combine for %i gold", "\xEE\xE1\xFA\xE5\xE4\xE8\xED\xE8\xF2\xFC \xE7\xE0 %i \xE7\xEE\xEB\xEE\xF2\xE0" },
 };
+#endif
 
 //----- (th4) ------------------------------------------------------------
+#ifdef LANG_TABLES_IN_EXE
 const char* LocalizedTraitName( TraitId id )
 {
 	if( GameLanguage == LANG_ID ) return ID_TraitName( id );
@@ -3401,6 +3452,13 @@ const char* LocalizedTraitName( TraitId id )
 	}
 	return nullptr;
 }
+#else
+const char* LocalizedTraitName( TraitId id )
+{
+	return LangPack_ByNumber( LPN_TRAIT_NAME, int( id ) );
+}
+#endif
+#ifdef LANG_TABLES_IN_EXE
 const char* LocalizedTraitBenefit( TraitId id )
 {
 	if( GameLanguage == LANG_ID ) return ID_TraitBenefit( id );
@@ -3539,6 +3597,13 @@ const char* LocalizedTraitBenefit( TraitId id )
 	}
 	return nullptr;
 }
+#else
+const char* LocalizedTraitBenefit( TraitId id )
+{
+	return LangPack_ByNumber( LPN_TRAIT_BENEFIT, int( id ) );
+}
+#endif
+#ifdef LANG_TABLES_IN_EXE
 const char* LocalizedTraitPenalty( TraitId id )
 {
 	if( GameLanguage == LANG_ID ) return ID_TraitPenalty( id );
@@ -3677,6 +3742,12 @@ const char* LocalizedTraitPenalty( TraitId id )
 	}
 	return nullptr;
 }
+#else
+const char* LocalizedTraitPenalty( TraitId id )
+{
+	return LangPack_ByNumber( LPN_TRAIT_PENALTY, int( id ) );
+}
+#endif
 
 
 const char* L( const char* en )
@@ -3692,6 +3763,7 @@ const char* L( const char* en )
 //  NOT raw CP1251 like L(). English is returned unchanged for LANG_EN or when
 //  no row matches, so the English build is never affected.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr MenuStrings[] = {
 	{ "None Selected", "\x8D\x85 \x82\x9B\x81\x90\x80\x8D\x8E" },   // (th4) was missing -> fell through to English
 	{ "Benefit: %s\n\nPenalty: %s", "\x8F\x8B\x9E\x91: %s\n\n\x8C\x88\x8D\x93\x91: %s" },   // (th4) was missing -> fell through to English
@@ -3909,6 +3981,7 @@ static const UiStr MenuStrings[] = {
 	{ "Only %s characters may join this game.", "\x82\x95\x8E\x84 \x92\x8E\x8B\x9C\x8A\x8E \x84\x8B\x9F \x90\x85\x86\x88\x8C\x80 %s." },
 	{ "Coliseum Game", "\x88\x83\x90\x80 \x82 \x8A\x8E\x8B\x88\x87\x85\x85" },
 };
+#endif
 const char* LMenu( const char* en )
 {
 	return xlate( OVL_MENU, en );
@@ -3932,6 +4005,7 @@ bool LMenuHas( const char* en )
 //  Display-only: routed at the single strcpy(FullMagicalItemName, uniq.Name) site.
 //  Remaining batches append to UniqueItemStrings[] in future sessions.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr UniqueItemStrings[] = {
 	{ "Reign of Blood", "\xD6\xE0\xF0\xF1\xF2\xE2\xEE\x20\xCA\xF0\xEE\xE2\xE8" },
 	{ "Abaziil's Promise", "\xCE\xE1\xE5\xF9\xE0\xED\xE8\xE5 \xC0\xE1\xE0\xE7\xE8\xE8\xEB\xE0" },
@@ -6899,6 +6973,7 @@ static const UiStr UniqueItemStrings[] = {
 	{ "Crimson Arsenal", "\xC1\xE0\xE3\xF0\xEE\xE2\xFB\xE9 \xC0\xF0\xF1\xE5\xED\xE0\xEB" },
 	{ "War Arsenal", "\xC2\xEE\xE5\xED\xED\xFB\xE9 \xC0\xF0\xF1\xE5\xED\xE0\xEB" },
 };
+#endif
 
 
 
@@ -6916,6 +6991,7 @@ const char* LocalizedUniqueItemName( const char* en )
 //    suffix: sprints("%s of %s", base, suffixName)  -> "ÃÂ˜ ¿„ÓÌËË"
 //  Note: the literal " of " glue is localized separately at the compose site.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr AffixPrefixStrings[] = {
 	{ "Abjurer's", "\xCE\xF2\xF0\xE0\xE6\xE0\xF2\xE5\xEB\xFF" },
 	{ "Abundance", "\xC8\xE7\xEE\xE1\xE8\xEB\xFC\xED\xFB\xE9" },
@@ -7232,6 +7308,8 @@ static const UiStr AffixPrefixStrings[] = {
 	{ "weird", "\xEF\xF0\xE8\xF7\xF3\xE4\xEB\xE8\xE2\xFB\xE9" },
 	{ "white", "\xE1\xE5\xEB\xFB\xE9" },
 };
+#endif
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr AffixSuffixStrings[] = {
 	{ "Absolution", "\xCE\xF2\xEF\xF3\xF9\xE5\xED\xE8\xFF" },
 	{ "Abundance", "\xC8\xE7\xEE\xE1\xE8\xEB\xE8\xFF" },
@@ -7592,6 +7670,7 @@ static const UiStr AffixSuffixStrings[] = {
 	{ "wizardry", "\xE2\xEE\xEB\xF8\xE5\xE1\xF1\xF2\xE2\xE0" },
 	{ "zest", "\xEF\xFB\xEB\xE0" },
 };
+#endif
 
 //----- (th4) ------------------------------------------------------------
 // [th4] lookupUiTable() was superseded by the generic xlate(OVL_*,en) resolver
@@ -7608,6 +7687,7 @@ const char* LocalizedAffixSuffix( const char* en )
 //  strstr/strcmp/*(int*) item-flagging logic is unaffected.
 //  More names append here next session.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr BaseItemStrings[] = {
 	{ "Aketon", "\xC0\xEA\xE5\xF2\xEE\xED" },
 	{ "Ancestor Helmet", "\xD8\xEB\xE5\xEC \xCF\xF0\xE5\xE4\xEA\xEE\xE2" },
@@ -9872,6 +9952,7 @@ static const UiStr BaseItemStrings[] = {
 	{ "Kanabo", "\xCA\xE0\xED\xE0\xE1\xEE" },
 	{ "Sharpened Sword", "\xC7\xE0\xF2\xEE\xF7\xE5\xED\xED\xFB\xE9 \xCC\xE5\xF7" },
 };
+#endif
 
 //----- (th4) ------------------------------------------------------------
 const char* LocalizedBaseItemName( const char* en )
@@ -9883,6 +9964,7 @@ const char* LocalizedBaseItemName( const char* en )
 //  DISPLAY-ONLY: hooked at the 3 Name2->FullMagicalItemName copy sites, NOT the
 //  strcmp/strcmpi logic sites (Scepter/crossbow checks stay English).
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr BaseName2Strings[] = {
 	{ "Acid Flasks", "\xCA\xE8\xF1\xEB\xEE\xF2\xED\xFB\xE5 \xCA\xEE\xEB\xE1\xFB" },
 	{ "Amulet", "\xC0\xEC\xF3\xEB\xE5\xF2" },
@@ -10116,6 +10198,7 @@ static const UiStr BaseName2Strings[] = {
 	{ "staff", "\xEF\xEE\xF1\xEE\xF5" },
 	{ "sword", "\xEC\xE5\xF7" },
 };
+#endif
 
 //----- (th4) ------------------------------------------------------------
 const char* LocalizedBaseName2( const char* en )
@@ -10126,6 +10209,7 @@ const char* LocalizedBaseName2( const char* en )
 //  don't collide with affix-name entries in L() (e.g. "Fire" as affix suffix
 //  -> "Œ„Ìˇ" vs. element -> "Ó„Ì˛"). Dative case (for "Í ÒÓÔÓÚË‚ÎÂÌË˛ X").
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr ElementStrings[] = {
 	{ "Physical", "\xF4\xE8\xE7\xE8\xF7\xE5\xF1\xEA\xEE\xEC\xF3" },
 	{ "Fire", "\xEE\xE3\xED\xFE" },
@@ -10135,15 +10219,19 @@ static const UiStr ElementStrings[] = {
 	{ "Holy", "\xF1\xE2\xE5\xF2\xF3" },
 	{ "Cold", "\xF5\xEE\xEB\xEE\xE4\xF3" },
 };
+#endif
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr SpiciesStrings[] = {
 	{ "Undead", "\xED\xE5\xE6\xE8\xF2\xE8" },
 	{ "Demons", "\xE4\xE5\xEC\xEE\xED\xE0\xEC" },
 	{ "Beasts", "\xE7\xE2\xE5\xF0\xFF\xEC" },
 	{ "Unknown", "\xED\xE5\xE8\xE7\xE2\xE5\xF1\xF2\xED\xFB\xEC" },
 };
+#endif
 const char* LocalizedElement( const char* en )
 { return xlate( OVL_ELEMENT, en ); }
 
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr IceAgeNameStrings[] = {
 	// (th4) +86 Ice Age names. Policy per UniqueMonsterNameLoc: proper names
 	// transliterated, coined gothic compounds translated by meaning, "X the Y"
@@ -10303,6 +10391,7 @@ static const UiStr IceAgeNameStrings[] = {
 	{ "Xurtr", "\xCA\xF1\xF3\xF0\xF2\xF0" },
 	{ "Zdog Bigcut", "\xC7\xE4\xEE\xE3 \xC1\xEE\xEB\xFC\xF8\xE5\xF0\xE5\xE7" },
 };
+#endif
 const char* LocalizedIceAgeName( const char* en )
 { return xlate( OVL_ICEAGE, en ); }
 
@@ -10313,6 +10402,7 @@ const char* LocalizedSpicies( const char* en )
 //  Spell names (built-in item affixes, staffs, scrolls: "Staff of Firebolt").
 //  Genitive case for natural "œÓÒÓı Œ„ÌÂÌÌÓÈ —ÚÂÎ˚". Dedicated table.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr SpellNameStrings[] = {
 	{ "Mercenaries", "\xCD\xE0\xE5\xEC\xED\xE8\xEA\xE8" },
 	{ "Fire Bolt", "\xCE\xE3\xED\xE5\xED\xED\xEE\xE9 \xD1\xF2\xF0\xE5\xEB\xFB" },
@@ -10395,9 +10485,11 @@ static const UiStr SpellNameStrings[] = {
 	{ "hellboar", "\xC0\xE4\xF1\xEA\xEE\xE3\xEE \xC2\xE5\xEF\xF0\xFF" },
 	{ "siegebreaker beast", "\xC7\xE2\xE5\xF0\xFF-\xCE\xF1\xE0\xE4\xEE\xEB\xEE\xEC\xE0" },
 };
+#endif
 const char* LocalizedSpell( const char* en )
 { return xlate( OVL_SPELL, en ); }
 
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr SpellNameNominativeStrings[] = {
 	{ "Mercenaries", "\xCD\xE0\xE5\xEC\xED\xE8\xEA\xE8" },
 	{ "Fire Bolt", "\xCE\xE3\xED\xE5\xED\xED\xE0\xFF \xD1\xF2\xF0\xE5\xEB\xE0" },
@@ -10478,6 +10570,7 @@ static const UiStr SpellNameNominativeStrings[] = {
 	{ "hellboar", "\xC0\xE4\xF1\xEA\xE8\xE9 \xC2\xE5\xEF\xF0\xFC" },
 	{ "siegebreaker beast", "\xC7\xE2\xE5\xF0\xFC-\xCE\xF1\xE0\xE4\xEE\xEB\xEE\xEC" },
 };
+#endif
 const char* LocalizedSpellNominative( const char* en )
 { return xlate( OVL_SPELL_NOM, en ); }
 
@@ -10486,6 +10579,7 @@ const char* LocalizedSpellNominative( const char* en )
 //  Perk / synergy / symptom names & descriptions. Descriptions preserve %i,
 //  %% and :: (line-break marker). Dedicated tables (own lookup).
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr PerkNameStrings[] = {
 	{ "Blessed Hammer", "\xD1\xE2\xFF\xF2\xEE\xE9\x20\xCC\xEE\xEB\xEE\xF2" },
 	{ "More Hammers", "\xC1\xEE\xEB\xFC\xF8\xE5\x20\xCC\xEE\xEB\xEE\xF2\xEE\xE2" },
@@ -10788,6 +10882,8 @@ static const UiStr PerkNameStrings[] = {
 	{ "Shadow Strike", "\xD3\xE4\xE0\xF0 \xE8\xE7 \xD2\xE5\xED\xE8" }, // (th4)
 	{ "Ricochet", "\xD0\xE8\xEA\xEE\xF8\xE5\xF2" }, // (th4) Ricochet perk
 };
+#endif
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr PerkDescStrings[] = {
 	{ "An orbiting Blessed Hammer::    smites for %i damage", "\xD1\xE2\xFF\xF2\xEE\xE9\x20\xCC\xEE\xEB\xEE\xF2\x20\xEA\xF0\xF3\xE6\xE8\xF2\x3A\x3A\x20\x20\x20\x20\xE8\x20\xF0\xE0\xE7\xE8\xF2\x20\xED\xE0\x20\x25\x69\x20\xF3\xF0\xEE\xED\xE0" },
 	{ "    add %i more::Blessed Hammers orbiting you", "\x20\x20\x20\x20\xE4\xEE\xE1\xE0\xE2\xEB\xFF\xE5\xF2\x20\xE5\xF9\xB8\x20\x25\x69\x3A\x3A\xD1\xE2\xFF\xF2\xFB\xF5\x20\xCC\xEE\xEB\xEE\xF2\xE0\x20\xE2\xEE\xEA\xF0\xF3\xE3\x20\xE2\xE0\xF1" },
@@ -11111,6 +11207,7 @@ static const UiStr PerkDescStrings[] = {
 	{ "hitting unaware monsters::while being hidden::    increases damage by %i%%", "\xF3\xE4\xE0\xF0 \xEF\xEE \xED\xE5 \xE7\xE0\xEC\xE5\xF2\xE8\xE2\xF8\xE5\xEC\xF3 \xE2\xE0\xF1::\xEC\xEE\xED\xF1\xF2\xF0\xF3, \xEF\xEE\xEA\xE0 \xE2\xFB \xF1\xEA\xF0\xFB\xF2\xFB,::    \xF3\xF1\xE8\xEB\xE8\xE2\xE0\xE5\xF2 \xF3\xF0\xEE\xED \xED\xE0 %i%%" }, // (th4)
 	{ "physical arrows ricochet::    off walls up to %i time(s)", "\xF4\xE8\xE7\xE8\xF7\xE5\xF1\xEA\xE8\xE5 \xF1\xF2\xF0\xE5\xEB\xFB \xF0\xE8\xEA\xEE\xF8\xE5\xF2\xFF\xF2::    \xEE\xF2 \xF1\xF2\xE5\xED \xE4\xEE %i \xF0\xE0\xE7" }, // (th4) Ricochet perk
 };
+#endif
 const char* LocalizedPerkName( const char* en )
 {
 	// (thmod) INQUISITOR'S FAVOUR: Acid Mastery adds to holy damage instead (Missile.cpp), so it is shown as Holy Mastery
@@ -11129,6 +11226,7 @@ const char* LocalizedPerkDesc( const char* en )
 //  this layer overrides at render time only when language == RU.
 //  ALL CAPS (game font has no lowercase). Preserve | (end) and \n (newline).
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 struct SpeechTr { int index; const char* ru; };
 static const SpeechTr SpeechStrings[] = {
 	{ 0, " \xC0\xD5, \xC8\xD1\xD2\xCE\xD0\xC8\xDF \xCE \xCD\xC0\xD8\xC5\xCC \xCA\xCE\xD0\xCE\xCB\xC5, \xC4\xC0?  \xD2\xD0\xC0\xC3\xC8\xD7\xC5\xD1\xCA\xCE\xC5 \xCF\xC0\xC4\xC5\xCD\xC8\xC5 \xCB\xC5\xCE\xD0\xC8\xCA\xC0 \xC1\xDB\xCB\xCE \xC6\xC5\xD1\xD2\xCE\xCA\xC8\xCC \xD3\xC4\xC0\xD0\xCE\xCC \xC4\xCB\xDF \xDD\xD2\xCE\xC9 \xC7\xC5\xCC\xCB\xC8.  \xCD\xC0\xD0\xCE\xC4 \xC2\xD1\xC5\xC3\xC4\xC0 \xCB\xDE\xC1\xC8\xCB \xCA\xCE\xD0\xCE\xCB\xDF, \xC0 \xD2\xC5\xCF\xC5\xD0\xDC \xC6\xC8\xC2\xA8\xD2 \xC2 \xD1\xCC\xC5\xD0\xD2\xCD\xCE\xCC \xD1\xD2\xD0\xC0\xD5\xC5 \xCF\xC5\xD0\xC5\xC4 \xCD\xC8\xCC.  \xC2\xCE\xCF\xD0\xCE\xD1, \xCA\xCE\xD2\xCE\xD0\xDB\xC9 \xDF \xCF\xCE\xD1\xD2\xCE\xDF\xCD\xCD\xCE \xC7\xC0\xC4\xC0\xDE \xD1\xC5\xC1\xC5 - \xCA\xC0\xCA \xCE\xCD \xCC\xCE\xC3 \xD2\xC0\xCA \xC4\xC0\xCB\xC5\xCA\xCE \xCF\xC0\xD1\xD2\xDC \xCE\xD2 \xD1\xC2\xC5\xD2\xC0, \xC2\xC5\xC4\xDC \xCB\xC5\xCE\xD0\xC8\xCA \xC2\xD1\xC5\xC3\xC4\xC0 \xC1\xDB\xCB \xD1\xC2\xDF\xD2\xC5\xC9\xD8\xC8\xCC \xC8\xC7 \xCB\xDE\xC4\xC5\xC9.  \xCB\xC8\xD8\xDC \xC3\xCD\xD3\xD1\xCD\xC5\xC9\xD8\xC8\xC5 \xD1\xC8\xCB\xDB \xC0\xC4\xC0 \xCC\xCE\xC3\xCB\xC8 \xD2\xC0\xCA \xCF\xCE\xCB\xCD\xCE\xD1\xD2\xDC\xDE \xD0\xC0\xC7\xD0\xD3\xD8\xC8\xD2\xDC \xD7\xC5\xCB\xCE\xC2\xC5\xCA\xC0 \xC8\xC7\xCD\xD3\xD2\xD0\xC8... |" },
@@ -11596,6 +11694,8 @@ static const SpeechTr SpeechStrings[] = {
 	{ 477, "\xC2\xEE\xF2 \xE8 \xE2\xF1\xB8. \xCD\xE0\xF8\xE0 \xEF\xEE\xF1\xEB\xE5\xE4\xED\xFF\xFF \xE1\xE8\xF2\xE2\xE0 \xF1 \xFD\xF2\xE8\xEC \xE3\xEE\xF0\xEE\xE4\xEE\xEC. \xCF\xEE\xEA\xE0 \xF2\xFB \xE1\xFB\xEB \xED\xE0 \xE7\xE0\xE4\xE0\xED\xE8\xFF\xF5, \xEC\xEE\xFF \xE0\xF0\xEC\xE8\xFF \xF0\xE0\xE7\xF0\xF3\xF8\xE8\xEB\xE0 \xE8 \xF1\xEE\xE6\xE3\xEB\xE0 \xE4\xE5\xF0\xE5\xE2\xED\xFE \xED\xE0\xE2\xE5\xF0\xF5\xF3 \xE8 \xEF\xE5\xF0\xE5\xE1\xE8\xEB\xE0 \xE2\xF1\xE5\xF5. \xCC\xFB \xEF\xEE\xE1\xE5\xE4\xE8\xEB\xE8. \xCB\xFE\xE4\xF1\xEA\xE0\xFF \xF3\xE3\xF0\xEE\xE7\xE0 \xF3\xED\xE8\xF7\xF2\xEE\xE6\xE5\xED\xE0. \xC8\xF5 \xEE\xF2\xE1\xEE\xF0\xED\xFB\xE5 \xE2\xEE\xE8\xED\xFB \xE1\xE5\xE6\xE0\xEB\xE8 \xE2 \xF1\xEE\xF1\xE5\xE4\xED\xFE\xFE \xE4\xE5\xF0\xE5\xE2\xED\xFE \xD0\xE5\xE9\xE2\xE5\xED\xF5\xEE\xEB\xFC\xEC. \xD0\xE0\xE7\xE2\xE5\xE4\xF7\xE8\xEA\xE8 \xE4\xEE\xED\xE5\xF1\xEB\xE8, \xF7\xF2\xEE \xF2\xE0\xEC\xEE\xF8\xED\xE8\xE9 \xEA\xF3\xE7\xED\xE5\xF6 \xE2\xEE\xF1\xF1\xF2\xE0\xEB \xE8\xE7 \xEC\xEE\xE3\xE8\xEB\xFB \xE8 \xE2\xE5\xE4\xB8\xF2 \xF2\xF3\xE4\xE0 \xEE\xF0\xE4\xF3 \xE7\xEE\xEC\xE1\xE8. \xC1\xEE\xEB\xE5\xE5 \xE6\xE0\xEB\xEA\xEE\xE3\xEE \xE7\xF0\xE5\xEB\xE8\xF9\xE0 \xE8 \xEF\xF0\xE5\xE4\xF1\xF2\xE0\xE2\xE8\xF2\xFC \xED\xE5\xEB\xFC\xE7\xFF.\n \n\xC8\xE7\xE1\xE0\xE2\xFC\xF1\xFF \xEE\xF2 \xFD\xF2\xE8\xF5 \xEA\xF0\xE5\xF2\xE8\xED\xEE\xE2 \xE8 \xE4\xEE\xEB\xEE\xE6\xE8 \xEC\xED\xE5. \xC8 \xEF\xEE\xE1\xFB\xF1\xF2\xF0\xE5\xE5. \xD3 \xEC\xE5\xED\xFF \xE5\xF1\xF2\xFC \xE7\xE0\xE1\xEE\xF2\xFB \xEF\xEE\xE2\xE0\xE6\xED\xE5\xE5.|" },	// (th4) DC mission 26
 	{ 478, "\xD5\xEE\xF0\xEE\xF8\xE0\xFF \xF0\xE0\xE1\xEE\xF2\xE0.\n \n\xC4\xEE\xF1\xF2\xEE\xE9\xED\xFB\xE9 \xF4\xE8\xED\xE0\xEB \xE4\xEB\xFF \xFD\xF2\xEE\xE3\xEE \xE3\xEE\xF0\xEE\xE4\xE0.\n \n\xDF \xE2\xE5\xEB\xFE \xF1\xE2\xEE\xE8\xEC \xF1\xEB\xF3\xE3\xE0\xEC \xEF\xE5\xF0\xE5\xF1\xF2\xF0\xEE\xE8\xF2\xFC \xE8 \xF3\xEA\xF0\xE5\xEF\xE8\xF2\xFC \xFD\xF2\xEE \xEC\xE5\xF1\xF2\xEE, \xEE\xED\xE8 \xF3\xF1\xF2\xF0\xEE\xFF\xF2 \xE7\xE4\xE5\xF1\xFC \xEE\xEF\xEB\xEE\xF2, \xF7\xF2\xEE\xE1\xFB \xE2\xEB\xE8\xE2\xE0\xF2\xFC \xE2 \xFD\xF2\xEE\xF2 \xEC\xE8\xF0 \xED\xEE\xE2\xFB\xF5 \xE4\xE5\xEC\xEE\xED\xEE\xE2.\n \n\xD7\xF2\xEE \xE4\xEE \xF2\xE5\xE1\xFF, \xF2\xE2\xEE\xFF \xF0\xEE\xEB\xFC \xE5\xF9\xB8 \xE2\xEF\xE5\xF0\xE5\xE4\xE8.\n \n\xCA\xEE\xE3\xE4\xE0-\xF2\xEE \xFF \xEF\xFB\xF2\xE0\xEB\xF1\xFF \xEE\xE2\xEB\xE0\xE4\xE5\xF2\xFC \xF0\xE0\xE7\xF3\xEC\xEE\xEC \xEA\xEE\xF0\xEE\xEB\xFF \xCB\xE5\xEE\xF0\xE8\xEA\xE0, \xEF\xF0\xE0\xE2\xE8\xE2\xF8\xE5\xE3\xEE \xFD\xF2\xE8\xEC\xE8 \xE7\xE5\xEC\xEB\xFF\xEC\xE8. \xCD\xEE \xEF\xEE\xF1\xEB\xE5 \xF1\xF2\xEE\xEB\xFC\xEA\xE8\xF5 \xEB\xE5\xF2 \xE7\xE0\xF2\xEE\xF7\xE5\xED\xE8\xFF \xEF\xEE\xE4 \xFD\xF2\xE8\xEC \xEF\xF0\xEE\xEA\xEB\xFF\xF2\xFB\xEC \xD1\xEE\xE1\xEE\xF0\xEE\xEC \xEC\xED\xE5 \xED\xE5 \xF5\xE2\xE0\xF2\xE8\xEB\xEE \xF1\xE8\xEB. \xCA\xEE\xF0\xEE\xEB\xFC \xEB\xE8\xF8\xE8\xEB\xF1\xFF \xF0\xE0\xF1\xF1\xF3\xE4\xEA\xE0. \xC8 \xE4\xEE\xE1\xF0\xFB\xE9 \xCB\xE0\xE7\xE0\xF0\xFC \xEF\xF0\xE5\xE4\xEB\xEE\xE6\xE8\xEB \xEC\xED\xE5 \xEF\xF0\xEE\xE4\xE5\xEB\xE0\xF2\xFC \xF2\xEE \xE6\xE5 \xF1 \xE5\xE3\xEE \xEC\xEB\xE0\xE4\xF8\xE8\xEC \xF1\xFB\xED\xEE\xEC \xC0\xEB\xFC\xE1\xF0\xE5\xF5\xF2\xEE\xEC. \xDD\xF2\xEE\xF2 \xE7\xE0\xEC\xFB\xF1\xE5\xEB \xF3\xE4\xE0\xEB\xF1\xFF. \xD1 \xF2\xE5\xF5 \xEF\xEE\xF0 \xFF \xE8\xF1\xEF\xEE\xEB\xFC\xE7\xF3\xFE \xF2\xE5\xEB\xEE \xC0\xEB\xFC\xE1\xF0\xE5\xF5\xF2\xE0 \xEA\xE0\xEA \xF1\xEE\xF1\xF3\xE4. \xCD\xEE \xEC\xED\xE5 \xED\xF3\xE6\xE5\xED \xED\xEE\xE2\xFB\xE9. \xC1\xEE\xEB\xE5\xE5 \xF1\xE8\xEB\xFC\xED\xEE\xE5 \xF2\xE5\xEB\xEE.\n \n\xDF \xF1 \xE8\xED\xF2\xE5\xF0\xE5\xF1\xEE\xEC \xF1\xEB\xE5\xE4\xE8\xEB \xE7\xE0 \xF2\xE2\xEE\xE8\xEC\xE8 \xF3\xF1\xEF\xE5\xF5\xE0\xEC\xE8 \xE8 \xF0\xE5\xF8\xE8\xEB, \xF7\xF2\xEE \xF2\xFB \xEC\xED\xE5 \xE2 \xFD\xF2\xEE\xEC \xEF\xEE\xEC\xEE\xE6\xE5\xF8\xFC. \xDF \xED\xE5 \xF1\xEF\xF0\xE0\xF8\xE8\xE2\xE0\xFE, \xFD\xF2\xEE \xF3\xE6\xE5 \xF0\xE5\xF8\xE5\xED\xEE. \xCE\xE1\xF0\xFF\xE4 \xED\xE0\xF7\xED\xB8\xF2\xF1\xFF \xE2\xF1\xEA\xEE\xF0\xE5 \xE2 \xCF\xE0\xED\xE4\xE5\xEC\xEE\xED\xE8\xF3\xEC\xE5, \xF2\xB8\xEC\xED\xFB\xE5 \xE6\xF0\xE5\xF6\xFB \xE2\xF1\xB8 \xEF\xEE\xE4\xE3\xEE\xF2\xEE\xE2\xE8\xEB\xE8.\n \n\xC0 \xEA\xEE\xE3\xE4\xE0 \xE2\xF1\xB8 \xE7\xE0\xEA\xEE\xED\xF7\xE8\xF2\xF1\xFF, \xFF \xEE\xF2\xEF\xF0\xE0\xE2\xEB\xFE\xF1\xFC \xED\xE0 \xE2\xEE\xF1\xF2\xEE\xEA, \xE7\xE0 \xEF\xF3\xF1\xF2\xFB\xED\xE8 \xC0\xF0\xE0\xED\xEE\xF5\xE0, \xF7\xF2\xEE\xE1\xFB \xED\xE0\xE9\xF2\xE8 \xEC\xEE\xE5\xE3\xEE \xF1\xF2\xE0\xF0\xF8\xE5\xE3\xEE \xE1\xF0\xE0\xF2\xE0, \xE7\xE0\xF2\xEE\xF7\xB8\xED\xED\xEE\xE3\xEE \xF2\xE0\xEC \xE2 \xE3\xF0\xEE\xE1\xED\xE8\xF6\xE5.\n \n\xD1\xF2\xF3\xEF\xE0\xE9 \xE2 \xEF\xEE\xF0\xF2\xE0\xEB, \xED\xE0\xF1 \xE6\xE4\xF3\xF2.|" },	// (th4) DC mission 26: the campaign ends
 };
+#endif
+#ifdef LANG_TABLES_IN_EXE
 struct OnScreenTr { int index; const char* ru; };
 static const OnScreenTr OnScreenStrings[] = {
 	{ 1, "\xC2 \xE3\xEE\xF0\xEE\xE4\xE5 \xED\xE5\xF2 \xEA\xE0\xF0\xF2\xFB" },
@@ -11712,6 +11812,7 @@ static const OnScreenTr OnScreenStrings[] = {
 	{ 112, "\xCF\xEE\xF0\xF2\xE0\xEB \xE2\xFB\xF5\xEE\xE4\xE0 \xEE\xF2\xEA\xF0\xFB\xEB\xF1\xFF" },
 	{ 113, "\xCC\xE8\xF1\xF1\xE8\xFF \xEF\xF0\xEE\xE2\xE0\xEB\xE5\xED\xE0!" },
 };
+#endif
 char* LocalizedOnScreenMessage( int index, char* en )
 {
 	return xlateIdx( OVL_ONSCREEN, index, en );
@@ -11722,6 +11823,7 @@ char* LocalizedSpeech( int index, char* en )
 	return xlateIdx( OVL_SPEECH, index, en );
 }
 
+#ifdef LANG_TABLES_IN_EXE
 struct QuestTr { int index; const char* ru; };
 static const QuestTr QuestStrings[] = {
 	{ 0, "\xCC\xC0\xC3\xC8\xD7\xC5\xD1\xCA\xC8\xC9 \xCA\xC0\xCC\xC5\xCD\xDC" },
@@ -11766,11 +11868,13 @@ static const QuestTr QuestStrings[] = {
 	{ 39, "\xC4\xCE\xC1\xCB\xC5\xD1\xD2\xDC" },
 	{ 40, "\xD2\xC0\xC9\xCD\xDB \xCC\xC0\xC3\xC8\xC8" },
 };
+#endif
 char* LocalizedQuestName( int index, char* en )
 {
 	return xlateIdx( OVL_QUEST, index, en );
 }
 
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr WarpNameStrings[] = {
 	{ "Level 1", "\xD3\xD0\xCE\xC2\xC5\xCD\xDC 1" },
 	{ "Level 2", "\xD3\xD0\xCE\xC2\xC5\xCD\xDC 2" },
@@ -11942,6 +12046,7 @@ static const UiStr WarpNameStrings[] = {
 	{ "(Danger: low)", "(\xCE\xEF\xE0\xF1\xED\xEE\xF1\xF2\xFC: \xED\xE8\xE7\xEA\xE0\xFF)" },
 	{ "(Danger: very high)", "(\xCE\xEF\xE0\xF1\xED\xEE\xF1\xF2\xFC: \xEE\xF7\xE5\xED\xFC \xE2\xFB\xF1\xEE\xEA\xE0\xFF)" },
 };
+#endif
 const char* LocalizedWarpName( const char* en )
 { return xlate( OVL_WARP, en ); }
 
@@ -11952,6 +12057,7 @@ const char* LocalizedWarpName( const char* en )
 //  inanimate, neuter and plural forms are identical, so they are omitted here
 //  and fall through to the nominative table (then to English for EN/ID/PT).
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 static const UiStr WarpNameAccusativeStrings_RU[] = {
 	{ "Arcane Prison", "\xD2\xC0\xC9\xCD\xD3\xDE\x20\xD2\xC5\xCC\xCD\xC8\xD6\xD3" }, // “¿…Õ”ﬁ “≈ÃÕ»÷”
 	{ "Blood Keep", "\xCA\xD0\xCE\xC2\xC0\xC2\xD3\xDE\x20\xCA\xD0\xC5\xCF\xCE\xD1\xD2\xDC" }, //  –Œ¬¿¬”ﬁ  –≈œŒ—“‹
@@ -11979,14 +12085,12 @@ static const UiStr WarpNameAccusativeStrings_RU[] = {
 	{ "the Valley of Despair", "\xC4\xCE\xCB\xC8\xCD\xD3\x20\xCE\xD2\xD7\xC0\xDF\xCD\xC8\xDF" }, // ƒŒÀ»Õ” Œ“◊¿ﬂÕ»ﬂ
 	{ "the Valor Tomb", "\xC3\xD0\xCE\xC1\xCD\xC8\xD6\xD3\x20\xC4\xCE\xC1\xCB\xC5\xD1\xD2\xC8" }, // √–Œ¡Õ»÷” ƒŒ¡À≈—“»
 };
-// Accusative dest-name for "To %s"/"Back To %s"/"down To %s" headers. RU-only;
+#endif
+// Accusative dest-name for "To %s"/"Back To %s"/"down To %s" headers. RU and PL;
 //  every other language (and any name not listed) falls back to the nominative.
 const char* LocalizedWarpNameAccusative( const char* en )
 {
-	if( GameLanguage == LANG_RU && en && en[0] ){
-		for( const UiStr& e : WarpNameAccusativeStrings_RU )
-			if( e.en[0] == en[0] && !strcmp( e.en, en ) ) return e.ru;
-	}else if( en && en[0] ){
+	if( en && en[0] ){
 		// (th4) Data-driven oblique lookup, same shape as LocalizedSpellNominative():
 		// no language gate. xlate() returns `en` unchanged when the active language
 		// registered no OVL_WARP_OBL table, so FR/IT/ES/PT/ID/EN keep the nominative
@@ -12015,6 +12119,7 @@ const char* LocalizedWarpNameAccusative( const char* en )
 //  ADD A LANGUAGE: add a block here mirroring the LANG_ID block below, pointing
 //  at that language's getters. That is the ONLY edit this file needs.
 // =============================================================================
+#ifdef LANG_TABLES_IN_EXE
 #define REG_STR(lang,id,arr)  registerStrTable( (lang), (id), (arr), (int)(sizeof(arr)/sizeof((arr)[0])) )
 
 static void InitLanguageOverlays()
@@ -12039,6 +12144,7 @@ static void InitLanguageOverlays()
 	REG_STR( LANG_RU, OVL_PERK_NAME,     PerkNameStrings );
 	REG_STR( LANG_RU, OVL_PERK_DESC,     PerkDescStrings );
 	REG_STR( LANG_RU, OVL_WARP,          WarpNameStrings );
+	REG_STR( LANG_RU, OVL_WARP_OBL,      WarpNameAccusativeStrings_RU );
 	registerIdxTable( LANG_RU, OVL_SPEECH,   (const IdxStr*)SpeechStrings,   (int)(sizeof(SpeechStrings)/sizeof(SpeechStrings[0])) );
 	registerIdxTable( LANG_RU, OVL_ONSCREEN, (const IdxStr*)OnScreenStrings, (int)(sizeof(OnScreenStrings)/sizeof(OnScreenStrings[0])) );
 	registerIdxTable( LANG_RU, OVL_QUEST,    (const IdxStr*)QuestStrings,    (int)(sizeof(QuestStrings)/sizeof(QuestStrings[0])) );
@@ -12281,6 +12387,7 @@ static void InitLanguageOverlays()
 		if( t && n ) registerIdxTable( LANG_KO, id, t, n );
 	}
 }
+#endif
 
 
 // =============================================================================
@@ -12292,6 +12399,7 @@ static void InitLanguageOverlays()
 //  otherwise so the English build is untouched. Extensible per language.
 // =============================================================================
 // (th4) Indonesian GC InfoWindow text (defined in LocalizationID.cpp)
+#ifdef LANG_TABLES_IN_EXE
 extern const char* ID_GCInfoName( int gc );
 extern const char* ID_GCInfoDesc( int gc );
 extern const char* PT_GCInfoName( int gc );   // (th4) Portuguese
@@ -12426,6 +12534,16 @@ const char* LocalizedGCInfoDesc( int gc )
 	}
 	return nullptr;
 }
+#else
+const char* LocalizedGCInfoName( int gc )
+{
+	return LangPack_ByNumber( LPN_GC_NAME, gc );
+}
+const char* LocalizedGCInfoDesc( int gc )
+{
+	return LangPack_ByNumber( LPN_GC_DESC, gc );
+}
+#endif
 
 const char* LocalizedGCInfoHeader( const char* en )
 {
