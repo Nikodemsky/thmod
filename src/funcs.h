@@ -2782,6 +2782,11 @@ constexpr int SiegeIconTrapper     = 257; // placeholder "T1"
 bool IsSiegemaster( int playerIndex );
 bool SiegeCrossbowShotSound( int playerIndex ); // (thmod) Siegemaster's own crossbow sound (test), Traits.cpp
 void SiegeSoundsFree(); // (thmod) FreeAllSound
+// (thmod) PISTOLEER VOICE (Traits.cpp): his own recording of a warrior line, by sound id (Engine.cpp PlayGlobalSound / PlayLocalSound)
+Sound* PistoleerVoice( int soundIndex, int playerIndex );
+Sound* PistoleerVoiceAt( int soundIndex, int row, int col );
+bool PistoleerVoiceIsPlaying( int soundIndex );
+void PistoleerVoiceFree(); // (thmod) FreeAllSound
 bool IsSiegeMinion( int baseMonsterIndex );
 int SiegeSpellIcon( int newIcon, int fallbackIcon );
 const char* SiegeMinionAnimFile( int baseMonsterIndex, int animationIndex );
