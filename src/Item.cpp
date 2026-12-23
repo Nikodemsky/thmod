@@ -1194,6 +1194,57 @@ bool __fastcall GoldAutoPlace( int playerIndex )
 	return false;
 }
 
+//----- (thmod) TWO PISTOLS -----------------------------------------------------------------------
+// The Pistoleer's Ambidextrous perk: a pistol in each hand, both fire on the same frame (PM_DoRangedAttack), as two
+// separate bullets with their own rolls to hit, crit and pierce. Each bullet takes the damage, +% damage and +damage of
+// ITS pistol; everything else (stats, other items, crits, accuracy) is shared. The right hand bullet (MSF_OFFHAND)
+// deals only a part of its damage (second value of the perk) and the maximum chance to hit is lower (first value).
+// Looks: PlrGFX\Warrior\Pistoleer\W?DG (LoadPlayerGFX). Multiplayer: hands and perks reach every client already.
+static WeaponShot PistolAdds[ PlayersMax_4 ][ 2 ]; // [0] left, [1] right: what this pistol alone adds, set in CalcCharParams
+
+bool CanWieldTwoPistols( int playerIndex )
+{
+	return (uint) playerIndex < PlayersMax_4 && Players[ playerIndex ].perk[ PERK_AMBIDEXTROUS ] > 0 && IsPistoleerLook( playerIndex );
+}
+bool IsTwoPistols( int playerIndex )
+{
+	if( !CanWieldTwoPistols( playerIndex ) ) return false;
+	const Item& left  = Players[ playerIndex ].OnBodySlots[ IS_LeftHand ];
+	const Item& right = Players[ playerIndex ].OnBodySlots[ IS_RightHand ];
+	return left.ItemCode == IC_23_PISTOL && left.IsReqMet && right.ItemCode == IC_23_PISTOL && right.IsReqMet;
+}
+WeaponShot GetWeaponShot( int playerIndex, int missileFlag )
+{
+	const Player& player = Players[ playerIndex ];
+	WeaponShot shot = { player.MinDamageFromItem, player.MaxDamageFromItem, player.ItemsAddDamagePercents, player.ItemsAddDamage };
+	if( IsTwoPistols( playerIndex ) ){ // the totals hold both pistols: take the other one out
+		const WeaponShot& other = PistolAdds[ playerIndex ][ missileFlag & MSF_OFFHAND ? 0 : 1 ];
+		shot.minDamage     -= other.minDamage;
+		shot.maxDamage     -= other.maxDamage;
+		shot.damagePercent -= other.damagePercent;
+		shot.addsDamage    -= other.addsDamage;
+	}
+	return shot;
+}
+int TwoPistolsMaxToHitPenalty( int playerIndex )
+{
+	return IsTwoPistols( playerIndex ) ? PerkValue( PERK_AMBIDEXTROUS, playerIndex, 0 ) : 0;
+}
+// Character panel: damage of one attack = both shots together (hand -1), or of one hand (0 left, 1 right)
+void TwoPistolsPanelDamage( int playerIndex, int& minDamage, int& maxDamage, int hand /*= -1*/ )
+{
+	if( !IsTwoPistols( playerIndex ) ) return;
+	minDamage = maxDamage = 0;
+	for( int h = 0; h < 2; ++h ){
+		if( hand != -1 && hand != h ) continue;
+		const WeaponShot shot = GetWeaponShot( playerIndex, h ? MSF_OFFHAND : 0 );
+		const int flat = shot.addsDamage + Players[ playerIndex ].BaseDamage;
+		const int part = h ? PerkValue( PERK_AMBIDEXTROUS, playerIndex, 1 ) : 100;
+		minDamage += ( flat + shot.minDamage + shot.minDamage * shot.damagePercent / 100 ) * part / 100;
+		maxDamage += ( flat + shot.maxDamage + shot.maxDamage * shot.damagePercent / 100 ) * part / 100;
+	}
+}
+
 //----- (th3) -------------------------------------------------------------
 bool OneHandSpecial(int playerIndex, Item& item)
 {
@@ -1202,7 +1253,8 @@ bool OneHandSpecial(int playerIndex, Item& item)
 	    && ( HasTrait(playerIndex, TraitId::MonkeyGrip)
 		  || player.fullClassId == PFC_ROGUE && !HasTrait(playerIndex, TraitId::Axepertise)
 		  || player.fullClassId == PFC_DIMACHAERUS )
-		  || item.ItemCode == IC_5_SHIELD && HasTrait(playerIndex, TraitId::TwoTowers);
+		  || item.ItemCode == IC_5_SHIELD && HasTrait(playerIndex, TraitId::TwoTowers)
+		  || item.ItemCode == IC_23_PISTOL && CanWieldTwoPistols(playerIndex); // (thmod) TWO PISTOLS
 }
 
 //----- (0041F9AF) --------------------------------------------------------
@@ -3486,6 +3538,7 @@ void __fastcall CalcCharParams(int playerIndex, int canLoadAnimFlag)
 
 	for( Item* itemPtr : equippedItems ){
 	    Item& item = *itemPtr;
+		const WeaponShot before = { minDamage, maxDamage, damagePercent, addsDamage }; // (thmod) TWO PISTOLS, see below
 		minDamage += item.MinDamage;
 		maxDamage += item.MaxDamage;
 		armorClass += item.ArmorClass;
@@ -3607,6 +3660,12 @@ void __fastcall CalcCharParams(int playerIndex, int canLoadAnimFlag)
 			case AE_CLVL_SUMMON_AC             : summonAc                       += e.minVal + player.CharLevel * e.maxVal / 100; break;
 			case AE_CLVL_SUMMON_HP             : summonHp                       += e.minVal + player.CharLevel * e.maxVal / 100; break;
 			case AE_CLVL_SUMMON_HP_PERCENT     : summonHpPercent                += e.minVal + player.CharLevel * e.maxVal / 100; break;
+			}
+		}
+		for( int hand = 0; hand < 2; ++hand ){ // (thmod) TWO PISTOLS: what this pistol alone added (GetWeaponShot)
+			if( itemPtr == &player.OnBodySlots[ hand ? IS_RightHand : IS_LeftHand ] && (uint) playerIndex < PlayersMax_4 ){
+				PistolAdds[ playerIndex ][ hand ] = { minDamage - before.minDamage, maxDamage - before.maxDamage,
+					damagePercent - before.damagePercent, addsDamage - before.addsDamage };
 			}
 		}
 		if( minThorns || maxThorns ){
@@ -5551,7 +5610,7 @@ LABEL_73:
 	//	++ii;
 	//}
 	// (th4) TWO TOWERS: one shield or two is the same look, but not the same files -- reload when that changes too (Player.cpp)
-	if( ( player.Appearance != appearance || TwoTowersGfxStale( playerIndex ) ) && canLoadAnimFlag && player.CurAction < PCA_10_NEW_LEVEL && player.CurAction != PCA_8_DEATH ){
+	if( ( player.Appearance != appearance || TwoTowersGfxStale( playerIndex ) || TwoPistolsGfxStale( playerIndex ) ) && canLoadAnimFlag && player.CurAction < PCA_10_NEW_LEVEL && player.CurAction != PCA_8_DEATH ){
 		player.Appearance = appearance;
 		player.LoadPlayerAnimationMask = PAF_0_NO;
 		LoadPlayerGFX(playerIndex, PAF_1_STAY);
@@ -5764,10 +5823,14 @@ void __fastcall RecalcReqMetForOnBodyItems( int playerIndex )
 		}
 	}
 	//----------------------------
+	// (thmod) TWO PISTOLS: without the perk (e.g. the points were taken back) the right hand pistol does nothing
+	const bool secondPistolIdle = player.OnBodySlots[ IS_LeftHand ].ItemCode == IC_23_PISTOL
+		&& player.OnBodySlots[ IS_RightHand ].ItemCode == IC_23_PISTOL && !CanWieldTwoPistols( playerIndex );
 
 	for( Item* itemPtr : equippedItems ){
 		Item& item = *itemPtr;
 		if( item.ItemCode != IC_M1_NONE
+			&& !( secondPistolIdle && itemPtr == &player.OnBodySlots[ IS_RightHand ] )
 			&& player.CharLevel >= item.RequiredLevel
 			&& CheckBaseItemClassReq( playerIndex, item.baseItemIndex )
 			&& !isItemBroken( item ) )

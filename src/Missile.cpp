@@ -945,6 +945,7 @@ int Calc_PvM_Ranged_Hit_Chance( int playerIndex, int monsterIndex, int distance,
 	if (HasTrait(playerIndex, TraitId::Frenzied)) {
 		maxChanceToHit -= 40 * maxChanceToHit / 100;
 	}
+	if( baseMissle.EffectType == MT_0_ARROW ) maxChanceToHit -= TwoPistolsMaxToHitPenalty( playerIndex ); // (thmod) TWO PISTOLS
 	LimitToMin(maxChanceToHit, 15);
 	LimitToRange(hitChance, 5, maxChanceToHit);
 	return hitChance;
@@ -1132,8 +1133,9 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 
 	if( effectType == MT_0_ARROW && damageType == ET_0_PHYSICAL ){ // physical arrow part (including magic arrow)
 	  if( !isBlessedHammer ){ // by (th4): hammer takes damage straight from the perk; skip player buildup, but still hit monster mitigation below
-		damage += damage * player.ItemsAddDamagePercents / 100; // +%damage affix effect applied to weapon only damage
-		int damageFromItem = RngFromRange(player.MinDamageFromItem, player.MaxDamageFromItem);// +damage affix applied
+		const WeaponShot shot = GetWeaponShot( playerIndex, missile.flag ); // (thmod) TWO PISTOLS: the pistol that fired this bullet
+		damage += damage * shot.damagePercent / 100; // +%damage affix effect applied to weapon only damage
+		int damageFromItem = RngFromRange(shot.minDamage, shot.maxDamage);// +damage affix applied
 		
 		if( ! trap ){ // certain affixes don't work on traps (flat additions)
 			damage += player.BaseDamage; // base damage is not applied to traps and elemental arrows
@@ -1143,7 +1145,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 				default:      damage = damage * (40 + PerkValue(PERK_STRONG_LATERALS, playerIndex)) / 100; break; // side damage = 40% + 10% per perk level of "strong laterals"
 				}
 			}			
-			damage += player.ItemsAddDamage;// +damage applied, but not for traps and elem.missiles
+			damage += shot.addsDamage;// +damage applied, but not for traps and elem.missiles
 			damage += RngFromRange(player.spiciesDamageMin[monsterClass], player.spiciesDamageMax[monsterClass]);// flat species damage not applied to trap damage
 		}
 		damage += damageFromItem * (player.spiciesDamagePercent[monsterClass]) / 100;
@@ -1160,6 +1162,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 		    maxArrowDamage *= 6; // animDelay + 2;
 		}
 		LimitToMax(damage, maxArrowDamage);
+		if( missile.flag & MSF_OFFHAND && IsTwoPistols( playerIndex ) ) damage = damage * PerkValue( PERK_AMBIDEXTROUS, playerIndex, 1 ) / 100; // (thmod) TWO PISTOLS
 		
 		if (HasTrait(playerIndex, TraitId::Cautious)) {
 			bool isPointBlank = abs(missile.CasterRow - monster.Row) > 1 || abs(missile.CasterCol - monster.Col) > 1;
@@ -4136,7 +4139,7 @@ void __fastcall MissileAttack( int missileIndex, int minDamage, int maxDamage, c
 			casterIndex = missile.CasterIndex;
 			int targetPlayerIndex = playerNum - 1;
 			if( targetPlayerIndex != casterIndex ){
-				isPlayerHit = PvP_Ranged(casterIndex, targetPlayerIndex, minDamage, maxDamage, missile.Distance, missile.BaseMissileIndex, isInternalHp, attackBlocked);
+				isPlayerHit = PvP_Ranged(casterIndex, targetPlayerIndex, minDamage, maxDamage, missile.Distance, missile.BaseMissileIndex, isInternalHp, attackBlocked, missile.flag);
 			}
 		}
 	}else{ // missile.CasterType == CT_1_MONSTER_AND_TRAP
@@ -4233,7 +4236,7 @@ void __fastcall MissileAttack( int missileIndex, int minDamage, int maxDamage, c
 }
 
 //----- (00432460) --------------------------------------------------------
-bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int minDamage, int maxDamage, int distance, int spellIndex, char mayBeIsTrap, uchar& attackBlocked )
+bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int minDamage, int maxDamage, int distance, int spellIndex, char mayBeIsTrap, uchar& attackBlocked, int missileFlag /*= 0*/ )
 {
 	Player& attacker = Players[attackerPlayerIndex];
 	Player& defender = Players[targetPlayerIndex];
@@ -4277,7 +4280,7 @@ bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int 
 			case PC_4_ROGUE:		hitChance += 10;		break;
 		}
 	}
-	LimitToRange(hitChance, 5, 95);
+	LimitToRange(hitChance, 5, 95 - (baseMissile.EffectType == MT_0_ARROW ? TwoPistolsMaxToHitPenalty( attackerPlayerIndex ) : 0)); // (thmod) TWO PISTOLS
 
 	if( toHitRandFactor >= hitChance ){ 
 		return 0;
@@ -4303,7 +4306,9 @@ bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int 
 	}else{
 		calculateDamage = RngFromRange(minDamage, maxDamage);
 		if( BaseMissiles[spellIndex].EffectType == MT_0_ARROW ){
-			calculateDamage += attacker.BaseDamage + attacker.ItemsAddDamage + calculateDamage * attacker.ItemsAddDamagePercents / 100;
+			const WeaponShot shot = GetWeaponShot( attackerPlayerIndex, missileFlag ); // (thmod) TWO PISTOLS
+			calculateDamage += attacker.BaseDamage + shot.addsDamage + calculateDamage * shot.damagePercent / 100;
+			if( missileFlag & MSF_OFFHAND && IsTwoPistols( attackerPlayerIndex ) ) calculateDamage = calculateDamage * PerkValue( PERK_AMBIDEXTROUS, attackerPlayerIndex, 1 ) / 100;
 		}
 		if( !mayBeIsTrap ){
 			calculateDamage <<= 6;
@@ -4503,6 +4508,22 @@ static short MissileLifts[ MissilesMax ];
 int MissileLift( int missileIndex )
 {
 	return (uint) missileIndex < MissilesMax ? MissileLifts[ missileIndex ] : 0;
+}
+
+// (thmod) DRAW SHIFT: px a missile is DRAWN aside for its whole flight (DrawMissile), like the lift above. For the two
+// bullets of a Pistoleer with two pistols, which fly along the same path. Reset for every new missile in CastMissile.
+static short MissileDrawShifts[ MissilesMax ][ 2 ];
+void MissileSetDrawShift( int missileIndex, int x, int y )
+{
+	if( (uint) missileIndex >= MissilesMax ) return;
+	MissileDrawShifts[ missileIndex ][ 0 ] = (short) x;
+	MissileDrawShifts[ missileIndex ][ 1 ] = (short) y;
+}
+void MissileDrawShift( int missileIndex, int& x, int& y )
+{
+	if( (uint) missileIndex >= MissilesMax ) return;
+	x += MissileDrawShifts[ missileIndex ][ 0 ];
+	y += MissileDrawShifts[ missileIndex ][ 1 ];
 }
 
 //----- (00432BB6) --------------------------------------------------------
@@ -6844,6 +6865,7 @@ int __fastcall CastMissile(int casterRow, int casterCol, int targetRow, int targ
 		}
 	}
 	MissileLifts[ missileIndex ] = 0; // (thmod) MISSILE LIFT: castFunc may pass one on (CastMagicExplosion)
+	MissileSetDrawShift( missileIndex, 0, 0 ); // (thmod) DRAW SHIFT
 	baseMissile.castFunc(missileIndex, casterRow, casterCol, targetRow, targetCol, casterDirection_missileIndex, casterType, casterIndex, damage);
 	// (thmod) MISSILE LIFT: the hero's own spell projectile, cast from where he stands (not a Hydra's, not a trap's)
 	if( casterType == CT_0_PLAYER && (uint) casterIndex < PlayersMax_4 && spellIndex > 0 && IsLiftedProjectile( baseMissileIndex )
@@ -8018,8 +8040,9 @@ void __fastcall ActArrow( int missileIndex )
 	}else{ // missile.CasterType == CT_0_PLAYER // TODO: change to switch everywhere, for CASTER_TYPE expandability
 		// 0043605D
 		Player& player = Players[missile.CasterIndex];
-		minDamage = player.MinDamageFromItem;
-		maxDamage = player.MaxDamageFromItem;
+		const WeaponShot shot = GetWeaponShot( missile.CasterIndex, missile.flag ); // (thmod) TWO PISTOLS
+		minDamage = shot.minDamage;
+		maxDamage = shot.maxDamage;
 	}
 	//00436099
 	if( missile.Row != missile.CasterRow || missile.Col != missile.CasterCol ){

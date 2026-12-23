@@ -3729,6 +3729,7 @@ int PerksPanelOrder[PERKS_MAX_800] =
 	PERK_OVERDRAW,
 	PERK_PRECISION,// lev 2
 	PERK_STOPPING_POWER, // lev 2
+	PERK_AMBIDEXTROUS, // (thmod) lev 8
 	PERK_HEAVY_DRAW,//ranger	
 	PERK_MUTILATION,// 3
 	PERK_STRONG_MERCENARIES,// lev 3
@@ -3960,3 +3961,18 @@ int PerksPanelOrder[PERKS_MAX_800] =
 	SYMP_INTERNAL_BLEEDING,
 	SYMP_NECROSIS,
 };
+
+// (thmod) Perks of the submod, copied into Perks[] by InitPerks: their ids are far from the table above (enums.h).
+Perk SubmodPerks[] = {
+	// values: points taken off the maximum chance to hit, damage of the right hand pistol in %
+	{ PERK_AMBIDEXTROUS, {"allows to wield two pistols,::both fire at once::    -%i%% maximum chance to hit", "    second pistol: %i%% damage"}, "Ambidextrous", {
+		/* 0*/ {   8, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/,  45,  35,0,0 /*sdmv*/, 15,  65 },
+		/* 1*/ {  12, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/,  40,  50,0,0 /*sdmv*/, 13,  70 },
+		/* 2*/ {  24, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/,  65,  80,0,0 /*sdmv*/, 10,  76 },
+		/* 3*/ {  35, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/,  75, 110,0,0 /*sdmv*/,  8,  82 },
+		/* 4*/ {  60, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/, 150, 150,0,0 /*sdmv*/,  5,  88 },
+		/* 5*/ {  80, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/, 190, 200,0,0 /*sdmv*/,  3,  94 },
+		/* 6*/ {  99, IPCM_GUARDIAN, {}/*perk*/, {}/*spell*/, 250, 250,0,0 /*sdmv*/,  0, 100 },
+	} },
+};
+extern const int SubmodPerksCount = countof(SubmodPerks);

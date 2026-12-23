@@ -625,8 +625,10 @@ void __fastcall PutCursorItemToInv( int playerIndex, int mX, int mY )
 		break;
 	case EL_1_ONE_HANDED: {
 		int wearDual = (int) is(player.fullClassId, PFC_ROGUE, PFC_DIMACHAERUS, PFC_SAVAGE, PFC_BERSERKER) | HasTrait(playerIndex, TraitId::TwoTowers) << 1;
-		bool itemIsCompatibleWithLeft  = IsArmItemsCompatible( leftHand,  cursorItem, wearDual );
-		bool itemIsCompatibleWithRight = IsArmItemsCompatible( rightHand, cursorItem, wearDual );
+		// (thmod) TWO PISTOLS: with the Ambidextrous perk a pistol goes with a pistol (not with any other weapon)
+		const bool twoPistols = cursorItem.ItemCode == IC_23_PISTOL && CanWieldTwoPistols( playerIndex );
+		bool itemIsCompatibleWithLeft  = IsArmItemsCompatible( leftHand,  cursorItem, wearDual | int(twoPistols && leftHand.ItemCode  == IC_23_PISTOL) );
+		bool itemIsCompatibleWithRight = IsArmItemsCompatible( rightHand, cursorItem, wearDual | int(twoPistols && rightHand.ItemCode == IC_23_PISTOL) );
 
 		if( slot.id == IS_RightHand ){
 			if( rightHand.ItemCode == IC_M1_NONE ){ // replace two-handed weapon. two-handed weapon moves to cursor
@@ -1038,6 +1040,7 @@ void DrawINVPanel()
 						if(is(curItem.ItemCode, IC_3_BOW, IC_18_FLASK, IC_19_TRAP, IC_21_KNIFE, IC_22_MALLET, IC_23_PISTOL))
 							shadowColor = -1;
 					}
+					else if (curItem.ItemCode == IC_23_PISTOL && CanWieldTwoPistols(CurrentPlayerIndex)) {} // (thmod) TWO PISTOLS
 					else if (is(curItem.ItemCode, IC_1_SWORD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_20_CLAW, IC_10_STAFF, IC_18_FLASK, IC_19_TRAP, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET, IC_23_PISTOL))
 						shadowColor = -1;
 				}

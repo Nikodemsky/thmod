@@ -411,6 +411,7 @@ bool PerkAvailable( int playerIndex, int perkIndex, int perkLevel )
 		case PERK_STOPPING_POWER:			available = HasTrait(playerIndex, TraitId::Pistoleer)
 											&& (!(player.gameChanger & BIT(GC_28_SUPERMUTANT)))
 											&& (!HasTrait(playerIndex, TraitId::ChromaticSkin)); break;
+		case PERK_AMBIDEXTROUS:				available = IsPistoleerLook(playerIndex); break; // (thmod) not the Terminator / Super Mutant / Enclave Soldier
 		case PERK_LETHALITY:
 		case PERK_PURGE:
 		case PERK_EXORCISM:					available = (player.ClassID == PC_1_ARCHER || HasTrait(playerIndex, TraitId::Ranger)); break;
@@ -673,6 +674,8 @@ void InitPerks()
 	memzero(PerkPanelLine);
 	memcpy(Perks + PERKS_ONLY_MAX_400, SynergyPerks, sizeof(SynergyPerks));
 	memcpy(Perks + PERKS_SYNERGY_MAX_750, SymptomPerks, sizeof(SymptomPerks));
+	extern Perk SubmodPerks[]; extern const int SubmodPerksCount; // (thmod) PerksData.cpp
+	for( int i = 0; i < SubmodPerksCount; ++i ) Perks[ SubmodPerks[i].id ] = SubmodPerks[i];
 	set<int> perkSet, synSet, symSet;
 	for( int p = 0; p < PERKS_COUNT; ++p ){
 	    auto& perk = Perks[p];
