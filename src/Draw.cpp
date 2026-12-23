@@ -3956,6 +3956,7 @@ void __fastcall DrawMissile(Missile& mis, int mayBeIsExploding, int playerOffset
 		int x = playerOffsetX + mis.ColDisplacement - mis.animOffset; // here missile coord
 		int y = playerOffsetY + mis.RowDisplacement;
 		y -= MissileLift( int( &mis - Missiles ) ); // (thmod) MISSILE LIFT: drawn higher, e.g. from the Guardian's hand
+		MissileDrawShift( int( &mis - Missiles ), x, y ); // (thmod) DRAW SHIFT: the two bullets of two pistols side by side
 		switch(mis.BaseMissileIndex){
 		case MI_139_THROWING_KNIFE: y -= 35; break;
 		case MI_142_AURA_HIT_GFX: {

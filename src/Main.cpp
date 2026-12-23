@@ -1056,6 +1056,14 @@ LABEL_44:
 							}
 						}
 						if (HasTrait(CurrentPlayerIndex, TraitId::Pistoleer)) {
+							if (IsTwoPistols(CurrentPlayerIndex)) { // (thmod) TWO PISTOLS: the panel shows both shots together
+								for (int hand = 0; hand < 2; ++hand) {
+									int shotMin = 0, shotMax = 0;
+									TwoPistolsPanelDamage(CurrentPlayerIndex, shotMin, shotMax, hand);
+									sprintf(InfoPanelBuffer, L(hand ? "right pistol: %c%i - %i" : "left pistol: %c%i - %i"), c, shotMin, shotMax);
+									Tooltip_AddLine(InfoPanelBuffer, C_0_White);
+								}
+							}
 							if (PerkValue(PERK_PIERCING_BULLETS, CurrentPlayerIndex) > 0) {
 								sprintf(InfoPanelBuffer, L("bullet pierce chance: %c%i%%%c"), c, PerkValue(PERK_PIERCING_BULLETS, CurrentPlayerIndex), c);
 								Tooltip_AddLine(InfoPanelBuffer, C_0_White);
@@ -1316,6 +1324,7 @@ LABEL_44:
 				{
 					minDamage = player.ItemsAddDamage + player.BaseDamage + player.ItemsAddDamagePercents * player.MinDamageFromItem / 100 + player.MinDamageFromItem;
 					maxDamage = player.ItemsAddDamage + player.BaseDamage + player.ItemsAddDamagePercents * player.MaxDamageFromItem / 100 + player.MaxDamageFromItem;
+					TwoPistolsPanelDamage( CurrentPlayerIndex, minDamage, maxDamage ); // (thmod) TWO PISTOLS: both shots together
 					if (player.gameChanger & BIT(GC_20_2X_DAMAGE) && MaxCountOfPlayersInGame == 1) {
 						minDamage *= 2;
 						maxDamage *= 2;

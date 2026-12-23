@@ -254,6 +254,7 @@ void CharPanel_Draw()
 	{
 		minDamage = player.ItemsAddDamage + player.BaseDamage + player.ItemsAddDamagePercents * player.MinDamageFromItem / 100 + player.MinDamageFromItem;
 		maxDamage = player.ItemsAddDamage + player.BaseDamage + player.ItemsAddDamagePercents * player.MaxDamageFromItem / 100 + player.MaxDamageFromItem;
+		TwoPistolsPanelDamage( CurrentPlayerIndex, minDamage, maxDamage ); // (thmod) TWO PISTOLS: both shots together
 		if (player.gameChanger & BIT(GC_20_2X_DAMAGE) && MaxCountOfPlayersInGame == 1) {
 			minDamage *= 2; 
 			maxDamage *= 2; 

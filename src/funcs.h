@@ -934,7 +934,7 @@ void __fastcall CastFireblast( int spellCastIndex, int casterRow, int casterCol,
 void __fastcall CastExplosiveRuneExplode( int spellCastIndex, int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection, int casterType, int casterIndex, int damage	);//	Missile		
 void __fastcall CastExploder( int spellCastIndex, int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection, int casterType, int casterIndex, int damage	);//	Missile		
 void __fastcall MissileAttack( int castIndex, int minDamage, int maxDamage, char isInternalHP, int attackRow, int attackCol, char isPierce, int overTime = 0	);//	Missile		
-bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int minDamage, int maxDamage, int distance, int spellIndex, char mayBeIsTrap, uchar& attackBlocked	);//	Missile		
+bool __fastcall PvP_Ranged( int attackerPlayerIndex, int targetPlayerIndex, int minDamage, int maxDamage, int distance, int spellIndex, char mayBeIsTrap, uchar& attackBlocked, int missileFlag = 0	);//	Missile		
 void __fastcall CastSpell88FireBall( int spellCastIndex, int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection, int casterType, int casterIndex, int damage	);//	Missile		
 void __fastcall CastFireNovaSegment( int spellCastIndex, int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection, int casterType, int casterIndex, int damage	);//	Missile		
 void __fastcall CastLightning( int spellCastIndex, int casterRow, int casterCol, int targetRow, int targetCol, int casterDirection, int casterType, int casterIndex, int damage	);//	Missile		
@@ -2746,6 +2746,16 @@ template<typename... T> __forceinline bool HasTrait(uint playerIndex, T&&... val
 template<typename... T> __forceinline bool CurTrait(T&&... val){ return HasTrait(Players[CurrentPlayerIndex], val...); }
 template<typename... T> __forceinline bool SaveInfoHasTrait(const CharSaveInfo& saveInfo, T&&... val) { return has(saveInfo.Traits, val...) || OutlanderHasTrait(saveInfo.Specialization, val...); }
 bool IsPistoleerLook( int playerIndex ); // (thmod) PISTOLEER LOOK (Player.cpp)
+// (thmod) TWO PISTOLS -- the Pistoleer's Ambidextrous perk (Item.cpp)
+struct WeaponShot { int minDamage, maxDamage, damagePercent, addsDamage; }; // what one shot takes from the items
+bool CanWieldTwoPistols( int playerIndex );                 // has the perk
+bool TwoPistolsGfxStale( int playerIndex );                 // Player.cpp: one pistol <-> two, files to reload
+bool IsTwoPistols( int playerIndex );                       // a usable pistol in each hand
+WeaponShot GetWeaponShot( int playerIndex, int missileFlag ); // MSF_OFFHAND = the right hand pistol
+int TwoPistolsMaxToHitPenalty( int playerIndex );           // taken off the maximum chance to hit
+void TwoPistolsPanelDamage( int playerIndex, int& minDamage, int& maxDamage, int hand = -1 ); // -1 = both shots
+void MissileSetDrawShift( int missileIndex, int x, int y ); // (thmod) px a missile is drawn aside (Missile.cpp)
+void MissileDrawShift( int missileIndex, int& x, int& y );
 bool IsGuardianLook( int playerIndex ); // (thmod) GUARDIAN LOOK (Player.cpp)
 int GuardianLookShiftY( int playerIndex, const char* animation ); // (thmod) GUARDIAN LOOK: rows to draw lower (Player.cpp)
 bool GuardianCrossbowShotSound( int playerIndex ); // (thmod) the Guardian's own crossbow sound (Player.cpp)

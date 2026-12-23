@@ -38,7 +38,7 @@ file at a time and nothing breaks while it is incomplete.
 Path: `PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2`
 
 - armour: `L` light, `M` medium, `H` heavy
-- weapon: `G` pistol, `N` bare hands, `U` shield only (all three are in the repo);
+- weapon: `G` pistol, `DG` two pistols (the Ambidextrous perk), `N` bare hands, `U` shield only (all are in the repo);
   `A` axe and `T` staff are not made yet, so with those the hero looks like a normal warrior
   (they are the only other weapons a Pistoleer can hold)
 - the Guardian's colour table (TRN) is not applied to these files, they keep their own colours
@@ -48,9 +48,10 @@ Path: `PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2`
 | `AS` | stand, dungeon       | 10 | 96 x 96   |
 | `AW` | walk, dungeon        |  8 | 96 x 96   |
 | `AT` | attack               | 16 | 128 x 128 |
+| `KK` | kick: melee attack with a pistol (`G`, `DG`) | 16 | 128 x 128 |
 | `BL` | block                | 6 (`U` set: **2**) | 96 x 96 |
 | `HT` | got hit              |  6 | 96 x 96   |
-| `DT` | death (`N` set only) | 20 | 128 x 96  |
+| `DT` | death (`G`, `DG`, `N`) | 20 | 128 x 96  |
 | `FM` | cast fire            | 20 | 96 x 96   |
 | `LM` | cast lightning       | 20 | 96 x 96   |
 | `QM` | cast quick magic     | 20 | 96 x 96   |
@@ -64,8 +65,20 @@ Rules for new files:
 - CL2, 8 directions in the usual order (S, SW, W, NW, N, NE, E, SE), colours from the game palette.
 - Keep the frame width of the original (the game draws with the width from its class tables).
   The file size does not matter: the animation buffers are sized from the biggest file found.
-- **Death always uses the bare hands file** (`W?NDT`): when the hero dies the game clears the
-  weapon from his look before loading the animation. A `W?GDT` or `W?UDT` file would never be read.
+- **Melee with a pistol in hand** (barrels and other breakable objects) is the kick: `W?GKK` / `W?DGKK`, the foot
+  reaches the target on frame 10 like the shot. Without the file the `AT` frames are used. Its swing sound is
+  `Sfx\Pistoleer\Kick.wav` (mono 22050 Hz, 16-bit, played 2 frames before the hit).
+- **Death has its own file per weapon**: `W?GDT`, `W?DGDT` and `W?NDT`, chosen from what the hero holds when he
+  dies (`PistoleerDeathSet` in `src/Player.cpp`). A missing one falls back to the bare hands file; the shield only
+  set has no death of its own and uses `W?NDT` too.
+
+## Pistol shot
+
+`Missiles\PistolShot.CL2`: the bullet of the Pistoleer, a thin grey trace (the game's own `Missiles\Bullet.CL2` is
+empty, so bullets are invisible). One group of 16 frames, 96 x 96, one per flight direction (S, SSW, SW ... clockwise on
+the screen), head of the trace in the middle of the frame. Without the file his bullets are invisible again; the
+Terminator, the Super Mutant and monsters always use the game's bullet. The trace starts at the barrels:
+`PistolBarrels` in `src/Player.cpp`, to be measured again when the `AT` files of `G` / `DG` change.
 
 ## Guardian look
 

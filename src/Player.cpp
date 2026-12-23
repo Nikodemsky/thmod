@@ -1037,11 +1037,52 @@ int GuardianLookShiftY( int playerIndex, const char* animation )
 	return cel ? cel->shiftY : 0;
 }
 
+// (thmod) PISTOL SHOT: the game's own bullet sprite (Missiles\Bullet.CL2) is empty, so a bullet cannot be seen. The
+// Pistoleer's bullets are drawn from Missiles\PistolShot.CL2 (Sanctuary.mor), a thin grey trace: 16 frames = 16 flight
+// directions, 96x96, head of the trace in the middle. Only his: the Terminator, the Super Mutant and the monsters that
+// fire bullets keep the invisible one. No file -> invisible, as before.
+// The picture is also moved so that the trace starts at the barrel. Barrels: px from the middle of the hero's tile and
+// px above the bottom of his sprite, on the shot frame (10) of W?GAT / W?DGAT, average of the three armours.
+static const signed char PistolBarrels[ 3 ][ 8 ][ 2 ] = { // S, SW, W, NW, N, NE, E, SE
+	{ {   1, 37 }, { -35, 44 }, { -52, 62 }, { -39, 81 }, {  -2, 89 }, { 35, 82 }, { 51, 64 }, { 37, 45 } }, // one pistol
+	{ {  14, 44 }, { -18, 46 }, { -39, 58 }, { -38, 74 }, { -13, 84 }, { 17, 83 }, { 38, 72 }, { 37, 56 } }, // two: left hand
+	{ { -21, 45 }, { -38, 58 }, { -34, 73 }, {  -9, 81 }, {  20, 79 }, { 37, 67 }, { 33, 52 }, {  9, 44 } }, // two: right hand
+};
+static void PistolShotLook( int playerIndex, int missileIndex, int barrel )
+{
+	if( (uint) missileIndex >= MissilesMax ) return;
+	const Player& player = Players[ playerIndex ];
+	Missile& missile = Missiles[ missileIndex ];
+	// the bullet has moved by one step when it is drawn for the first time, on the frame with the flash
+	static const signed char firstStep[ 8 ][ 2 ] = { { 0, 20 }, { -28, 14 }, { -40, 0 }, { -28, -14 }, { 0, -20 }, { 28, -14 }, { 40, 0 }, { 28, 14 } };
+	const int dir = player.dir & 7;
+	MissileSetDrawShift( missileIndex, PistolBarrels[ barrel ][ dir ][ 0 ] - firstStep[ dir ][ 0 ],
+		48 - PistolBarrels[ barrel ][ dir ][ 1 ] - firstStep[ dir ][ 1 ] );
+
+	static int cel[ 2048 ]; // the file is about 2 KB
+	static int fileThere = -1; // the archives are opened at start-up, so one look is enough
+	if( fileThere < 0 ){
+		static char fileName[] = "Missiles\\PistolShot.CL2";
+		HANDLE file;
+		fileThere = 0;
+		if( File_Open( fileName, &file, ONE_TRY ) ){
+			const uint size = File_GetSize( file, 0 );
+			File_Close( file );
+			if( size <= sizeof(cel) ){
+				LoadFileWithMem( fileName, cel );
+				fileThere = cel[ 0 ] == 16;
+			}
+		}
+	}
+	if( fileThere && missile.BaseMissileIndex == MI_143_BULLET ) missile.curAnimationPtr = (char*) cel;
+}
+
 // (thmod) GUARDIAN CROSSBOW SOUND: a Guardian shooting a crossbow (an IC_3_BOW whose base item has Name2 "Crossbow",
 // the same test as the smart drop in Item.cpp) is heard with Sfx\Guardian\Crossbow.wav from TH_ns_assets.mor instead
 // of the five bow sounds (PM_DoRangedAttack). Every Guardian, whatever his traits. A normal (buffered, SF_2_MIX) sound,
 // loaded on the first shot and freed with the rest in FreeAllSound. No file -> false, the bow sounds play.
 static Sound GuardianCrossbowSound;
+static Sound PistolKickSound; // (thmod) PISTOLEER KICK (PlayPistolKickSound)
 static const char* const GuardianCrossbowFile = "Sfx\\Guardian\\Crossbow.wav";
 
 bool GuardianCrossbowShotSound( int playerIndex )
@@ -1077,6 +1118,7 @@ bool GuardianCrossbowShotSound( int playerIndex )
 void GuardianSoundsFree()
 {
 	FreeSoundData( GuardianCrossbowSound );
+	FreeSoundData( PistolKickSound ); // (thmod) PISTOLEER KICK
 }
 
 // (thmod) GUARDIAN CAST LIFT: a spell projectile (Firebolt, Fireball, Charged Bolt ...) is drawn from the caster's
@@ -1125,6 +1167,58 @@ bool TwoTowersGfxStale( int playerIndex )
 	return (uint)playerIndex < PlayersMax_4 && TwoTowersLoaded[ playerIndex ] != TwoTowersBothShields( playerIndex );
 }
 
+// (thmod) TWO PISTOLS: one pistol and two give the SAME look ('G') but different files (W?DG), like the two shields above.
+static bool TwoPistolsLoaded[ PlayersMax_4 ];
+bool TwoPistolsGfxStale( int playerIndex )
+{
+	return (uint)playerIndex < PlayersMax_4 && TwoPistolsLoaded[ playerIndex ] != IsTwoPistols( playerIndex );
+}
+// (thmod) PISTOLEER DEATH: the weapon set his death is drawn from. The look has no weapon any more by then
+// (StartPlayerKill), so this reads his hands.
+static const char* PistoleerDeathSet( uint playerIndex )
+{
+	const Player& player = Players[ playerIndex ];
+	const Item& l = player.OnBodySlots[ IS_LeftHand ];
+	const Item& r = player.OnBodySlots[ IS_RightHand ];
+	if( IsTwoPistols( playerIndex ) ) return "DG";
+	if( l.ItemCode == IC_23_PISTOL && l.IsReqMet || r.ItemCode == IC_23_PISTOL && r.IsReqMet ) return "G";
+	return "N"; // the shield only set (U) has no death of its own
+}
+
+// (thmod) PISTOLEER KICK: a melee attack with a pistol in hand (barrels and other breakable objects, StartAttack) has its
+// own animation, W?GKK / W?DGKK, instead of the shot. Both attacks share the hero's attack buffer: when the other one
+// starts, the files are loaded again. No KK file -> the shot frames, as before. Frame counts as AT: 16, hits on frame 10.
+static bool PistolKickWanted[ PlayersMax_4 ]; // what the attack buffer should hold: true = kick, false = shot
+static bool PistolKickLoaded[ PlayersMax_4 ]; // a KK file is in the buffer
+static void PistolKickSelect( uint playerIndex, bool melee )
+{
+	if( playerIndex >= PlayersMax_4 ) return;
+	const bool kick = melee && IsPistoleerLook( playerIndex ) && strcmp( PistoleerDeathSet( playerIndex ), "N" ); // N = no usable pistol
+	if( PistolKickWanted[ playerIndex ] == kick ) return;
+	PistolKickWanted[ playerIndex ] = kick;
+	Player& player = Players[ playerIndex ];
+	player.LoadPlayerAnimationMask = (PLAYER_ANIM_FLAG)( player.LoadPlayerAnimationMask & ~PAF_3_ATTACK );
+}
+// Sfx\Pistoleer\Kick.wav (Sanctuary.mor) instead of the swing sound of that attack. false -> play the usual one.
+static bool PlayPistolKickSound( uint playerIndex )
+{
+	if( playerIndex >= PlayersMax_4 || !PistolKickLoaded[ playerIndex ] ) return false;
+	static const char kickFile[] = "Sfx\\Pistoleer\\Kick.wav";
+	static int fileThere = -1; // the archives are opened at start-up, so one look is enough
+	if( fileThere < 0 ){
+		HANDLE file;
+		fileThere = File_Open( kickFile, &file, ONE_TRY ) ? 1 : 0;
+		if( fileThere ) File_Close( file );
+	}
+	if( !fileThere ) return false;
+	if( !PistolKickSound.name[ 0 ] ){
+		strcpy( PistolKickSound.name, kickFile );
+		PistolKickSound.flag = SF_2_MIX;
+	}
+	LoadAndPlaySoundFile( PistolKickSound, 1, Players[ playerIndex ].Row, Players[ playerIndex ].Col );
+	return true;
+}
+
 void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 {
 	if( playerIndex >= PlayersMax_4 ) TerminateWithError("LoadPlrGFX: illegal player %d", playerIndex);
@@ -1133,6 +1227,8 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 	int appearance = player.Appearance;
 	const bool twoTowers = TwoTowersBothShields( playerIndex );	// (th4) TWO TOWERS (above LoadPlayerGFX): both shields?
 	TwoTowersLoaded[ playerIndex ] = twoTowers;
+	const bool twoPistols = IsTwoPistols( playerIndex );	// (thmod) TWO PISTOLS (above LoadPlayerGFX)
+	TwoPistolsLoaded[ playerIndex ] = twoPistols;
 	
 	// (rt) check for a multiplayer crash with a broken appearance
 	if( uint( appearance >> 4 ) > 2 ){
@@ -1310,22 +1406,34 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		// (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait is drawn from his own warrior set,
 		// PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2 from TH_ns_assets.mor
 		// (assets/TH_ns_assets in the repo). Per file, like Two Towers above: the file for the hero's real armour and
-		// weapon if the set has it, otherwise the normal warrior file. Made so far: pistol (G), bare hands (N) and
-		// shield only (U), each in light / medium / heavy armour; an axe or a staff still shows the normal look.
-		// Death always loads the bare hands file (StartPlayerKill clears the weapon), so W?NDT is the death of every set.
+		// weapon if the set has it, otherwise the normal warrior file. Made so far: pistol (G), two pistols (DG), bare
+		// hands (N) and shield only (U), each in light / medium / heavy armour; an axe or a staff still shows the normal
+		// look. Death has its own file for G, DG and N (PistoleerDeathSet); a missing one falls back to bare hands.
 		// The game takes the FRAME COUNTS from the class tables (SetPlrAnims; the Pistoleer fires on frame 10), so each
 		// file has as many frames as the original warrior file of the same name. The files are counted in
 		// SelectPlrAnimation (animation buffers) as well. The Guardian TRN (below) is not applied to them: the set has
 		// its own colours. Multiplayer: nothing to send, every client sees the trait and loads the files itself.
 		bool pistolLook = false;
+		if( animMask == PAF_3_ATTACK ) PistolKickLoaded[ playerIndex ] = false; // (thmod) PISTOLEER KICK
 		if( animMask != PAF_10_TURNING && IsPistoleerLook( playerIndex ) ){
-			char plName[256];
-			sprintf( plName, "PlrGFX\\%s\\Pistoleer\\%s\\%s%s.CL2", ClassAnimName[classId], look, look, szSuffix );
-			HANDLE pl;
-			if( File_Open( plName, &pl, ONE_TRY ) ){
-				File_Close( pl );
-				strcpy( fileName, plName );
-				pistolLook = true;
+			char weaponLook[16];
+			strcpy( weaponLook, look );
+			if( animMask == PAF_8_DEATH ) sprintf( weaponLook, "%c%c%s", ClassAnim[classId], armor, PistoleerDeathSet( playerIndex ) );
+			else if( twoPistols && weapon == 'G' ) sprintf( weaponLook, "%c%cDG", ClassAnim[classId], armor );
+			const bool kick = animMask == PAF_3_ATTACK && weapon == 'G' && PistolKickWanted[ playerIndex ];
+			const struct { const char *set, *anim; } tries[] = { // first the kick (if it is one), then the special set, then the usual one
+				{ weaponLook, kick ? "KK" : szSuffix }, { weaponLook, szSuffix }, { look, szSuffix } };
+			for( const auto& [set, anim]: tries ){
+				char plName[256];
+				sprintf( plName, "PlrGFX\\%s\\Pistoleer\\%s\\%s%s.CL2", ClassAnimName[classId], set, set, anim );
+				HANDLE pl;
+				if( File_Open( plName, &pl, ONE_TRY ) ){
+					File_Close( pl );
+					strcpy( fileName, plName );
+					pistolLook = true;
+					if( kick && anim != szSuffix ) PistolKickLoaded[ playerIndex ] = true;
+					break;
+				}
 			}
 		}
 
@@ -1981,6 +2089,21 @@ uint __fastcall SelectPlrAnimation(char* animType)
 	for( const char* set: guardianSets ) for( auto armorAnim: ArmorAnim ) for( auto& weaponAnim: WeaponAnims ){
 		sprintf( classAnim, "%c%c%c", ClassAnim[PC_0_WARRIOR], armorAnim, weaponAnim.select );
 		sprintf( fileName, "PlrGFX\\%s\\%s\\%s\\%s%s.CL2", ClassAnimName[PC_0_WARRIOR], set, classAnim, classAnim, animType );
+		if( File_Open( fileName, &animFile, ONE_TRY ) ){
+			uint fileSize = File_GetSize( animFile, 0 );
+			File_Close( animFile );
+			if( sizeLoaded <= fileSize ){
+				sizeLoaded = fileSize;
+			}
+		}
+	}
+
+	// (thmod) TWO PISTOLS / PISTOLEER KICK: the W?DG set, the same way, and the kicks, which use the attack buffer
+	const struct { const char *set, *anim; } pistolFiles[] = { { "DG", animType }, { "DG", "KK" }, { "G", "KK" } };
+	for( const auto& [set, anim]: pistolFiles ) for( auto armorAnim: ArmorAnim ){
+		if( anim != animType && strcmp( animType, "AT" ) ) continue;
+		sprintf( classAnim, "%c%c%s", ClassAnim[PC_0_WARRIOR], armorAnim, set );
+		sprintf( fileName, "PlrGFX\\%s\\Pistoleer\\%s\\%s%s.CL2", ClassAnimName[PC_0_WARRIOR], classAnim, classAnim, anim );
 		if( File_Open( fileName, &animFile, ONE_TRY ) ){
 			uint fileSize = File_GetSize( animFile, 0 );
 			File_Close( animFile );
@@ -3895,6 +4018,7 @@ void __fastcall StartAttack(int playerIndex, int orientationToTarget)
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
 	}
+	PistolKickSelect( playerIndex, true ); // (thmod) PISTOLEER KICK
 	if( !(player.LoadPlayerAnimationMask & PAF_3_ATTACK) ){
 		LoadPlayerGFX(playerIndex, PAF_3_ATTACK);
 	}
@@ -3915,6 +4039,7 @@ void __fastcall StartRangeAttack(int playerIndex, int orientationToTarget, int t
 	if( player.notHittableInTransition && !player.CurLife && playerIndex == CurrentPlayerIndex ){
 		TryToDie(playerIndex, -1);
 	}
+	PistolKickSelect( playerIndex, false ); // (thmod) PISTOLEER KICK
 	if( !(player.LoadPlayerAnimationMask & PAF_3_ATTACK) ){
 		LoadPlayerGFX(playerIndex, PAF_3_ATTACK);
 	}
@@ -6364,7 +6489,7 @@ bool __fastcall PM_DoAttack(uint playerIndex)
 				swingSound = S_9_SWING + RNG(2);// 9 or 10
 			}
 		}
-		if (swingSound != 980) {
+		if (swingSound != 980 && !PlayPistolKickSound(playerIndex)) { // (thmod) PISTOLEER KICK
 			PlayLocalSound(swingSound, player.Row, player.Col);
 		}
 	}
@@ -6808,19 +6933,35 @@ bool __fastcall PM_DoRangedAttack( int playerIndex )
 			}
 		}
 
-		CastMissile( player.Row, player.Col, rowOffset + player.CursorRow, colOffset + player.CursorCol, player.dir, missile, 
+		const int firstMissile = CastMissile( player.Row, player.Col, rowOffset + player.CursorRow, colOffset + player.CursorCol, player.dir, missile, 
 			CT_0_PLAYER, playerIndex, 0, 0, 0, {0,0,0,0,0,curMissileElement,0,explosionElement}, 0, multiArrowFlag ? MSF_MULTISHOT : 0 );
+		// (thmod) TWO PISTOLS: the right hand fires on the same frame, along the same path
+		const bool twoPistols = !multiArrowFlag && IsTwoPistols( playerIndex );
+		if( IsPistoleerLook( playerIndex ) ) PistolShotLook( playerIndex, firstMissile, twoPistols ? 1 : 0 );
+		if( twoPistols ){
+			const int secondMissile = CastMissile( player.Row, player.Col, player.CursorRow, player.CursorCol, player.dir, missile,
+				CT_0_PLAYER, playerIndex, 0, 0, 0, {0,0,0,0,0,curMissileElement,0,explosionElement}, 0, MSF_OFFHAND );
+			PistolShotLook( playerIndex, secondMissile, 2 );
+		}
 		if (currentArrowIndex == 0) {	
 			if (HasTrait(playerIndex, TraitId::Pistoleer)){
+				// (thmod) TWO PISTOLS: the second pistol is heard too when it is another model. A single pistol may be
+				// in either hand (the right one used to have the default sound).
+				const Item& leftGun = player.OnBodySlots[IS_LeftHand];
+				const Item& rightGun = player.OnBodySlots[IS_RightHand];
+				const Item* guns[2] = { leftGun.ItemCode == IC_23_PISTOL && leftGun.IsReqMet ? &leftGun : &rightGun,
+					twoPistols && leftGun.baseItemIndex != rightGun.baseItemIndex ? &rightGun : nullptr };
+				for (const Item* gun : guns) {
+				if (!gun) continue;
 				int paf_sound = 0;
-				switch (player.OnBodySlots[IS_LeftHand].baseItemIndex) {
+				switch (gun->baseItemIndex) {
 					case BI_2709_45_LONGSLIDER_LS or BI_2426_SHORT_PISTOL:						paf_sound = S_1676_LIGHT_PISTOL;		break;
 					case BI_2708_38_SW_MODEL_15 or BI_2427_SCATTERSHOT_PISTOL: 
 					{ 
-						if (player.OnBodySlots[IS_LeftHand].UniqueItemIndex == 4915) {
+						if (gun->UniqueItemIndex == 4915) {
 							paf_sound = S_1917_THE_JUDGE;
 						}
-						else if (player.OnBodySlots[IS_LeftHand].UniqueItemIndex == 4916) {
+						else if (gun->UniqueItemIndex == 4916) {
 							paf_sound = S_1918_DEACON;
 						}
 						else {
@@ -6880,6 +7021,7 @@ bool __fastcall PM_DoRangedAttack( int playerIndex )
 					if (!(player.gameChanger & BIT(GC_28_SUPERMUTANT))) {
 						PlayLocalSound(paf_sound, player.Row, player.Col);
 					}
+				} // guns
 				}
 			else if (missile < MI_139_THROWING_KNIFE) {// (x)bow sfx
 				if( multiArrowFlag || !GuardianCrossbowShotSound( playerIndex ) ){ // (thmod) the Guardian's own crossbow sound

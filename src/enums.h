@@ -8859,6 +8859,8 @@ enum PERKS
 	PERK_MORE_HAMMERS		 = 200, // by (th4): +1 hammer per level, orbiting at greater radius
 	PERK_SHADOW_STRIKE		 = 201, // by (th4): THIEF only; each level +100% to her ambush multiplier vs unaware monsters
 	PERK_RICOCHET			 = 202, // by (th4): THIEF+bow only; arrows bounce off walls once per level
+	// (thmod) far from the ids above on purpose: the next ones belong to TH4 itself, and a perk is saved by its id
+	PERK_AMBIDEXTROUS		 = 390, // (thmod) Pistoleer: a pistol in each hand (Item.cpp "TWO PISTOLS")
 	PERKS_ONLY,
 
 	/* ------------------------
@@ -9255,6 +9257,7 @@ enum MISSILE_FLAG
 	MSF_LIGHT = BIT(1),
 	MSF_REFLECTED = BIT(2),
 	MSF_MULTISHOT = BIT(3),
+	MSF_OFFHAND = BIT(4), // (thmod) TWO PISTOLS: the shot of the right hand pistol
 };
 
 enum OPTIONS_MENU
