@@ -17,6 +17,7 @@ uint NonGameplaySeed;
 //----- (0041824B) --------------------------------------------------------
 int __fastcall SoundIsPlaying(int soundIndex)
 {
+	if( PistoleerVoiceIsPlaying( soundIndex ) ) return 1; // (thmod) the line is heard in the hero's own recording
 	Sound& sound = Sounds[soundIndex];
 	if( sound.buffer ){
 		return ThisSoundIsPlaying(sound);
@@ -98,6 +99,10 @@ bool __fastcall SoundPos(int row, int col, int& maxDelta, int& angle)
 void __fastcall PlayGlobalSound(int soundIndex)
 {
 	soundIndex = RandomizeSound(soundIndex);
+	if( Sound* own = PistoleerVoice( soundIndex, CurrentPlayerIndex ) ){ // (thmod) the hero's own recording of the line
+		LoadAndPlaySoundFile( *own, 0, 0, 0 );
+		return;
+	}
 	LoadAndPlaySoundFile(Sounds[soundIndex], 0, 0, 0);
 }
 
@@ -179,6 +184,10 @@ int __fastcall RandomizeSound(int sound)
 void __fastcall PlayLocalSound(int soundIndex, int row, int col)
 {
 	soundIndex = RandomizeSound(soundIndex);
+	if( Sound* own = PistoleerVoiceAt( soundIndex, row, col ) ){ // (thmod) the hero's own recording of the line
+		LoadAndPlaySoundFile( *own, 1, row, col );
+		return;
+	}
 	Sound& sound = Sounds[soundIndex];
 	if( soundIndex >= S_0_WALK1 && soundIndex <= S_3_WALK4 && sound.buffer ){
 		sound.lastPlayTime = 0;
@@ -213,6 +222,7 @@ void FreeAllSound()
 	DupSoundUpdate(1);
 	for( int i = 0; i < S_COUNT; i++ ) if( Sounds[i].buffer ) FreeSoundData(Sounds[i]);
 	SiegeSoundsFree(); // (thmod) Siegemaster's own sounds (Traits.cpp)
+	PistoleerVoiceFree(); // (thmod) the Pistoleer's own voice (Traits.cpp)
 	FreeMonsterSounds();
 	GuardianSoundsFree(); // (thmod) the Guardian's own sounds (Player.cpp)
 	StopSpeech();

@@ -1128,6 +1128,148 @@ void SiegeSoundsFree()
     FreeSoundData( SiegeCrossbowSound );
 }
 
+//----- (thmod) PISTOLEER VOICE --------------------------------------------------
+// The Pistoleer (same check as his look, IsPistoleerLook) speaks with his own recordings instead of the warrior's.
+// The line is picked by the sound id the game asks for, so it plays exactly where and when the warrior's line would
+// (PlayGlobalSound / PlayLocalSound, Engine.cpp) and no quest or item code has to know about it. Files: Sanctuary.mor,
+// Sfx\Pistoleer\*.wav, 22050 Hz 16-bit mono, levelled to the warrior lines. A file that is not there -> the warrior's own
+// line plays, so a missing recording can be added later without touching the code.
+// The flag of the original sound is kept: speech stays streamed and cuts the previous speech (SF_1_SOLO), grunts and
+// short refusals stay buffered sounds.
+struct PistoleerVoiceLine { int soundIndex; const char* file; };
+static const PistoleerVoiceLine PistoleerVoiceLines[] = {
+    // books, the text is on the screen (StartSpeech)
+    { S_724_WAR_01,   "ChamberOfBone"      }, // Chamber of Bone
+    { S_733_WAR_10,   "Valor"              }, // Valor
+    { S_734_WAR_11,   "HallsOfTheBlind"    }, // Halls of the Blind
+    { S_735_WAR_12,   "WarlordOfBlood"     }, // Warlord of Blood
+    { S_725_WAR_02,   "HorazonWarning"     }, // Horazon's Demons: the book that opens the quest
+    { S_729_WAR_06,   "HorazonGrimspike"   }, //   book 4
+    { S_727_WAR_04,   "HorazonFlame"       }, //   book 5
+    { S_726_WAR_03,   "HorazonGolem"       }, //   book 6
+    { S_728_WAR_05,   "HorazonIncantation" }, //   books 7 and 9
+    { S_730_WAR_07,   "HorazonJournal"     }, //   book 8
+    { S_783_WAR_54,   "InSpirituSanctum"   }, //   the three books read in order
+    { S_784_WAR_55,   "PraedictumOtium"    },
+    { S_785_WAR_56,   "EfficioObitus"      },
+    // refusals
+    { S_736_WAR_13,   "CantUseThisYet"     }, // stats too low for the item
+    { S_753_WAR_24,   "CantOpenThisYet"    }, // Ogden's quest chest
+    { S_756_WAR_27,   "CantCastHere"       }, // spell not allowed here
+    { S_763_WAR_34,   "NoSpellReady"       },
+    { S_764_WAR_35,   "NotEnoughMana"      },
+    { S_766_WAR_37,   "NotReadyYet"        }, // spell / skill still on cooldown
+    { S_772_WAR_43,   "CantGetThere"       }, // portal / stairs not allowed yet
+    { S_737_WAR_14,   "InventoryFull1"     }, // no room in the inventory: one of three at random
+    { S_738_WAR_38,   "InventoryFull2"     },
+    { S_739_WAR_15B,  "InventoryFull3"     },
+    // town
+    { S_731_WAR_47,   "BadFeeling"         }, // the wounded townsman (Butcher quest)
+    { S_781_WAR_52,   "CowAlright"         }, // clicking the cow
+    { S_778_WAR_49,   "CowNotThirsty"      },
+    { S_779_WAR_50,   "CowMilkmaid"        },
+    // first entry to a dungeon
+    { S_832_WAR_96B,  "ChurchEntry"        },
+    { S_831_WAR_90,   "CatacombsEntry"     },
+    { S_833_WAR_98,   "CavesEntry"         },
+    { S_834_WAR_99,   "HellEntry"          },
+    { S_822_WAR_92,   "CryptEntry"         },
+    // quest items
+    { S_758_WAR_29,   "DidntDoAnything"    }, // Fungal Tome
+    { S_775_WAR_46,   "JustWhatILookedFor" }, // the three torn notes
+    { S_809_WAR_46,   "JustWhatILookedFor" }, // treasure map
+    { S_816_WAR_86,   "FearThisWeapon"     }, // Shadowfang
+    { S_823_WAR_93,   "DestroyBlade"       }, // Shadowfang, later
+    { S_817_WAR_87,   "GriswoldRock"       }, // Magic Rock
+    { S_819_WAR_89,   "ToGriswold"         }, // Anvil of Fury
+    { S_1074,         "ToLachdanan"        }, // Golden Elixir
+    { S_732_WAR_09,   "RestInPeace"        }, // the Slain Hero
+    // quest progress and boss kills
+    { S_810_WAR_80,   "ButcherKilled"      },
+    { S_812_WAR_82,   "LeoricKilled"       },
+    { S_790_WAR_61,   "NotImpressed"       }, // Gharbad
+    { S_791_WAR_62,   "BreakConcentration" }, // Zhar
+    { S_813_WAR_83,   "LazarusKilled"      },
+    { S_814_WAR_84,   "AndarielKilled"     },
+    { S_815_WAR_85,   "IzualKilled"        },
+    { S_824_WAR_94,   "WarlordKilled"      },
+    { S_807_WAR_77,   "Hm"                 }, // Hive Mother
+    { S_787_WAR_58,   "AllTooEasy"         }, // Bloodhoof Twinaxe
+    { S_811_WAR_81,   "TownIsSafe"         }, // Infested Cellar
+    { S_786_WAR_57,   "EnchantmentGone"    }, // Grimspike's circle
+    // the three levers of the Pit (LeverSounds uses bare numbers)
+    { S_835_WAR_100,  "LeverLocked"        }, // "Maybe it's locked from the inside"
+    { S_836_WAR_101,  "LeverRusted"        }, // "Looks like it's rusted shut"
+    { S_837_WAR_102,  "LeverAnotherWay"    }, // "Maybe there's another way"
+    // grunts
+    { S_798_WAR_69,   "Hit1"               }, // got hit: one of two at random (RandomizeSound)
+    { S_799_WAR_69B,  "Hit2"               },
+    { S_797_WAR_68,   "Burn"               }, // standing on a burning cross
+    { S_800_WAR_FURY, "Fury"               }, // battle cry of the Fury spell
+    { S_802_WAR_72,   "FuryEnd"            }, // out of breath when Fury ends
+    { S_11_DEAD,      "Death"              }, // Misc\Dead.wav, only played by StartPlayerKill
+};
+static Sound PistoleerVoiceSounds[ countof(PistoleerVoiceLines) ];
+static signed char PistoleerVoiceThere[ countof(PistoleerVoiceLines) ]; // is the file in the archive: 0 not checked, 1 yes, -1 no
+
+static int PistoleerVoiceFind( int soundIndex )
+{
+    for( int l = 0; l < (int) countof(PistoleerVoiceLines); ++l ){
+        if( PistoleerVoiceLines[ l ].soundIndex == soundIndex ) return l;
+    }
+    return -1;
+}
+
+static Sound* PistoleerVoiceGet( int line )
+{
+    Sound& own = PistoleerVoiceSounds[ line ];
+    signed char& there = PistoleerVoiceThere[ line ];
+    if( ! there ){ // the archives are opened at start-up, so one look is enough
+        const Sound& original = Sounds[ PistoleerVoiceLines[ line ].soundIndex ];
+        sprintf( own.name, "Sfx\\Pistoleer\\%s.wav", PistoleerVoiceLines[ line ].file );
+        own.id = original.id;
+        own.flag = original.flag;
+        HANDLE file;
+        there = File_Open( own.name, &file, ONE_TRY ) ? 1 : -1;
+        if( there > 0 ) File_Close( file );
+    }
+    return there > 0 ? &own : nullptr;
+}
+
+// nullptr: not this hero or not recorded, play the normal sound
+Sound* PistoleerVoice( int soundIndex, int playerIndex )
+{
+    const int line = PistoleerVoiceFind( soundIndex );
+    return line >= 0 && IsPistoleerLook( playerIndex ) ? PistoleerVoiceGet( line ) : nullptr;
+}
+
+// A positional sound: the speaker is the hero standing on that cell, in multiplayer also another player's (hit, death).
+Sound* PistoleerVoiceAt( int soundIndex, int row, int col )
+{
+    const int line = PistoleerVoiceFind( soundIndex );
+    if( line < 0 ) return nullptr;
+    for( int i = 0; i < PlayersMax_4; ++i ){
+        const Player& player = Players[ i ];
+        if( ! IsPistoleerLook( i ) || player.Row != row || player.Col != col ) continue;
+        if( i == CurrentPlayerIndex || ( player.IsExists && player.dungeon == Dungeon ) ) return PistoleerVoiceGet( line );
+    }
+    return nullptr;
+}
+
+// SoundIsPlaying asks by the id of the warrior line (the wounded townsman, the cow, the levers of the Pit).
+bool PistoleerVoiceIsPlaying( int soundIndex )
+{
+    const int line = PistoleerVoiceFind( soundIndex );
+    if( line < 0 ) return false;
+    Sound& own = PistoleerVoiceSounds[ line ];
+    return own.buffer ? ThisSoundIsPlaying( own ) != 0 : &own == CurSpeechSound;
+}
+
+void PistoleerVoiceFree()
+{
+    for( Sound& own: PistoleerVoiceSounds ) FreeSoundData( own );
+}
+
 // The Siegemaster icons are frames appended to BOTH icon sheets: SpelIcon.CEL (56 px, panel and
 // trait list) and SpellI2.CEL (37 px, spell book) are drawn with the same index. Use the new frame
 // only when both sheets already have it, so the game runs with the stock files too.

@@ -110,6 +110,22 @@ caster's tile it is drawn behind him, not across his back.
 crossbow (a bow whose base item is named "Crossbow"). Without the file the bow sounds play.
 Mono 22050 Hz, 16-bit PCM, about 0.9 s.
 
+## Pistoleer voice
+
+`Sfx\Pistoleer\*.wav`: the Pistoleer's own recordings, played instead of the warrior's lines (same hero check as his
+look). The code swaps them by the id of the warrior sound, so they are heard at the same moments: `PistoleerVoiceLines`
+in `src/Traits.cpp` is the full list of files with the moment each one is used. A file that is missing means the
+warrior's own line is heard, so recordings can be added one at a time.
+
+- Format: mono 22050 Hz, 16-bit PCM WAV, about -13 LUFS with peaks just under full scale (the level of the warrior lines;
+  grunts about -14.5), next to no silence at the start and end.
+- Books have their text on the screen, so the recording should say the same words.
+- `InventoryFull1` - `3` and `Hit1` - `2` are variants, one is picked at random.
+- `LeverLocked`, `LeverRusted` and `LeverAnotherWay` are the three clicks on a lever of the Pit, in this order.
+
+Code: `PistoleerVoice*` in `src/Traits.cpp`, called in `SoundIsPlaying`, `PlayGlobalSound`, `PlayLocalSound` and
+`FreeAllSound` (`src/Engine.cpp`), declarations in `src/funcs.h`.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:
