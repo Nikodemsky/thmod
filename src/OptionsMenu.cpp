@@ -904,15 +904,15 @@ void OptionsMenu_Draw()
 	if( MouseButtonPressed != MBP_1_LEFT ) Drag = DRAG_NONE; // released outside the window
 	Tick();
 	static i64 lastFrame = 0;
-	static int frame = 0;
+	static int frame = 0; // of the pentagrams
 	const i64 now = GetTickCountTh();
 	if( IsMainDraw && now - lastFrame > 25_ms ){ ++frame; lastFrame = now; }
 
 	const Layout l = GetLayout();
-	const int logoX = 21 + ( ScreenWidth - 430 ) / 2, logoY = 102 + ( ScreenHeight - GUI_Height ) / 2 - TITLE_UP;
-	ItemOverlay_QueueDimRect( logoX, logoY - 99, 430, 100, 1.0f ); // above the item icons, see Menu_Draw
+	const int logoY = 102 + ( ScreenHeight - GUI_Height ) / 2 - TITLE_UP;
+	ItemOverlay_QueueDimRect( ( ScreenWidth - 430 ) / 2, logoY - 99, 430 + 21, 100, 1.0f ); // above the item icons, see Menu_Draw
 	ItemOverlay_SnapshotDimRect();
-	Surface_DrawCEL( Screen_LeftBorder + logoX, Screen_TopBorder + logoY, Hf_logo3CELPtr, frame % 16 + 1, 430 );
+	Menu_DrawLogo( logoY );
 
 	// The icons are drawn over every pixel that did not change since the snapshot: with INK all of them change
 	const DisplayObject box = { l.x, l.top - 11, BOX_W + 12, BOX_H + 12, l.y + 1, l.x + BOX_W + 12 };

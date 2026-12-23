@@ -139,6 +139,17 @@ warrior's own line is heard, so recordings can be added one at a time.
 Code: `PistoleerVoice*` in `src/Traits.cpp`, called in `SoundIsPlaying`, `PlayGlobalSound`, `PlayLocalSound` and
 `FreeAllSound` (`src/Engine.cpp`), declarations in `src/funcs.h`.
 
+## In-game menu logo
+
+`Data\Sanctuary.CEL`: the animated logo above the ESC menu and the options window, instead of the game's own
+`Data\th_logo2.CEL` ("The Hell" + "Diablo"). Without the file the game's logo is shown.
+
+- CEL without frame headers, frames 430 x 100, any number up to 127 (now 60, the same frames as the main menu logo
+  `ui_art\th4_logo_v1.pcx`), 55 ms each, centred on the screen.
+- Only colours 0 and 128-254 of the palette: the ones below change with the level, 255 is not drawn as in the palette.
+
+Code: `LoadMenuLogo` and `Menu_DrawLogo` in `src/MenuEngine.cpp`.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:

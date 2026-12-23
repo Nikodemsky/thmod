@@ -15,3 +15,5 @@ void OptionsMenu_Update();                    // main loop, between two frames: 
 void OptionsMenu_SaveNow();                   // write the last changes; when any menu window opens or closes
 void OptionsMenu_ApplyOnLoad();               // FreeGame: the options that must not change under a loaded hero
 void OptionsMenu_Free();                      // FreeMenuGraphics
+
+void Menu_DrawLogo( int y );                  // MenuEngine.cpp: the logo above the ESC menu and this window

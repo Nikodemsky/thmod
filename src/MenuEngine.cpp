@@ -95,6 +95,34 @@ void FreeMenuGraphics()
 	FreeMemZero(OptbarCELPtr);
 }
 
+//----- (thmod) -----------------------------------------------------------
+// Logo above the in-game menu: Data\Sanctuary.CEL (430x100, any number of frames up to 127) from the optional
+// Sanctuary.mor archive. Without it the logo of the game is used: 16 frames, drawn 21 px to the right.
+static bool IsOwnLogo;
+
+static char* LoadMenuLogo()
+{
+	HANDLE file;
+	IsOwnLogo = File_Open( "Data\\Sanctuary.CEL", &file, ONE_TRY );
+	if( IsOwnLogo ) File_Close( file );
+	return (char*)LoadFile( IsOwnLogo ? "Data\\Sanctuary.CEL" : "Data\\th_logo2.CEL" ); // "Data\\hf_logo3.CEL"
+}
+
+//----- (thmod) -----------------------------------------------------------
+// y: bottom row of the logo on the screen. Also moves the animation on
+void Menu_DrawLogo( int y )
+{
+	if( !Hf_logo3CELPtr ) return;
+	const i64 now = GetTickCountTh(); // (rt) this timer doesn't affect gameplay, not intercepted
+	if( OldTickCount2 == 0 ) OldTickCount2 = now;
+	if( IsMainDraw && now - OldTickCount2 > (IsOwnLogo ? 55_ms : 25_ms) ){ // 55: as in the main menu
+		if( ++LogoFrameCount > *(int*)Hf_logo3CELPtr ) LogoFrameCount = 1;
+		OldTickCount2 = now;
+	}
+	const int x = (ScreenWidth - 430) / 2 + (IsOwnLogo ? 0 : 21);
+	Surface_DrawCEL( Screen_LeftBorder + x, Screen_TopBorder + y, Hf_logo3CELPtr, LogoFrameCount, 430 );
+}
+
 //----- (0041CA80) --------------------------------------------------------
 void Menu_Init()
 {
@@ -105,7 +133,7 @@ void Menu_Init()
 	MainMenuHandlerPtr = 0;
 	CurMenuSize = 0;
 	IsMenuVisible = false;
-	Hf_logo3CELPtr = (char*)LoadFile("Data\\th_logo2.CEL"); // "Data\\hf_logo3.CEL"
+	Hf_logo3CELPtr = LoadMenuLogo(); // (thmod)
 	FontSpriteBig = (char*)LoadFile("Data\\BigTGold.CEL");
 	PentSpinCELPtr = (char*)LoadFile("Data\\PentSpin.CEL");
 	OptionCELPtr = (char*)LoadFile("Data\\option.CEL");
@@ -227,16 +255,7 @@ void Menu_Draw()
 			MainMenuHandlerPtr();
 		i64 v0 = GetTickCountTh(); // (rt) this timer doesn't affect gameplay, not intercepted
 		i64 v1 = v0;
-        if( OldTickCount2 == 0 ){
-            OldTickCount2 = v0;
-        }
-		if( IsMainDraw && v0 - OldTickCount2 > 25_ms ){
-			++LogoFrameCount;
-			if( (unsigned __int8)LogoFrameCount > 16u )
-				LogoFrameCount = 1;
-			OldTickCount2 = v0;
-		}
-		Surface_DrawCEL(Screen_LeftBorder + 21 + (ScreenWidth-430)/2, Screen_TopBorder + 102 + (ScreenHeight - GUI_Height)/2, Hf_logo3CELPtr, (unsigned __int8)LogoFrameCount, 430);
+		Menu_DrawLogo( 102 + (ScreenHeight - GUI_Height)/2 ); // (thmod)
 		int y = Screen_TopBorder + 160 + (ScreenHeight - GUI_Height)/2; // vertical center
 		for( Menu* i = CurrentMenuWindowPtr; i->FuncPtr; y += 45 ){
 			Menu_DrawItem(i, y);
