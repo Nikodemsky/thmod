@@ -1029,6 +1029,55 @@ void PPL_NoteRemapAndMask( bool remapIsIdentity )
 	s_PPLMaskKind = kind;
 }
 
+// (thmod) HELL'S REMAP for whole blocks (PutTileA8L8). Outside Hell the remap is the identity. Hell's g_PPLAnimRemap is
+// LightTable row 0 (Lights.cpp MakeLightTable): the blood entries 1 .. 31 hold the ramp 1 .. 15, 15 .. 1, 1, which
+// AnimateHellPalette rotates, entry 255 is 0, the rest is itself. So it is a few stretches where the value goes up or down
+// by one per entry (at most 5: three pieces of the ramp, one of them cut in two by the rotation, and entry 255). Worked
+// out at the start of each dungeon render, valid until its end (the game logic that rotates the table does not run in
+// between). A table that needs more stretches than PPL_REMAP_SEGS keeps the look-up path (linecpyPerPixel).
+static const int PPL_REMAP_SEGS = 8;
+static int s_RemapSegN = -1;	// -1 = not known, use the look-up path
+static __m128i s_RemapFirst[ PPL_REMAP_SEGS ], s_RemapLast[ PPL_REMAP_SEGS ], s_RemapValue[ PPL_REMAP_SEGS ];	// first entry, last - first, the first entry's value
+static bool s_RemapDown[ PPL_REMAP_SEGS ];
+static __m128i s_RemapLowFirst, s_RemapLowLast, s_RemapHigh;	// every stretch lies in LowFirst .. LowFirst + LowLast or from High on
+static void PPLRemap_FindSegments()
+{
+	s_RemapSegN = -1;
+	const uchar* const map = g_PPLAnimRemap;
+	int n = 0, lowFirst = 128, lowEnd = 0, high = 255;
+	for( int v = 0; v < 256; ){
+		if( map[ v ] == v ){ ++v; continue; }
+		if( n == PPL_REMAP_SEGS ) return;
+		const int step = v < 255 ? map[ v + 1 ] - map[ v ] : 0;
+		int e = v + 1;
+		if( step == 1 || step == -1 ) while( e < 256 && map[ e ] == map[ v ] + step * ( e - v ) ) ++e;
+		s_RemapFirst[ n ] = _mm_set1_epi8( (char)v ); s_RemapLast[ n ] = _mm_set1_epi8( (char)( e - 1 - v ) );
+		s_RemapValue[ n ] = _mm_set1_epi8( (char)map[ v ] ); s_RemapDown[ n ] = step == -1;
+		++n;
+		if( v < 128 ){ lowFirst = min( lowFirst, v ); lowEnd = max( lowEnd, e ); } else high = min( high, v );
+		v = e;
+	}
+	if( !lowEnd ){ lowFirst = 0; lowEnd = 1; }
+	s_RemapLowFirst = _mm_set1_epi8( (char)lowFirst ); s_RemapLowLast = _mm_set1_epi8( (char)( lowEnd - 1 - lowFirst ) ); s_RemapHigh = _mm_set1_epi8( (char)high );
+	s_RemapSegN = n;
+}
+// the colours of 16 pixels: sv where the light is 0 or 255, g_PPLAnimRemap[ sv ] elsewhere (linecpyPerPixel)
+static __forceinline __m128i PPLRemapped( __m128i lv, __m128i sv )
+{
+	const __m128i low = _mm_sub_epi8( sv, s_RemapLowFirst );
+	if( !_mm_movemask_epi8( _mm_or_si128( _mm_cmpeq_epi8( _mm_min_epu8( low, s_RemapLowLast ), low ), _mm_cmpeq_epi8( _mm_max_epu8( sv, s_RemapHigh ), sv ) ) ) ) return sv;	// none of them is remapped: most blocks
+	__m128i in = _mm_setzero_si128(), value = in;
+	for( int k = 0; k < s_RemapSegN; ++k ){
+		const __m128i x = _mm_sub_epi8( sv, s_RemapFirst[ k ] );
+		const __m128i m = _mm_cmpeq_epi8( _mm_min_epu8( x, s_RemapLast[ k ] ), x );
+		in = _mm_or_si128( in, m );
+		value = _mm_or_si128( value, _mm_and_si128( m, s_RemapDown[ k ] ? _mm_sub_epi8( s_RemapValue[ k ], x ) : _mm_add_epi8( s_RemapValue[ k ], x ) ) );
+	}
+	const __m128i ends = _mm_or_si128( _mm_cmpeq_epi8( lv, _mm_setzero_si128() ), _mm_cmpeq_epi8( lv, _mm_set1_epi8( (char)0xFF ) ) );
+	in = _mm_andnot_si128( ends, in );
+	return _mm_or_si128( _mm_and_si128( in, value ), _mm_andnot_si128( in, sv ) );
+}
+
 // dstL for 16 pixels under a known mask kind: lv, or lv with the 0x00-range entries zeroed.
 static __forceinline __m128i PPLMaskedLight( __m128i lv, __m128i sv )
 {
@@ -1940,7 +1989,10 @@ static bool V2CacheKeyMatches(int baseRow, int baseCol, int offsetX, int offsetY
 			|| cacheTintG[i] != stamps[i].tintG
 			|| cacheTintB[i] != stamps[i].tintB) return false;
 	}
-	return memcmp(cacheLightMap, LightMap, sizeof(cacheLightMap)) == 0
+	// (thmod) LightMap is an input only where it is the ambient (V2FrameCtx.useStaticAmbient false: FullLighting). In the
+	// dungeons the field reads StaticLightMap and the stamps, both compared here; but every moving light rewrites LightMap,
+	// so comparing it there threw away good cache entries. cacheDun and cacheFullLighting are part of the key above.
+	return ((dun && !FullLighting) || memcmp(cacheLightMap, LightMap, sizeof(cacheLightMap)) == 0)
 		&& memcmp(cacheStaticMap, StaticLightMap, sizeof(cacheStaticMap)) == 0
 		// (th4) Rev 2.46: the colored static bake map only changes at level load
 		// and is only read under ultra — gate the 50 KB memcmp so the pre-branch
@@ -1960,6 +2012,16 @@ static void V2CacheRestore_Band(int band)
 	if (!n) return;
 	memcpy(LightSurface + to, cacheSurf.data() + from, n);
 	memcpy(LightSurfaceBase + to, cacheSurfBase.data() + from, n);
+}
+
+static void V2CacheStore_Band(int band)	// the other way: V2CacheStore's copy
+{
+	const int rows = V2Restore.endY - V2Restore.startY;
+	const int r0 = rows * band / V2_RESTORE_BANDS, r1 = rows * (band + 1) / V2_RESTORE_BANDS;
+	const size_t from = (size_t)(V2Restore.startY + r0) * WorkingWidth, to = (size_t)r0 * WorkingWidth, n = (size_t)(r1 - r0) * WorkingWidth;
+	if (!n) return;
+	memcpy(cacheSurf.data() + to, LightSurface + from, n);
+	memcpy(cacheSurfBase.data() + to, LightSurfaceBase + from, n);
 }
 
 // Cache check + restore.  Returns true (and restores) on a hit.
@@ -2016,8 +2078,10 @@ static void V2CacheStore(int baseRow, int baseCol, int offsetX, int offsetY, int
 	if (regionSize > 0) {
 		if (cacheSurf.size() < regionSize) cacheSurf.resize(regionSize);
 		if (cacheSurfBase.size() < regionSize) cacheSurfBase.resize(regionSize);
-		memcpy(cacheSurf.data(), LightSurface + (size_t)startY * WorkingWidth, regionSize);
-		memcpy(cacheSurfBase.data(), LightSurfaceBase + (size_t)startY * WorkingWidth, regionSize);
+		V2Restore = { startY, endY };	// (thmod) in bands, like V2CacheHit's restore
+		if (!MultiThreadPixelLight || !PPLBandsDispatch(V2CacheStore_Band, V2_RESTORE_BANDS)) {
+			for (int b = 0; b < V2_RESTORE_BANDS; ++b) V2CacheStore_Band(b);
+		}
 		// (th4) Stage 3: snapshot the tint field for byte-identical restore.
 		// Skipped under the idle gate; a later colored frame always
 		// invalidates the key (white->colored tint compare) and resnapshots.
@@ -2084,6 +2148,34 @@ static void V2ShiftCopyRow(const V2FrameCtx& f, int y, int dX0, int dY0, int ax)
 			f.useStaticAmbient, f.zeroAmbient, f.stamps, f.stampCount, -1);
 }
 
+// (thmod) V2ShiftCopyRow for all rows (skip: not where skip[row - startY] is set), in bands on the worker pool: ~0.9 ms a
+// frame on one thread while the hero walks (Ravenholm, profiler 2026-12-24). A row reads the cache and writes only itself.
+static struct { const V2FrameCtx* f; int dX0, dY0, ax; const uchar* skip; } V2Shift;
+static const int V2_SHIFT_BANDS = 16;
+static void V2Shift_Band(int band)
+{
+	const int startY = V2Shift.f->startY, rows = V2Shift.f->endY - startY;
+	for (int r = rows * band / V2_SHIFT_BANDS, re = rows * (band + 1) / V2_SHIFT_BANDS; r < re; ++r)
+		if (!V2Shift.skip || !V2Shift.skip[r]) V2ShiftCopyRow(*V2Shift.f, startY + r, V2Shift.dX0, V2Shift.dY0, V2Shift.ax);
+}
+static void V2ShiftRows(const V2FrameCtx& f, int dX0, int dY0, int ax, const uchar* skip)
+{
+	V2Shift = { &f, dX0, dY0, ax, skip };
+	if (!MultiThreadPixelLight || !PPLBandsDispatch(V2Shift_Band, V2_SHIFT_BANDS)) {
+		for (int b = 0; b < V2_SHIFT_BANDS; ++b) V2Shift_Band(b);
+	}
+}
+
+// (thmod) an all-zero (full bright) field, V2FrameCtx.zeroAmbient: only memsets
+static const V2FrameCtx* V2ZeroCtx = nullptr;
+static void V2Zero_Band(int band)
+{
+	const V2FrameCtx& f = *V2ZeroCtx;
+	const int rows = f.endY - f.startY;
+	for (int r = rows * band / V2_SHIFT_BANDS, re = rows * (band + 1) / V2_SHIFT_BANDS; r < re; ++r)
+		FillScreenSpaceRowV2(f.startY + r, f.X0, f.Y0, f.startX, f.endX, f.useStaticAmbient, f.zeroAmbient, f.stamps, f.stampCount, -1);
+}
+
 // Rev 27 (§4.1): translation reuse for the exact frame cache.  The filled
 // field is a pure function of the iso coordinates, so when only the
 // projection constants move by (dX0, dY0) and every other input (light
@@ -2125,8 +2217,7 @@ static bool V2TranslationHit(const V2FrameCtx& f, int baseRow, int baseCol, int 
 	// the cached range get the shifted copy; exposed rows are filled whole.
 	// (th4) item 7 refactor: the per-row shift+sliver logic lives in
 	// V2ShiftCopyRow (shared with the band fill's clean rows).
-	for (int y = startY; y < endY; y++)
-		V2ShiftCopyRow(f, y, dX0, dY0, ax);
+	V2ShiftRows(f, dX0, dY0, ax, nullptr);
 	return true;
 }
 
@@ -2146,7 +2237,10 @@ static bool V2BandBaseKeyMatches(int zoomFactor, bool dun)
 		|| cacheScreenW != ScreenWidth || cacheScreenH != ScreenHeight
 		|| cacheWorkingW != WorkingWidth
 		|| cacheBorderL != Screen_LeftBorder || cacheBorderT != Screen_TopBorder) return false;
-	return memcmp(cacheLightMap, LightMap, sizeof(cacheLightMap)) == 0
+	// (thmod) LightMap is an input only where it is the ambient (V2FrameCtx.useStaticAmbient false: FullLighting). In the
+	// dungeons the field reads StaticLightMap and the stamps, both compared here; but every moving light rewrites LightMap,
+	// so comparing it there threw away good cache entries. cacheDun and cacheFullLighting are part of the key above.
+	return ((dun && !FullLighting) || memcmp(cacheLightMap, LightMap, sizeof(cacheLightMap)) == 0)
 		&& memcmp(cacheStaticMap, StaticLightMap, sizeof(cacheStaticMap)) == 0
 		// (th4) Rev 2.46: gate the colored static bake compare exactly like the
 		// full key (non-ultra keeps its exact per-frame cost).
@@ -2315,9 +2409,7 @@ static bool V2BandHit(V2FrameCtx& f, int baseRow, int baseCol, int offsetX, int 
 	// Clean rows: the same per-row translation algebra as V2TranslationHit
 	// (x-shifted overlap copy + sliver fill) — a clean row contains no
 	// changed-stamp influence, so the shift invariance holds per row.
-	for (int y = startY; y < endY; y++)
-		if (!s_BandDirty[y - startY])
-			V2ShiftCopyRow(f, y, dX0, dY0, ax);
+	V2ShiftRows(f, dX0, dY0, ax, s_BandDirty.data());
 
 	// Dirty rows: the exact row kernel — ST, or dispatched as contiguous
 	// spans over the pool. ~100% dirty degenerates to one span = the
@@ -3168,6 +3260,13 @@ static void FillScreenSpaceLightingV2MT(int baseRow, int baseCol, int offsetX, i
 	if (V2CacheHit(baseRow, baseCol, offsetX, offsetY, zoomFactor, dun,
 		f.stamps, f.stampCount, f.startY, f.endY)) return;
 	f.zeroAmbient = V2ScanZeroAmbient(f.useStaticAmbient);
+	if (f.zeroAmbient) {
+		// (thmod) Ravenholm (FullLighting): every row is plain zeros, cheaper to write than to shift from the cache and store
+		// there again. The cache keeps its older entry, which stays right for its own key.
+		V2ZeroCtx = &f;
+		if (!PPLBandsDispatch(V2Zero_Band, V2_SHIFT_BANDS)) for (int b = 0; b < V2_SHIFT_BANDS; ++b) V2Zero_Band(b);
+		return;
+	}
 
 	// Rev 27 (§4.1): a translation hit is resolved entirely on the main
 	// thread (restore + sliver fills, no dispatch) — the dispatch protocol
@@ -3253,6 +3352,9 @@ int PPLBandsDispatch( void (*run)( int ), int count )
 		run( i );
 		if( s_PPLDone.fetch_add( 1, std::memory_order_acq_rel ) + 1 >= count ){ allDone = true; break; }
 	}
+	// (thmod) the last bands need some microseconds more: look for them that long before going to sleep, because being woken
+	// again takes longer than they do (~0.05 ms a dispatch, ~8 dispatches a frame in town)
+	for( int spin = 0; !allDone && spin < 4000; ++spin ){ allDone = s_PPLDone.load( std::memory_order_acquire ) >= count; _mm_pause(); }
 	if( !allDone ){
 		std::unique_lock<std::mutex> lk( s_PPLDoneMtx );
 		s_PPLCvDone.wait( lk, [ count ]{ return s_PPLDone.load( std::memory_order_acquire ) >= count; } );
@@ -3792,15 +3894,16 @@ void __fastcall DrawTransparentCorner(int a1, int a2)
 // (PPLMaskedLight) and the wall mark. So the same row loops as in PutTile, with the row copied right here.
 // A run of 16 or more pixels is written as 16-byte blocks, the last one ending exactly at the run's end (it may overlap
 // the block before: the same bytes twice); the same with 8 and 4 bytes for shorter runs. Nothing outside the run is touched.
+// (thmod) REMAP = Hell: the colour goes through PPLRemapped / g_PPLAnimRemap, the rest is the same.
 struct A8L8TileCtx { ptrdiff_t light, base, wob; const uchar* bmask; };	// surface - WorkingSurface distances (wob 0 = no wall mark)
-static __forceinline void A8L8TileRun( const A8L8TileCtx& t, uchar* d, const uchar* s, int n )
+template<bool REMAP> static __forceinline void A8L8TileRun( const A8L8TileCtx& t, uchar* d, const uchar* s, int n )
 {
 	uchar* const l = d + t.light; const uchar* const b = d + t.base; uchar* const w = d + t.wob;
 	if( n >= 16 ){
 		const __m128i mark = _mm_set1_epi8( WOB_WALL );
 		for( int i = 0; ; ){
 			const __m128i sv = _mm_loadu_si128( (const __m128i*)( s + i ) ), lv = _mm_loadu_si128( (const __m128i*)( b + i ) );
-			_mm_storeu_si128( (__m128i*)( d + i ), sv );
+			_mm_storeu_si128( (__m128i*)( d + i ), REMAP ? PPLRemapped( lv, sv ) : sv );
 			_mm_storeu_si128( (__m128i*)( l + i ), PPLMaskedLight( lv, sv ) );
 			if( t.wob ) _mm_storeu_si128( (__m128i*)( w + i ), mark );
 			if( i + 16 >= n ) return;
@@ -3811,7 +3914,7 @@ static __forceinline void A8L8TileRun( const A8L8TileCtx& t, uchar* d, const uch
 		const __m128i mark = _mm_set1_epi8( WOB_WALL );
 		for( int i = 0; ; i = n - 8 ){
 			const __m128i sv = _mm_loadl_epi64( (const __m128i*)( s + i ) ), lv = _mm_loadl_epi64( (const __m128i*)( b + i ) );
-			_mm_storel_epi64( (__m128i*)( d + i ), sv );
+			_mm_storel_epi64( (__m128i*)( d + i ), REMAP ? PPLRemapped( lv, sv ) : sv );
 			_mm_storel_epi64( (__m128i*)( l + i ), PPLMaskedLight( lv, sv ) );
 			if( t.wob ) _mm_storel_epi64( (__m128i*)( w + i ), mark );
 			if( i + 8 >= n ) return;
@@ -3819,12 +3922,12 @@ static __forceinline void A8L8TileRun( const A8L8TileCtx& t, uchar* d, const uch
 	}
 	for( int i = 0; i < n; ++i ){
 		const uchar sv = s[ i ];
-		d[ i ] = sv;
+		d[ i ] = REMAP && (uchar)( b[ i ] - 1 ) < 254 ? g_PPLAnimRemap[ sv ] : sv;
 		l[ i ] = b[ i ] & t.bmask[ sv ];
 		if( t.wob ) w[ i ] = WOB_WALL;
 	}
 }
-static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
+template<bool REMAP> static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 {
 	A8L8TileCtx t;
 	t.light = LightSurface - SoftSrcSurfacePtr;
@@ -3839,7 +3942,7 @@ static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 		case 0: // opaque 32x32 square
 			for( h = 32; h > 0; h--, s += 32, DstSurf -= pitch ){
 				if( DstSurf >= end || DstSurf < begin ) break;
-				A8L8TileRun( t, DstSurf, s, 32 );
+				A8L8TileRun<REMAP>( t, DstSurf, s, 32 );
 			}
 			break;
 		case 1: // runs of opaque pixels and gaps
@@ -3849,7 +3952,7 @@ static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 					const int run = (signed char)*s++;
 					if( run >= 0 ){
 						x += run;
-						A8L8TileRun( t, DstSurf, s, run );
+						A8L8TileRun<REMAP>( t, DstSurf, s, run );
 						s += run; DstSurf += run;
 					}else{
 						DstSurf -= run; x -= run;
@@ -3861,7 +3964,7 @@ static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 		case 2: // left opaque triangle
 			for( shift = 2, h = 32, skip = 30; skip != 32; h--, shift ^= 2 ){
 				if( DstSurf >= end || DstSurf < begin ) break;
-				A8L8TileRun( t, DstSurf + skip, s + shift, 32 - skip );
+				A8L8TileRun<REMAP>( t, DstSurf + skip, s + shift, 32 - skip );
 				s += 32 - ( skip - shift );
 				DstSurf -= pitch;
 				if( h > 17 ) skip -= 2; else skip += 2;
@@ -3870,7 +3973,7 @@ static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 		case 3: // right opaque triangle
 			for( shift = 0, h = 32, skip = 30; skip != 32; h--, shift ^= 2 ){
 				if( DstSurf >= end || DstSurf < begin ) break;
-				A8L8TileRun( t, DstSurf, s + shift, 32 - skip );
+				A8L8TileRun<REMAP>( t, DstSurf, s + shift, 32 - skip );
 				s += 32 - ( skip - shift );
 				DstSurf -= pitch;
 				if( h > 17 ) skip -= 2; else skip += 2;
@@ -3879,24 +3982,24 @@ static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
 		default: // 4: left opaque trapezoid, the rest: right opaque trapezoid
 			for( shift = tileType == 4 ? 2 : 0, h = 32, skip = 30; h > 16; h--, shift ^= 2 ){
 				if( DstSurf >= end || DstSurf < begin ) break;
-				A8L8TileRun( t, tileType == 4 ? DstSurf + skip : DstSurf, s + shift, 32 - skip );
+				A8L8TileRun<REMAP>( t, tileType == 4 ? DstSurf + skip : DstSurf, s + shift, 32 - skip );
 				s += 32 - ( skip - shift );
 				DstSurf -= pitch;
 				skip -= 2;
 			}
 			for( ; h > 0; h--, s += 32, DstSurf -= pitch ){
 				if( DstSurf >= end || DstSurf < begin ) break;
-				A8L8TileRun( t, DstSurf, s, 32 );
+				A8L8TileRun<REMAP>( t, DstSurf, s, 32 );
 			}
 			break;
 	}
 }
 
 void PutTile(uchar* DstSurf, int tileType, char* celPtr, int PalIndex){
-	// (thmod) ENRICHED LIGHT TILES (above); Hell and unknown brightness masks keep the general path below
-	if( g_A8L8Lighting && PixelLight && s_PPLRemapIdentity && s_PPLMaskKind != PPLMASK_GENERIC && LightSurface && LightSurfaceBase ){
-		PutTileA8L8( DstSurf, tileType, celPtr );
-		return;
+	// (thmod) ENRICHED LIGHT TILES (above); unknown brightness masks and remaps keep the general path below
+	if( g_A8L8Lighting && PixelLight && s_PPLMaskKind != PPLMASK_GENERIC && LightSurface && LightSurfaceBase ){
+		if( s_PPLRemapIdentity ){ PutTileA8L8<false>( DstSurf, tileType, celPtr ); return; }
+		if( g_InDungeonRender && s_RemapSegN >= 0 ){ PutTileA8L8<true>( DstSurf, tileType, celPtr ); return; }	// Hell
 	}
 	int h, x, shift, skip;
 	uchar* palTable = NULL;
@@ -5186,6 +5289,8 @@ void __fastcall DrawIsoLand( int playerRow, int playerCol, bool dun, bool zoom )
 	// so the MT tile dispatch is redundant — pre-fill handles both ST and MT.
 	// Non-A8L8 mode still uses the legacy MT dispatch (PerPixelLight-based).
 	g_InDungeonRender = true;
+	Rle2Cache_BeginFrame();	// (thmod) Engine.cpp DECODED FRAMES
+	PPLRemap_FindSegments();	// (thmod) Hell's remap as it is this frame
 	for (int pi = 0; pi < PlayersMax_4; ++pi) g_ReDraw[pi].valid = false;  // reset each frame
 	g_PostRenderSpriteCount = 0;  // Option C: reset monster/missile post-render list
 	SnowDepth_FrameStart();       // (th4) SNOW DEPTH's Enriched Light records live as long as these lists (Snowfall.cpp)
@@ -5357,6 +5462,7 @@ void __fastcall DrawIsoLand( int playerRow, int playerCol, bool dun, bool zoom )
 	// Diagnostic: compare after zoom pass (may have diffs due to 2x scaling)
 	Diag_CompareLightSurface("after_zoom", -1);
 
+	Rle2Cache_EndFrame();	// (thmod)
 	g_InDungeonRender = false;
 }
 
@@ -5879,6 +5985,8 @@ void __fastcall DrawMonsterInTile( int monsterIndex, uchar* surfaceDest, int row
 // the sprite snapshots are a small stack.
 namespace {
 	struct SMBox { int x0, y0, x1, y1; };
+	struct SMCell { short row, col; };
+	std::vector<SMCell> SM_Decals;	// (thmod) this frame's cells with a corpse or blood
 	std::vector<ushort> SM_Mask;
 	ushort SM_Stamp = 0;
 	bool SM_On = false;
@@ -5909,20 +6017,40 @@ static void StandMask_BeginFrame()
 {
 	SM_On = false; SM_BoxCount = 0; SM_Depth = 0; SM_DecalOn = false;
 	if( !WorkingSurface ) return;
-	bool any = false;
-	for( int i = 0; i < 112 * 112 && !any; ++i ) any = DeathMonstersMap[ 0 ][ i ] || BloodMap[ 0 ][ i ];
-	if( !any ) return;
+	// (thmod) the cells with a corpse or blood, for SM_NearDecal
+	SM_Decals.clear();
+	const __m128i none = _mm_setzero_si128();
+	for( int i = 0; i < 112 * 112; i += 8 ){
+		const __m128i d = _mm_loadu_si128( (const __m128i*)&DeathMonstersMap[ 0 ][ i ] ), b = _mm_loadl_epi64( (const __m128i*)&BloodMap[ 0 ][ i ] );
+		if( _mm_movemask_epi8( _mm_cmpeq_epi8( _mm_or_si128( d, b ), none ) ) == 0xFFFF ) continue;
+		for( int k = i; k < i + 8; ++k ) if( DeathMonstersMap[ 0 ][ k ] || BloodMap[ 0 ][ k ] ) SM_Decals.push_back( { (short)( k / 112 ), (short)( k % 112 ) } );
+	}
+	if( SM_Decals.empty() ) return;
 	const size_t size = (size_t)WorkingWidth * ( Screen_TopBorder + ScreenHeight + 128 );
 	if( SM_Mask.size() != size ){ SM_Mask.assign( size, 0 ); SM_Stamp = 0; }
 	if( ++SM_Stamp == 0 ){ std::fill( SM_Mask.begin(), SM_Mask.end(), (ushort)0 ); SM_Stamp = 1; }
 	SM_On = true;
 }
 
-static void StandMask_BeginSprite( int x0, int y0, int x1, int y1 )
+// (thmod) Can a corpse or blood reach a sprite drawn in this cell? One dead monster anywhere on the map used to make every
+// hero and monster on the screen pay for the mask (two passes over a 320 x 256 box each, ~1 ms with a dozen of them).
+// On the screen a cell is 32 px per ( row - col ) and 16 px per ( row + col ); the limits (768 px sideways, 448 px up or
+// down) are well past the sprite's box (160 / 224 px) plus the widest corpse's.
+static bool SM_NearDecal( int row, int col )
+{
+	for( const SMCell *q = SM_Decals.data(), *end = q + SM_Decals.size(); q < end; ++q ){
+		const int dr = q->row - row, dc = q->col - col;
+		if( abs( dr - dc ) <= 24 && abs( dr + dc ) <= 28 ) return true;
+	}
+	return false;
+}
+
+static void StandMask_BeginSprite( int row, int col, int x0, int y0, int x1, int y1 )
 {
 	if( !SM_On ) return;
 	if( SM_Depth >= SM_DEPTH ){ ++SM_Depth; return; }		// too deep: this one is not masked
 	SMBox& b = SM_Stack[ SM_Depth ];
+	if( !SM_NearDecal( row, col ) ){ b = { 0, 0, 0, 0 }; ++SM_Depth; return; }	// an empty box: nothing is saved or stamped
 	b = SM_Clamp( x0, y0, x1, y1 );
 	if( b.x1 > b.x0 && b.y1 > b.y0 ) SM_Save( b, SM_StackPx[ SM_Depth ], WorkingSurface );
 	++SM_Depth;
@@ -6137,7 +6265,7 @@ void __fastcall DrawDynamicObjects( uchar* surfaceDest, int row, int col, int sc
 		if( (uint) playerIndex < PlayersMax_4 ){
 			Player& player = Players[playerIndex];
 			g_SkipSpriteLightClear = true;
-			StandMask_BeginSprite( playerOffsetX + player.xOfs - player.animWidth2 - 8, playerOffsetY + player.yOfs - 192, playerOffsetX + player.xOfs - player.animWidth2 + player.animWidth + 8, playerOffsetY + player.yOfs + 16 );	// (th4)
+			StandMask_BeginSprite( row, col, playerOffsetX + player.xOfs - player.animWidth2 - 8, playerOffsetY + player.yOfs - 192, playerOffsetX + player.xOfs - player.animWidth2 + player.animWidth + 8, playerOffsetY + player.yOfs + 16 );	// (th4)
 			// (th4) SNOW DEPTH: the hero walking HORIZONTALLY is drawn here, not at the DrawPlayer call below -- same wrap as there
 			// (Snowfall.cpp). The feet are measured from THIS cell (the offsets drawn with), like TownMap.cpp's horizontal branch.
 			SnowDepth_Begin( playerOffsetX + player.xOfs - player.animWidth2, playerOffsetY + player.yOfs, player.animWidth, !Snowfall_Active() || TownWater_FeetBare( row, col, player.xOfs, player.yOfs ), SnowDepthSlope( player.dir ), true );
@@ -6156,13 +6284,13 @@ void __fastcall DrawDynamicObjects( uchar* surfaceDest, int row, int col, int sc
 	// draw horizontal moving monsters
 	if( placeFlag & CF_16_MONSTER_HORIZONTAL && MonsterMap[0][cell - 1] < 0 ){
 //		g_SkipSpriteLightClear = true;// If enabled, A8L8 path with screen space PPL will make monsters behind opaque walls invisible, this also allow monsters have ambient shadow blend into them.
-		StandMask_BeginSprite( playerOffsetX - 160, playerOffsetY - 224, playerOffsetX + 160, playerOffsetY + 32 );	// (th4) STANDING-SPRITE MASK
+		StandMask_BeginSprite( row, col, playerOffsetX - 160, playerOffsetY - 224, playerOffsetX + 160, playerOffsetY + 32 );	// (th4) STANDING-SPRITE MASK
 		DrawMonsterInTile(-MonsterMap[0][cell - 1] - 1, surfaceDest, row, col, screenCellRow, tileInCellIndex, playerOffsetX, playerOffsetY, firstDraw, placeFlag);
 		StandMask_EndSprite();
 //		g_SkipSpriteLightClear = false;
 	}
 	if( placeFlag & CF_4_DEAD_PLAYER ){
-		StandMask_BeginSprite( playerOffsetX - 96, playerOffsetY - 192, playerOffsetX + 160, playerOffsetY + 24 );	// (th4) STANDING-SPRITE MASK
+		StandMask_BeginSprite( row, col, playerOffsetX - 96, playerOffsetY - 192, playerOffsetX + 160, playerOffsetY + 24 );	// (th4) STANDING-SPRITE MASK
 		Draw_Dying_Player(row, col, playerOffsetX, playerOffsetY, 0, tileInCellIndex, 0);
 		StandMask_EndSprite();
 	}
@@ -6177,7 +6305,7 @@ void __fastcall DrawDynamicObjects( uchar* surfaceDest, int row, int col, int sc
 			// the archway cell's LightSurface from being cleared by the player
 			// sprite/outline — no save/restore needed.
 			g_SkipSpriteLightClear = true;
-			StandMask_BeginSprite( playerOffsetX + player.xOfs - player.animWidth2 - 8, playerOffsetY + player.yOfs - 192, playerOffsetX + player.xOfs - player.animWidth2 + player.animWidth + 8, playerOffsetY + player.yOfs + 16 );	// (th4)
+			StandMask_BeginSprite( row, col, playerOffsetX + player.xOfs - player.animWidth2 - 8, playerOffsetY + player.yOfs - 192, playerOffsetX + player.xOfs - player.animWidth2 + player.animWidth + 8, playerOffsetY + player.yOfs + 16 );	// (th4)
 			// (th4) SNOW DEPTH (Snowfall.cpp): Ice Age Ravenholm's heroes stand knee-deep, outline included, and lose their painted shadow.
 			// TWO hero draws in this function: here and the horizontal-move branch above (CF_32_PLAYER_HORIZONTAL) -- keep both.
 			// Here and not inside DrawPlayer: the Enriched Light replay calls DrawPlayer again (Snowfall.cpp ENRICHED LIGHT).
@@ -6196,7 +6324,7 @@ void __fastcall DrawDynamicObjects( uchar* surfaceDest, int row, int col, int sc
 	}
 	if( MonsterMap[0][cell] > 0 ){
 //		g_SkipSpriteLightClear = true;// If enabled, A8L8 path with screen space PPL will make monsters behind opaque walls invisible, this also allow monsters have ambient shadow blend into them.
-		StandMask_BeginSprite( playerOffsetX - 160, playerOffsetY - 224, playerOffsetX + 160, playerOffsetY + 32 );	// (th4) STANDING-SPRITE MASK
+		StandMask_BeginSprite( row, col, playerOffsetX - 160, playerOffsetY - 224, playerOffsetX + 160, playerOffsetY + 32 );	// (th4) STANDING-SPRITE MASK
 		DrawMonsterInTile(MonsterMap[0][cell] - 1, surfaceDest, row, col, screenCellRow, tileInCellIndex, playerOffsetX, playerOffsetY, firstDraw, placeFlag);
 		StandMask_EndSprite();
 	}

@@ -300,6 +300,14 @@ static int RavenMap_Piece( int r, int c, uchar through, uchar stop, bool (&mark)
 	return tail;
 }
 
+// (thmod) WHAT THE MAP DRAWS, as lists: AutomapDrawCollisionMap used to test all 112 x 112 cells three times per pass, two
+// passes a frame (~1.1 ms, profiler 2026-12-24), though RavenMap changes only here and few cells have an edge.
+struct RavenMapEdge { uchar r, c, bits; };		// bits 1: toward col - 1 / row - 1, 2: toward col + 1 / row + 1
+static std::vector<RavenMapEdge> RavenMapEdgesC;	// edges facing col -+ 1, in the order the map draws them: by col, then row
+static std::vector<RavenMapEdge> RavenMapEdgesR;	// edges facing row -+ 1: by row, then col
+static std::vector<RavenMapEdge> RavenMapBand;	// the dotted band
+static void RavenMap_BuildLists();
+
 static void RavenMap_Build()
 {
 	static const ushort kRavenMapSmall[] = {	// trees, rocks, the cauldron, graves ... (pieces of RAVENHOLM / RavenholmDC.dun)
@@ -405,6 +413,7 @@ static void RavenMap_Build()
 		}
 	}
 	RavenMapReady = true;
+	RavenMap_BuildLists();
 }
 
 static bool RavenMapShown( int r, int c )
@@ -412,13 +421,25 @@ static bool RavenMapShown( int r, int c )
 	return !IsNotMapOpen || ( FlagMap[ r ][ c ] & CF_128_DISCOVERED );
 }
 
-static bool AutomapCellEdge( int r, int c, int nr, int nc )
+static bool AutomapCellEdgeRaw( int r, int c, int nr, int nc )	// explored or not
 {	// an inner wall next to an open area cell, or an open area cell next to the void (the border line)
 	if( nr < 0 || nr >= 112 || nc < 0 || nc >= 112 ) return false;
 	const uchar m = RavenMap[ r ][ c ], n = RavenMap[ nr ][ nc ];
-	const bool edge = ( m & RM_WALL ) ? ( n & ( RM_AREA | RM_WALL ) ) == RM_AREA
-	                : ( m & RM_AREA ) && ( n & RM_VOID );
-	return edge && RavenMapShown( r, c );
+	return ( m & RM_WALL ) ? ( n & ( RM_AREA | RM_WALL ) ) == RM_AREA
+	                       : ( m & RM_AREA ) && ( n & RM_VOID );
+}
+static bool AutomapCellEdge( int r, int c, int nr, int nc ){ return AutomapCellEdgeRaw( r, c, nr, nc ) && RavenMapShown( r, c ); }
+
+static void RavenMap_BuildLists()	// (thmod) see RavenMapEdge
+{
+	RavenMapEdgesC.clear(); RavenMapEdgesR.clear(); RavenMapBand.clear();
+	for( int a = 0; a < 112; ++a ) for( int b = 0; b < 112; ++b ){
+		const uchar bc = ( AutomapCellEdgeRaw( b, a, b, a - 1 ) ? 1 : 0 ) | ( AutomapCellEdgeRaw( b, a, b, a + 1 ) ? 2 : 0 );
+		if( bc ) RavenMapEdgesC.push_back( { (uchar)b, (uchar)a, bc } );
+		const uchar br = ( AutomapCellEdgeRaw( a, b, a - 1, b ) ? 1 : 0 ) | ( AutomapCellEdgeRaw( a, b, a + 1, b ) ? 2 : 0 );
+		if( br ) RavenMapEdgesR.push_back( { (uchar)a, (uchar)b, br } );
+		if( RavenMap[ a ][ b ] & RM_BAND ) RavenMapBand.push_back( { (uchar)a, (uchar)b, 0 } );
+	}
 }
 
 static bool AutomapOnScreen( int x, int y )	// AutomapDrawLine's own bounds
@@ -449,31 +470,36 @@ static void AutomapDrawCollisionMap()
 	if( !RavenMapReady ) RavenMap_Build();
 	const uchar color = 200;	// AutomapDrawStaticObject's wall and dot colour
 	const int z2 = AutomapZoom2, z4 = AutomapZoom4, z8 = AutomapZoom8;
-	int x = 0, y = 0;
+	// AutoMapIsometricCalc is linear in the cell: x = ox + z8 * ( r - c ), y = oy + z4 * ( r + c )
+	int ox = 0, oy = 0;
+	AutoMapIsometricCalc( 0, 0, ox, oy );
 	// edges facing col - 1 (up-right) and col + 1 (down-left): a row runs along row
-	for( int c = 0; c < 112; ++c ){
-		AutomapEdgeRun upRight, downLeft;
-		for( int r = 0; r < 112; ++r ){
-			AutoMapIsometricCalc( r, c, x, y );
-			AutomapEdgeRunStep( upRight, AutomapCellEdge( r, c, r, c - 1 ), x, y - z4, x + z8, y, color );
-			AutomapEdgeRunStep( downLeft, AutomapCellEdge( r, c, r, c + 1 ), x - z8, y, x, y + z4, color );
-		}
-		AutomapEdgeRunEnd( upRight, color ); AutomapEdgeRunEnd( downLeft, color );
+	AutomapEdgeRun first, second;
+	int line = -1, prev = -2;	// the column (then row) being walked and the last cell drawn in it: a gap ends both runs
+	for( const RavenMapEdge *q = RavenMapEdgesC.data(), *end = q + RavenMapEdgesC.size(); q < end; ++q ){
+		const int r = q->r, c = q->c, x = ox + z8 * ( r - c ), y = oy + z4 * ( r + c );
+		if( c != line || r != prev + 1 ){ AutomapEdgeRunEnd( first, color ); AutomapEdgeRunEnd( second, color ); }
+		line = c; prev = r;
+		const bool shown = RavenMapShown( r, c );
+		AutomapEdgeRunStep( first, shown && ( q->bits & 1 ), x, y - z4, x + z8, y, color );
+		AutomapEdgeRunStep( second, shown && ( q->bits & 2 ), x - z8, y, x, y + z4, color );
 	}
+	AutomapEdgeRunEnd( first, color ); AutomapEdgeRunEnd( second, color );
 	// edges facing row - 1 (up-left) and row + 1 (down-right): a row runs along col
-	for( int r = 0; r < 112; ++r ){
-		AutomapEdgeRun upLeft, downRight;
-		for( int c = 0; c < 112; ++c ){
-			AutoMapIsometricCalc( r, c, x, y );
-			AutomapEdgeRunStep( upLeft, AutomapCellEdge( r, c, r - 1, c ), x, y - z4, x - z8, y, color );
-			AutomapEdgeRunStep( downRight, AutomapCellEdge( r, c, r + 1, c ), x + z8, y, x, y + z4, color );
-		}
-		AutomapEdgeRunEnd( upLeft, color ); AutomapEdgeRunEnd( downRight, color );
+	line = -1; prev = -2;
+	for( const RavenMapEdge *q = RavenMapEdgesR.data(), *end = q + RavenMapEdgesR.size(); q < end; ++q ){
+		const int r = q->r, c = q->c, x = ox + z8 * ( r - c ), y = oy + z4 * ( r + c );
+		if( r != line || c != prev + 1 ){ AutomapEdgeRunEnd( first, color ); AutomapEdgeRunEnd( second, color ); }
+		line = r; prev = c;
+		const bool shown = RavenMapShown( r, c );
+		AutomapEdgeRunStep( first, shown && ( q->bits & 1 ), x, y - z4, x - z8, y, color );
+		AutomapEdgeRunStep( second, shown && ( q->bits & 2 ), x + z8, y, x, y + z4, color );
 	}
+	AutomapEdgeRunEnd( first, color ); AutomapEdgeRunEnd( second, color );
 	// the dotted band
-	for( int r = 0; r < 112; ++r ) for( int c = 0; c < 112; ++c ){
-		if( !( RavenMap[ r ][ c ] & RM_BAND ) || !RavenMapShown( r, c ) ) continue;
-		AutoMapIsometricCalc( r, c, x, y );
+	for( const RavenMapEdge *q = RavenMapBand.data(), *end = q + RavenMapBand.size(); q < end; ++q ){
+		if( !RavenMapShown( q->r, q->c ) ) continue;
+		const int x = ox + z8 * ( q->r - q->c ), y = oy + z4 * ( q->r + q->c );
 		AutomapDrawPoint1( x, y - z2, color ); AutomapDrawPoint1( x - z4, y, color );
 		AutomapDrawPoint1( x + z4, y, color ); AutomapDrawPoint1( x, y + z2, color );
 	}

@@ -534,6 +534,8 @@ void __fastcall FreeMem( void* a1	);//	(rt) Engine, Memory		separate network thr
 void* __fastcall LoadFile( const char* fileName, int* byteReaded = 0	);//	Engine, Memory		
 int __fastcall LoadFileWithMem( char* arglist, void* a2	);//	Engine, Memory		
 void __fastcall ColorSpriteAnimation( char* anim, uchar* colorTable, int frameCount	);//	Engine, Draw?		
+void Rle2Cache_BeginFrame();//	Engine (thmod) decoded sprite frames for Rle2Draw, used between these two only
+void Rle2Cache_EndFrame();//	Engine
 void __fastcall Rle2Draw(uchar* dst, char* src, int size, int width, uchar lightFill = 0);// Draw CL2 (Player animation)		
 void __fastcall CL2_DrawOutline( uchar color, int x, int y, char* celBuf, uint frameNum, int celWidth, int offsetStart, int offsetEnd	);//	Engine, Draw?		
 void __fastcall Rle2DrawLightOutline( uchar* dst, char* src, int size, int width, uchar outlineColor	);//	Engine, Draw? (th4)

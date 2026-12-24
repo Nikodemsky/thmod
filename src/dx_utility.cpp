@@ -531,30 +531,35 @@ extern unsigned int AutomapPointsCount;
 extern unsigned int AutomapLinePointsCount;
 extern line_vertex AutomapPoints[20000];
 extern line_vertex AutomapLines[10000];
+// (thmod) one map pixel ( x, y ) and the pixels around it: the texels ( x - 1 .. x + 1 ) >> sh, ( y - 1 .. y + 1 ) >> sh.
+// Once per pixel of every map line, twice a frame: up to 0.7 ms with much of Ravenholm explored (profiler, 2026-12-24).
+static __forceinline void Automap_MarkDot( uchar* mask, int pitch, int w, int h, int sh, int x, int y )
+{
+	int mx0 = ( x - 1 ) >> sh, mx1 = ( x + 1 ) >> sh, my0 = ( y - 1 ) >> sh, my1 = ( y + 1 ) >> sh;
+	if( mx0 < 0 ) mx0 = 0; if( my0 < 0 ) my0 = 0; if( mx1 >= w ) mx1 = w - 1; if( my1 >= h ) my1 = h - 1;
+	uchar* p = mask + (ptrdiff_t)my0 * pitch;
+	if( mx1 - mx0 == 2 ) for( int my = my0; my <= my1; ++my, p += pitch ){ *(ushort*)( p + mx0 ) = 0; p[ mx0 + 2 ] = 0; }
+	else if( mx1 - mx0 == 1 ) for( int my = my0; my <= my1; ++my, p += pitch ) *(ushort*)( p + mx0 ) = 0;
+	else for( int my = my0; my <= my1; ++my, p += pitch ) for( int mx = mx0; mx <= mx1; ++mx ) p[ mx ] = 0;
+}
 static void Automap_MarkUi( uchar* mask, int pitch, int w, int h, bool half )
 {
 	if( gbRunGame != 1 || !AutomapMode || !MapBlend ) return;
 	const int sh = half ? 1 : 0;
-	auto mark = [&]( int x, int y ){
-		for( int dy = -1; dy <= 1; ++dy ) for( int dx = -1; dx <= 1; ++dx ){
-			const int mx = ( x + dx ) >> sh, my = ( y + dy ) >> sh;
-			if( mx >= 0 && my >= 0 && mx < w && my < h ) mask[ (size_t)my * pitch + mx ] = 0;
-		}
-	};
 	for( uint i = 0; i + 1 < AutomapLinePointsCount; i += 2 ){
 		int x0 = (int)AutomapLines[ i ].pos.x, y0 = (int)AutomapLines[ i ].pos.y;
 		const int x1 = (int)AutomapLines[ i + 1 ].pos.x, y1 = (int)AutomapLines[ i + 1 ].pos.y;
 		const int dx = abs( x1 - x0 ), sx = x0 < x1 ? 1 : -1, dy = -abs( y1 - y0 ), sy = y0 < y1 ? 1 : -1;
 		int err = dx + dy;
 		for( int n = 0; n < 4096; ++n ){	// Bresenham; map lines are short, the cap only guards a broken vertex
-			mark( x0, y0 );
+			Automap_MarkDot( mask, pitch, w, h, sh, x0, y0 );
 			if( x0 == x1 && y0 == y1 ) break;
 			const int e2 = 2 * err;
 			if( e2 >= dy ){ err += dy; x0 += sx; }
 			if( e2 <= dx ){ err += dx; y0 += sy; }
 		}
 	}
-	for( uint i = 0; i < AutomapPointsCount; ++i ) mark( (int)AutomapPoints[ i ].pos.x, (int)AutomapPoints[ i ].pos.y );
+	for( uint i = 0; i < AutomapPointsCount; ++i ) Automap_MarkDot( mask, pitch, w, h, sh, (int)AutomapPoints[ i ].pos.x, (int)AutomapPoints[ i ].pos.y );
 }
 
 // (thmod) HeatHaze_BuildMask's steps 1 (classes) and 2 (closing) for one horizontal band of the mask, run on the lighting

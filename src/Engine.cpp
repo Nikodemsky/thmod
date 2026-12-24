@@ -1092,6 +1092,231 @@ const uchar kSilhouetteMaxBright  = 128;   // never darker than 50% brightness, 
 const uchar kThiefInfravisionBright = 0;   // tunable: 0 = full bright, higher = dimmer
 
 // TODO: change to Rle2Draw
+// (thmod) SPANS for Rle2Draw: runs of 1 .. 65 pixels, most of them short, so no memcpy / memset calls. The last block ends
+// exactly at the run's end and may write a few of the same bytes twice; nothing outside the run is touched.
+static __forceinline void SpanCopy(uchar* d, const uchar* s, int n)
+{
+	if (n >= 16) {
+		for (int i = 0; i + 16 <= n; i += 16) _mm_storeu_si128((__m128i*)(d + i), _mm_loadu_si128((const __m128i*)(s + i)));
+		_mm_storeu_si128((__m128i*)(d + n - 16), _mm_loadu_si128((const __m128i*)(s + n - 16)));
+	} else if (n >= 8) {
+		_mm_storel_epi64((__m128i*)d, _mm_loadl_epi64((const __m128i*)s));
+		_mm_storel_epi64((__m128i*)(d + n - 8), _mm_loadl_epi64((const __m128i*)(s + n - 8)));
+	} else if (n >= 4) {
+		*(int*)d = *(const int*)s; *(int*)(d + n - 4) = *(const int*)(s + n - 4);
+	} else for (int i = 0; i < n; ++i) d[i] = s[i];
+}
+static __forceinline void SpanFill(uchar* d, uchar value, int n)
+{
+	if (n >= 8) {
+		const __m128i v = _mm_set1_epi8((char)value);
+		if (n >= 16) {
+			for (int i = 0; i + 16 <= n; i += 16) _mm_storeu_si128((__m128i*)(d + i), v);
+			_mm_storeu_si128((__m128i*)(d + n - 16), v);
+		} else {
+			_mm_storel_epi64((__m128i*)d, v); _mm_storel_epi64((__m128i*)(d + n - 8), v);
+		}
+	} else if (n >= 4) {
+		const uint v = value * 0x01010101u;
+		*(uint*)d = v; *(uint*)(d + n - 4) = v;
+	} else for (int i = 0; i < n; ++i) d[i] = value;
+}
+
+// (thmod) One run of the light-only pass (g_LightSurfaceOnlyPass: the replay after the scene is drawn). WorkingSurface is
+// only read. SOLID: all n pixels have the colour *s, otherwise s[ 0 .. n - 1 ]. Per pixel:
+//  1. (th4) Stage 3, owner-pixel tint override (tintExclude): a sprite that owns a coloured light keeps its original
+//     colours, so its pixels get the white tint -- but only where it is the visible topmost surface. Behind a wall
+//     (WOB_WALL) or a dungeon object (WOB_OBJECT, e.g. a coffin) the occluder is what shows and keeps the light's tint
+//     (white there punched a bright sprite-shaped hole into a coloured light pool); covered by a later sprite (the player
+//     in front of a portal) that sprite keeps it. The replay runs after the whole main pass, so *dst already holds the
+//     final topmost pixel: *dst == colour exactly where the owner's own pixel survived (an index collision between two
+//     sprites can only re-enable the override at a few stray pixels).
+//  2. (th4) the light, not for InfravisionMonster (the pre-fill handles it: no silhouette through walls, objects, shadows):
+//     occluded -> with the alpha overlay, the sprite's RGB and weight go to the overlay and the wall keeps its own light
+//     under the translucent sprite; without it silhouetteBright (or nothing, occludedSkip). Open -> openBright: uniform
+//     sprite brightness, NOT the per-pixel ambient, which gave boss monsters uneven brightness next to walls.
+struct Rle2LightCtx {
+	intptr_t lightOfs; uchar* wob; SpriteType type; bool tintExclude, alphaOverlay, occludedSkip;
+	uchar openBright, silhouetteBright, overlayAlpha, occl;		// occl: the WOB_ bits that hide this sprite
+};
+template<bool SOLID> static void Rle2LightSpan(const Rle2LightCtx& c, uchar* dst, const uchar* s, int n)
+{
+	const ptrdiff_t o = dst - SoftSrcSurfacePtr;
+	const uchar* const wob = c.wob ? c.wob + o : nullptr;
+	const __m128i none = _mm_setzero_si128();
+	if (c.tintExclude) {
+		uint* const t = LightTintSurface + o;
+		const __m128i white = _mm_set1_epi32((int)TINT_WHITE), scene = _mm_set1_epi8((char)(WOB_WALL | WOB_OBJECT));
+		const __m128i one = SOLID ? _mm_set1_epi8((char)*s) : none;
+		int i = 0;
+		for (; i + 4 <= n; i += 4) {
+			__m128i own = _mm_cmpeq_epi8(_mm_cvtsi32_si128(*(const int*)(dst + i)), SOLID ? one : _mm_cvtsi32_si128(*(const int*)(s + i)));
+			if (wob) own = _mm_and_si128(own, _mm_cmpeq_epi8(_mm_and_si128(_mm_cvtsi32_si128(*(const int*)(wob + i)), scene), none));
+			if (!_mm_cvtsi128_si32(own)) continue;
+			own = _mm_unpacklo_epi8(own, own); own = _mm_unpacklo_epi16(own, own);	// a byte per pixel -> a tint word per pixel
+			_mm_storeu_si128((__m128i*)(t + i), _mm_or_si128(_mm_and_si128(own, white), _mm_andnot_si128(own, _mm_loadu_si128((const __m128i*)(t + i)))));
+		}
+		for (; i < n; ++i) if (dst[i] == (SOLID ? *s : s[i]) && !(wob && (wob[i] & (WOB_WALL | WOB_OBJECT)))) t[i] = TINT_WHITE;
+	}
+	if (c.type == SpriteType::InfravisionMonster) return;
+	uchar* const lp = (uchar*)((intptr_t)dst + c.lightOfs);
+	if (!wob) { SpanFill(lp, c.occludedSkip ? c.openBright : c.silhouetteBright, n); return; }	// no occlusion buffer: uniform silhouette
+	const __m128i occl = _mm_set1_epi8((char)c.occl), open = _mm_set1_epi8((char)c.openBright);
+	for (int i = 0; i < n;) {
+		// blocks with nothing in front of the sprite, nearly all of them
+		if (i + 8 <= n) {
+			if ((_mm_movemask_epi8(_mm_cmpeq_epi8(_mm_and_si128(_mm_loadl_epi64((const __m128i*)(wob + i)), occl), none)) & 0xFF) == 0xFF) {
+				_mm_storel_epi64((__m128i*)(lp + i), open);
+				i += 8; continue;
+			}
+		} else if (i + 4 <= n && !(*(const uint*)(wob + i) & (c.occl * 0x01010101u))) {
+			*(int*)(lp + i) = _mm_cvtsi128_si32(open);
+			i += 4; continue;
+		}
+		const int e = i + 8 <= n ? i + 8 : i + 4 <= n ? i + 4 : n;
+		for (; i < e; ++i) {
+			if (!(wob[i] & c.occl)) lp[i] = c.openBright;
+			else if (c.alphaOverlay) { SpriteLayerSurface[o + i] = rgbLUT[SOLID ? *s : s[i]]; AlphaSurface[o + i] = c.overlayAlpha; }
+			else if (!c.occludedSkip) lp[i] = c.silhouetteBright;
+		}
+	}
+}
+
+// (thmod) DECODED FRAMES for Rle2Draw. A flame frame is ~730 runs of 5 pixels (Missiles\\FireWal2.CL2), and a Fire Wall fight
+// draws 300 - 400 flames twice a frame out of the same 26 frames: decoding the runs again each time cost 11 of 20 ms
+// (profiler, 2026-12-24). So a frame is decoded once into its pixels and its opaque stretches ("spans", neighbouring runs
+// joined: ~170 of 22 pixels), and drawn from those: the same pixels with the same values.
+// SAFE AGAINST CHANGED GRAPHICS: files are loaded, freed and recoloured in memory, and another frame may later sit at the
+// same address. An entry keeps a copy of the frame's bytes and is compared with them at its first use in every rendered
+// frame (Rle2Cache_BeginFrame); nothing loads graphics in the middle of DrawIsoLand, the only place the cache is used.
+// MEMORY: at most RLE2_CACHE_BLOCKS megabytes, taken one by one as needed; when they are full, everything is forgotten
+// and decoded again.
+namespace {
+	struct Rle2Span { short row, col, n; int px; };	// rows count upwards from the sprite's bottom row; px = its first pixel in Rle2Frame.px
+	struct Rle2Frame {
+		const char* src; int size, width;	// the key: where the RLE data is, its length, the sprite's width
+		uint checked;						// the rendered frame in which orig was last compared
+		int spans, rows;					// spans -1 = cannot be cached; rows = the highest row dst reaches
+		const Rle2Span* span; const uchar* px; const uchar* orig;
+	};
+	const int RLE2_CACHE_BLOCKS = 24, RLE2_BLOCK = 1 << 20, RLE2_SLOT_BITS = 13, RLE2_PROBES = 16;
+	Rle2Frame Rle2Slots[ ( 1 << RLE2_SLOT_BITS ) + RLE2_PROBES ];
+	uchar* Rle2Blocks[ RLE2_CACHE_BLOCKS ];
+	int Rle2Block = 0, Rle2BlockUsed = 0;
+	uint Rle2FrameNo = 0;
+	bool Rle2CacheOn = false;
+
+	uchar* Rle2Alloc( int bytes )	// 0 = no room
+	{
+		bytes = ( bytes + 15 ) & ~15;
+		if( bytes > RLE2_BLOCK ) return 0;
+		if( Rle2BlockUsed + bytes > RLE2_BLOCK ){
+			if( Rle2Block + 1 >= RLE2_CACHE_BLOCKS ) return 0;
+			++Rle2Block; Rle2BlockUsed = 0;
+		}
+		if( !Rle2Blocks[ Rle2Block ] ) Rle2Blocks[ Rle2Block ] = (uchar*)malloc( RLE2_BLOCK );
+		if( !Rle2Blocks[ Rle2Block ] ) return 0;
+		uchar* const p = Rle2Blocks[ Rle2Block ] + Rle2BlockUsed;
+		Rle2BlockUsed += bytes;
+		return p;
+	}
+	bool Rle2Same( const uchar* a, const uchar* b, int n )
+	{
+		int i = 0;
+		for( ; i + 16 <= n; i += 16 ) if( _mm_movemask_epi8( _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( a + i ) ), _mm_loadu_si128( (const __m128i*)( b + i ) ) ) ) != 0xFFFF ) return false;
+		for( ; i < n; ++i ) if( a[ i ] != b[ i ] ) return false;
+		return true;
+	}
+
+	// The decoder of Rle2Draw below, writing spans and pixels instead of drawing. False: not cacheable, or no room.
+	std::vector<Rle2Span> Rle2TmpSpan; std::vector<uchar> Rle2TmpPx;	// scratch, kept
+	bool Rle2Decode( Rle2Frame& f )
+	{
+		const uchar* const src = (const uchar*)f.src; const int size = f.size, width = f.width;
+		f.spans = -1; f.rows = 0; f.span = 0; f.px = 0; f.orig = 0;
+		if( size <= 0 || size > 1 << 18 || width <= 0 || width > 2048 ) return false;
+		// a byte gives at most 63 pixels, and a span is at least one byte of data or one more row
+		size_t maxPx = 0, maxSpans = 0;
+		for( int i = 0; i < size; ){
+			const int b = src[ i++ ];
+			if( b <= 127 ) continue;
+			const bool solid = b <= 190;
+			const int n = solid ? 63 - ( b - 128 ) : 65 - ( b - 191 );
+			i += solid ? 1 : n;
+			if( i > size ) return false;	// a run that reads past its data
+			maxPx += n; maxSpans += n / width + 2;
+		}
+		if( Rle2TmpPx.size() < maxPx + 1 ) Rle2TmpPx.resize( maxPx + 1 );
+		if( Rle2TmpSpan.size() < maxSpans + 1 ) Rle2TmpSpan.resize( maxSpans + 1 );
+		uchar* const px = Rle2TmpPx.data(); Rle2Span* const spans = Rle2TmpSpan.data();
+		int row = 0, col = 0, pxN = 0, spanN = 0;
+		bool open = false;	// the last span ends right before ( row, col )
+		for( int i = 0; i < size; ){
+			int b = src[ i++ ];
+			if( b > 127 ){
+				const bool solid = b <= 190;
+				int n = solid ? 63 - ( b - 128 ) : 65 - ( b - 191 );
+				const uchar* s = src + i;
+				i += solid ? 1 : n;
+				while( n > 0 ){
+					if( col >= width ){ ++row; col = 0; open = false; }
+					const int k = n < width - col ? n : width - col;
+					if( !open ){ Rle2Span& q = spans[ spanN++ ]; q.row = (short)row; q.col = (short)col; q.n = 0; q.px = pxN; open = true; }
+					spans[ spanN - 1 ].n += (short)k;
+					if( solid ) memset( px + pxN, *s, k ); else{ memcpy( px + pxN, s, k ); s += k; }
+					pxN += k; col += k; n -= k;
+				}
+			}else{
+				while( b ){
+					open = false;
+					if( b >= width - col ){ b -= width - col; ++row; col = 0; } else{ col += b; b = 0; }
+				}
+			}
+			if( row > 4096 ) return false;
+		}
+		uchar* const mem = Rle2Alloc( spanN * (int)sizeof( Rle2Span ) + pxN + size );
+		if( !mem ){ f.src = 0; return false; }	// full: Rle2Lookup starts over
+		memcpy( mem, spans, spanN * sizeof( Rle2Span ) );
+		memcpy( mem + spanN * sizeof( Rle2Span ), px, pxN );
+		memcpy( mem + spanN * sizeof( Rle2Span ) + pxN, src, size );
+		f.span = (const Rle2Span*)mem; f.px = mem + spanN * sizeof( Rle2Span ); f.orig = f.px + pxN;
+		f.rows = row; f.spans = spanN;
+		return true;
+	}
+	const Rle2Frame* Rle2Lookup( const char* src, int size, int width )	// 0 = draw with the decoder
+	{
+		const uint h = ( (uint)(uintptr_t)src * 2654435761u ^ (uint)size * 40503u ^ (uint)width * 2246822519u ) >> ( 32 - RLE2_SLOT_BITS );
+		Rle2Frame* f = &Rle2Slots[ h ];
+		for( int k = 0; k < RLE2_PROBES; ++k ){
+			Rle2Frame& q = Rle2Slots[ h + k ];
+			if( !q.src ){ f = &q; break; }
+			if( q.src != src || q.size != size || q.width != width ) continue;
+			f = &q;
+			if( q.checked == Rle2FrameNo ) return q.spans >= 0 ? &q : 0;
+			q.checked = Rle2FrameNo;
+			if( q.spans >= 0 && Rle2Same( q.orig, (const uchar*)src, size ) ) return &q;
+			break;	// other graphics at this address (or not cacheable the last time): decode again
+		}
+		for( int attempt = 0; attempt < 2; ++attempt ){
+			f->src = src; f->size = size; f->width = width; f->checked = Rle2FrameNo;
+			if( Rle2Decode( *f ) ) return f;
+			if( f->src ) return 0;				// not cacheable
+			memset( Rle2Slots, 0, sizeof( Rle2Slots ) );	// full
+			Rle2Block = Rle2BlockUsed = 0;
+			f = &Rle2Slots[ h ];
+		}
+		f->src = 0;
+		return 0;
+	}
+}
+// Draw.cpp DrawIsoLand, around everything it draws
+void Rle2Cache_BeginFrame()
+{
+	if( ++Rle2FrameNo == 0 ){ memset( Rle2Slots, 0, sizeof( Rle2Slots ) ); Rle2Block = Rle2BlockUsed = 0; Rle2FrameNo = 1; }
+	Rle2CacheOn = true;
+}
+void Rle2Cache_EndFrame(){ Rle2CacheOn = false; }
+
 //----- (0041A1EC) -------------------------------------------------------- interface
 void __fastcall Rle2Draw(uchar* dst, char* src, int size, int width, uchar lightFill /*= 0*/)
 {
@@ -1204,270 +1429,68 @@ void __fastcall Rle2Draw(uchar* dst, char* src, int size, int width, uchar light
 	// uploaded, so the owner-pixel override writes are skipped too.
 	const bool tintExclude = g_LightTintActive && g_TintExcludeCurrentSprite && LightTintSurface != nullptr;
 
+	Rle2LightCtx lc;
+	lc.lightOfs = lightOfs; lc.wob = wobSurface; lc.type = spriteType; lc.tintExclude = tintExclude; lc.alphaOverlay = alphaOverlay;
+	lc.occludedSkip = occludedSkip; lc.openBright = openBright; lc.silhouetteBright = silhouetteBright; lc.overlayAlpha = overlayAlpha;
+	// (th4) Stage 2: in ultra + alpha, dungeon objects occlude sprites exactly like walls -- a sprite behind a coffin gets
+	// the translucent composite (sprite art + weight) instead of the classic max-bright show-through silhouette. Non-ultra
+	// keeps the pre-existing "sprites show through objects" look.
+	lc.occl = occlMask | (alphaOverlay ? WOB_OBJECT : 0);
+
+	// what the main pass (not g_LightSurfaceOnlyPass) writes beside the colour:
+	const bool lightOnly = g_LightSurfaceOnlyPass;
+	// (th4) wall occlusion: SET for arches, WOB_OBJECT for dungeon objects, CLEAR for normal sprites
+	const uchar wobMark = isDrawingOpaqueWall ? WOB_WALL : (isDrawingOpaqueObject ? WOB_OBJECT : 0);
+	// Screen-space PPL (the dungeon render): the light stays as the pre-fill made it
+	const bool mainLight = hasLight && !(g_A8L8Lighting && PixelLight && g_InDungeonRender);
+	const uchar mainLightValue = g_SkipSpriteLightClear ? 0 : lightFill;
+
+	// (thmod) DECODED FRAMES (above). Not when the sprite's upper rows may lie above WorkingSurfaceDrawBegin: the decoder
+	// stops there.
+	if (Rle2CacheOn) {
+		const Rle2Frame* const f = Rle2Lookup(src, size, width);
+		if (f && (intptr_t)dst - (intptr_t)f->rows * WorkingWidth >= (intptr_t)WorkingSurfaceDrawBegin) {
+			for (const Rle2Span *q = f->span, *end = q + f->spans; q < end; ++q) {
+				uchar* const d = dst - (ptrdiff_t)q->row * WorkingWidth + q->col;
+				const uchar* const s = f->px + q->px;
+				if (!lightOnly) {
+					SpanCopy(d, s, q->n);
+					if (wobSurface) SpanFill(wobSurface + (d - SoftSrcSurfacePtr), wobMark, q->n);
+					if (mainLight) SpanFill((uchar*)((intptr_t)d + lightOfs), mainLightValue, q->n);
+				} else if (hasLight) Rle2LightSpan<false>(lc, d, s, q->n);
+			}
+			return;
+		}
+	}
+
 	// RLE decoder (CL2)
+	// (thmod) RUN BY RUN. It used to decide everything again for every pixel, in both passes; a Fire Wall fight (300 flames,
+	// each drawn twice) spent 13 ms of its 24 ms frame here (profiler, 2026-12-24). A run is now cut only where the sprite's
+	// row ends; the pixels written and their values are the same. The wrap happens at the first pixel AFTER a full row, as
+	// before, so a run that ends exactly at the row's end leaves dst there.
 	for (int32_t i = 0; i < size;) {
 		if( (size_t)dst < (size_t)WorkingSurfaceDrawBegin ){ return; }
 		blockSize = src[i++];
 
-		if (blockSize > 190) { // regular
-			blockSize = 65 - (blockSize - 191);
-			while (blockSize--) {
-				if (leftovers-- < 1) {
-					dst -= shiftup;
-//					leftovers = width;// Original logic with off by 1 error
-					// FIXED: pixel that triggered wrap already consumed 1 slot;
-					// width-1 prevents 1-pixel drift per scanline boundary.
-					leftovers = width - 1;
+		if (blockSize > 127) {
+			const bool solid = blockSize <= 190;	// one colour for the whole run, otherwise one per pixel
+			int n = solid ? 63 - (blockSize - 128) : 65 - (blockSize - 191);
+			const uchar* s = (const uchar*)src + i;
+			i += solid ? 1 : n;
+			while (n > 0) {
+				if (leftovers < 1) { dst -= shiftup; leftovers = width; }
+				int k = n < leftovers ? n : leftovers;
+				if (k < 1) k = 1;	// (a sprite 0 pixels wide: one pixel per row, as before)
+				if (!lightOnly) {
+					if (solid) SpanFill(dst, *s, k); else SpanCopy(dst, s, k);
+					if (wobSurface) SpanFill(wobSurface + (dst - SoftSrcSurfacePtr), wobMark, k);
+					if (mainLight) SpanFill((uchar*)((intptr_t)dst + lightOfs), mainLightValue, k);
+				} else if (hasLight) {
+					if (solid) Rle2LightSpan<true>(lc, dst, s, k); else Rle2LightSpan<false>(lc, dst, s, k);
 				}
-//				*dst = src[i++];
-//				if (hasLight && !g_SkipSpriteLightClear) *(uchar*)((intptr_t)dst + lightOfs) = lightFill;// Player sprite darkened by ambient light, player appears darker in Crypt and Abyss levels
-//				if (hasLight) *(uchar*)((intptr_t)dst + lightOfs) = g_SkipSpriteLightClear ? 0 : lightFill;// Enforce full brightness for player sprite, but player is seen through opaque wall.  Door may lit up as player walks through it.
-				// (th4) Stage 2: the overlay layer needs the sprite color at
-				// occluded px, so the light-only pass reads the RLE value too
-				// -- but only when the overlay is actually active (ultra +
-				// alpha). Otherwise the read is skipped so the light-only
-				// pass keeps its pre-Stage-2 cost in every other mode.
-				uchar sv = (!g_LightSurfaceOnlyPass || alphaOverlay || tintExclude) ? src[i] : 0;
-				if (g_LightSurfaceOnlyPass) {
-					// Re-draw pass: skip WorkingSurface write, only clear LightSurface
-					++i;
-				} else {
-					*dst = sv;
-					++i;
-				}
-				// (th4) track wall occlusion: SET for arches, WOB_OBJECT for dungeon
-				// objects, CLEAR for normal sprites (monsters/players in main pass).
-				if (!g_LightSurfaceOnlyPass && wobSurface) {
-					wobSurface[(uchar*)dst - SoftSrcSurfacePtr] = isDrawingOpaqueWall ? WOB_WALL : (isDrawingOpaqueObject ? WOB_OBJECT : 0);
-				}
-				if (hasLight) {
-					if (g_LightSurfaceOnlyPass) {
-						// (th4) Stage 3: owner-pixel tint override — the replay
-						// already knows every sprite pixel; write white so the
-						// light owner keeps its original colors (owner-pixel
-						// exclusion, §5 Stage 3 item 4). The override applies
-						// only where the owner sprite is the visible topmost
-						// surface at the pixel:
-						//  * behind a wall (WOB_WALL) or a dungeon object
-						//    (WOB_OBJECT, e.g. a coffin) the visible surface is
-						//    the occluder, which must keep the winning light's
-						//    tint so the translucent sprite composites over the
-						//    same tinted scene as its surroundings (overriding
-						//    to white at occluded pixels punched a bright
-						//    sprite-shaped hole into a colored light pool — the
-						//    "white-ish glow" behind a wall/object);
-						//  * covered by a later-drawn sprite (e.g. the player
-						//    standing in front of a portal) the visible surface
-						//    is that sprite, which must also keep the winning
-						//    light's tint. The replay runs after the whole main
-						//    pass, so *dst already holds the final topmost
-						//    pixel: *dst == sv exactly where the owner's own
-						//    pixel survived on top (a palette-index collision
-						//    between two sprites can only re-enable the override
-						//    at a few stray pixels).
-						// Objects are deliberately NOT in occlMask (pre-existing
-						// "sprites show through objects" behaviour), so the
-						// tint guard checks both flags explicitly.
-						if (tintExclude) {
-							const ptrdiff_t tintPix = (uchar*)dst - SoftSrcSurfacePtr;
-							const bool occludedByScene = wobSurface != nullptr
-								&& (wobSurface[tintPix] & (WOB_WALL | WOB_OBJECT)) != 0;
-							if (!occludedByScene && *dst == sv)
-								LightTintSurface[tintPix] = TINT_WHITE;
-						}
-//						// Post-render: use caller's lightFill for per-sprite brightness.
-//						// Player: lightFill=0 → full bright.  Monster: lightFill=DarkLevel*17 → 15-level blend.
-//						*(uchar*)((intptr_t)dst + lightOfs) = lightFill;
-						// (th4) Per-pixel decision: silhouette behind walls, 256-level ambient in open areas.
-						// (th4) InfravisionMonster: skip ALL LightSurface writes.
-						// Pre-fill handles brightness — no silhouette through walls, objects, or shadows.
-						if (spriteType != SpriteType::InfravisionMonster) {
-							uchar* lp = (uchar*)((intptr_t)dst + lightOfs);
-							if (wobSurface) {
-								ptrdiff_t pixOfs = (uchar*)dst - SoftSrcSurfacePtr;
-								// (th4) Stage 2: in ultra + alpha, dungeon objects
-								// occlude sprites exactly like walls — a sprite behind
-								// a coffin gets the translucent composite (sprite art
-								// + weight) instead of the classic max-bright
-								// show-through silhouette. Non-ultra keeps the
-								// pre-existing "sprites show through objects" look.
-								if ((wobSurface[pixOfs] & occlMask)
-									|| (alphaOverlay && (wobSurface[pixOfs] & WOB_OBJECT) != 0)) {
-									if (alphaOverlay) {
-										// (th4) Stage 2: translucent sprite over the wall.
-										// Capture the sprite RGB + overlay weight and skip
-										// the silhouetteBright write, so the wall keeps its
-										// ambient light under the translucent sprite.
-										// SpriteLayerSurface is uint* indexed by PIXEL offset
-										// (same space as WorkingSurface), 4 bytes per pixel.
-										SpriteLayerSurface[pixOfs] = rgbLUT[sv];
-										AlphaSurface[pixOfs] = overlayAlpha;
-									} else if (!occludedSkip) {
-										// (th4) InfravisionMonsterThief: leave ambient → no silhouette
-										*lp = silhouetteBright;  // occluded by wall → enhanced silhouette
-									}
-								} else {
-//									*lp = *(uchar*)((intptr_t)dst + baseLightOfs);  // open area → 256-level per-pixel ambient. This introduces boss monster uneven brightness when hugging a wall, and Water Wyrm neck cut off without silhouette issue.
-									*lp = openBright;  // open/overwritten → uniform sprite brightness
-								}
-							} else {
-								*lp = occludedSkip ? openBright : silhouetteBright;  // fallback: no occlusion buffer → uniform silhouette
-							}
-						}
-					} else if (g_A8L8Lighting && PixelLight && g_InDungeonRender) {
-						// Screen-space PPL: skip LightSurface write, pre-fill handles it
-					} else if (g_SkipSpriteLightClear) {
-						*(uchar*)((intptr_t)dst + lightOfs) = 0;
-					} else {
-						*(uchar*)((intptr_t)dst + lightOfs) = lightFill;
-					}
-				}
-				++dst;
+				if (!solid) s += k;
+				dst += k; leftovers -= k; n -= k;
 			}
-		}
-		else if( blockSize > 127) { // solid
-			int n = 63 - (blockSize - 128);
-//			while (blockSize--) {
-//				if (leftovers-- < 1) {
-//					dst -= shiftup;
-//					leftovers = width;
-//				}
-//				*dst = src[i];
-//				if (hasLight && !g_SkipSpriteLightClear) *(uchar*)((intptr_t)dst + lightOfs) = lightFill;// Player sprite darkened by ambient light, player appears darker in Crypt and Abyss levels
-//				if (hasLight) *(uchar*)((intptr_t)dst + lightOfs) = g_SkipSpriteLightClear ? 0 : lightFill;// Enforce full brightness for player sprite, but player is seen through opaque wall.  Door may lit up as player walks through it.
-//				++dst;
-//			if (g_LightSurfaceOnlyPass && hasLight && !wobSurface && spriteType != SpriteType::InfravisionMonsterThief && spriteType != SpriteType::InfravisionMonster) {
-				// FAST PATH: bulk memset for LightSurface-only solid runs.
-				// (th4) HISTORY: pre-02200c8 this ran under `g_LightSurfaceOnlyPass &&
-				// hasLight` and was a pure perf win -- the post-render wrote uniform
-				// lightFill everywhere back then. 02200c8 added the per-pixel silhouette /
-				// ambient decisions and gated it with `!WallOcclusionSurface`, intending
-				// "fall through to the per-pixel loop whenever the occlusion buffer exists".
-				// That guard is unsatisfiable: WallOcclusionSurface is always allocated in
-				// A8L8 mode (the only mode this pass runs), so the block has been dead since
-				// 02200c8. Do NOT restore the old gate: solid runs would get uniform
-				// lightFill and lose silhouettes behind walls + per-pixel ambient in open
-				// areas (that regresses 02200c8's Fix 2).
-				// Only used when WallOcclusionSurface is unavailable (no per-pixel
-				// wall-occlusion decisions needed).  Falls through to per-pixel
-				// loop when WallOcclusionSurface exists.
-				// The two InfravisionMonster types are excluded: their per-pixel
-				// semantics (skip ALL writes / write openBright) differ from the
-				// uniform lightFill memset, so they must take the per-pixel loop.
-				// Solid runs (N pixels sharing one palette index) are common
-				// in sprites (30-50% of pixels).  A single memset replaces N
-				// per-pixel LightSurface stores.
-				// IMPORTANT: the original per-pixel loop wraps when leftovers
-				// goes 1→0 (post-decrement), so at most (leftovers-1) pixels
-				// can be written on the current scanline before wrapping.
-				// The pixel at position leftovers-1 triggers the wrap.
-//				uchar* lp = (uchar*)((intptr_t)dst + lightOfs);
-//				while (n > 0) {
-//					if (leftovers <= 0) { lp -= shiftup; dst -= shiftup; leftovers = width; }
-//					int bulk = leftovers - 1;  // pixels safe to memset before boundary
-//					if (bulk < 0) bulk = 0;
-//					int seg = (n < bulk) ? n : bulk;
-//					if (seg > 0) {
-//						memset(lp, lightFill, seg);
-//						lp += seg; dst += seg; n -= seg; leftovers -= seg;
-//					}
-//					if (n > 0 && leftovers > 0) {
-						// Boundary pixel: last pixel of current scanline (leftovers==1).
-						// Decrement leftovers to 0 so the next iteration's leftovers<=0
-						// check handles the wrap.
-//						*lp = lightFill;
-//						++lp; ++dst; --n;
-//						--leftovers;  // 1→0: scanline fully consumed
-//					}
-//				}
-//			} else {
-			{
-				while (n--) {
-					if (leftovers-- < 1) {
-						dst -= shiftup;
-//						leftovers = width;// Original logic with off by 1 error
-						// FIXED: pixel that triggered wrap already consumed 1 slot
-						leftovers = width - 1;
-					}
-					// ORIGINAL (skipped WorkingSurface write during post-render):
-					// if (!g_LightSurfaceOnlyPass) *dst = src[i];
-					// Water Wyrm fix REVERTED: full re-blit breaks wall occlusion.
-					// Post-render must only write LightSurface, not WorkingSurface.
-					// (th4) Stage 2: the solid run shares one palette index for N
-					// pixels; read it when the overlay (ultra + alpha) needs it
-					// in the light-only pass -- skipped otherwise so other modes
-					// keep their pre-Stage-2 cost.
-					const uchar sv = (!g_LightSurfaceOnlyPass || alphaOverlay || tintExclude) ? src[i] : 0;
-					if (!g_LightSurfaceOnlyPass) *dst = sv;
-					// (th4) track wall occlusion: SET for arches, WOB_OBJECT for dungeon
-					// objects, CLEAR for normal sprites
-					if (!g_LightSurfaceOnlyPass && wobSurface) {
-						wobSurface[(uchar*)dst - SoftSrcSurfacePtr] = isDrawingOpaqueWall ? WOB_WALL : (isDrawingOpaqueObject ? WOB_OBJECT : 0);
-					}
-					if (hasLight) {
-						if (g_LightSurfaceOnlyPass) {
-//							*(uchar*)((intptr_t)dst + lightOfs) = lightFill;
-							// (th4) Stage 3: owner-pixel tint override to white,
-							// only where the owner sprite is the visible topmost
-							// surface — behind a wall OR a dungeon object the
-							// visible surface is the occluder, which must keep
-							// the winning light's tint; covered by a later-drawn
-							// sprite (e.g. the player in front of a portal) the
-							// visible surface is that sprite and *dst != sv, so it
-							// keeps the winning light's tint too (see the
-							// regular-run branch above for the full explanation).
-							if (tintExclude) {
-								const ptrdiff_t tintPix = (uchar*)dst - SoftSrcSurfacePtr;
-								const bool occludedByScene = wobSurface != nullptr
-									&& (wobSurface[tintPix] & (WOB_WALL | WOB_OBJECT)) != 0;
-								if (!occludedByScene && *dst == sv)
-									LightTintSurface[tintPix] = TINT_WHITE;
-							}
-							// (th4) Per-pixel decision: silhouette behind walls, 256-level ambient in open areas.
-							// (th4) InfravisionMonster: skip ALL LightSurface writes — pre-fill handles brightness
-							if (spriteType != SpriteType::InfravisionMonster) {
-								uchar* lp = (uchar*)((intptr_t)dst + lightOfs);
-								if (wobSurface) {
-									ptrdiff_t pixOfs = (uchar*)dst - SoftSrcSurfacePtr;
-									// (th4) Stage 2: in ultra + alpha, dungeon objects
-									// occlude sprites exactly like walls (see the
-									// regular-run branch above) — translucent composite,
-									// not the classic show-through silhouette.
-									if ((wobSurface[pixOfs] & occlMask)
-										|| (alphaOverlay && (wobSurface[pixOfs] & WOB_OBJECT) != 0)) {
-										if (alphaOverlay) {
-											// (th4) Stage 2: translucent sprite over the
-											// wall. Capture sprite RGB + overlay weight;
-											// skip the silhouetteBright write so the wall
-											// keeps ambient light under the sprite.
-											// SpriteLayerSurface is uint* indexed by PIXEL
-											// offset (same space as WorkingSurface).
-											SpriteLayerSurface[pixOfs] = rgbLUT[sv];
-											AlphaSurface[pixOfs] = overlayAlpha;
-										} else if (!occludedSkip) {
-											// (th4) InfravisionMonsterThief: leave ambient → no silhouette
-											*lp = silhouetteBright;  // occluded by wall → enhanced silhouette
-										}
-									} else {
-//										*lp = *(uchar*)((intptr_t)dst + baseLightOfs);  // open area → 256-level per-pixel ambient. This introduces boss monster uneven brightness when hugging a wall, and Water Wyrm neck cut off without silhouette issue.
-										*lp = openBright;  // open/overwritten → uniform sprite brightness
-									}
-								} else {
-									*lp = occludedSkip ? openBright : silhouetteBright;  // fallback: no occlusion buffer → uniform silhouette
-								}
-							}
-						} else if (g_A8L8Lighting && PixelLight && g_InDungeonRender) {
-							// Screen-space PPL: skip LightSurface write, pre-fill handles it
-						} else if (g_SkipSpriteLightClear) {
-							*(uchar*)((intptr_t)dst + lightOfs) = 0;
-						} else {
-							*(uchar*)((intptr_t)dst + lightOfs) = lightFill;
-						}
-					}
-					++dst;
-				}
-			}
-			++i;
 		}
 		else { // transparent — no pixel writes, no LightSurface clearing needed
 			while (blockSize) {
