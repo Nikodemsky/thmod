@@ -184,7 +184,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	switch( Dungeon->level ){ // TODO: check for DUNGEON id needing instead of Dungeon->level
 	case DUN_2_CHURCH_2:
 		// look up thehell2.cpp where `IsPinkyOnLevel()` starts, there are 4 values to update if i want to move ubers to further diffs (and 5 values here in monster.cpp)
-		if (MaxCountOfPlayersInGame != 1 && Difficulty >= DL_2_DOOM) {
+		if (UberBossesEnabled()) {
 			AddMonsterTypeToDungeon(BM_207_DREGBEZ, MPF_2_DONT);
 			AddMonsterTypeToDungeon(BM_208_WARPED_ONE, MPF_2_DONT);
 		}
@@ -193,7 +193,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 		AddMonsterTypeToDungeon(BM_1_OBLIVION_KNIGHT, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_170_LICH, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_175_TERROR_CLAN, MPF_2_DONT);
-		if (Difficulty >= DL_2_DOOM && MaxCountOfPlayersInGame != 1) {
+		if (UberBossesEnabled()) {
 			AddMonsterTypeToDungeon(BM_195_UBER_BUTCHER, MPF_2_DONT);
 			AddMonsterTypeToDungeon(BM_196_EVIL_ONE, MPF_2_DONT);
 		}
@@ -204,7 +204,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	case DUN_6_CATACOMB_2:
 		AddMonsterTypeToDungeon(BM_57_HELL_CLAN, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_191_DARK_MISTRESS, MPF_2_DONT);
-		if (MaxCountOfPlayersInGame != 1 && Difficulty >= DL_2_DOOM) {
+		if (UberBossesEnabled()) {
 			AddMonsterTypeToDungeon(BM_205_PINKY, MPF_2_DONT);
 			AddMonsterTypeToDungeon(BM_206_ACID_SPITTER, MPF_2_DONT);
 		}		
@@ -215,7 +215,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 	case DUN_8_CATACOMB_4:
 		AddMonsterTypeToDungeon(BM_148_TURBAK_THE_DEUCE, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_246_GREATER_MUMMY, MPF_2_DONT);
-		if (MaxCountOfPlayersInGame != 1 && Difficulty >= DL_2_DOOM) {
+		if (UberBossesEnabled()) {
 			AddMonsterTypeToDungeon(BM_197_CEROMORTH, MPF_2_DONT);
 			AddMonsterTypeToDungeon(BM_198_HORN_CLAN, MPF_2_DONT);			
 		}
@@ -234,7 +234,7 @@ void GetDungeonMonsterTypes() // GetLevelMTypes
 		AddMonsterTypeToDungeon(BM_285_PHANTOM_KNIGHT, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_105_IMP_ROGUE, MPF_2_DONT);
 		AddMonsterTypeToDungeon(BM_246_GREATER_MUMMY, MPF_2_DONT);
-		if (Difficulty >= DL_2_DOOM && MaxCountOfPlayersInGame != 1) { // MP Doom: add Abatan and his minions
+		if (UberBossesEnabled()) { // MP Doom: add Abatan and his minions
 			AddMonsterTypeToDungeon(BM_193_ABATAN, MPF_2_DONT);
 			AddMonsterTypeToDungeon(BM_194_BLOODIED_HIDDEN, MPF_2_DONT);
 		}
@@ -1586,6 +1586,23 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 		case UM_903_AZGOR:					if (Dungeon == DUN_116_MINING_CAVES) { row = 77;	col = 20; } break;
 		case UM_904_DOBAZZU:				if (Dungeon == DUN_116_MINING_CAVES) { row = 80;	col = 20; } break;
 		case UM_644:						 break;
+		// (thmod) TITANS WALK THE LAND: the multiplayer spots. Without the room (see IsPinkyRoomOnLevel), or
+		// if the spot is not free, the boss keeps the random place found above.
+		case UM_556_Pinky or UM_557_Dregbez or UM_578_Uber_Xorene or UM_537_Ceromorth:
+		{
+			bool hasSpot = true;
+			int r = 0, c = 0;
+			switch( bossId ){
+			case UM_556_Pinky:		 r = 23; c = 23; hasSpot = IsPinkyRoomOnLevel();                     break;
+			case UM_557_Dregbez:	 r = 22; c = 22;                                                     break;
+			case UM_578_Uber_Xorene: r = 22; c = 14; hasSpot = IsQuestOnLevel(Q_28_VISIONS_OF_VICTORY); break;
+			case UM_537_Ceromorth:	 r = 24; c = 24; hasSpot = IsCeromorthRoomOnLevel();                 break;
+			}
+			r += 2 * CurPattern.row;
+			c += 2 * CurPattern.col;
+			if( hasSpot && IsCellFreeForMonster(r, c) ){ row = r; col = c; }
+			break;
+		}
 		}
 	}else{ // MP
 		switch( bossId ){
@@ -2307,6 +2324,10 @@ void __fastcall CreateBoss(int uniqMonsterIndex, int bossPackSpriteIndex, int pa
 	const char* trn = MaxCountOfPlayersInGame == 1
 		? (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) ? "CF\\ICEAGE\\%s.TRN" : by(Difficulty, "CF\\SH\\%s.TRN", "CF\\SP\\%s.TRN", "CF\\SD\\%s.TRN"))
 		: by( Difficulty, "Monsters\\Monsters\\%s.TRN", "CF\\MP\\%s.TRN", "CF\\MD\\%s.TRN" );
+	// (thmod) TITANS WALK THE LAND: Abatan's and Pinky's colours exist only in the multiplayer folder
+	if( MaxCountOfPlayersInGame == 1 && is(bossId, UM_535_Abatan, UM_536_Uber_Butcher, UM_537_Ceromorth, UM_556_Pinky, UM_557_Dregbez, UM_578_Uber_Xorene) ){
+		trn = "CF\\MD\\%s.TRN";
+	}
 	if (Players[CurrentPlayerIndex].gameChanger & BIT(GC_15_ICE_AGE) && !Dungeon->isQuest && uniqMonster->IceAgeColorTranslationFile) {
 		sprintf(trnFileName, trn, uniqMonster->IceAgeColorTranslationFile);
 	}
@@ -2683,12 +2704,13 @@ void PlaceQuestMonsters()
 		goto LABEL_47;
 	}
 	if( IsPinkyOnLevel() ){
-		UnMarkPatternPositionOnMap();
+		const bool room = IsPinkyRoomOnLevel(); // (thmod) no room: the marked pattern is a quest's, keep it closed
+		if( room ) UnMarkPatternPositionOnMap();
 		bossPackSpriteIndex = AddMonsterTypeToDungeon( BM_206_ACID_SPITTER, MPF_2_DONT );
 		if (bossPackSpriteIndex > -1) {
-			CreateBoss(UM_556_Pinky, bossPackSpriteIndex, 18);
+			CreateBoss(UM_556_Pinky, bossPackSpriteIndex, MaxCountOfPlayersInGame == 1 ? 10 /*(thmod) as the other packs of SP Doom*/ : 18);
 		}
-		MarkPatternPositionOnMap();
+		if( room ) MarkPatternPositionOnMap();
 	}
 	if( IsUberXoreneOnLevel() ){
 		UnMarkPatternPositionOnMap();
@@ -2699,13 +2721,14 @@ void PlaceQuestMonsters()
 		MarkPatternPositionOnMap();
 	}
 	else if( IsCeromorthOnLevel() ){
-		UnMarkPatternPositionOnMap();
+		const bool room = IsCeromorthRoomOnLevel(); // (thmod)
+		if( room ) UnMarkPatternPositionOnMap();
 		AddMonsterTypeToDungeon( BM_197_CEROMORTH, MPF_2_DONT );
 		bossPackSpriteIndex = AddMonsterTypeToDungeon( BM_198_HORN_CLAN, MPF_2_DONT );
 		if (bossPackSpriteIndex > -1) {
-			CreateBoss(UM_537_Ceromorth, bossPackSpriteIndex, 18);
+			CreateBoss(UM_537_Ceromorth, bossPackSpriteIndex, MaxCountOfPlayersInGame == 1 ? 10 /*(thmod) as the other packs of SP Doom*/ : 18);
 		}
-		MarkPatternPositionOnMap();
+		if( room ) MarkPatternPositionOnMap();
 	}
 	if( IsDregbezOnLevel() && SetCurPattern(Q_NO) ){
 		UnMarkPatternPositionOnMap();

@@ -3795,15 +3795,17 @@ void __fastcall PM_ChangeLightOff(int playerIndex)
 }
 
 //----- (th2) -------------------------------------------------------------
-bool Running()
+// (thmod) playerIndex: the class limits are those of the walking player, not of the local one (MP).
+bool Running( int playerIndex )
 {
+	const Player& player = Players[playerIndex];
 
 	return /*MaxCountOfPlayersInGame == 1 && */(IsFastWalkEnabled 
 		&& ( !(Dungeon->genType || Dungeon->isQuest) 
 		|| ( RunInDungeon && !IsSomeMonstersActivated() )) || BattleTrance ) 
-		&& (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR)))
-		&& (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_28_SUPERMUTANT)))
-		&& (!HasTrait(CurrentPlayerIndex, TraitId::Thief)) // (th4) THIEF always walks -- quiet feet are the trade for the dark (same mechanism as Terminator/SuperMutant)
+		&& (!(player.gameChanger & (BIT(GC_27_TERMINATOR) | BIT(GC_28_SUPERMUTANT)))
+			|| player.gameChanger & BIT(GC_35_JUGGERNAUT_SPRINT)) // (thmod) JUGGERNAUT SPRINT
+		&& (!HasTrait(playerIndex, TraitId::Thief)) // (th4) THIEF always walks -- quiet feet are the trade for the dark (same mechanism as Terminator/SuperMutant)
 		&& !Snowfall_Active(); // (th4) ICE AGE: no jogging through the deep snow of Tristram and Ravenholm (Mordor, 2026-10-10) -- Snowfall.cpp decides where it snows
 }
 
@@ -3856,7 +3858,7 @@ void __fastcall StartWalkUp(int playerIndex, int xVel, int yVel, int changeRow, 
 	}
 	PlayerMap[ player.NextRow ][ player.NextCol ] = -1 - playerIndex;
 	player.CurAction = PCA_1_WALK_UP;
-	player.running = Running();
+	player.running = Running(playerIndex);
 	player.xVel = xVel;
 	player.yVel = yVel;
 	player.xOfs = 0;
@@ -3912,7 +3914,7 @@ void __fastcall StartWalkDown( int playerIndex, int xVel, int yVel, int xOfs, in
 	ChangeLightPos(player.LightIndex, player.Row, player.Col);
 	PM_ChangeLightOff(playerIndex);
 	player.CurAction = PCA_2_WALK_DOWN;
-	player.running = Running();
+	player.running = Running(playerIndex);
 	player.xVel = xVel;
 	player.yVel = yVel;
 	player.dx64 = xOfs << 8;
@@ -3965,7 +3967,7 @@ void __fastcall StartWalkHorizontal( int playerIndex, int xVel, int yVel, int xO
 		PM_ChangeLightOff(playerIndex);
 	}
 	player.CurAction = PCA_3_WALK_HORISONTAL;
-	player.running = Running();
+	player.running = Running(playerIndex);
 	player.xVel = xVel;
 	player.yVel = yVel;
 	player.CursorRow = player.NextRow;

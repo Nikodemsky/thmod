@@ -2507,8 +2507,8 @@ void LoadQuestPatterns() // PlaceQuestMonsters
 	if( IsQuestOnLevel(Q_8_HALLS_OF_THE_BLIND)   ) QuestPatterns.emplace_back("Levels\\L2Data\\Blind2.DUN",            0, 0, Q_8_HALLS_OF_THE_BLIND);
 	if( IsQuestOnLevel(Q_9_VALOR)                ) QuestPatterns.emplace_back(/*GameMode == GM_CLASSIC ? "Levels\\L2Data\\Blood1_cls.DUN" : */"Levels\\L2Data\\Blood1.DUN",            0, 0, Q_9_VALOR);
 	if( IsQuestOnLevel(Q_14_THE_CHAMBER_OF_BONE) ) QuestPatterns.emplace_back("Levels\\L2Data\\Bonestr2.DUN",          0, 0, Q_14_THE_CHAMBER_OF_BONE);
-	if( IsPinkyOnLevel()                         ) QuestPatterns.emplace_back("Levels\\L2Data\\pinkyRoom.DUN",         0, 0, Q_NO);
-	if( IsCeromorthOnLevel()                     ) QuestPatterns.emplace_back("levels\\l2data\\Ceromorth.dun",         0, 0, Q_NO);
+	if( IsPinkyRoomOnLevel()                     ) QuestPatterns.emplace_back("Levels\\L2Data\\pinkyRoom.DUN",         0, 0, Q_NO);
+	if( IsCeromorthRoomOnLevel()                 ) QuestPatterns.emplace_back("levels\\l2data\\Ceromorth.dun",         0, 0, Q_NO);
 	if( IsQuestOnLevel(Q_31_GOOD_DEAL)           ) QuestPatterns.emplace_back("Levels\\L2Data\\VaultKeepEntry.DUN",    0, 0, Q_31_GOOD_DEAL);
 	if( IsQuestOnLevel(Q_39_VALOR_MP)			 ) QuestPatterns.emplace_back("Levels\\L2Data\\blood_MP_Ntree.dun",	   0, 0, Q_39_VALOR_MP);
 	
@@ -6167,7 +6167,7 @@ bool MakePrimaryCataMap()
 			questPatternRoomColSize = 10;
 			questPatternRoomRowSize = 10;
 		}
-		if( IsPinkyOnLevel () ){
+		if( IsPinkyRoomOnLevel() ){
 			needQuestPatternRoom = 1;
 			questPatternRoomColSize = 13;
 			questPatternRoomRowSize = 13;
@@ -6184,7 +6184,7 @@ bool MakePrimaryCataMap()
 			questPatternRoomRowSize = 10;
 		}
 	}else{
-		if( IsCeromorthOnLevel () ){
+		if( IsCeromorthRoomOnLevel() ){
 			needQuestPatternRoom = 1;
 			questPatternRoomColSize = 13;
 			questPatternRoomRowSize = 13;

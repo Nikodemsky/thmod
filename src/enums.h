@@ -8498,6 +8498,11 @@ enum GAME_CHANGER : uint
 	GC_28_SUPERMUTANT = 28,
 	GC_29_ENCLAVE_SOLDIER = 29,
 	GC_30_INQUISITORS_FAVOUR = 30, // (thmod) Warlock + Hydramancer: acid element replaced by holy
+	GC_31_NO_CHANCES = 31, // (thmod) Normal / Hard, SP: save in battle and on quest levels
+	GC_32_TACTICAL_RETREAT = 32, // (thmod) Normal / Hard, SP: leave any level at any time, not cleared or during a battle
+	GC_33_COOPERS_NIGHTMARE = 33, // (thmod) Normal / Hard: ranged attacks break barrels
+	GC_34_TITANS = 34, // (thmod) SP, any mode: the multiplayer uber bosses (Doom and up)
+	GC_35_JUGGERNAUT_SPRINT = 35, // (thmod) Terminator / Super Mutant: can jog like everyone else
 	GC_COUNT
 };
 

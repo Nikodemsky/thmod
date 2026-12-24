@@ -1960,7 +1960,7 @@ int __fastcall PvM_Ranged( int playerIndex, int monsterIndex, int minDamage, int
 	if (bs) {
 		if ((baseMonsterIndex == BM_205_PINKY
 			|| baseMonsterIndex == BM_195_UBER_BUTCHER
-			|| baseMonsterIndex == BM_193_ABATAN) && MaxCountOfPlayersInGame != 1) {
+			|| baseMonsterIndex == BM_193_ABATAN) && UberBossesEnabled() /*(thmod) was: multiplayer only*/) {
 			damage /= NetPlayerCount + 2;
 		}
 	}
@@ -4219,6 +4219,17 @@ void __fastcall MissileAttack( int missileIndex, int minDamage, int maxDamage, c
 				}
 				missile.isHitTarget = 0;
 			}
+			// (thmod) COOPER'S NIGHTMARE: missiles fly over barrels outside Easy; the player's own now hit them.
+			// The shooter's index, not the local player's: only the shooter's machine breaks the barrel (MP).
+			else if( missile.CasterType == CT_0_PLAYER && CoopersNightmare(missile.CasterIndex)
+				&& Objects[objectIndex].destructable == 1
+				&& is(Objects[objectIndex].BaseObjectIndex, BO_57_POD_URN_BARREL_WITH_DROP, BO_58_POD_URN_BARREL_EXPLOSIVE) ){
+				DamageDestroyableOnMapObject(missile.CasterIndex, objectIndex);
+				if( !isPierce ){
+					missile.TimeToLive = 0;
+				}
+				missile.isHitTarget = 0;
+			}
 		}
 	}
 	if( TileBlockMissle[FineMap[ attackRow ][ attackCol ]] ){
@@ -4801,7 +4812,7 @@ void __fastcall CastTownPortal(int missileIndex, int casterRow, int casterCol, i
 	if( casterIndex == CurrentPlayerIndex && !missile.IsDeleted && Dungeon != DUN_0_TOWN ){
 		int destLvl = (DUNGEON)Dungeon;
 		if( Dungeon->isQuest
-		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY) && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
+		 && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY) && !TacticalRetreat() /*(thmod)*/ && MaxCountOfPlayersInGame == 1 ){ // Allow quest area TP in MP
 			missile.IsDeleted = true;
 			return;
 		}
@@ -8732,7 +8743,7 @@ void __fastcall ActTownPortal( int missileIndex)
 					 || missile.CasterIndex == playerIndex // (rt) free entry into one's own TP
 					 || Dungeon != DUN_0_TOWN ){// (rt) free entry into town
 						// 00713A90
-						if( MaxCountOfPlayersInGame != 1 || Dungeon->isQuest || IsSaveAndLeavingEnabled() ){
+						if( MaxCountOfPlayersInGame != 1 || Dungeon->isQuest || IsSaveAndLeavingEnabled() || TacticalRetreat() /*(thmod)*/ ){
                             NetSendCmdParam1( 1, CMD_31_WARP, missile.CasterIndex );
 							player.CurAction = PCA_10_NEW_LEVEL;
 						}else{

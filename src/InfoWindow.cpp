@@ -410,7 +410,7 @@ void __fastcall InfoWindow_Draw()
 		Screen_LeftBorder + gc_icon.Left,
 		Screen_TopBorder + gc_icon.Top + gc_icon.Heigth,
 		IW_IMG_icons,
-		getGameChangerPortrait((GAME_CHANGER)gc_listIndexes[lastSelectedInListIndex + listStartFromIndex]).id + 1,
+		std::min(getGameChangerPortrait((GAME_CHANGER)gc_listIndexes[lastSelectedInListIndex + listStartFromIndex]).id, 31) + 1, // (thmod) gc_icons.cel: 32 frames
 		gc_icon.Width
 	);
 
