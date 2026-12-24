@@ -18,12 +18,6 @@
 typedef unsigned char uchar;
 typedef long long      i64;
 
-// MPQ file loader: returns a SMalloc'd buffer of the file from TH_base.mor.
-void* __fastcall LoadFile(const char* fileName, int* byteReaded);
-// Storm free (matches LoadFile's allocator).
-int    __stdcall  eSMemFree(void* location, char* logfilename, int logline, int defaultValue);
-#define ANIMORBS_FREE(p) eSMemFree( (p), (char*)__FILE__, __LINE__, 0 )
-
 // engine millisecond clock (fps-independent timing)
 i64 GetTickCountTh();
 
@@ -170,12 +164,17 @@ static const int  kHeadReach = 2;  // px: other non-fill pixels kept only this c
 namespace {
 
     struct OrbSet {
-        // Tightly packed frames: [frame][y][x][b,g,r,a] -- stored in the texture's own byte
-        // order (D3DFMT_A8R8G8B8 is BGRA in memory), swapped once at load (LoadOrbSet), so an
-        // upload is a plain row copy. Byte 3 is alpha in either order, which is all the well
-        // clears (AnimOrbs_ClearOverlayWells / ClearTintWells) read. NULL until loaded.
-        uchar* frames = nullptr;         // ANIMORBS_FRAME_COUNT * 88*88*4 bytes
-        int    loadedCount = 0;
+        // (thmod) The frames stay compressed (7-13 MB a set; all 1500 decoded took ~45 MB) and
+        // only the one on screen is decoded, see DecodeFrame. Frame i is the PNG at
+        // png[offset[i]] .. png[offset[i + 1]]. Both are empty until the set is loaded.
+        std::vector<uchar> png;
+        std::vector<uint>  offset;
+        // The decoded frame: [y][x][b,g,r,a] -- the texture's own byte order (D3DFMT_A8R8G8B8 is
+        // BGRA in memory), so an upload is a plain row copy. Byte 3 is alpha in either order,
+        // which is all the well clears (AnimOrbs_ClearOverlayWells / ClearTintWells) read.
+        std::vector<uchar> pixels;
+        int    decodedFrame = -1;        // the frame in `pixels`, -1 = none
+        bool   HasArt() const { return !offset.empty(); }
         IDirect3DTexture9* tex = nullptr; // single reusable dynamic texture (88x88)
         // (th4) PERFORMANCE: the frame currently in `tex`. The animation only advances ~10
         // times a second, while this runs every RENDERED frame (300+ fps with smooth
@@ -227,6 +226,15 @@ namespace {
 
     const int kFrameBytes = ANIMORBS_SIZE * ANIMORBS_SIZE * 4;
 
+    // Drop the art of a set and give its memory back (the texture is released separately).
+    void FreeOrbArt(OrbSet& set)
+    {
+        std::vector<uchar>().swap(set.png);
+        std::vector<uint>().swap(set.offset);
+        std::vector<uchar>().swap(set.pixels);
+        set.decodedFrame = -1;
+    }
+
     // (th4) Shared glass-coverage threshold for BOTH per-pixel UI clears (the
     // Stage-2 alpha overlay clear and the Stage-3 tint clear): a glass pixel
     // counts as "the orb is really there" when its alpha reaches this. Below
@@ -267,55 +275,109 @@ namespace {
     }
     const char* WantedLifeFolder() { return LifeIsRed() ? "Health_orb1" : "Health_orb_IA"; }
 
-    // Load one orb folder's 1500 PNGs into a single RAM block.
+    // (thmod) Read a whole file into `out` (appended). An absent file is not an error here:
+    // ONE_TRY fails quietly, while LoadFile would end the game with a message.
+    bool AppendFile(std::vector<uchar>& out, const char* path)
+    {
+        HANDLE file = 0;
+        if (!File_Open(path, &file, ONE_TRY) || !file) return false;
+        const DWORD bytes = File_GetSize(file, nullptr);
+        bool ok = bytes != 0 && bytes != INVALID_FILE_SIZE;
+        if (ok) {
+            const size_t at = out.size();
+            out.resize(at + bytes);
+            ok = File_Read(file, &out[at], bytes) != 0;
+            if (!ok) out.resize(at);
+        }
+        File_Close(file);
+        return ok;
+    }
+
+    // (thmod) One file per set, data\orbs_v1\<folder>.orb (built by tools/pack_orbs.py): the
+    // same PNGs one after another behind an index. Little-endian:
+    //   char magic[4] = "ORB1"; uint frames, width, height; uint offset[frames + 1]; PNG data
+    // offset[i] .. offset[i+1] is frame i, counted from the start of the file.
+    bool LoadOrbPack(OrbSet& set, const char* folder)
+    {
+        char path[256];
+        sprintf(path, "data\\orbs_v1\\%s.orb", folder);
+        const size_t kHeader = 16, kIndex = (ANIMORBS_FRAME_COUNT + 1) * sizeof(uint);
+        bool ok = AppendFile(set.png, path) && set.png.size() >= kHeader + kIndex
+               && 0 == memcmp(&set.png[0], "ORB1", 4);
+        if (ok) {
+            uint dim[3];
+            memcpy(dim, &set.png[4], sizeof(dim));
+            ok = dim[0] == ANIMORBS_FRAME_COUNT && dim[1] == ANIMORBS_SIZE && dim[2] == ANIMORBS_SIZE;
+        }
+        if (ok) {
+            set.offset.resize(ANIMORBS_FRAME_COUNT + 1);
+            memcpy(&set.offset[0], &set.png[kHeader], kIndex);
+            ok = set.offset[0] >= kHeader + kIndex && set.offset[ANIMORBS_FRAME_COUNT] <= set.png.size();
+            for (int i = 0; ok && i < ANIMORBS_FRAME_COUNT; ++i) ok = set.offset[i] <= set.offset[i + 1];
+        }
+        if (!ok) FreeOrbArt(set);
+        return ok;
+    }
+
+    // Load one orb set: its .orb file, or the 1500 loose PNGs of the original data pack.
+    // (thmod) Only the compressed files are kept; DecodeFrame decodes the frame on screen.
     bool LoadOrbSet(OrbSet& set, const char* folder)
     {
-        if (set.frames) return true;
-        set.frames = (uchar*)malloc((size_t)kFrameBytes * ANIMORBS_FRAME_COUNT);
-        if (!set.frames) return false;
-        memset(set.frames, 0, (size_t)kFrameBytes * ANIMORBS_FRAME_COUNT);
+        if (set.HasArt()) return true;
+        FreeOrbArt(set);
+        if (LoadOrbPack(set, folder)) return true;
 
         char path[256];
-        int  ok = 0;
+        set.offset.reserve(ANIMORBS_FRAME_COUNT + 1);
+        set.offset.push_back(0);
         for (int i = 0; i < ANIMORBS_FRAME_COUNT; ++i) {
-            // files are 0001.png .. 1500.png
+            // files are 0001.png .. 1500.png; a missing one is an empty frame
             sprintf(path, "data\\orbs_v1\\%s\\%04d.png", folder, i + 1);
-
-            int   bytes = 0;
-            void* raw = LoadFile(path, &bytes);
-            if (!raw || bytes <= 0) continue;
-
-            int w = 0, h = 0, comp = 0;
-            // Force 4 channels (RGBA) regardless of source.
-            uchar* px = stbi_load_from_memory((const stbi_uc*)raw, bytes, &w, &h, &comp, 4);
-            ANIMORBS_FREE(raw);
-            if (!px) continue;
-
-            if (w == ANIMORBS_SIZE && h == ANIMORBS_SIZE) {
-                uchar* dstF = set.frames + (size_t)i * kFrameBytes;
-                for (int k = 0; k < kFrameBytes; k += 4) {	// RGBA -> BGRA, once, at load
-                    dstF[k + 0] = px[k + 2]; dstF[k + 1] = px[k + 1];
-                    dstF[k + 2] = px[k + 0]; dstF[k + 3] = px[k + 3];
-                }
-                ++ok;
-            }
-            stbi_image_free(px);
+            AppendFile(set.png, path);
+            set.offset.push_back((uint)set.png.size());
         }
-        set.loadedCount = ok;
-        return ok > 0;
+        if (set.png.empty()) { FreeOrbArt(set); return false; }
+        set.png.shrink_to_fit();
+        return true;
+    }
+
+    // (thmod) Pixels of one animation frame, kFrameBytes of BGRA. Decoded when the frame changes
+    // (10 times a second, ~0.1 ms), then served from set.pixels to every caller.
+    // NULL when the set has no art. A frame that cannot be decoded is fully transparent.
+    const uchar* DecodeFrame(OrbSet& set, int frame)
+    {
+        if (!set.HasArt() || frame < 0 || frame >= ANIMORBS_FRAME_COUNT) return nullptr;
+        if (frame == set.decodedFrame) return &set.pixels[0];
+
+        set.pixels.assign(kFrameBytes, 0);
+        set.decodedFrame = frame;
+        const uint from = set.offset[frame], bytes = set.offset[frame + 1] - from;
+        if (bytes == 0) return &set.pixels[0];
+
+        int w = 0, h = 0, comp = 0;
+        // Force 4 channels (RGBA) regardless of source.
+        uchar* px = stbi_load_from_memory(&set.png[from], (int)bytes, &w, &h, &comp, 4);
+        if (px && w == ANIMORBS_SIZE && h == ANIMORBS_SIZE) {
+            uchar* dst = &set.pixels[0];
+            for (int k = 0; k < kFrameBytes; k += 4) {	// RGBA -> BGRA
+                dst[k + 0] = px[k + 2]; dst[k + 1] = px[k + 1];
+                dst[k + 2] = px[k + 0]; dst[k + 3] = px[k + 3];
+            }
+        }
+        if (px) stbi_image_free(px);
+        return &set.pixels[0];
     }
 
     // Upload one frame's RGBA into the set's dynamic texture.
     void UploadFrame(OrbSet& set, int frame)
     {
-        if (!set.tex || !set.frames) return;
-        if (frame < 0 || frame >= ANIMORBS_FRAME_COUNT) return;
-        if (frame == set.uploadedFrame) return;     // (th4) already in the texture
+        if (!set.tex || frame == set.uploadedFrame) return;     // (th4) already in the texture
+        const uchar* src = DecodeFrame(set, frame);
+        if (!src) return;
 
         D3DLOCKED_RECT lr;
         if (D3D_OK != set.tex->LockRect(0, &lr, nullptr, D3DLOCK_DISCARD)) return;
 
-        const uchar* src = set.frames + (size_t)frame * kFrameBytes; // already BGRA
         uchar* dstBase = (uchar*)lr.pBits;
         for (int y = 0; y < ANIMORBS_SIZE; ++y) {
             memcpy(dstBase + (size_t)y * lr.Pitch, src + (size_t)y * ANIMORBS_SIZE * 4, ANIMORBS_SIZE * 4);
@@ -808,9 +870,7 @@ bool AnimOrbs_Init()
     if (gInitDone) return true;
     // (th4) The life globe is red in every panel variant we draw over, so the life
     // set is fixed. The mana globe is blue or black depending on the panel art, so
-    // its set follows WantedManaFolder(). Only ONE mana set is resident at a time:
-    // each set is 1500 * 88*88*4 = ~45 MB, so keeping both would cost ~45 MB for
-    // art that is never drawn.
+    // its set follows WantedManaFolder(). Only ONE mana set is resident at a time.
     gLifeFolder = WantedLifeFolder();
     bool a = LoadOrbSet(gLife, gLifeFolder);
     gManaFolder = WantedManaFolder();
@@ -821,14 +881,13 @@ bool AnimOrbs_Init()
 
 // (th4) Swap the mana art if the panel colour changed since it was loaded (the
 // menu can flip "Mana: blue" / "Mana: dark" without a restart). Frees the old set
-// and its device texture first so the ~45 MB is not held twice.
+// and its device texture first.
 static void EnsureManaVariant()
 {
     const char* want = WantedManaFolder();
     if (!gManaFolder || strcmp(gManaFolder, want) == 0) { gManaFolder = want; return; }
     ReleaseOrbTexture(gMana);
-    if (gMana.frames) { free(gMana.frames); gMana.frames = nullptr; }
-    gMana.loadedCount = 0;
+    FreeOrbArt(gMana);
     gManaFolder = want;
     LoadOrbSet(gMana, gManaFolder);
 }
@@ -841,8 +900,7 @@ static void EnsureLifeVariant()
     const char* want = WantedLifeFolder();
     if (!gLifeFolder || strcmp(gLifeFolder, want) == 0) { gLifeFolder = want; return; }
     ReleaseOrbTexture(gLife);
-    if (gLife.frames) { free(gLife.frames); gLife.frames = nullptr; }
-    gLife.loadedCount = 0;
+    FreeOrbArt(gLife);
     gLifeFolder = want;
     LoadOrbSet(gLife, gLifeFolder);
 }
@@ -850,9 +908,8 @@ static void EnsureLifeVariant()
 void AnimOrbs_Shutdown()
 {
     AnimOrbs_OnDeviceLost();	// (th4) textures, patch cache and the state block
-    if (gLife.frames) { free(gLife.frames); gLife.frames = nullptr; }
-    if (gMana.frames) { free(gMana.frames); gMana.frames = nullptr; }
-    gLife.loadedCount = gMana.loadedCount = 0;
+    FreeOrbArt(gLife);
+    FreeOrbArt(gMana);
     gManaFolder = nullptr;
     gLifeFolder = nullptr;
     gInitDone = false;
@@ -919,7 +976,7 @@ bool AnimOrbs_Active()
 {
     if (!gbRunGame || !IsInterface) return false;
     if (LoadingScreenCEL) return false;
-    if (!gLife.frames && !gMana.frames) return false;
+    if (!gLife.HasArt() && !gMana.HasArt()) return false;
     return true;
 }
 
@@ -981,8 +1038,8 @@ void AnimOrbs_ClearOverlayWells()
     OrbSet*         sets[2]  = { &gLife, &gMana };
     for (int w = 0; w < 2; w++) {
         OrbSet& set = *sets[w];
-        if (!set.frames) continue;
-        const uchar* fr = set.frames + (size_t)frame * kFrameBytes;
+        const uchar* fr = DecodeFrame(set, frame);
+        if (!fr) continue;
         for (int y = 0; y < ANIMORBS_SIZE; y++) {
             const int sy = y0 + y;
             if (sy < 0 || sy >= ScreenHeight) continue;
@@ -1013,8 +1070,8 @@ void AnimOrbs_ClearTintWells()
     OrbSet*         sets[2]  = { &gLife, &gMana };
     for (int w = 0; w < 2; w++) {
         OrbSet& set = *sets[w];
-        if (!set.frames) continue;
-        const uchar* fr = set.frames + (size_t)frame * kFrameBytes;
+        const uchar* fr = DecodeFrame(set, frame);
+        if (!fr) continue;
         for (int y = 0; y < ANIMORBS_SIZE; y++) {
             const int sy = y0 + y;
             if (sy < 0 || sy >= ScreenHeight) continue;
@@ -1033,7 +1090,7 @@ void AnimOrbs_DrawD3D(IDirect3DDevice9* dev, int targetW, int targetH)
     if (!dev) return;
     if (!gbRunGame || !IsInterface) return;
     if (LoadingScreenCEL) return;   // skip while a loading screen is up
-    if (!gLife.frames && !gMana.frames) return;
+    if (!gLife.HasArt() && !gMana.HasArt()) return;
 
     // (th4) FOLLOW THE PALETTE FADE. Level transitions, the loading screen and the
     // ESC menu all fade the 8-bit frame through SetFadeLevel(), 32 steps of 8. These
@@ -1118,7 +1175,7 @@ void AnimOrbs_DrawD3D(IDirect3DDevice9* dev, int targetW, int targetH)
     const int manaRatio = (int)Players[CurrentPlayerIndex].RatioManaGlobe;
     // (th4) the life set follows the panel (WantedLifeFolder). If Health_orb_IA is missing
     // from the data (no frame loaded), the Ice Age globe keeps its static CEL as before.
-    if (gLife.loadedCount > 0) DrawOrbQuad(dev, gLife.tex, kLifeGuiX, kOrbGuiY, lifeRatio);
+    if (gLife.HasArt()) DrawOrbQuad(dev, gLife.tex, kLifeGuiX, kOrbGuiY, lifeRatio);
     DrawOrbQuad(dev, gMana.tex, kManaGuiX, kOrbGuiY, manaRatio);
 
     // Heads + number text must sit on top of the orbs.
