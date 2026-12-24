@@ -1318,6 +1318,7 @@ void TownWater_OnTownLoaded( const TileSquare* tiles, int tileCount )
 // compare of each tree cell's column (64 x 288 px), on glow nights only.
 namespace {
 int LeafX0, LeafY0, LeafX1, LeafY1, LeafFloorY = 0; bool LeafOn = false, LeafHut = false, LeafHalo = false;
+bool LeafSwayOnly = false;	// (thmod) this cell's column ends above its floor layer: no leaf record from it (TownWater_CellBegin)
 const uchar* LeafWas = 0;	// this cell's column BEFORE it was drawn (TownWater_CellBegin), w x rows, in the TREE SCAN pool
 // recorded leaves: a plain growing buffer, not vectors (tens of thousands of push_backs a frame showed
 // up in the profiler, the Debug build's iterator checks most of all)
@@ -1732,6 +1733,23 @@ void TownWater_CellBegin( int piece, int x, int y, int row, int col )
 	LeafFloorY = y - 31;	// first row of the cell's floor layer (the tile's bottom 32 rows end at y)
 	LeafBaseY = y;
 	LeafSway = ( TreeSway_Active() || SunRays_Active() ) && !HutLeafPiece[ piece ];	// TREE SWAY (and SUN RAYS, same layer): pure tree tiles only
+	// (thmod) ONLY THE ROWS THE TREE CAN DRAW. The column was always copied whole (257 rows, before and after), though most
+	// trees use a few of the 8 layers: in the wooded east of town that cost ~0.9 ms a frame and pushed the tiles out of the
+	// processor's cache (profiler, 2026-12-24). Between here and TownWater_CellEnd only the cell's own tiles are drawn, so
+	// nothing changes above its highest layer. WINDOW_LIGHT_R rows more: the scan looks that far up for a lit window.
+	// Under the Ice Age snow is painted too, so there the column stays whole. And while only the trees' sway is
+	// recorded (no glowing leaves), the floor layer is not looked at either: SWAY_MARGIN rows of it are enough.
+	LeafSwayOnly = false;
+	if( !IceTrees_Active() && (uint)row < 112 && (uint)col < 112 ){
+		const TileColumn& t = TileMap[ IsometricMapOffset( row, col ) ];
+		int top = 7;
+		while( top > 0 && !t.Layer[ top ].Left && !t.Layer[ top ].Right ) --top;
+		LeafSwayOnly = !( GlowNight_Active() || BloodNight_Active() );
+		if( LeafSwayOnly && ( !LeafSway || !top ) ) return;	// nothing to record in this cell
+		LeafY0 = max( LeafY0, y - 32 * top - 31 - WINDOW_LIGHT_R );
+		if( LeafSwayOnly ) LeafY1 = min( LeafY1, LeafFloorY );
+		if( LeafY1 <= LeafY0 ) return;
+	}
 	const int w = LeafX1 - LeafX0;
 	uchar* const snap = JobPool_Alloc( (size_t)w * ( LeafY1 - LeafY0 ) );	// THE JOB LINES: straight into the pool (the worker reads it later)
 	if( !snap ) return;
@@ -1823,7 +1841,7 @@ void TownWater_CellEnd()
 	// ONE scan of the column serves both users of it: TREE SWAY (every pixel the tree drew above its
 	// floor layer) and the GLOWING LEAVES (every leaf-entry pixel it drew) -- TreeScan_Run, on THE JOB LINES (tree line):
 	// here the cell only becomes a job (its "after" pixels copied into the pool) and is posted.
-	const bool leafRec = GlowNight_Active() || BloodNight_Active() || IceTrees_Active();	// the leaf buffer is only emptied by GlowLeaves, which runs only then
+	const bool leafRec = !LeafSwayOnly && ( GlowNight_Active() || BloodNight_Active() || IceTrees_Active() );	// the leaf buffer is only emptied by GlowLeaves, which runs only then
 	if( !LeafSway && !leafRec ) return;
 	TreeJob j;
 	j.x0 = LeafX0; j.x1 = LeafX1; j.y0 = LeafY0; j.y1 = LeafY1; j.floorY = LeafFloorY; j.baseY = LeafBaseY;
@@ -1838,7 +1856,8 @@ void TownWater_CellEnd()
 	// what the scan reads of the frame: the column, and the after-tree snapshot box -- the tree's pixels (rows above the
 	// floor layer, inside the column) widened by SWAY_MARGIN and cut to the screen; its bottom never passes LeafY1
 	const int cx0 = max( j.scrL, j.x0 - SWAY_MARGIN ), cx1 = min( j.scrL + j.scrW, j.x1 + SWAY_MARGIN );
-	const int cy0 = max( j.scrT, j.y0 - SWAY_MARGIN ), cy1 = j.y1;
+	const int cy0 = max( j.scrT, j.y0 - SWAY_MARGIN );
+	const int cy1 = LeafSwayOnly ? min( j.scrT + j.scrH, j.y1 + SWAY_MARGIN ) : j.y1;	// (thmod) j.y1 is then the floor layer's top
 	const int cw = cx1 - cx0;
 	uchar* const now = JobPool_Alloc( (size_t)cw * ( cy1 - cy0 ) );
 	if( !now ){ TreeLine().Inline( j ); return; }
@@ -3681,17 +3700,15 @@ bool TownWater_SnowGround( const uchar*& g, int& w, int& h )
 // every frame the grass is on, so it goes 16 pixels at a time (SSE2, z = 1 and 2: the only zooms there are);
 // the scalar loop is the reference: lay = ( ( mark == 1 || mark == 3 ) && frame == val ) ? 1 + class : 0
 // (mark 2 = the river's water grows nothing; 3 = a walk-blocked cell, recorded for the grass only).
-static void BuildGrassLayer( const uchar* frame, int z )
+static struct { const uchar* frame; int z; } GrassBand;	// (thmod) what GrassLay_Band works on
+static const int GRASS_LAY_BANDS = 8;
+static void GrassLay_Band( int band )
 {
-	GrassLayValid = false;
-	if( !GrassOn || !GrassLay || !GrassCls || !MapC00Set || z < 1 ) return;
-	const int W = SunGW, H = SunGH, P = WorkingWidth;
-	const int BW = ( W + GRASS_BLOCK - 1 ) / GRASS_BLOCK, BH = ( H + GRASS_BLOCK - 1 ) / GRASS_BLOCK;
-	GrassBlkRaw.assign( (size_t)BW * BH, 0 );
-	GrassBlk.assign( (size_t)BW * BH, 0 );
-	GrassBW = BW; GrassBH = BH;
+	const uchar* const frame = GrassBand.frame; const int z = GrassBand.z;
+	const int W = SunGW, H = SunGH, P = WorkingWidth, BW = GrassBW;
+	const int y0 = GrassBH * band / GRASS_LAY_BANDS * GRASS_BLOCK, y1 = min( H, GrassBH * ( band + 1 ) / GRASS_LAY_BANDS * GRASS_BLOCK );
 	const __m128i one = _mm_set1_epi8( 1 ), three = _mm_set1_epi8( 3 ), lowByte = _mm_set1_epi16( 0x00FF );
-	for( int y = 0; y < H; ++y ){
+	for( int y = y0; y < y1; ++y ){
 		uchar* o = GrassLay + (size_t)y * W;
 		if( y * z >= ScreenHeight ){ memset( o, 0, W ); continue; }
 		const uchar* fr = frame + (size_t)y * z * P;
@@ -3720,6 +3737,19 @@ static void BuildGrassLayer( const uchar* frame, int z )
 			if( o[ x ] >= 2 ) braw[ x / GRASS_BLOCK ] = 1;
 		}
 	}
+}
+static void BuildGrassLayer( const uchar* frame, int z )
+{
+	GrassLayValid = false;
+	if( !GrassOn || !GrassLay || !GrassCls || !MapC00Set || z < 1 ) return;
+	const int W = SunGW, H = SunGH, P = WorkingWidth;
+	const int BW = ( W + GRASS_BLOCK - 1 ) / GRASS_BLOCK, BH = ( H + GRASS_BLOCK - 1 ) / GRASS_BLOCK;
+	GrassBlkRaw.assign( (size_t)BW * BH, 0 );
+	GrassBlk.assign( (size_t)BW * BH, 0 );
+	GrassBW = BW; GrassBH = BH;
+	// (thmod) row by row in bands of whole blocks (GrassLay_Band above) on the lighting worker pool
+	GrassBand = { frame, z };
+	if( !MultiThreadPixelLight || !PPLBandsDispatch( GrassLay_Band, GRASS_LAY_BANDS ) ) for( int b = 0; b < GRASS_LAY_BANDS; ++b ) GrassLay_Band( b );
 	// no blade out of a puddle (PUDDLES above: their pixels are recorded per floor, still undarkened here)
 	if( PuddlesOn ){
 		for( size_t k = 0; k < PuddleRecN; ++k ){
@@ -4483,6 +4513,14 @@ void TownWater_Render( int z )
 	if( (int)spanBuf.size() < 2 * H ) spanBuf.resize( 2 * H );
 	int* const spanLo = spanBuf.data(); int* const spanHi = spanLo + H;
 	for( int y = 0; y < H; ++y ){ spanLo[ y ] = W; spanHi[ y ] = 0; }
+	static uchar DiamondMask[ 31 ][ 64 ]; static bool diamondReady = false;	// (thmod) 255 = this column is in the floor diamond's row k (the runs below)
+	if( !diamondReady ){
+		diamondReady = true;
+		for( int k = 0; k <= 30; ++k ) for( int x = 0; x < 64; ++x ){
+			const int x0 = k <= 15 ? 30 - 2 * k : 2 * ( k - 15 ), wd = k <= 15 ? 4 * ( k + 1 ) : 64 - 4 * ( k - 15 );
+			DiamondMask[ k ][ x ] = x >= x0 && x < x0 + wd ? 255 : 0;
+		}
+	}
 	uchar* mbuf = 0;	// (th4) ICE RIVER: MSurf (above MirrorFill), cleared where the last mirror frame wrote it
 	if( mirror && EnsureMirrorSurface() ){
 		mbuf = MSurf + P * Screen_TopBorder + Screen_LeftBorder;
@@ -4522,7 +4560,24 @@ void TownWater_Render( int z )
 				}
 				int sx = sxa;
 #if !TH4_TOWNWATER_DEBUG
-				if( z == 1 && !ma && sxb - sxa >= 16 ){
+				if( z == 1 && !ma && ox >= Screen_LeftBorder && ox + 64 <= Screen_LeftBorder + W ){
+					// (thmod) the usual case, the whole cell on the screen: its 64 columns as four blocks straight from the
+					// art, cut to the diamond by a mask, so no column is left for the loops below
+					const __m128i none = _mm_setzero_si128();
+					const int s0 = ox - Screen_LeftBorder;
+					for( int q = 0; q < 64; q += 16 ){
+						const uchar* const art = q < 32 ? artL + k * 32 + q : artR + k * 32 + q - 32;
+						const __m128i av = _mm_and_si128( _mm_loadu_si128( (const __m128i*)art ), _mm_loadu_si128( (const __m128i*)( DiamondMask[ k ] + q ) ) );
+						const __m128i hit = _mm_andnot_si128( _mm_cmpeq_epi8( av, none ), _mm_cmpeq_epi8( av, _mm_loadu_si128( (const __m128i*)( f + s0 + q ) ) ) );
+						const int bits = _mm_movemask_epi8( hit );
+						if( !bits ) continue;
+						_mm_storeu_si128( (__m128i*)( b + s0 + q ), _mm_or_si128( _mm_and_si128( hit, av ), _mm_andnot_si128( hit, _mm_loadu_si128( (const __m128i*)( b + s0 + q ) ) ) ) );
+						unsigned long i;
+						if( first < 0 ){ _BitScanForward( &i, (unsigned long)bits ); first = s0 + q + (int)i; }
+						_BitScanReverse( &i, (unsigned long)bits ); last = s0 + q + (int)i;
+					}
+					sx = sxb;
+				}else if( z == 1 && !ma && sxb - sxa >= 16 ){
 					// (thmod) 16 pixels at a time. RIVER ART holds only water entries (0 elsewhere), so "the frame shows the
 					// floor's own entry, and it is a water entry" is one compare; the loop below finishes the row
 					uchar art[ 64 ];
@@ -4629,6 +4684,11 @@ void TownWater_Render( int z )
 		// (buf non-zero and frame < 128) and skips blocks with none; the pixels that pass get the same
 		// TerrainDark lookup one by one. A pixel's test never depends on its neighbours, so updating
 		// them inside the block changes nothing.
+		// (thmod) water shows only the few kWaterEntries, so a block's look-ups are a compare per entry; any other pixel
+		// (none known) still goes one by one
+		const int WN = (int)( sizeof( kWaterEntries ) / sizeof( kWaterEntries[ 0 ] ) );
+		__m128i from[ WN ], to[ WN ];
+		for( int i = 0; i < WN; ++i ){ from[ i ] = _mm_set1_epi8( (char)kWaterEntries[ i ] ); to[ i ] = _mm_set1_epi8( (char)TerrainDark[ kWaterEntries[ i ] ] ); }
 		for( int y = box.y0; y < box.y1; ++y ){
 			uchar* f = frame + y * P;
 			uchar* b = buf + y * P;
@@ -4637,7 +4697,15 @@ void TownWater_Render( int z )
 				const __m128i bv = _mm_loadu_si128( (const __m128i*)( b + x ) );
 				const __m128i fv = _mm_loadu_si128( (const __m128i*)( f + x ) );
 				const __m128i hit = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( bv, zero ), _mm_cmplt_epi8( fv, zero ) ), _mm_set1_epi8( (char)0xFF ) );
-				int bits = _mm_movemask_epi8( hit );
+				if( !_mm_movemask_epi8( hit ) ) continue;
+				__m128i done = zero, val = zero;
+				for( int i = 0; i < WN; ++i ){
+					const __m128i is = _mm_and_si128( hit, _mm_cmpeq_epi8( fv, from[ i ] ) );
+					done = _mm_or_si128( done, is ); val = _mm_or_si128( val, _mm_and_si128( is, to[ i ] ) );
+				}
+				_mm_storeu_si128( (__m128i*)( f + x ), _mm_or_si128( val, _mm_andnot_si128( done, fv ) ) );
+				_mm_storeu_si128( (__m128i*)( b + x ), _mm_or_si128( val, _mm_andnot_si128( done, bv ) ) );
+				int bits = _mm_movemask_epi8( _mm_andnot_si128( done, hit ) );
 				while( bits ){
 					unsigned long i; _BitScanForward( &i, (unsigned long)bits ); bits &= bits - 1;
 					const uchar v = TerrainDark[ f[ x + i ] ];
