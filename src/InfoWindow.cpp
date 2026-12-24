@@ -406,11 +406,13 @@ void __fastcall InfoWindow_Draw()
 	if(gc_listIndexes.size() == 0) return;
 
 	// Icon (Game Changer)
+	// (thmod) our gc_icons.cel has 35 frames, the original 32 (played without Sanctuary.mor): never read past the last one
+	const int iconFrames = IW_IMG_icons ? *(const int*)IW_IMG_icons : 1;
 	IW_DrawRegularCel(
 		Screen_LeftBorder + gc_icon.Left,
 		Screen_TopBorder + gc_icon.Top + gc_icon.Heigth,
 		IW_IMG_icons,
-		std::min(getGameChangerPortrait((GAME_CHANGER)gc_listIndexes[lastSelectedInListIndex + listStartFromIndex]).id, 31) + 1, // (thmod) gc_icons.cel: 32 frames
+		std::min(getGameChangerPortrait((GAME_CHANGER)gc_listIndexes[lastSelectedInListIndex + listStartFromIndex]).id, iconFrames - 1) + 1,
 		gc_icon.Width
 	);
 

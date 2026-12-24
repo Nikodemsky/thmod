@@ -384,6 +384,7 @@ DiabloFont Font16s;
 DiabloFont Font24s;
 DiabloFont Font16g;
 DiabloFont Font24g;
+DiabloFont Font20g; // (thmod) made from font24g, see LoadScaledFont
 DiabloFont Font30s;
 DiabloFont Font42s;
 int SpecialIconHeight;
@@ -1203,6 +1204,9 @@ int __stdcall DefWindowProcA_( HWND hDlg, unsigned int msg, WPARAM wParam, LPARA
 void __fastcall SetCurFont( int fontIndex )
 {
 	switch( fontIndex ){
+	case 8: // (thmod) 20 px gold. Languages drawn from a grid sheet (Chinese, Arabic...) have no 20 px one: 16 px
+		CurFont = Font20g.fontLoaded && !Font24g.chiTrans ? &Font20g : &Font16g;
+		break;
 	case 6:
 		CurFont = &Font42g;
 		break;
@@ -1241,6 +1245,7 @@ int ClearFonts()
 	Font30g.fontLoaded = 0;
 	Font30s.fontLoaded = 0;
 	Font24g.fontLoaded = 0;
+	Font20g.fontLoaded = 0;
 	Font24s.fontLoaded = 0;
 	Font16g.fontLoaded = 0;
 	Font16s.fontLoaded = 0;
@@ -1322,6 +1327,13 @@ HANDLE DeleteFonts()
 		} while( (int) transFont24g < (int) &Font24g.fontLoaded );
 		Font24g.fontLoaded = 0;
 	}
+	if( Font20g.fontLoaded ){ // (thmod)
+		for( HANDLE& trans: Font20g.trans ){
+			if( trans ) STransDelete( trans );
+			trans = 0;
+		}
+		Font20g.fontLoaded = 0;
+	}
 	if( Font24s.fontLoaded ){
 		transFont24s = Font24s.trans;
 		do{
@@ -1362,12 +1374,95 @@ HANDLE DeleteFonts()
 	return result;
 }
 
+//----- (thmod) FONT 20 -----------------------------------------------------
+// The menu has fonts of 16, 24, 30 and 42 px only. Font20g (the game changer list) is font24g reduced
+// when the fonts are loaded, so the font packs of other languages get it without an extra file.
+// The sheet: glyph c is widths[c] px wide at rows c*srcH .. c*srcH+srcH-1, colour 32 is transparent.
+static uchar* ScaleFontSheet( const uchar* src, int srcW, int srcSheetH, const PALETTEENTRY* pal, const uchar* widths, int srcH, uchar* newWidths, int newH )
+{
+	const int Transparent = 32;
+	uchar* dst = (uchar*) SMemAlloc( srcW * newH * 256, __FILE__, __LINE__, 0 );
+	if( !dst ) return 0;
+	memset( dst, Transparent, srcW * newH * 256 );
+
+	// colours to aim at: those the sheet really uses, without stray single pixels
+	int count[ 256 ] = {}, used[ 256 ], usedCount = 0;
+	for( int i = 0; i < srcW * srcSheetH; ++i ) ++count[ src[ i ] ];
+	for( int i = 0; i < 256; ++i ) if( i != Transparent && count[ i ] >= 8 ) used[ usedCount++ ] = i;
+
+	const float step = (float) srcH / newH; // source px per new px, the same both ways
+	for( int c = 0; c < 256; ++c ){
+		const int w = widths[ c ];
+		newWidths[ c ] = w ? (uchar) std::max( 1, int( w / step + 0.5f ) ) : 0;
+		if( !w || w > srcW || ( c + 1 ) * srcH > srcSheetH ) continue;
+		const float stepX = (float) w / newWidths[ c ];
+		for( int y = 0; y < newH; ++y ) for( int x = 0; x < newWidths[ c ]; ++x ){
+			// average of the source area under the new pixel
+			const float x0 = x * stepX, x1 = x0 + stepX, y0 = y * step, y1 = y0 + step;
+			float r = 0, g = 0, b = 0, a = 0;
+			for( int sy = (int) y0; sy < srcH && sy < y1; ++sy ) for( int sx = (int) x0; sx < w && sx < x1; ++sx ){
+				const int color = src[ ( c * srcH + sy ) * srcW + sx ];
+				if( color == Transparent ) continue;
+				const float area = ( std::min( x1, sx + 1.f ) - std::max( x0, (float) sx ) ) * ( std::min( y1, sy + 1.f ) - std::max( y0, (float) sy ) );
+				r += pal[ color ].peRed * area; g += pal[ color ].peGreen * area; b += pal[ color ].peBlue * area; a += area;
+			}
+			if( a < 0.43f * stepX * step ) continue;
+			r /= a; g /= a; b /= a;
+			int best = Transparent;
+			float bestDist = 1e9f;
+			for( int i = 0; i < usedCount; ++i ){
+				const PALETTEENTRY& p = pal[ used[ i ] ];
+				const float dist = ( p.peRed - r ) * ( p.peRed - r ) + ( p.peGreen - g ) * ( p.peGreen - g ) + ( p.peBlue - b ) * ( p.peBlue - b );
+				if( dist < bestDist ){ bestDist = dist; best = used[ i ]; }
+			}
+			dst[ ( c * newH + y ) * srcW + x ] = (uchar) best;
+		}
+	}
+	return dst;
+}
+
+static void LoadScaledFont( DiabloFont* font, const char* fontBin, const char* fontPcx, int newHeight )
+{
+	if( font->fontLoaded ) return;
+	uchar bin[ 258 ] = {}; // spaceWidth, height, charWidth[ 256 ]
+	HANDLE file;
+	if( !SFileOpenFile( fontBin, &file ) ) return;
+	const bool isRead = SFileGetFileSize( file, 0 ) >= sizeof( bin ) && SFileReadFile( file, bin, sizeof( bin ), 0, 0 );
+	SFileCloseFile( file );
+	int w = 0, h = 0;
+	if( !isRead || !bin[ 1 ] || !SBmpLoadImage( fontPcx, 0, 0, 0, &w, &h, 0 ) || w <= 0 || h <= 0 ) return;
+	uchar* sheet = (uchar*) SMemAlloc( w * h, __FILE__, __LINE__, 0 );
+	if( !sheet ) return;
+	PALETTEENTRY pal[ 256 ];
+	uchar* scaled = 0;
+	if( SBmpLoadImage( fontPcx, pal, sheet, w * h, 0, 0, 0 ) ){
+		scaled = ScaleFontSheet( sheet, w, h, pal, bin + 2, bin[ 1 ], font->charWidth, newHeight );
+	}
+	SMemFree( sheet, __FILE__, __LINE__, 0 );
+	if( !scaled ) return;
+	font->height = newHeight;
+	font->spaceWidth = ( bin[ 0 ] * newHeight + bin[ 1 ] / 2 ) / bin[ 1 ];
+	memset( font->trans, 0, sizeof( font->trans ) );
+	for( int c = 0; c < 256; ++c ){
+		if( !font->charWidth[ c ] ) continue;
+		TransSize rect; // x0, y0, x1, y1 as in LoadFont
+		rect.field_0 = 0;
+		rect.width = c * newHeight;
+		rect.height = font->charWidth[ c ] - 1;
+		rect.size = c * newHeight + newHeight - 1;
+		STransCreate( scaled, w, newHeight * 256, 8, &rect, 0x1000020, &font->trans[ c ] );
+	}
+	font->fontLoaded = 1;
+	SMemFree( scaled, __FILE__, __LINE__, 0 );
+}
+
 //----- (20001230) --------------------------------------------------------
 int LoadFonts()
 {
 	LoadFont( &Font30g, "ui_art\\font30.bin", "ui_art\\font30g.pcx" );
 	LoadFont( &Font30s, "ui_art\\font30.bin", "ui_art\\font30s.pcx" );
 	LoadFont( &Font24g, "ui_art\\font24.bin", "ui_art\\font24g.pcx" );
+	LoadScaledFont( &Font20g, "ui_art\\font24.bin", "ui_art\\font24g.pcx", 20 ); // (thmod)
 	LoadFont( &Font24s, "ui_art\\font24.bin", "ui_art\\font24s.pcx" );
 	LoadFont( &Font16g, "ui_art\\font16.bin", "ui_art\\font16g.pcx" );
 	LoadFont( &Font16s, "ui_art\\font16.bin", "ui_art\\font16s.pcx" );

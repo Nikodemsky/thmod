@@ -150,6 +150,19 @@ Code: `PistoleerVoice*` in `src/Traits.cpp`, called in `SoundIsPlaying`, `PlayGl
 
 Code: `LoadMenuLogo` and `Menu_DrawLogo` in `src/MenuEngine.cpp`.
 
+## Game changer icons
+
+White (or red) line icons, one for every game changer. The same number is used in all three files: the `PcxGcs[n]` of the
+game changer in `getGameChangerPortrait` (`src/GameChangers.cpp`), counted from 0.
+
+| file | where | format |
+|------|-------|--------|
+| `ui_art\gcs.pcx` | menu | 8-bit, menu palette, tiles 180 x 76 one under another; tiles 0 - 34 are ours, the rest is the original sheet |
+| `Data\portraits\gcs_overlay.png` | menu, drawn over the one above in true colour (`src/MenuPortrait.h`) | RGB, the same tiles at 2x: 360 x 152, only 0 - 34 |
+| `Data\gc_info\gc_icons.cel` | game changer window in the game | CEL without frame headers, 35 frames 120 x 76, only colours 231-254 of the palette |
+
+**The first two always change together:** the overlay covers the `.pcx`, so a new icon in the `.pcx` alone is not seen.
+
 ## Porting the look into another build
 
 Three source files, all marked `(thmod)`:
