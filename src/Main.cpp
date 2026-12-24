@@ -2498,7 +2498,7 @@ void __fastcall RunGameLoop(int gameMessage) // run_game_loop
 	BoolWithPlayer = 1;
 	gbRunGameResult = 1;
 	MainDrawFunc();
-	PaletteFadeIn( 8 );
+	PaletteFadeIn( LevelFadeStep() );
 	IsWaitingNetTimeOut_MayBe = 1;
 	ResetFrameSyncCritSection(0);
 	int v4 = 0;
@@ -3806,7 +3806,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				UpdatePlayerFile();
 			}
 			ResetFrameSyncCritSection(1);
-			PaletteFadeOut(8);
+			PaletteFadeOut(LevelFadeStep());
 			StopAllSounds();
             TrackInit( false );
 			MouseButtonPressed = MBP_0_NONE; OldMouseButtonPressed = MBP_0_NONE;
@@ -3814,7 +3814,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			ShowProgress(msg);
 			MainDrawFunc();
 			if( gbRunGame )
-				PaletteFadeIn(8);
+				PaletteFadeIn(LevelFadeStep());
 			ResetFrameSyncCritSection(0);
 			IsWaitingNetTimeOut_MayBe = 1;
 			return 0;

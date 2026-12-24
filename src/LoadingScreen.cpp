@@ -13,7 +13,10 @@ bool ProgressUpdate()
 	if( LoadingScreenCEL ){
 		curTime = GetTickCountTh();
 		i64 deltaTime = curTime - prevTime;
-		if( deltaTime < 30_ms ){
+		if( FastLoading ){
+			// (thmod) never wait for the bar: redraw it at most 20 times a second (a redraw can wait for V-Sync)
+			if( deltaTime < 50_ms ) return ProgressBar >= MAX_PROGRESS;
+		}else if( deltaTime < 30_ms ){
 			SleepTh( 30_ms - deltaTime );
 		}
 		//DirectDrawPtr->WaitForVerticalBlank( DDWAITVB_BLOCKBEGIN, 0 );
@@ -106,7 +109,7 @@ void __fastcall ShowProgress(uint msg)
 	ProgressLoad(msg);
 	BlackPalette();
 	ShowOperationProgress();
-	PaletteFadeIn(8);
+	PaletteFadeIn(LevelFadeStep());
 
 	i64 startTick = GetTickCountTh();
 
@@ -160,8 +163,10 @@ void __fastcall ShowProgress(uint msg)
 	case WM_1033_RESTART_IN_TOWN          : ChangeDungeon(LVL_0_DOWN   ); break;
 	}
 
-	while( GetTickCountTh() - startTick < 1000_ms ) SleepTh(187); // (rt) show the loading screen for at least 1 second
-	PaletteFadeOut(8);
+	if( ! FastLoading ){ // (thmod)
+		while( GetTickCountTh() - startTick < 1000_ms ) SleepTh(187); // (rt) show the loading screen for at least 1 second
+	}
+	PaletteFadeOut(LevelFadeStep());
 	FreeLoadingScreenCEL();
 	SetWindowProc(prevHandler);
 	NetSendCmdLocParam1( 1, CMD_53_PLAYER_JOINLEVEL, Players[CurrentPlayerIndex].Row, Players[CurrentPlayerIndex].Col, (DUNGEON)Dungeon );
