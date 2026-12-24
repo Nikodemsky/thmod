@@ -8,8 +8,9 @@
 //   otherwise (the DEFAULT) -> dark mana globe -> mana_orb2_black
 // CLASSIC NEVER USES THESE, whatever "panel" is set to in config.ini: it keeps its
 // vanilla-Diablo globes ("panel8") so it looks like the original game.
-// Only the selected mana set is resident; each is ~45 MB, and it is swapped if the
-// menu flips the colour at runtime.
+// Only the selected mana set is resident, and it is swapped if the menu flips the
+// colour at runtime. (thmod) The sets stay compressed in RAM (~20 MB for the two in use)
+// and one frame at a time is decoded, instead of all 3000 before the main menu (~93 MB).
 // The life globe is red in every variant except the Ice Age panel, which draws a
 // BLUE life globe -- there is no blue life art, so the life orb is skipped there
 // and the static globe shows. The mana orb still animates.
@@ -18,8 +19,11 @@
 // alpha-blended screen-space quads in the D3D textured-quad render path, so no
 // palette quantization / quality loss occurs.
 //
-// Art layout in the MPQ:
+// Art layout in the MPQ: (thmod) one file per set, built by tools/pack_orbs.py,
+//   data\orbs_v1\health_orb1.orb, health_orb_ia.orb, mana_orb1.orb, mana_orb2_black.orb
+// or, for a set without its .orb file, the loose frames of the original data pack:
 //   data\orbs_v1\health_orb1\0001.png .. 1500.png   (88x88 RGBA)
+//   data\orbs_v1\health_orb_ia\0001.png .. 1500.png   (88x88 RGBA)
 //   data\orbs_v1\mana_orb1\0001.png   .. 1500.png   (88x88 RGBA)
 //   data\orbs_v1\mana_orb2_black\0001.png .. 1500.png   (88x88 RGBA)
 
@@ -43,8 +47,8 @@ extern const int kOrbGuiY;
 // Default animation rate. Tunable at runtime via AnimOrbs_SetFps() (trial & error).
 #define ANIMORBS_DEFAULT_FPS  1
 
-// Decode every PNG from the MPQ into RAM once. Safe to call repeatedly; the
-// second call is a no-op. Returns true if at least the health set loaded.
+// Read the two orb sets in use from the MPQ. Safe to call repeatedly; the
+// second call is a no-op. Returns true if at least one set loaded.
 bool AnimOrbs_Init();
 
 // Release RAM buffers and any device textures.

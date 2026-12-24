@@ -149,7 +149,7 @@ void InitItemsCELArrays()
 	ZeroCursorImageWidth();
 	InitItemsCel(TH2objcurs_Item_Sprites, 168 + 12);
 	InitItemsCel(TH3objcurs_Item_Sprites, 3716 + 168 + 12 + 1);
-	AnimOrbs_Init(); // decode animated life/mana orb frames from the MPQ
+	AnimOrbs_Init(); // read the animated life/mana orb sets from the MPQ
 }
 
 //----- (00407A6D) -------------------------------------------------------- interface infopanel
