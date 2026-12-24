@@ -647,6 +647,16 @@ void DayNight_Invalidate()
 	DayNight_Ready = false;
 }
 
+// (thmod) ONE CLOCK PER FRAME: the DayNight_* getters below are asked several times for EVERY map cell of the town
+// (night darkness of the sprites, tonight's weather), and each asked the system clock again -- ~0.3 ms a frame
+// (profiler, 2026-12-24). While a frame is drawn (DayNightFrameClock, Draw.cpp MainDrawFunc) they all use the time it
+// began at; everywhere else the clock is read as before.
+static i64 DayNight_FrameTicks = 0;
+static bool DayNight_FrameOn = false;
+DayNightFrameClock::DayNightFrameClock(){ DayNight_FrameTicks = GetTickCountTh(); DayNight_FrameOn = true; }
+DayNightFrameClock::~DayNightFrameClock(){ DayNight_FrameOn = false; }
+static i64 DayNight_Now(){ return DayNight_FrameOn ? DayNight_FrameTicks : GetTickCountTh(); }
+
 // 0..256 night-ness for a given tick timestamp (ticks = 1/MAX_FPS s).
 // 0 = full day, 256 = deep night. The cycle is split into four segments so the
 // day plateau can be longer than the night plateau (DAY_WEIGHT:NIGHT_WEIGHT),
@@ -797,7 +807,7 @@ void AnimateTownPalette()
 int DayNight_TownSpriteDark()
 {
 	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
-	int night = DayNight_PhaseQ8( GetTickCountTh() ); // 0..256, smoothstep-eased
+	int night = DayNight_PhaseQ8( DayNight_Now() ); // 0..256, smoothstep-eased
 	night = night * ( 256 - Weather_FlashQ8() ) >> 8;	// (th4) lightning lights the sprites too (Weather.cpp)
 	night = DayNight_IceAgeScale( night );	// (th4) lighter Ice Age nights
 	enum { DAYNIGHT_SPRITE_DARK_MAX = 4 };	// how dark sprites get at full night; tune freely (8 was too heavy per playtest)
@@ -819,7 +829,7 @@ int DayNight_TownSpriteDark()
 int DayNight_NightIndex()
 {
 	const i64 cycle = DAYNIGHT_CYCLE_TICKS > 0 ? DAYNIGHT_CYCLE_TICKS : 1;
-	const i64 t = GetTickCountTh();
+	const i64 t = DayNight_Now();
 	return (int)( ( t >= 0 ? t : 0 ) / cycle );
 }
 
@@ -830,7 +840,7 @@ int DayNight_NightPosQ8()
 {
 	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
 	const i64 cycle = DAYNIGHT_CYCLE_TICKS > 0 ? DAYNIGHT_CYCLE_TICKS : 1;
-	i64 pos = GetTickCountTh() % cycle; if( pos < 0 ) pos += cycle;
+	i64 pos = DayNight_Now() % cycle; if( pos < 0 ) pos += cycle;
 	const i64 wTotal = DAYNIGHT_DAY_WEIGHT + 1 + DAYNIGHT_NIGHT_WEIGHT + 1;	// day, dusk, night, dawn
 	const i64 u = pos * wTotal * 1024 / cycle;
 	const i64 nightStart = DAYNIGHT_DAY_WEIGHT * 1024;
@@ -848,7 +858,7 @@ int DayNight_DayPosQ8()
 {
 	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return -1;
 	const i64 cycle = DAYNIGHT_CYCLE_TICKS > 0 ? DAYNIGHT_CYCLE_TICKS : 1;
-	i64 pos = GetTickCountTh() % cycle; if( pos < 0 ) pos += cycle;
+	i64 pos = DayNight_Now() % cycle; if( pos < 0 ) pos += cycle;
 	const i64 wTotal = DAYNIGHT_DAY_WEIGHT + 1 + DAYNIGHT_NIGHT_WEIGHT + 1;	// day, dusk, night, dawn
 	const i64 u = pos * wTotal * 1024 / cycle;
 	const i64 dayLen = DAYNIGHT_DAY_WEIGHT * 1024;
@@ -860,7 +870,7 @@ int DayNight_DayPosQ8()
 int DayNight_NightQ8()
 {
 	if( Dungeon != DUN_0_TOWN || !DayNight_Ready ) return 0;
-	return DayNight_PhaseQ8( GetTickCountTh() );
+	return DayNight_PhaseQ8( DayNight_Now() );
 }
 
 bool DayNight_IsNight()

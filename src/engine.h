@@ -218,18 +218,12 @@ template<int draw = R_DIRECT> void __fastcall RleDraw(uchar* dst, char* src, int
 					// silhouette and leaves the ghost visible around it; a bounding-rect
 					// clear would instead show a wall-colored square.
 					if (hasOverlay) {
-						IF( draw & R_MIRROR ){
-							uchar* d = dstLineStart + widLeft - 1;
-							for( int i = 0; i < len; ++i, --d ){
-								AlphaSurface[d - SoftSrcSurfacePtr] = 0;
-								SpriteLayerSurface[d - SoftSrcSurfacePtr] = 0;
-							}
-						}else{
-							for( int i = 0; i < len; ++i ){
-								AlphaSurface[(dst + i) - SoftSrcSurfacePtr] = 0;
-								SpriteLayerSurface[(dst + i) - SoftSrcSurfacePtr] = 0;
-							}
-						}
+						// (thmod) the whole run at once: pixel by pixel, the backgrounds of two open panels (inventory + trade)
+						// cost ~0.6 ms a frame (profiler, 2026-12-24). Mirrored, the same len pixels end at widLeft - 1.
+						uchar* d = dst;
+						IF( draw & R_MIRROR ) d = dstLineStart + widLeft - len;
+						memset( AlphaSurface + ( d - SoftSrcSurfacePtr ), 0, len );
+						memset( SpriteLayerSurface + ( d - SoftSrcSurfacePtr ), 0, len * sizeof( uint ) );
 					}
 				}ELIF( draw & R_TINT_CLEAR ){
 					// (th4) Stage 3: clear the colored-light tint exactly under the pixels

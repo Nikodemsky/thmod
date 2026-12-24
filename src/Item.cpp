@@ -782,8 +782,15 @@ void __fastcall ShadowItemSlot( int leftPosition, int downPosition, ushort picWi
 {
 	uchar* dstPtr = (uchar*)&WorkingSurface[leftPosition] + YOffsetHashTable[downPosition];
 	uint8_t curColor = mark ? mark == 1 ? blColor.cooked : blColor.notavailable : blColor.main;
+	const __m128i limit = _mm_set1_epi8( (char)240 ), low = _mm_set1_epi8( 15 ), color = _mm_set1_epi8( (char)curColor );
 	for( ushort i = picHeight, ie = 0; i > ie; --i ){
-		for( ushort j = picWidth, je = 0; j > je; --j){
+		ushort j = picWidth;
+		for( ; j >= 16; j -= 16, dstPtr += 16 ){	// (thmod) 16 pixels at a time, the same rule as below
+			const __m128i v = _mm_loadu_si128( (const __m128i*)dstPtr );
+			const __m128i grey = _mm_cmpeq_epi8( _mm_max_epu8( v, limit ), v );	// v >= 240
+			_mm_storeu_si128( (__m128i*)dstPtr, _mm_or_si128( _mm_andnot_si128( grey, v ), _mm_and_si128( grey, _mm_add_epi8( _mm_and_si128( v, low ), color ) ) ) );
+		}
+		for( ushort je = 0; j > je; --j){
 			/*if( *dstPtr >= 240 ){
 				*dstPtr -= 80;
 			}else if( *dstPtr >= 176 && *dstPtr <= 191 ){
@@ -6257,8 +6264,8 @@ void __fastcall RecalcPlayer( int playerIndex, int canLoadAnimFlag, bool forceIt
 		UpdateRelictsState(Players[playerIndex]);
 		SetAvailableChargesMask(playerIndex);
 		if( Dungeon == DUN_0_TOWN ){ // TODO: warning, current player used instead of playerIndex
-			CheckAllItemsReqMets();
 			if( forceItemRecalc || ! ItemUpdateTimer ){
+				CheckAllItemsReqMets();	// (thmod) the shops too: this used to rebuild every shop item 20 times a second (~1.65 ms each time)
 				StashPanel_RecalcItemsReq();
 				VisualTrade_RecalcItemsReq();
 			}

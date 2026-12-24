@@ -841,14 +841,13 @@ int __fastcall CopyFromMainPanelToWorkingSurface(int SrcX, int SrcY, int Width, 
 	int DstHeight = ScreenHeight + 192; //1300;
 	for (int y = 0; (y < Height) && (y + SrcY < SrcHeight) && (y + DstY < DstHeight); y++) {
 		if (y + SrcY >= 0 && y + DstY >= 0) {
-			for (int x = 0; (x < Width) && (x + SrcX < SrcWidth) && (x + DstX < DstWidth); x++) {
-				const int dpos = DstX + x + DstWidth * (DstY + y);
-				/*if( MainPanelImage[SrcX + x + SrcWidth * (SrcY + y)] != 0 ){*/ // (rt) 0 in the main panel means black, not transparent
-				WorkingSurface[dpos] = MainPanelImage[SrcX + x + SrcWidth * (SrcY + y)];
-				// Approach B (A8L8): clear LightSurface for panel pixels.
-				if (LightSurface) LightSurface[dpos] = 0;
-				/*}*/
-			}
+			// (thmod) whole rows instead of pixel by pixel (0 in the main panel means black, not transparent)
+			const int n = min( Width, min( SrcWidth - SrcX, DstWidth - DstX ) );
+			if( n <= 0 ) continue;
+			const int dpos = DstX + DstWidth * (DstY + y);
+			memcpy( &WorkingSurface[dpos], &MainPanelImage[SrcX + SrcWidth * (SrcY + y)], n );
+			// Approach B (A8L8): clear LightSurface for panel pixels.
+			if (LightSurface) memset( &LightSurface[dpos], 0, n );
 		}
 	}
 	return result;

@@ -1661,6 +1661,7 @@ void  Grotto_Invalidate( );//	Palette		rebuild grotto snapshot after pal reload
 void  DayNight_BuildSnapshots( );//	Palette		build day/night snapshots for current town pal
 void  DayNight_Invalidate( );//	Palette		force snapshot rebuild after town pal reload
 bool  DayNight_IsNight( );//	Palette		town ambience: true past dusk midpoint (TH4)
+struct DayNightFrameClock { DayNightFrameClock(); ~DayNightFrameClock(); };//	palette (thmod) while one exists, the DayNight_* getters use the time it was made at
 int   DayNight_TownSpriteDark( );//	palette		
 int   DayNight_NightPosQ8( );//	palette (th4) position inside the night 0..255 (128 = middle of the dark), -1 by day
 int   DayNight_NightQ8( );//	palette (th4) 0..256 town night strength (same eased phase as the terrain blend)
@@ -2360,7 +2361,12 @@ struct ResolveMTContext {
 	const uchar* srcAlpha; // AlphaSurface row 0, or null (alpha feature off)
 	uchar* flag;           // IndexFlagSurface row 0, or null (FullscreenFX != 1)
 	int   width, height;
+	// (thmod) the other Ultra textures, copied row by row with the colour (null = not this frame)
+	uchar* dstLight;   int lightPitch;   const uchar* srcLight;     // s1
+	uchar* dstOverlay; int overlayPitch; const uint*  srcOverlay;   // s2, pitches in bytes, sources at the visible origin
+	uchar* dstTint;    int tintPitch;    const uint*  srcTint;      // s3
 };
+int PPLBandsDispatch( void (*run)( int ), int count );// Draw (thmod) — runs run( 0 .. count - 1 ) on the worker pool and waits for all; 0 = no pool, nothing ran
 int PPLResolveDispatch( const ResolveMTContext& ctx );// Draw — MT dispatch; 0 = MT unavailable (caller runs ST rows)
 int PPLCheckEpoch( int epoch );// Draw — nonzero while 'epoch' is the pool's current dispatch id
 int ResolveRowMT( int row, const ResolveMTContext& ctx, int epoch );// dx_utility — one resolve row; epoch < 0 = no epoch checks

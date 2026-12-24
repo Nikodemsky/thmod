@@ -2,6 +2,7 @@
 #include "OptionsMenu.h"
 #include "LinuxCompat.h" // (fixes) Wine / Proton meta menu compatibility
 #include "AnimOrbs.h"
+#include "DevProfiler.h" // (thmod) sampling profiler, off without "profiler_on.flag" next to the exe
 
 bool MouseMoved = false;
 bool IsMainDraw = false;
@@ -2507,6 +2508,7 @@ void __fastcall RunGameLoop(int gameMessage) // run_game_loop
 
 	MSG msg;
 	DiscordRpc_GameStarted(); // (integrations)
+	DevProfiler::Start(); // (thmod)
 	while( gbRunGame ){
 		XinputMain();
 		DiscordRpc_Update(); // (integrations) cheap, rebuilds the presence every 2 s

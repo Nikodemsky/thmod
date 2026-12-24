@@ -441,33 +441,33 @@ void HeatHaze_SnapshotWorld()
 // for the row tail. Byte flags are 0x00 / 0xFF.
 // Pair-OR: texel k of a 16-texel block covers pixels 2k and 2k+1, i.e. the two bytes of 16-bit lane
 // k. (lane | lane >> 8) & 0xFF puts their OR in the low byte; packus then packs two 8-texel halves.
-static inline __m128i HM_PairOr( __m128i lo, __m128i hi )
+static __forceinline __m128i HM_PairOr( __m128i lo, __m128i hi )
 {
 	const __m128i ff = _mm_set1_epi16( 0x00FF );
 	lo = _mm_and_si128( _mm_or_si128( lo, _mm_srli_epi16( lo, 8 ) ), ff );
 	hi = _mm_and_si128( _mm_or_si128( hi, _mm_srli_epi16( hi, 8 ) ), ff );
 	return _mm_packus_epi16( lo, hi );
 }
-static inline __m128i HM_NonZero( __m128i v )	// 0xFF where v != 0
+static __forceinline __m128i HM_NonZero( __m128i v )	// 0xFF where v != 0
 {
 	return _mm_xor_si128( _mm_cmpeq_epi8( v, _mm_setzero_si128() ), _mm_set1_epi8( (char)0xFF ) );
 }
-static inline __m128i HM_Is1to31( __m128i w )	// 0xFF where w is 1..31: (uchar)(w - 1) <= 30
+static __forceinline __m128i HM_Is1to31( __m128i w )	// 0xFF where w is 1..31: (uchar)(w - 1) <= 30
 {
 	const __m128i x = _mm_sub_epi8( w, _mm_set1_epi8( 1 ) );
 	return _mm_cmpeq_epi8( _mm_min_epu8( x, _mm_set1_epi8( 30 ) ), x );
 }
-static inline __m128i HM_Sel( __m128i m, __m128i a, __m128i b )	// m ? a : b, per byte
+static __forceinline __m128i HM_Sel( __m128i m, __m128i a, __m128i b )	// m ? a : b, per byte
 {
 	return _mm_or_si128( _mm_and_si128( m, a ), _mm_andnot_si128( m, b ) );
 }
-static inline int HM_Count( __m128i m )	// number of 0xFF bytes
+static __forceinline int HM_Count( __m128i m )	// number of 0xFF bytes
 {
 	const __m128i s = _mm_sad_epu8( _mm_and_si128( m, _mm_set1_epi8( 1 ) ), _mm_setzero_si128() );
 	return _mm_cvtsi128_si32( s ) + _mm_cvtsi128_si32( _mm_srli_si128( s, 8 ) );
 }
 // Classify one 16-texel block of a cave/dungeon row (the non-town loop). Returns the lava count.
-static inline int HM_ClassBlock( const uchar* w0, const uchar* w1, const uchar* f0, const uchar* f1,
+static __forceinline int HM_ClassBlock( const uchar* w0, const uchar* w1, const uchar* f0, const uchar* f1,
                                  uchar* c, uchar S )
 {
 	const __m128i w0a = _mm_loadu_si128( (const __m128i*)w0 ), w0b = _mm_loadu_si128( (const __m128i*)( w0 + 16 ) );
@@ -490,7 +490,7 @@ static inline int HM_ClassBlock( const uchar* w0, const uchar* w1, const uchar* 
 	return S != 1 ? HM_Count( _mm_andnot_si128( _mm_or_si128( ui, sprite ), lava ) ) : 0;
 }
 // Town river block (the townWater branch with a mask row). Returns the water count.
-static inline int HM_TownBlock( const uchar* w0, const uchar* w1, const uchar* f0, const uchar* f1,
+static __forceinline int HM_TownBlock( const uchar* w0, const uchar* w1, const uchar* f0, const uchar* f1,
                                 const uchar* m0, const uchar* m1, uchar* c, uchar S )
 {
 	const __m128i z = _mm_setzero_si128();
@@ -557,6 +557,146 @@ static void Automap_MarkUi( uchar* mask, int pitch, int w, int h, bool half )
 	for( uint i = 0; i < AutomapPointsCount; ++i ) mark( (int)AutomapPoints[ i ].pos.x, (int)AutomapPoints[ i ].pos.y );
 }
 
+// (thmod) HeatHaze_BuildMask's steps 1 (classes) and 2 (closing) for one horizontal band of the mask, run on the lighting
+// worker pool (Draw.cpp PPLBandsDispatch): on one thread they cost ~0.5 ms a frame in town (profiler, 2026-12-24).
+// The closing looks at most 2 rows away, so a band works out its own rows r0..r1 plus 2 on each side in buffers of its
+// own, where a missing neighbour can only spoil those extra rows; just r0..r1 go into the shared map. So the result does
+// not depend on the bands. No lava / water in the band's rows: the closing would change nothing and is skipped.
+struct HeatBandCtx {
+	int W2, H2, cx0, cx1, cy0, cy1; bool dz, waterOn, inTown; uchar S;
+	const uchar* fin; int finPitch; const uchar* townWater;
+	uchar* cls;		// the shared map
+};
+static const int HEAT_BANDS = 16;
+static HeatBandCtx HeatBand;
+static std::vector<uchar> HeatBandBuf[ HEAT_BANDS ];	// one band's classes and scratch rows
+static int HeatBandLava[ HEAT_BANDS ];					// its lava / water texels before the closing
+static void HeatMask_Band( int band )
+{
+	const HeatBandCtx& h = HeatBand;
+	const int W2 = h.W2, cx0 = h.cx0, cx1 = h.cx1, finPitch = h.finPitch;
+	const bool dz = h.dz, waterOn = h.waterOn, inTown = h.inTown;
+	const uchar S = h.S; const uchar* const fin = h.fin; const uchar* const townWater = h.townWater;
+	const int r0 = h.cy0 + ( h.cy1 - h.cy0 ) * band / HEAT_BANDS, r1 = h.cy0 + ( h.cy1 - h.cy0 ) * ( band + 1 ) / HEAT_BANDS;
+	HeatBandLava[ band ] = 0;
+	if( r0 >= r1 ) return;
+	const int ya = max( h.cy0, r0 - 2 ), yb = min( h.cy1, r1 + 2 );
+	uchar* const cls = HeatBandBuf[ band ].data() - (ptrdiff_t)ya * W2;		// rows ya..yb
+	uchar* const tmp = cls + (ptrdiff_t)( yb - ya ) * W2;
+	int lavaCount = 0, before = 0, own = -1;	// rows ya..yb, rows ya..r0, rows r0..r1
+	for( int y2 = ya; y2 < yb; ++y2 ){	// 16 texels at a time; the scalar loops finish the row
+		const uchar* w0 = HeatSnapRows + ( 2 * y2 ) * HeatSnapPitch;  const uchar* w1 = w0 + HeatSnapPitch;
+		const uchar* f0 = fin + ( 2 * y2 ) * finPitch; const uchar* f1 = f0 + finPitch;
+		uchar* c = cls + y2 * W2;
+		if( y2 == r0 ) before = lavaCount; else if( y2 == r1 ) own = lavaCount - before;
+		if( waterOn && inTown ){
+			const uchar* m0 = townWater ? townWater + ( 2 * y2 ) * WorkingWidth : 0;
+			const uchar* m1 = m0 ? m0 + WorkingWidth : 0;
+			int x2 = cx0;
+			if( m0 ) for( ; x2 + 16 <= cx1; x2 += 16 ) lavaCount += HM_TownBlock( w0 + 2 * x2, w1 + 2 * x2, f0 + 2 * x2, f1 + 2 * x2, m0 + 2 * x2, m1 + 2 * x2, c + x2, S );
+			for( ; x2 < cx1; ++x2 ){
+				const int x = 2 * x2;
+				if( ( f0[x] ^ w0[x] ) | ( f0[x + 1] ^ w0[x + 1] ) | ( f1[x] ^ w1[x] ) | ( f1[x + 1] ^ w1[x + 1] ) ){ c[x2] = 0; continue; }
+				if( !m0 ){ c[x2] = 1; continue; }
+				const bool a = m0[x] && m0[x] == w0[x], b = m0[x + 1] && m0[x + 1] == w0[x + 1];
+				const bool d = m1[x] && m1[x] == w1[x], e = m1[x + 1] && m1[x + 1] == w1[x + 1];
+				const bool sprite = ( !a && ( w0[x] & 0x80 ) ) || ( !b && ( w0[x + 1] & 0x80 ) )
+				                 || ( !d && ( w1[x] & 0x80 ) ) || ( !e && ( w1[x + 1] & 0x80 ) );
+				if( sprite ){ c[x2] = 4; continue; }
+				const bool water = a || b || d || e;
+				c[x2] = water ? S : 1;
+				lavaCount += water;
+			}
+			continue;
+		}
+		int x2 = cx0;
+		for( ; x2 + 16 <= cx1; x2 += 16 ) lavaCount += HM_ClassBlock( w0 + 2 * x2, w1 + 2 * x2, f0 + 2 * x2, f1 + 2 * x2, c + x2, S );
+		for( ; x2 < cx1; ++x2 ){
+			const int x = 2 * x2;
+			if( ( f0[x] ^ w0[x] ) | ( f0[x + 1] ^ w0[x + 1] ) | ( f1[x] ^ w1[x] ) | ( f1[x + 1] ^ w1[x + 1] ) ){ c[x2] = 0; continue; }
+			const bool lava = (uchar)( w0[x] - 1 ) < 31 || (uchar)( w0[x + 1] - 1 ) < 31 || (uchar)( w1[x] - 1 ) < 31 || (uchar)( w1[x + 1] - 1 ) < 31;
+			if( S == 3 && ( ( w0[x] | w0[x + 1] | w1[x] | w1[x + 1] ) & 0x80 ) ){ c[x2] = 4; continue; }
+			c[x2] = lava ? S : 1;
+			lavaCount += lava && S != 1;
+		}
+	}
+	HeatBandLava[ band ] = own >= 0 ? own : lavaCount - before;
+	// (th4) UI RECTS (above HeatHaze_SnapshotWorld): the panels are UI, even where they match the world
+	// (under the DYNAMIC ZOOM they are in its UI mask, applied by DynZoom_RemapHalf below)
+	for( int i = 0; i < ( dz ? 0 : UiRectN ); ++i ){
+		const int x0 = max( 0, UiRects[ i ][ 0 ] >> 1 ), y0 = max( ya, UiRects[ i ][ 1 ] >> 1 );
+		const int x1 = min( W2, ( UiRects[ i ][ 2 ] + 1 ) >> 1 ), y1 = min( yb, ( UiRects[ i ][ 3 ] + 1 ) >> 1 );
+		for( int y2 = y0; y2 < y1; ++y2 ) if( x1 > x0 ) memset( cls + y2 * W2 + x0, 0, x1 - x0 );
+	}
+	if( lavaCount ){
+	// 2) CLOSE the lava area by 1 texel (= 2 game px): dilate then erode, separable. Lava tiles
+	// are drawn in blocks whose edges carry a few pixels outside 1..31; unclosed, those seams
+	// get a different shimmer phase and the tile grid shows through. UI (0) is never changed.
+	// SSE2 closing: same rules as the scalar loops kept for the tails / row ends. x runs cx0+1..cx1-2 in the
+	// horizontal passes (the area's ends have their own one-sided rules), cx0..cx1-1 in the vertical ones;
+	// cx0..cx1 x cy0..cy1 is the whole screen unless the DYNAMIC ZOOM narrowed it (above).
+	const __m128i vS = _mm_set1_epi8( (char)S ), v1 = _mm_set1_epi8( 1 ), v4 = _mm_set1_epi8( 4 ), vz = _mm_setzero_si128();
+	// dilate horizontally cls -> tmp
+	for( int y = ya; y < yb; ++y ){
+		const uchar* s = cls + y * W2; uchar* d = tmp + y * W2;
+		d[cx0] = ( s[cx0] && s[cx0] != 4 && ( s[cx0] == S || s[cx0 + 1] == S ) ) ? S : s[cx0];
+		int x = cx0 + 1;
+		for( ; x + 16 <= cx1 - 1; x += 16 ){
+			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
+			const __m128i l = _mm_loadu_si128( (const __m128i*)( s + x - 1 ) ), r = _mm_loadu_si128( (const __m128i*)( s + x + 1 ) );
+			const __m128i grow = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vz ), _mm_cmpeq_epi8( v, v4 ) ),
+			                     _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vS ), _mm_cmpeq_epi8( l, vS ) ), _mm_cmpeq_epi8( r, vS ) ) );
+			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( grow, vS, v ) );
+		}
+		for( ; x < cx1 - 1; ++x ){ const uchar v = s[x]; d[x] = ( v && v != 4 && ( v == S || s[x - 1] == S || s[x + 1] == S ) ) ? S : v; }
+		d[cx1 - 1] = ( s[cx1 - 1] && s[cx1 - 1] != 4 && ( s[cx1 - 1] == S || s[cx1 - 2] == S ) ) ? S : s[cx1 - 1];
+	}
+	// dilate vertically tmp -> cls
+	for( int y = ya; y < yb; ++y ){
+		const uchar* s = tmp + y * W2; const uchar* up = y > ya ? s - W2 : s; const uchar* dn = y < yb - 1 ? s + W2 : s;
+		uchar* d = cls + y * W2;
+		int x = cx0;
+		for( ; x + 16 <= cx1; x += 16 ){
+			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
+			const __m128i u = _mm_loadu_si128( (const __m128i*)( up + x ) ), n = _mm_loadu_si128( (const __m128i*)( dn + x ) );
+			const __m128i grow = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vz ), _mm_cmpeq_epi8( v, v4 ) ),
+			                     _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vS ), _mm_cmpeq_epi8( u, vS ) ), _mm_cmpeq_epi8( n, vS ) ) );
+			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( grow, vS, v ) );
+		}
+		for( ; x < cx1; ++x ){ const uchar v = s[x]; d[x] = ( v && v != 4 && ( v == S || up[x] == S || dn[x] == S ) ) ? S : v; }
+	}
+	// erode horizontally cls -> tmp (a lava/water texel next to plain world becomes world; UI neighbours don't erode)
+	for( int y = ya; y < yb; ++y ){
+		const uchar* s = cls + y * W2; uchar* d = tmp + y * W2;
+		d[cx0] = s[cx0]; d[cx1 - 1] = s[cx1 - 1];
+		int x = cx0 + 1;
+		for( ; x + 16 <= cx1 - 1; x += 16 ){
+			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
+			const __m128i l = _mm_loadu_si128( (const __m128i*)( s + x - 1 ) ), r = _mm_loadu_si128( (const __m128i*)( s + x + 1 ) );
+			const __m128i plain = _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( l, v1 ), _mm_cmpeq_epi8( r, v1 ) ),
+			                                    _mm_or_si128( _mm_cmpeq_epi8( l, v4 ), _mm_cmpeq_epi8( r, v4 ) ) );
+			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( _mm_and_si128( _mm_cmpeq_epi8( v, vS ), plain ), v1, v ) );
+		}
+		for( ; x < cx1 - 1; ++x ){ const uchar v = s[x]; d[x] = ( v == S && ( s[x - 1] == 1 || s[x + 1] == 1 || s[x - 1] == 4 || s[x + 1] == 4 ) ) ? 1 : v; }
+	}
+	// erode vertically tmp -> cls
+	for( int y = ya; y < yb; ++y ){
+		const uchar* s = tmp + y * W2; const uchar* up = y > ya ? s - W2 : s; const uchar* dn = y < yb - 1 ? s + W2 : s;
+		uchar* d = cls + y * W2;
+		int x = cx0;
+		for( ; x + 16 <= cx1; x += 16 ){
+			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
+			const __m128i u = _mm_loadu_si128( (const __m128i*)( up + x ) ), n = _mm_loadu_si128( (const __m128i*)( dn + x ) );
+			const __m128i plain = _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( u, v1 ), _mm_cmpeq_epi8( n, v1 ) ),
+			                                    _mm_or_si128( _mm_cmpeq_epi8( u, v4 ), _mm_cmpeq_epi8( n, v4 ) ) );
+			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( _mm_and_si128( _mm_cmpeq_epi8( v, vS ), plain ), v1, v ) );
+		}
+		for( ; x < cx1; ++x ){ const uchar v = s[x]; d[x] = ( v == S && ( up[x] == 1 || dn[x] == 1 || up[x] == 4 || dn[x] == 4 ) ) ? 1 : v; }
+	}
+	}
+	memcpy( h.cls + (size_t)r0 * W2, cls + (ptrdiff_t)r0 * W2, (size_t)( r1 - r0 ) * W2 );
+}
+
 // Build the L8 mask (see PostFx.hlsl) from the snapshot and the finished 8-bit frame.
 static bool HeatHaze_BuildMask( LPDIRECT3DDEVICE9 dev, int slot )
 {
@@ -607,114 +747,16 @@ static bool HeatHaze_BuildMask( LPDIRECT3DDEVICE9 dev, int slot )
 	// (HM_* helpers above), byte-identical to the scalar loops, which still finish each row tail.
 	// Verified 2026-10-02 against the previous scalar-only version on 6000 random frames (all
 	// modes, odd sizes, UI overlap, sprites, town mask present/absent): about 8x faster.
-	for( int y2 = cy0; y2 < cy1; ++y2 ){	// 16 texels at a time; the scalar loops finish the row
-		const uchar* w0 = HeatSnapRows + ( 2 * y2 ) * HeatSnapPitch;  const uchar* w1 = w0 + HeatSnapPitch;
-		const uchar* f0 = fin + ( 2 * y2 ) * finPitch; const uchar* f1 = f0 + finPitch;
-		uchar* c = cls + y2 * W2;
-		if( waterOn && inTown ){
-			const uchar* m0 = townWater ? townWater + ( 2 * y2 ) * WorkingWidth : 0;
-			const uchar* m1 = m0 ? m0 + WorkingWidth : 0;
-			int x2 = cx0;
-			if( m0 ) for( ; x2 + 16 <= cx1; x2 += 16 ) lavaCount += HM_TownBlock( w0 + 2 * x2, w1 + 2 * x2, f0 + 2 * x2, f1 + 2 * x2, m0 + 2 * x2, m1 + 2 * x2, c + x2, S );
-			for( ; x2 < cx1; ++x2 ){
-				const int x = 2 * x2;
-				if( ( f0[x] ^ w0[x] ) | ( f0[x + 1] ^ w0[x + 1] ) | ( f1[x] ^ w1[x] ) | ( f1[x + 1] ^ w1[x + 1] ) ){ c[x2] = 0; continue; }
-				if( !m0 ){ c[x2] = 1; continue; }
-				const bool a = m0[x] && m0[x] == w0[x], b = m0[x + 1] && m0[x + 1] == w0[x + 1];
-				const bool d = m1[x] && m1[x] == w1[x], e = m1[x + 1] && m1[x + 1] == w1[x + 1];
-				const bool sprite = ( !a && ( w0[x] & 0x80 ) ) || ( !b && ( w0[x + 1] & 0x80 ) )
-				                 || ( !d && ( w1[x] & 0x80 ) ) || ( !e && ( w1[x + 1] & 0x80 ) );
-				if( sprite ){ c[x2] = 4; continue; }
-				const bool water = a || b || d || e;
-				c[x2] = water ? S : 1;
-				lavaCount += water;
-			}
-			continue;
-		}
-		int x2 = cx0;
-		for( ; x2 + 16 <= cx1; x2 += 16 ) lavaCount += HM_ClassBlock( w0 + 2 * x2, w1 + 2 * x2, f0 + 2 * x2, f1 + 2 * x2, c + x2, S );
-		for( ; x2 < cx1; ++x2 ){
-			const int x = 2 * x2;
-			if( ( f0[x] ^ w0[x] ) | ( f0[x + 1] ^ w0[x + 1] ) | ( f1[x] ^ w1[x] ) | ( f1[x + 1] ^ w1[x + 1] ) ){ c[x2] = 0; continue; }
-			const bool lava = (uchar)( w0[x] - 1 ) < 31 || (uchar)( w0[x + 1] - 1 ) < 31 || (uchar)( w1[x] - 1 ) < 31 || (uchar)( w1[x + 1] - 1 ) < 31;
-			if( S == 3 && ( ( w0[x] | w0[x + 1] | w1[x] | w1[x + 1] ) & 0x80 ) ){ c[x2] = 4; continue; }
-			c[x2] = lava ? S : 1;
-			lavaCount += lava && S != 1;
-		}
-	}
-	// (th4) UI RECTS (above HeatHaze_SnapshotWorld): the panels are UI, even where they match the world
-	// (under the DYNAMIC ZOOM they are in its UI mask, applied by DynZoom_RemapHalf below)
-	for( int i = 0; i < ( dz ? 0 : UiRectN ); ++i ){
-		const int x0 = max( 0, UiRects[ i ][ 0 ] >> 1 ), y0 = max( 0, UiRects[ i ][ 1 ] >> 1 );
-		const int x1 = min( W2, ( UiRects[ i ][ 2 ] + 1 ) >> 1 ), y1 = min( H2, ( UiRects[ i ][ 3 ] + 1 ) >> 1 );
-		for( int y2 = y0; y2 < y1; ++y2 ) if( x1 > x0 ) memset( cls + y2 * W2 + x0, 0, x1 - x0 );
-	}
+	// (thmod) steps 1 and 2 below are HeatMask_Band (above), a band at a time on the worker pool
+	HeatBand = { W2, H2, cx0, cx1, cy0, cy1, dz, waterOn, inTown, S, fin, finPitch, townWater, cls };
+	const size_t bandBytes = (size_t)( ( cy1 - cy0 ) / HEAT_BANDS + 1 + 4 ) * W2 * 2;
+	for( auto& b : HeatBandBuf ) if( b.size() < bandBytes ) b.resize( bandBytes );
+	if( !MultiThreadPixelLight || !PPLBandsDispatch( HeatMask_Band, HEAT_BANDS ) ) for( int b = 0; b < HEAT_BANDS; ++b ) HeatMask_Band( b );
+	for( int n : HeatBandLava ) lavaCount += n;
 	// nothing special on screen and no effect that needs the plain world/UI mask: skip it all
 	if( !lavaCount && TiltShift <= 0 && !Shockwave_Active() && !Mist_Active() && !Rain_Active() && !GlowNight_Active() && !Fireflies_Active() && !BloodNight_Active() && !Frost_Active() && !IceTrees_Active() && !Atmos_NeedMask() ) return false;
-	// 2) CLOSE the lava area by 1 texel (= 2 game px): dilate then erode, separable. Lava tiles
-	// are drawn in blocks whose edges carry a few pixels outside 1..31; unclosed, those seams
-	// get a different shimmer phase and the tile grid shows through. UI (0) is never changed.
-	// SSE2 closing: same rules as the scalar loops kept for the tails / row ends. x runs cx0+1..cx1-2 in the
-	// horizontal passes (the area's ends have their own one-sided rules), cx0..cx1-1 in the vertical ones;
-	// cx0..cx1 x cy0..cy1 is the whole screen unless the DYNAMIC ZOOM narrowed it (above).
-	const __m128i vS = _mm_set1_epi8( (char)S ), v1 = _mm_set1_epi8( 1 ), v4 = _mm_set1_epi8( 4 ), vz = _mm_setzero_si128();
-	// dilate horizontally cls -> tmp
-	for( int y = cy0; y < cy1; ++y ){
-		const uchar* s = cls + y * W2; uchar* d = tmp + y * W2;
-		d[cx0] = ( s[cx0] && s[cx0] != 4 && ( s[cx0] == S || s[cx0 + 1] == S ) ) ? S : s[cx0];
-		int x = cx0 + 1;
-		for( ; x + 16 <= cx1 - 1; x += 16 ){
-			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
-			const __m128i l = _mm_loadu_si128( (const __m128i*)( s + x - 1 ) ), r = _mm_loadu_si128( (const __m128i*)( s + x + 1 ) );
-			const __m128i grow = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vz ), _mm_cmpeq_epi8( v, v4 ) ),
-			                     _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vS ), _mm_cmpeq_epi8( l, vS ) ), _mm_cmpeq_epi8( r, vS ) ) );
-			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( grow, vS, v ) );
-		}
-		for( ; x < cx1 - 1; ++x ){ const uchar v = s[x]; d[x] = ( v && v != 4 && ( v == S || s[x - 1] == S || s[x + 1] == S ) ) ? S : v; }
-		d[cx1 - 1] = ( s[cx1 - 1] && s[cx1 - 1] != 4 && ( s[cx1 - 1] == S || s[cx1 - 2] == S ) ) ? S : s[cx1 - 1];
-	}
-	// dilate vertically tmp -> cls
-	for( int y = cy0; y < cy1; ++y ){
-		const uchar* s = tmp + y * W2; const uchar* up = y > cy0 ? s - W2 : s; const uchar* dn = y < cy1 - 1 ? s + W2 : s;
-		uchar* d = cls + y * W2;
-		int x = cx0;
-		for( ; x + 16 <= cx1; x += 16 ){
-			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
-			const __m128i u = _mm_loadu_si128( (const __m128i*)( up + x ) ), n = _mm_loadu_si128( (const __m128i*)( dn + x ) );
-			const __m128i grow = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vz ), _mm_cmpeq_epi8( v, v4 ) ),
-			                     _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( v, vS ), _mm_cmpeq_epi8( u, vS ) ), _mm_cmpeq_epi8( n, vS ) ) );
-			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( grow, vS, v ) );
-		}
-		for( ; x < cx1; ++x ){ const uchar v = s[x]; d[x] = ( v && v != 4 && ( v == S || up[x] == S || dn[x] == S ) ) ? S : v; }
-	}
-	// erode horizontally cls -> tmp (a lava/water texel next to plain world becomes world; UI neighbours don't erode)
-	for( int y = cy0; y < cy1; ++y ){
-		const uchar* s = cls + y * W2; uchar* d = tmp + y * W2;
-		d[cx0] = s[cx0]; d[cx1 - 1] = s[cx1 - 1];
-		int x = cx0 + 1;
-		for( ; x + 16 <= cx1 - 1; x += 16 ){
-			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
-			const __m128i l = _mm_loadu_si128( (const __m128i*)( s + x - 1 ) ), r = _mm_loadu_si128( (const __m128i*)( s + x + 1 ) );
-			const __m128i plain = _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( l, v1 ), _mm_cmpeq_epi8( r, v1 ) ),
-			                                    _mm_or_si128( _mm_cmpeq_epi8( l, v4 ), _mm_cmpeq_epi8( r, v4 ) ) );
-			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( _mm_and_si128( _mm_cmpeq_epi8( v, vS ), plain ), v1, v ) );
-		}
-		for( ; x < cx1 - 1; ++x ){ const uchar v = s[x]; d[x] = ( v == S && ( s[x - 1] == 1 || s[x + 1] == 1 || s[x - 1] == 4 || s[x + 1] == 4 ) ) ? 1 : v; }
-	}
-	// erode vertically tmp -> cls
-	for( int y = cy0; y < cy1; ++y ){
-		const uchar* s = tmp + y * W2; const uchar* up = y > cy0 ? s - W2 : s; const uchar* dn = y < cy1 - 1 ? s + W2 : s;
-		uchar* d = cls + y * W2;
-		int x = cx0;
-		for( ; x + 16 <= cx1; x += 16 ){
-			const __m128i v = _mm_loadu_si128( (const __m128i*)( s + x ) );
-			const __m128i u = _mm_loadu_si128( (const __m128i*)( up + x ) ), n = _mm_loadu_si128( (const __m128i*)( dn + x ) );
-			const __m128i plain = _mm_or_si128( _mm_or_si128( _mm_cmpeq_epi8( u, v1 ), _mm_cmpeq_epi8( n, v1 ) ),
-			                                    _mm_or_si128( _mm_cmpeq_epi8( u, v4 ), _mm_cmpeq_epi8( n, v4 ) ) );
-			_mm_storeu_si128( (__m128i*)( d + x ), HM_Sel( _mm_and_si128( _mm_cmpeq_epi8( v, vS ), plain ), v1, v ) );
-		}
-		for( ; x < cx1; ++x ){ const uchar v = s[x]; d[x] = ( v == S && ( up[x] == 1 || dn[x] == 1 || up[x] == 4 || dn[x] == 4 ) ) ? 1 : v; }
-	}
+	// 2) the closing: done in HeatMask_Band (above)
+	const __m128i v1 = _mm_set1_epi8( 1 ), v4 = _mm_set1_epi8( 4 );
 	// (th4) RUNNING RIVER: a water texel holding a hero REFLECTION pixel becomes class 5 (code 150): River.hlsl ripples
 	// it but does not slide it (that would drag the reflection downstream); PostFx.hlsl's ripple takes 150 for
 	// water like 170. Marked after the closing, which knows only one water class. The pixels: TownWater.cpp
@@ -2384,6 +2426,15 @@ bool TreeSway_Active() { return Wind_Strength() > 0.0f; }
 // same frame: a windy, sunny day). The whole layers, every time (DISCARD leaves the texture undefined, so
 // all of it is written). False = no usable layers this frame. l2 = 0: layer 1 only (a sunny day without
 // wind -- TownWater.cpp SwayNeedK; TreeSway_Present does not run then).
+static struct { uchar* d1; int pitch1; const uint* l1; uchar* d2; int pitch2; const uchar* l2; int w, h; } SwayUp;	// (thmod) what SwayUpload_Band copies
+static const int SWAY_UP_BANDS = 16;
+static void SwayUpload_Band( int band )
+{
+	for( int y = SwayUp.h * band / SWAY_UP_BANDS, ye = SwayUp.h * ( band + 1 ) / SWAY_UP_BANDS; y < ye; ++y ){
+		memcpy( SwayUp.d1 + (size_t)y * SwayUp.pitch1, SwayUp.l1 + (size_t)y * SwayUp.w, (size_t)SwayUp.w * 4 );
+		if( SwayUp.d2 ) memcpy( SwayUp.d2 + (size_t)y * SwayUp.pitch2, SwayUp.l2 + (size_t)y * SwayUp.w, SwayUp.w );
+	}
+}
 static bool SwayLayers_Upload( LPDIRECT3DDEVICE9 dev, int slot, const uint* l1, const uchar* l2, int lw, int lh )
 {
 	if( SwayUploadedAt[slot] == PostFxFrame && SwayL1Tex[slot] && SwayTexW[slot] == lw && SwayTexH[slot] == lh ) return true;
@@ -2395,15 +2446,14 @@ static bool SwayLayers_Upload( LPDIRECT3DDEVICE9 dev, int slot, const uint* l1, 
 		if( D3D_OK != dev->CreateTexture( lw, lh, 1, D3DUSAGE_DYNAMIC, D3DFMT_L8, D3DPOOL_DEFAULT, &SwayL2Tex[slot], 0 ) ){ SwayL2Tex[slot] = 0; return false; }
 		SwayTexW[slot] = lw; SwayTexH[slot] = lh;
 	}
-	D3DLOCKED_RECT lr;
+	D3DLOCKED_RECT lr, lr2;
 	if( D3D_OK != SwayL1Tex[slot]->LockRect( 0, &lr, 0, D3DLOCK_DISCARD ) ) return false;
-	for( int y = 0; y < lh; ++y ) memcpy( (uchar*)lr.pBits + y * lr.Pitch, l1 + (size_t)y * lw, (size_t)lw * 4 );
+	if( l2 && D3D_OK != SwayL2Tex[slot]->LockRect( 0, &lr2, 0, D3DLOCK_DISCARD ) ){ SwayL1Tex[slot]->UnlockRect( 0 ); return false; }
+	// (thmod) both layers row by row, in bands on the worker pool (~6 MB a frame at 1440x900)
+	SwayUp = { (uchar*)lr.pBits, lr.Pitch, l1, l2 ? (uchar*)lr2.pBits : 0, l2 ? lr2.Pitch : 0, l2, lw, lh };
+	if( !MultiThreadPixelLight || !PPLBandsDispatch( SwayUpload_Band, SWAY_UP_BANDS ) ) for( int b = 0; b < SWAY_UP_BANDS; ++b ) SwayUpload_Band( b );
+	if( l2 ) SwayL2Tex[slot]->UnlockRect( 0 );
 	SwayL1Tex[slot]->UnlockRect( 0 );
-	if( l2 ){
-		if( D3D_OK != SwayL2Tex[slot]->LockRect( 0, &lr, 0, D3DLOCK_DISCARD ) ) return false;
-		for( int y = 0; y < lh; ++y ) memcpy( (uchar*)lr.pBits + y * lr.Pitch, l2 + (size_t)y * lw, lw );
-		SwayL2Tex[slot]->UnlockRect( 0 );
-	}
 	SwayUploadedAt[slot] = PostFxFrame;
 	return true;
 }
@@ -3031,6 +3081,25 @@ static void IceRiver_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int
 // (th4) SNOW GROUND uses this WORLD MAP too, inside the town dialog / speech box only (SnowGround_Present), and so does
 // the falling snow (Snowfall_Present): never together with the grass (Grass_Active is off under the Ice Age), so the one
 // texture serves all three.
+static struct { const uchar* fin; uchar* out; int pitch, W, H; } GrassWorld;	// (thmod) what GrassWorld_Band works on
+static const int GRASS_WORLD_BANDS = 8;
+static void GrassWorld_Band( int band )
+{
+	const int W = GrassWorld.W, r0 = GrassWorld.H * band / GRASS_WORLD_BANDS, r1 = GrassWorld.H * ( band + 1 ) / GRASS_WORLD_BANDS;
+	for( int y = r0; y < r1; ++y ){	// 255 where the finished frame still shows the world, 16 at a time
+		const uchar* f = GrassWorld.fin + (size_t)y * WorkingWidth;
+		const uchar* sn = HeatSnapRows + (size_t)y * HeatSnapPitch;
+		uchar* d = GrassWorld.out + (size_t)y * GrassWorld.pitch;
+		int x = 0;
+		for( ; x + 16 <= W; x += 16 ) _mm_storeu_si128( (__m128i*)( d + x ), _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( f + x ) ), _mm_loadu_si128( (const __m128i*)( sn + x ) ) ) );
+		for( ; x < W; ++x ) d[ x ] = f[ x ] == sn[ x ] ? 255 : 0;
+	}
+	for( int i = 0; i < UiRectN; ++i ){	// UI RECTS: the panels are UI even where they match the world
+		const int x0 = max( 0, UiRects[ i ][ 0 ] ), y0 = max( r0, UiRects[ i ][ 1 ] );
+		const int x1 = min( W, UiRects[ i ][ 2 ] ), y1 = min( r1, UiRects[ i ][ 3 ] );
+		for( int y = y0; y < y1; ++y ) if( x1 > x0 ) memset( GrassWorld.out + (size_t)y * GrassWorld.pitch + x0, 0, x1 - x0 );
+	}
+}
 static void Grass_BuildMask( LPDIRECT3DDEVICE9 dev, int slot )
 {
 	GrassWorldOk[slot] = false;
@@ -3054,20 +3123,9 @@ static void Grass_BuildMask( LPDIRECT3DDEVICE9 dev, int slot )
 		if( all.size() != (size_t)W * H ) all.assign( (size_t)W * H, 255 );
 		ok = DynZoom_RemapFull( all.data(), W, (uchar*)lr.pBits, lr.Pitch, 0 );
 	}else{
-		const uchar* fin = SoftSrcSurfacePtr + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-		for( int y = 0; y < H; ++y ){	// 255 where the finished frame still shows the world, 16 at a time
-			const uchar* f = fin + (size_t)y * WorkingWidth;
-			const uchar* sn = HeatSnapRows + (size_t)y * HeatSnapPitch;
-			uchar* d = (uchar*)lr.pBits + (size_t)y * lr.Pitch;
-			int x = 0;
-			for( ; x + 16 <= W; x += 16 ) _mm_storeu_si128( (__m128i*)( d + x ), _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( f + x ) ), _mm_loadu_si128( (const __m128i*)( sn + x ) ) ) );
-			for( ; x < W; ++x ) d[ x ] = f[ x ] == sn[ x ] ? 255 : 0;
-		}
-		for( int i = 0; i < UiRectN; ++i ){	// UI RECTS: the panels are UI even where they match the world
-			const int x0 = max( 0, UiRects[ i ][ 0 ] ), y0 = max( 0, UiRects[ i ][ 1 ] );
-			const int x1 = min( W, UiRects[ i ][ 2 ] ), y1 = min( H, UiRects[ i ][ 3 ] );
-			for( int y = y0; y < y1; ++y ) if( x1 > x0 ) memset( (uchar*)lr.pBits + (size_t)y * lr.Pitch + x0, 0, x1 - x0 );
-		}
+		// (thmod) GrassWorld_Band (above), in bands on the worker pool
+		GrassWorld = { SoftSrcSurfacePtr + WorkingWidth * Screen_TopBorder + Screen_LeftBorder, (uchar*)lr.pBits, lr.Pitch, W, H };
+		if( !MultiThreadPixelLight || !PPLBandsDispatch( GrassWorld_Band, GRASS_WORLD_BANDS ) ) for( int b = 0; b < GRASS_WORLD_BANDS; ++b ) GrassWorld_Band( b );
 	}
 	if( ok ) Automap_MarkUi( (uchar*)lr.pBits, lr.Pitch, W, H, false );	// (th4) THE AUTOMAP IS UI TOO (HeatHaze_BuildMask): its MapBlend lines are not in the 8-bit frame
 	if( ok ) ItemOverlay_MarkUi( (uchar*)lr.pBits, lr.Pitch, W, H, false );	// (th4) THE ITEM ART IS UI TOO (ItemOverlay.cpp): no blades over a dragged item
@@ -5621,6 +5679,10 @@ static void ResolveRow(int row, const ResolveMTContext& ctx)
 			flagRow[col] = srcRow[col] >= 128 ? 255 : 0;
 		}
 	}
+	// (thmod) the light, overlay and tint textures' rows (srcPitch counts pixels, so 4 bytes each in the uint surfaces)
+	if (ctx.dstLight)   memcpy(ctx.dstLight   + (size_t)row * ctx.lightPitch,   ctx.srcLight   + (size_t)row * ctx.srcPitch, ctx.width);
+	if (ctx.dstOverlay) memcpy(ctx.dstOverlay + (size_t)row * ctx.overlayPitch, ctx.srcOverlay + (size_t)row * ctx.srcPitch, ctx.width * sizeof(uint));
+	if (ctx.dstTint)    memcpy(ctx.dstTint    + (size_t)row * ctx.tintPitch,    ctx.srcTint    + (size_t)row * ctx.srcPitch, ctx.width * sizeof(uint));
 }
 
 // (th4) Stage 4 item 6: worker-facing entry. The epoch guard runs FIRST — a
@@ -5745,9 +5807,27 @@ static int RenderQuadTextureUltra_Upload(LPDIRECT3DDEVICE9 dev, LPDIRECT3DTEXTUR
 	// color pass: dst32 = rgbLUT[src[i]] | (alpha << 24) (SSE2 4 px/iteration)
 	// (th4) Stage 4 item 5 step 3: s0 is dynamic — full-surface write, DISCARD
 	// lock (never waits on the GPU, never copies on unlock).
+	// (thmod) The light, overlay and tint textures are locked together with it, and their rows are copied by the same
+	// workers (ResolveRow): they used to be copied one after another on this thread. All of them DISCARD locks of
+	// dynamic textures, as before.
+	const bool overlayUp = alphaOn && texOverlay && SpriteLayerSurface;
+	const bool tintUp = texTint && g_LightTintActive && LightTintSurface != nullptr;
+	D3DLOCKED_RECT rLight, rOverlay, rTint;
 	if (D3D_OK != texColor->LockRect(0, &rect, 0, D3DLOCK_DISCARD)) return 0;
+	if (D3D_OK != texLight->LockRect(0, &rLight, 0, D3DLOCK_DISCARD)) { texColor->UnlockRect(0); return 0; }
+	if (overlayUp && D3D_OK != texOverlay->LockRect(0, &rOverlay, 0, D3DLOCK_DISCARD)) { texLight->UnlockRect(0); texColor->UnlockRect(0); return 0; }
+	if (tintUp && D3D_OK != texTint->LockRect(0, &rTint, 0, D3DLOCK_DISCARD)) {
+		if (overlayUp) texOverlay->UnlockRect(0);
+		texLight->UnlockRect(0); texColor->UnlockRect(0); return 0;
+	}
 	{
 		ResolveMTContext ctx;
+		ctx.dstLight   = (uchar*)rLight.pBits;                       ctx.lightPitch   = rLight.Pitch;
+		ctx.srcLight   = LightSurface + srcByteOffset;
+		ctx.dstOverlay = overlayUp ? (uchar*)rOverlay.pBits : nullptr; ctx.overlayPitch = overlayUp ? rOverlay.Pitch : 0;
+		ctx.srcOverlay = overlayUp ? SpriteLayerSurface + srcByteOffset : nullptr;
+		ctx.dstTint    = tintUp ? (uchar*)rTint.pBits : nullptr;       ctx.tintPitch    = tintUp ? rTint.Pitch : 0;
+		ctx.srcTint    = tintUp ? LightTintSurface + srcByteOffset : nullptr;
 		ctx.dst32 = (uint*)rect.pBits;
 		ctx.dstPitch32 = (int)(rect.Pitch / sizeof(uint));
 		ctx.src = src;
@@ -5794,38 +5874,14 @@ static int RenderQuadTextureUltra_Upload(LPDIRECT3DDEVICE9 dev, LPDIRECT3DTEXTUR
 	}
 #endif
 	texColor->UnlockRect(0);
-	// light pass: pitch-adjusted row memcpy of LightSurface (post-zoom bytes)
-	// (th4) Stage 4 item 5: s1 is dynamic — full-surface write, DISCARD lock.
-	if (D3D_OK != texLight->LockRect(0, &rect, 0, D3DLOCK_DISCARD)) return 0;
-	{
-		uchar* dstL8 = (uchar*)rect.pBits;
-		const uchar* srcLight = LightSurface + srcByteOffset;
-		for (int row = 0; row < ScreenHeight; ++row) {
-			memcpy(dstL8, srcLight, ScreenWidth);
-			dstL8 += rect.Pitch;
-			srcLight += srcPitch;
-		}
-	}
+	// (thmod) filled by ResolveRow above, with the colour:
+	//   light (s1): LightSurface's post-zoom bytes
+	//   (th4) Stage 2 overlay (s2): SpriteLayerSurface. Only when the alpha feature is on; at weight 0 the shader
+	//   never uses the overlay and the texture stays zero-filled from creation.
+	//   tint (s3): LightTintSurface, see below
 	texLight->UnlockRect(0);
-	// (th4) Stage 2: overlay upload (s2) — row memcpy of SpriteLayerSurface.
-	// SpriteLayerSurface is uint* indexed by PIXEL offset (4 bytes per pixel),
-	// so uint* row advance of srcPitch elements = 4*srcPitch bytes.
-	// Runs only when the alpha feature is on; at weight 0 the shader never
-	// uses the overlay and the texture stays zero-filled from creation.
-	// (th4) Stage 4 item 5: s2 is dynamic — full-surface write, DISCARD lock.
-	if (alphaOn && texOverlay && SpriteLayerSurface) {
-		if (D3D_OK != texOverlay->LockRect(0, &rect, 0, D3DLOCK_DISCARD)) return 0;
-		{
-			uchar* dstO = (uchar*)rect.pBits;
-			const uint* srcO = SpriteLayerSurface + srcByteOffset;
-			for (int row = 0; row < ScreenHeight; ++row) {
-				memcpy(dstO, srcO, ScreenWidth * sizeof(uint));
-				dstO += rect.Pitch;
-				srcO += srcPitch;
-			}
-		}
-		texOverlay->UnlockRect(0);
-	}
+	if (overlayUp) texOverlay->UnlockRect(0);
+	if (tintUp) texTint->UnlockRect(0);
 	// (th4) Stage 3: tint upload (s3) — plain row memcpy of LightTintSurface,
 	// no per-pixel packing (the buffer byte layout matches the A8R8G8B8
 	// texture). Idle gate (Stage 4 item 4): with no colored light active the
@@ -5840,30 +5896,19 @@ static int RenderQuadTextureUltra_Upload(LPDIRECT3DDEVICE9 dev, LPDIRECT3DTEXTUR
 	// fill, never a wrong color. (th4) Stage 4 item 5: s3 is dynamic — the
 	// lock must be D3DLOCK_DISCARD (full-surface write).
 	if (texTint) {
-		const bool tintActive = g_LightTintActive && LightTintSurface != nullptr;
 		bool& tintWhite = (texTint == SecTextureTint) ? s_secTintWhite : s_mainTintWhite;
-		if (tintActive || !tintWhite) {
+		if (tintUp) {
+			tintWhite = false;	// (thmod) copied by ResolveRow above
+		} else if (!tintWhite) {
+			// colored -> idle transition: one white fill (all bytes
+			// 0xFF = white in A8R8G8B8), then idle frames skip.
 			if (D3D_OK != texTint->LockRect(0, &rect, 0, D3DLOCK_DISCARD)) return 0;
-			{
-				uchar* dstT = (uchar*)rect.pBits;
-				if (tintActive) {
-					const uint* srcT = LightTintSurface + srcByteOffset;
-					for (int row = 0; row < ScreenHeight; ++row) {
-						memcpy(dstT, srcT, ScreenWidth * sizeof(uint));
-						dstT += rect.Pitch;
-						srcT += srcPitch;
-					}
-					tintWhite = false;
-				} else {
-					// colored -> idle transition: one white fill (all bytes
-					// 0xFF = white in A8R8G8B8), then idle frames skip.
-					for (int row = 0; row < ScreenHeight; ++row) {
-						memset(dstT, 0xFF, ScreenWidth * sizeof(uint));
-						dstT += rect.Pitch;
-					}
-					tintWhite = true;
-				}
+			uchar* dstT = (uchar*)rect.pBits;
+			for (int row = 0; row < ScreenHeight; ++row) {
+				memset(dstT, 0xFF, ScreenWidth * sizeof(uint));
+				dstT += rect.Pitch;
 			}
+			tintWhite = true;
 			texTint->UnlockRect(0);
 		}
 	}
