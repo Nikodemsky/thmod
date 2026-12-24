@@ -179,12 +179,14 @@
 #define ID_OUTLANDER_4                  1221
 #define ID_OUTLANDER_5                  1222
 #define ID_OUTLANDER_6                  1223
-#define ID_GAME_CHANGER_1               1192
-#define ID_GAME_CHANGER_2               1193
-#define ID_GAME_CHANGER_3               1194
-#define ID_GAME_CHANGER_4               1195
-#define ID_GAME_CHANGER_5               1196
-#define ID_GAME_CHANGER_6               1197
+#define ID_GAME_CHANGER_1               1224   // (thmod) 8 rows, moved from 1192..1197: the numbers have to be consecutive
+#define ID_GAME_CHANGER_2               1225
+#define ID_GAME_CHANGER_3               1226
+#define ID_GAME_CHANGER_4               1227
+#define ID_GAME_CHANGER_5               1228
+#define ID_GAME_CHANGER_6               1229
+#define ID_GAME_CHANGER_7               1230
+#define ID_GAME_CHANGER_8               1231
 #define ID_SELECT_DIF_1					1199
 #define ID_SELECT_DIF_2					1200
 #define ID_SELECT_DIF_3					1201

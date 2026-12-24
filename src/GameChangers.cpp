@@ -13,7 +13,11 @@ int GameChangerButtonList[] = {
     ID_GAME_CHANGER_4,
     ID_GAME_CHANGER_5,
     ID_GAME_CHANGER_6,
+    ID_GAME_CHANGER_7,
+    ID_GAME_CHANGER_8,
     0 };
+constexpr int GameChangerRows = 8; // (thmod) was 6
+constexpr int GameChangerFont = 8; // (thmod) 20 px gold, was 2 (24 px)
 
 constexpr std::array nextGameChangerOrder = {
     ID_GAME_CHANGER_2,
@@ -21,15 +25,19 @@ constexpr std::array nextGameChangerOrder = {
     ID_GAME_CHANGER_4,
     ID_GAME_CHANGER_5,
     ID_GAME_CHANGER_6,
+    ID_GAME_CHANGER_7,
+    ID_GAME_CHANGER_8,
     ID_GAME_CHANGER_1,
 };
 constexpr std::array prevGameChangerOrder = {
-    ID_GAME_CHANGER_6,
+    ID_GAME_CHANGER_8,
     ID_GAME_CHANGER_1,
     ID_GAME_CHANGER_2,
     ID_GAME_CHANGER_3,
     ID_GAME_CHANGER_4,
-    ID_GAME_CHANGER_5, 
+    ID_GAME_CHANGER_5,
+    ID_GAME_CHANGER_6,
+    ID_GAME_CHANGER_7,
 };
 
 const char* GC_Names_InfoWindow[GC_COUNT] = {
@@ -356,12 +364,12 @@ Portrait getGameChangerPortrait(GAME_CHANGER gameChanger)
     case GC_27_TERMINATOR:  portrait = PcxGcs[26]; break;
     case GC_28_SUPERMUTANT: portrait = PcxGcs[23]; break;
     case GC_29_ENCLAVE_SOLDIER: portrait = PcxGcs[24]; break;
-    case GC_30_INQUISITORS_FAVOUR: portrait = PcxGcs[12]; break; // (thmod) placeholder: Vaccinated's portrait until it gets its own
+    case GC_30_INQUISITORS_FAVOUR: portrait = PcxGcs[32]; break; // (thmod)
     case GC_31_NO_CHANCES:         portrait = PcxGcs[29]; break; // (thmod)
     case GC_32_TACTICAL_RETREAT:   portrait = PcxGcs[30]; break; // (thmod)
     case GC_33_COOPERS_NIGHTMARE:  portrait = PcxGcs[31]; break; // (thmod)
-    case GC_34_TITANS:             portrait = PcxGcs[80]; break; // (thmod) gc_icons.cel has no such frame, see InfoWindow_Draw
-    case GC_35_JUGGERNAUT_SPRINT:  portrait = PcxGcs[105]; break; // (thmod) see GC_34
+    case GC_34_TITANS:             portrait = PcxGcs[33]; break; // (thmod)
+    case GC_35_JUGGERNAUT_SPRINT:  portrait = PcxGcs[34]; break; // (thmod)
     default:                portrait = PcxGcs[50]; break;
 	}
     return portrait;
@@ -989,7 +997,7 @@ void __fastcall ResetGameChangerButtons(HWND hdlg, const int topIndex)
             }
         }
     }
-    ResetButtonText(hdlg, GameChangerButtonList, 2, 1);
+    ResetButtonText(hdlg, GameChangerButtonList, GameChangerFont, 1);
 }
 
 void GameChangerRefreshCurrentGameChangerInfo(HWND hdlg, int button)
@@ -1086,14 +1094,14 @@ void __fastcall GameChangerPageDown(const HWND button)
         return;
     }
 
-    auto gameChangerWin = (GameChangerWin*)GetWindowLongA(GetDlgItem(hdlg, ID_GAME_CHANGER_6), GWL_USERDATA); //todo
+    auto gameChangerWin = (GameChangerWin*)GetWindowLongA(GetDlgItem(hdlg, ID_GAME_CHANGER_8), GWL_USERDATA); //todo
     if (!gameChangerWin) {
         return;
     }
 
     if (uint gameChangerIndex = gameChangerWin->gameChangerIndex; gameChangerIndex + 1 < GameChangersAvailableList.size()) { //todo
         const int topSaveIndex = GetGameChangerElemIndex(firstBut);
-        const int nextTopGameChangerIndex = std::min(topSaveIndex + 6, (int)GameChangersAvailableList.size() - 6);
+        const int nextTopGameChangerIndex = std::max(std::min(topSaveIndex + GameChangerRows, (int)GameChangersAvailableList.size() - GameChangerRows), 0);
         PlaySoundTitleMove();
         ResetGameChangerButtons(hdlg, nextTopGameChangerIndex);
         GameChangerRefreshCurrentGameChangerInfo(hdlg, GetWindowLongA(button, GWL_ID));
@@ -1122,12 +1130,12 @@ void __fastcall GameChangerPageUp(const HWND button)
     }
 
     if (const auto gameChangerIndex = gameChangerWin->gameChangerIndex; gameChangerIndex == 0) { //todo
-        const auto lastBut = GetDlgItem(hdlg, ID_GAME_CHANGER_6);
+        const auto lastBut = GetDlgItem(hdlg, ID_GAME_CHANGER_8);
         GameChangerSelectNextGameChanger(hdlg, lastBut, 1);
     }
     else {
         const int topSaveIndex = GetGameChangerElemIndex(firstBut);
-        const int nextTopGameChangerIndex = std::max(topSaveIndex - 6, 0);
+        const int nextTopGameChangerIndex = std::max(topSaveIndex - GameChangerRows, 0);
         PlaySoundTitleMove();
         ResetGameChangerButtons(hdlg, nextTopGameChangerIndex);
         GameChangerRefreshCurrentGameChangerInfo(hdlg, GetWindowLongA(button, GWL_ID));
@@ -1141,7 +1149,7 @@ void __fastcall GameChangerDown(const HWND button)
 
     if (auto gameChangerWin = (GameChangerWin*)GetWindowLongA(button, GWL_USERDATA); gameChangerWin) { //todo
         if (auto gameChangerIndex = gameChangerWin->gameChangerIndex; gameChangerIndex + 1 < GameChangersAvailableList.size()) {
-            if (GetWindowLongA(button, GWL_ID) < ID_GAME_CHANGER_6) {
+            if (GetWindowLongA(button, GWL_ID) < ID_GAME_CHANGER_8) {
                 GameChangerSelectNextGameChanger(hdlg, button, 1);
             }
             else {
@@ -1286,14 +1294,14 @@ int __stdcall DialogSelectGameChangers(HWND hdlg, unsigned int Msg, WPARAM wPara
         SetWindowLongA(hdlg, GWL_USERDATA, GetWindowLongA(GetParent(hdlg), GWL_USERDATA));
         InitTextElemList(hdlg, GameChangerTitleList, 5);
         InitButtonListText(hdlg, GameChangerOkCancelList, 4, 0);
-        InitButtonListText(hdlg, GameChangerButtonList, 2, 1);
+        InitButtonListText(hdlg, GameChangerButtonList, GameChangerFont, 1);
         ResetGameChangerButtons(hdlg, 0);
         InitSelectionAndLoadPentagram("ui_art\\focus16.pcx");
         SDlgSetTimer(hdlg, 1, 55, 0);
         InitScroll(hdlg, ID_DESC_SCROLL);                          // (th4) description scrollbar
         ShowWindow(GetDlgItem(hdlg, ID_DESC_SCROLL), SW_HIDE);     // shown by the first draw if needed
         InitScroll(hdlg, ID_SCROLL);
-        if( GameChangersAvailableList.size() <= 6 ){
+        if( GameChangersAvailableList.size() <= GameChangerRows ){
             ShowWindow(GetDlgItem(hdlg, ID_SCROLL), 0);
         }
         needToCallDefDialogProc = false;
