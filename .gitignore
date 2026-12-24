@@ -14,6 +14,7 @@ lib/*.dll
 lib/*.DLL
 lib/*.sn2
 lib/oggvorbis/
+
 # MSVC leftovers
 *.aps
 *.VC.db
@@ -21,5 +22,9 @@ lib/oggvorbis/
 ipch/
 x64/
 github-repo-assets/
+
 # built by tools/build_lang.py
 /TH_lang.mor
+
+#python cache files
+/tools/__pycache__/
