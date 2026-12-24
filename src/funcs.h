@@ -2614,6 +2614,9 @@ void CharStats_SaveProgress();
 void CharStats_WriteEmptyToSave();
 void CharStats_ReadFromSave( HANDLE save, bool heroSelected );
 void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info ); // (thmod) Select Hero panel
+struct CharCounters { i64 playtimeUs, sessionPlaytimeUs; uint sessions, deaths, bossKills, championKills, normalKills; };
+CharCounters CharStats_GetCounters();
+void FormatPlaytime( char (&buffer)[32], i64 us );
 bool StashPanel_IsSharedStashSlot( int slotId ); // (thmod)
 bool StashPanel_IsLockedSlot( int slotId ); // (thmod)
 bool __fastcall CursorIntoStashButton(const DisplayObject& button);
@@ -2737,6 +2740,7 @@ bool isTownPortalForbidden();
 GAME_MODE_TYPE GameModeType();
 
 const char* GetTraitName( TraitId id );
+const char* GetTraitNameEnglish( TraitId id ); // (thmod) untranslated
 const char* GetTraitBenefitDescription( TraitId id );
 const char* GetTraitPenaltyDescription( TraitId id );
 const char* GetTraitDescription( TraitId id );
@@ -2920,6 +2924,11 @@ void ChatHistory_Toggle();
 void ChatHistory_ScrollUp();
 void ChatHistory_ScrollDown();
 void __fastcall ChatHistory_Draw();
+
+// (thmod) Character data, "~" (PlayerData.cpp)
+void PlayerData_Toggle();
+void PlayerData_Clear();
+void PlayerData_Draw( int top );
 
 void PlayWalkSFX(int monsterIndex);
 void Open_the_Gates_Sacristy();

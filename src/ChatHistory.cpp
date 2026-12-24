@@ -139,20 +139,6 @@ void ChatHistory_AddPlayerMessage(int playerIndex, const char* formattedStr)
 	if (MaxCountOfPlayersInGame <= 1) return; // multiplayer only
 	if (!formattedStr || !formattedStr[0]) return;
 
-	// Filter out self-sent version info (tilde key)
-	// Version messages contain SANCTUARY_VERSION_HUMAN_STRING prefix (e.g. "Sanctuary")
-	// and are self-sent: the formatted string starts with own player name
-	if (playerIndex == CurrentPlayerIndex) {
-		// Check if the raw message part (after "name (lvl N): ") starts with "Sanctuary"
-		const char* colonPos = strstr(formattedStr, "): ");
-		if (colonPos) {
-			const char* msgPart = colonPos + 3;
-			if (strncmp(msgPart, "Sanctuary", 9) == 0) {
-				return; // Skip version info message
-			}
-		}
-	}
-
 	ChatHistory_AddMessage(formattedStr, (unsigned char)playerIndex, CHAT_MSG_PLAYER);
 }
 

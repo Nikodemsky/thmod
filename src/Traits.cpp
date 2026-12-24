@@ -211,6 +211,13 @@ extern const char* TR_TraitPenalty( TraitId id );   // (th4) Turkish
 const char* GetTraitName( TraitId id )
 {
     if( const char* t = LocalizedTraitName( id ) ) return t;
+    return GetTraitNameEnglish( id );
+}
+
+//----- (thmod) ----------------------------------------------------------
+// Untranslated name (character data and its text file)
+const char* GetTraitNameEnglish( TraitId id )
+{
     switch( id )
     {
         default:

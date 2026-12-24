@@ -235,6 +235,13 @@ void CharStats_PeekMenu( HANDLE save, CharSaveInfo& info )
 }
 
 //----- (thmod) -----------------------------------------------------------
+// The counters of the current hero, for the character data text (PlayerData.cpp)
+CharCounters CharStats_GetCounters()
+{
+	return { CharStats.playtimeUs, SessionPlaytimeUs, CharStats.sessionCount, CharStats.deaths, CharStats.bossKills, CharStats.championKills, CharStats.gruntKills };
+}
+
+//----- (thmod) -----------------------------------------------------------
 // heroSelected: the hero was chosen in the menu (LoadCurrentPlayerInfo) -- everything is loaded
 // and a new session starts. Otherwise it is Load Game (ReadSaveFile): only the kill counters go
 // back to the saved state, the playtime, the session count and the deaths keep what was really
@@ -447,7 +454,7 @@ static void DrawMoreValue( MoreBoxId id, const char* text, int color )
 }
 
 //----- (thmod) -----------------------------------------------------------
-static void FormatPlaytime( char (&buffer)[32], i64 us )
+void FormatPlaytime( char (&buffer)[32], i64 us )
 {
 	const i64 seconds = us / 1'000'000;
 	sprintf( buffer, "%lld:%02d:%02d", seconds / 3600, int(seconds / 60 % 60), int(seconds % 60) );

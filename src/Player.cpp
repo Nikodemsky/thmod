@@ -8945,6 +8945,7 @@ void ClearPlayerStatusMessages()
 {
 	memzero(PlayerStatusMessages);
 	PlayerStatusMessageIndex = 0;
+	PlayerData_Clear(); // (thmod)
 }
 
 // (rt) drawing chat messages on the screen
@@ -8961,6 +8962,7 @@ void DrawPlayerStatusMessages()
         DrawPlayerDescriptionText(x, y, rightTextCoordinate, msg.str, colorTable[msg.playerIndex]);
 		y += 35;
     }
+	PlayerData_Draw( y - Screen_TopBorder ); // (thmod) "~", below the messages
 }
 
 //----- (0045F1D8) --------------------------------------------------------

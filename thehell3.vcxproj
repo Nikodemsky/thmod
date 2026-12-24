@@ -231,6 +231,7 @@
     <ClCompile Include="src\GameChangers.cpp" />
     <ClCompile Include="src\GameModes.cpp" />
     <ClCompile Include="src\Outlanders.cpp" />
+    <ClCompile Include="src\PlayerData.cpp" />
     <ClCompile Include="src\GenerateMap.cpp" />
     <ClCompile Include="src\GenerateQuestFloor.cpp" />
     <ClCompile Include="src\Halls.cpp" />
