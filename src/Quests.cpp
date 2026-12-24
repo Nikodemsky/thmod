@@ -691,7 +691,7 @@ void QuestsActions()
 				nextLocIndex = DUN_30_HALLS_OF_ANGUISH;
 			}
 			if( nextLocIndex ){
-				if( MonstersCount <= SummonMonsters_Count || is(GameMode, GM_EASY)){
+				if( MonstersCount <= SummonMonsters_Count || is(GameMode, GM_EASY) || TacticalRetreat() /*(thmod)*/){
 					StartNewLvl(CurrentPlayerIndex, WM_1029_GOTO_QUEST_DUNGEON, nextLocIndex);
 				}else{
 					AddOnScreenMessage(OM_2_area_not_cleared);
@@ -749,7 +749,7 @@ void QuestsActions()
 ONSCREEN_MESSAGE BlockMessageToQuestDungeon()
 {	
 	ONSCREEN_MESSAGE msg = OM_0_NO_MESSAGE;
-	if( is(GameMode, GM_EASY, GM_SPEEDRUN) || SaveAlwaysEnabled
+	if( is(GameMode, GM_EASY, GM_SPEEDRUN) || SaveAlwaysEnabled || TacticalRetreat() /*(thmod)*/
 		|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE)) ){
 		// can go
 	}

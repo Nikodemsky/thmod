@@ -1349,28 +1349,49 @@ int __fastcall CountItemFromSet( int playerIndex, int setId )
 	return countOfItemsFromSet;
 }
 
+//---- (thmod) TITANS WALK THE LAND (GC_34) --------------------------------
+// The uber bosses: Dregbez (level 2), Uber Butcher (4), Pinky (6), Ceromorth (8), Abatan (12),
+// Uber Xorene (22). Multiplayer from Doom up; in single player only with the game changer.
+bool UberBossesEnabled()
+{
+	return Difficulty >= DL_2_DOOM
+		&& (MaxCountOfPlayersInGame != 1 || (Players[CurrentPlayerIndex].gameChanger & BIT(GC_34_TITANS)));
+}
+
+// A catacomb level has space for one quest room. In single player level 6 has the Chamber of Bone and
+// level 8 has Good Deal, so there the uber boss gets no room of his own and is placed at random.
+// In multiplayer neither quest is on these levels.
+bool IsPinkyRoomOnLevel()
+{
+	return IsPinkyOnLevel() && !IsQuestOnLevel(Q_14_THE_CHAMBER_OF_BONE);
+}
+bool IsCeromorthRoomOnLevel()
+{
+	return IsCeromorthOnLevel() && !IsQuestOnLevel(Q_31_GOOD_DEAL);
+}
+
 //---- (00718B00) --------------------------------------------------------
 bool IsPinkyOnLevel ()
 {
-	return Difficulty >= 2 && Dungeon == DUN_6_CATACOMB_2 && MaxCountOfPlayersInGame != 1;
+	return Dungeon == DUN_6_CATACOMB_2 && UberBossesEnabled();
 }
 
 //---- (00718D80) --------------------------------------------------------
 bool IsDregbezOnLevel ()
 {
-	return Difficulty >= 2 && Dungeon == DUN_2_CHURCH_2 && MaxCountOfPlayersInGame != 1;
+	return Dungeon == DUN_2_CHURCH_2 && UberBossesEnabled();
 }
 
 //---- (00718E60) --------------------------------------------------------
 bool IsUberXoreneOnLevel()
 {
-	return Difficulty >= 2 && Dungeon == DUN_22_CRYPT_2 && MaxCountOfPlayersInGame != 1;
+	return Dungeon == DUN_22_CRYPT_2 && UberBossesEnabled();
 }
 
 //---- (00718E90) --------------------------------------------------------
 bool IsCeromorthOnLevel()
 {
-	return Difficulty >= 2 && Dungeon == DUN_8_CATACOMB_4 && MaxCountOfPlayersInGame != 1;
+	return Dungeon == DUN_8_CATACOMB_4 && UberBossesEnabled();
 }
 
 //----- (0070A1D0) --------------------------------------------------------

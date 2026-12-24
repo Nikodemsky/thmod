@@ -94,7 +94,17 @@ const char* GC_Names_InfoWindow[GC_COUNT] = {
     /*GC_29*/
     "Enclave Soldier",
     /*GC_30*/ // (thmod)
-    "Inquisitor's favour"
+    "Inquisitor's favour",
+    /*GC_31*/ // (thmod)
+    "No chances",
+    /*GC_32*/ // (thmod)
+    "Tactical retreat",
+    /*GC_33*/ // (thmod)
+    "Cooper's nightmare",
+    /*GC_34*/ // (thmod)
+    "Titans walk the land",
+    /*GC_35*/ // (thmod)
+    "Juggernaut sprint"
 };
 
 const char* GC_Descriptions_InfoWindow[GC_COUNT] = {
@@ -278,7 +288,34 @@ Abilities: Wields energy weapons and deploys combat drones. Adept at elemental w
 "Inquisitor's favour\n\n\n\
 Alters playstyle\n\n\
 Abandon the path of darkness entirely in favor of the righteous light. This removes the ability to use the acid element, replacing it with the holy element.\n\n\
-Acid spells are gone for good. Hydras cast Holy Bolt instead of acid, Acid Mastery becomes Holy Mastery, Acid Burn is removed and Dark Pact becomes Inquisitor's Seal (bonus to holy damage)."
+Acid spells are gone for good. Hydras cast Holy Bolt instead of acid, Acid Mastery becomes Holy Mastery, Acid Burn is removed and Dark Pact becomes Inquisitor's Seal (bonus to holy damage).",
+
+/*GC_31*/ // (thmod)
+"No chances\n\n\n\
+Makes game easier\n\n\
+Allows saving game in battle or in quest sub-dungeons.",
+
+/*GC_32*/ // (thmod)
+"Tactical retreat\n\n\n\
+Makes game easier\n\n\
+Allows escaping from quest sub-dungeon without killing all the monsters and bosses, and from any other dungeon level during a battle.",
+
+/*GC_33*/ // (thmod)
+"Cooper's nightmare\n\n\n\
+Makes game easier\n\n\
+Allows destroying barrels with ranged attacks.",
+
+/*GC_34*/ // (thmod)
+"Titans walk the land\n\n\n\
+Adds challenge\n\n\
+Allows spawning of uberbosses in single player.\n\n\
+They appear on Doom difficulty and above.",
+
+/*GC_35*/ // (thmod)
+"Juggernaut sprint\n\n\n\
+Makes game easier\n\n\
+Allows jog/run for Terminator and Super Mutant in town and dungeon.\n\n\
+Same rules as for other classes: jogging has to be on in the options, and there is no jogging in a dungeon during a battle."
 
 };
 
@@ -320,6 +357,11 @@ Portrait getGameChangerPortrait(GAME_CHANGER gameChanger)
     case GC_28_SUPERMUTANT: portrait = PcxGcs[23]; break;
     case GC_29_ENCLAVE_SOLDIER: portrait = PcxGcs[24]; break;
     case GC_30_INQUISITORS_FAVOUR: portrait = PcxGcs[12]; break; // (thmod) placeholder: Vaccinated's portrait until it gets its own
+    case GC_31_NO_CHANCES:         portrait = PcxGcs[29]; break; // (thmod)
+    case GC_32_TACTICAL_RETREAT:   portrait = PcxGcs[30]; break; // (thmod)
+    case GC_33_COOPERS_NIGHTMARE:  portrait = PcxGcs[31]; break; // (thmod)
+    case GC_34_TITANS:             portrait = PcxGcs[80]; break; // (thmod) gc_icons.cel has no such frame, see InfoWindow_Draw
+    case GC_35_JUGGERNAUT_SPRINT:  portrait = PcxGcs[105]; break; // (thmod) see GC_34
     default:                portrait = PcxGcs[50]; break;
 	}
     return portrait;
@@ -360,6 +402,11 @@ const char* getGameChangerDescription(const GAME_CHANGER gameChanger)
     case GC_28_SUPERMUTANT: return LMenu("You can haul weapons that would snap a normal man in half. Things that shouldn't exist in this world. Pull the trigger - the burst tears through everything.");
     case GC_29_ENCLAVE_SOLDIER: return LMenu("Enclave Armed Forces soldier, trained to exterminate mutants and genetic impurity. Finds himself stranded in a world that has never known nuclear fire.");
     case GC_30_INQUISITORS_FAVOUR: return LMenu("Abandon the path of darkness entirely in favor of the righteous light. This removes the ability to use the acid element, replacing it with the holy element."); // (thmod)
+    case GC_31_NO_CHANCES:         return LMenu("Makes game easier. Allows saving game in battle or in quest sub-dungeons."); // (thmod)
+    case GC_32_TACTICAL_RETREAT:   return LMenu("Makes game easier. Allows escaping from quest sub-dungeon without killing all the monsters and bosses, and from any other dungeon level during a battle."); // (thmod)
+    case GC_33_COOPERS_NIGHTMARE:  return LMenu("Makes game easier. Allows destroying barrels with ranged attacks."); // (thmod)
+    case GC_34_TITANS:             return LMenu("Adds challenge. Allows spawning of uberbosses in single player. They appear on Doom difficulty and above."); // (thmod)
+    case GC_35_JUGGERNAUT_SPRINT:  return LMenu("Makes game easier. Allows jog/run for Terminator and Super Mutant in town and dungeon."); // (thmod)
     default:                return LMenu("wrong gc index");
     }
 }
@@ -405,6 +452,11 @@ const char* getGameChangerName(const GAME_CHANGER gameChanger)
     case GC_28_SUPERMUTANT: sprintf(text, LMenu("Super Mutant: %s"), returnONorOFF(gameChanger)); break;
     case GC_29_ENCLAVE_SOLDIER: sprintf(text, LMenu("Enclave Soldier: %s"), returnONorOFF(gameChanger)); break;
     case GC_30_INQUISITORS_FAVOUR: sprintf(text, LMenu("Inquisitor's favour: %s"), returnONorOFF(gameChanger)); break; // (thmod)
+    case GC_31_NO_CHANCES:         sprintf(text, LMenu("No chances: %s"), returnONorOFF(gameChanger)); break; // (thmod)
+    case GC_32_TACTICAL_RETREAT:   sprintf(text, LMenu("Tactical retreat: %s"), returnONorOFF(gameChanger)); break; // (thmod)
+    case GC_33_COOPERS_NIGHTMARE:  sprintf(text, LMenu("Cooper's nightmare: %s"), returnONorOFF(gameChanger)); break; // (thmod)
+    case GC_34_TITANS:             sprintf(text, LMenu("Titans walk the land: %s"), returnONorOFF(gameChanger)); break; // (thmod)
+    case GC_35_JUGGERNAUT_SPRINT:  sprintf(text, LMenu("Juggernaut sprint: %s"), returnONorOFF(gameChanger)); break; // (thmod)
     default:                sprintf(text, LMenu("wrong gc index")); break;
 	}
     return text;
@@ -538,6 +590,7 @@ static void BuildGameChangersAvailableList()
     if (MaxCountOfPlayersInGame == 1
         && (!(NewSaveInfo.GameChanger & BIT(GC_26_ASCETICISM)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_27_TERMINATOR)))
+        && (!(NewSaveInfo.GameChanger & BIT(GC_31_NO_CHANCES))) // (thmod) no manual saves with auto-saving
         && is(NewSaveInfo.GameMode, GM_EASY, GM_NORMAL, GM_HARD, GM_HARDCORE)) {
         GameChangersAvailableList.emplace_back(GC_1_AUTO_SAVE);
     }
@@ -756,6 +809,7 @@ static void BuildGameChangersAvailableList()
         && (!(NewSaveInfo.GameChanger & BIT(GC_1_AUTO_SAVE)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_3_DROP_ITMS)))
         && (!(NewSaveInfo.GameChanger & BIT(GC_5_LOTL)))
+        && (!(NewSaveInfo.GameChanger & BIT(GC_31_NO_CHANCES))) // (thmod) no manual saves with Asceticism
         ) {
         GameChangersAvailableList.emplace_back(GC_26_ASCETICISM);
     }
@@ -843,6 +897,30 @@ static void BuildGameChangersAvailableList()
         && SaveInfoHasTrait(NewSaveInfo, TraitId::Hydramancer)
         ) {
         GameChangersAvailableList.emplace_back(GC_30_INQUISITORS_FAVOUR);
+    }
+
+    // (thmod) Easy already works like this, hence Normal and Hard only
+    if (is(NewSaveInfo.GameMode, GM_NORMAL, GM_HARD)) {
+        if (MaxCountOfPlayersInGame == 1 // multiplayer has no manual saves
+            && (!(NewSaveInfo.GameChanger & BIT(GC_1_AUTO_SAVE)))
+            && (!(NewSaveInfo.GameChanger & BIT(GC_26_ASCETICISM)))
+            ) {
+            GameChangersAvailableList.emplace_back(GC_31_NO_CHANCES);
+        }
+        if (MaxCountOfPlayersInGame == 1) { // every level can always be left in multiplayer
+            GameChangersAvailableList.emplace_back(GC_32_TACTICAL_RETREAT);
+        }
+        GameChangersAvailableList.emplace_back(GC_33_COOPERS_NIGHTMARE);
+    }
+
+    // (thmod) any mode; multiplayer has the uber bosses anyway
+    if (MaxCountOfPlayersInGame == 1) {
+        GameChangersAvailableList.emplace_back(GC_34_TITANS);
+    }
+
+    // (thmod) the two that cannot jog (Player.cpp Running)
+    if (NewSaveInfo.GameChanger & (BIT(GC_27_TERMINATOR) | BIT(GC_28_SUPERMUTANT))) {
+        GameChangersAvailableList.emplace_back(GC_35_JUGGERNAUT_SPRINT);
     }
     // ----- END OF DATA -----
 }
@@ -1364,4 +1442,27 @@ bool WarlockSpellBan( int playerIndex, int spellIndex )
 	if( (uint)playerIndex >= PlayersMax_4 ) return false;
 	return Players[playerIndex].fullClassId == PFC_WARLOCK && is(spellIndex, PS_31_HOLY_BOLT, PS_39_HOLY_NOVA) && !InquisitorsFavour(playerIndex)
 		|| IsSpellForbiddenByGC(playerIndex, spellIndex);
+}
+
+// (thmod) NO CHANCES (GC_31) --------------------------------------------------------------------
+// The Save Game item stays available in battle and on quest levels (menu.cpp SPMainMenuHandler), as
+// in Easy. Stairs keep their "Not until the battle is over": that is IsSaveAndLeavingEnabled.
+bool NoChances()
+{
+	return MaxCountOfPlayersInGame == 1 && (Players[CurrentPlayerIndex].gameChanger & BIT(GC_31_NO_CHANCES));
+}
+
+// (thmod) TACTICAL RETREAT (GC_32) --------------------------------------------------------------
+// The player can leave a level, up or down, when it is normally locked: a quest level with monsters
+// still alive, a regular level during a battle. As in Easy.
+bool TacticalRetreat()
+{
+	return Players[CurrentPlayerIndex].gameChanger & BIT(GC_32_TACTICAL_RETREAT);
+}
+
+// (thmod) COOPER'S NIGHTMARE (GC_33) ------------------------------------------------------------
+// Missiles of this player break barrels, pods and urns (Missile.cpp MissileAttack), as in Easy.
+bool CoopersNightmare( int playerIndex )
+{
+	return (uint)playerIndex < PlayersMax_4 && (Players[playerIndex].gameChanger & BIT(GC_33_COOPERS_NIGHTMARE));
 }

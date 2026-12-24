@@ -1535,7 +1535,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 		if( player.Row != warp.Row || player.Col != warp.Col ) continue;
 
 		if( warp.GameMessage == WM_1026_NEXT_DUNGEON ){
-			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() ){
+			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() && !TacticalRetreat() /*(thmod)*/ ){
 				int flags;
 				if( Dungeon->genType <= DT_2_CATACOMB ){
 					flags = BIT(2);
@@ -1567,7 +1567,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 			}
 			if( ! StartNewLvl(CurrentPlayerIndex, warp.GameMessage, Dungeon + 1) ) return;
 		}else if( warp.GameMessage == WM_1027_PREV_DUNGEON ){
-			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() ){
+			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() && !TacticalRetreat() /*(thmod)*/ ){
 				int flags = BIT(2);
 				CannotEnterBeforeClearing(flags, OM_4_battle_not_over);
 				return;
@@ -1592,7 +1592,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 				return;
 			}
 		}else if( warp.GameMessage == WM_1028_RETURN_FROM_QUEST_DUNGEON ){
-			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_SPEEDRUN) 
+			if( MonstersCount == SummonMonsters_Count || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_SPEEDRUN) || TacticalRetreat() /*(thmod)*/
 				|| (MaxCountOfPlayersInGame != 1 && not(GameMode, GM_IRONMAN, GM_SURVIVAL, GM_NIGHTMARE) ) ){ // Players can leave quest area (back to non-quest area) via stairs anytime in MP
 			//if( true || SaveAlwaysEnabled || is(GameMode, GM_EASY, GM_CLASSIC, GM_SPEEDRUN) || MaxCountOfPlayersInGame != 1 ){ // For faster testing quest area
 				if (!StartNewLvl(CurrentPlayerIndex, warp.GameMessage, Dungeon.returnLvl)) {
@@ -1717,7 +1717,8 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 			AddOnScreenMessage(messageIndex);
 
 		}else if( warp.GameMessage == WM_1032_RETURN_TO_TOWN ){
-			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_SPEEDRUN) ){
+			const bool retreat = TacticalRetreat(); // (thmod)
+			if( Dungeon->isQuest && MonstersCount > SummonMonsters_Count && !SaveAlwaysEnabled && not(GameMode, GM_EASY, GM_SPEEDRUN) && !retreat ){
 				CannotEnterBeforeClearing(2, OM_2_area_not_cleared);
 				return;
 			}
@@ -1736,7 +1737,7 @@ void CheckTriggers() // CheckPlayersOnDunEntries
 				CannotEnterBeforeClearing(flags, OM_70_Ironman_Walk_Up);
 				return;
 			}
-			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() ){
+			if( MaxCountOfPlayersInGame == 1 && !IsSaveAndLeavingEnabled() && !retreat ){
 				int flags = BIT(2);
 				CannotEnterBeforeClearing(flags, OM_4_battle_not_over);
 				return;

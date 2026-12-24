@@ -178,7 +178,15 @@ void __fastcall EncodeFile( uchar* data, uint sizeSrc, uint sizeDst, char* passw
 bool InquisitorsFavour( int playerIndex );
 bool IsSpellForbiddenByGC( int playerIndex, int spellIndex );
 __int64 GCForbiddenSpellMask( int playerIndex );
-bool WarlockSpellBan( int playerIndex, int spellIndex );		
+bool WarlockSpellBan( int playerIndex, int spellIndex );
+// (thmod) NO CHANCES, TACTICAL RETREAT, COOPER'S NIGHTMARE game changers (GameChangers.cpp)
+bool NoChances();
+bool TacticalRetreat();
+bool CoopersNightmare( int playerIndex );
+// (thmod) TITANS WALK THE LAND game changer: uber bosses in single player (thehell2.cpp)
+bool UberBossesEnabled();
+bool IsPinkyRoomOnLevel();
+bool IsCeromorthRoomOnLevel();		
 // (thmod) missing from the v0.774 source release: size of an encoded save block =
 // data rounded up to whole SHA1 blocks + AppendRec trailer (same as Diablo codec_get_encoded_len)
 constexpr uint CalcEncodeDstBytes( uint sizeSrc ){ return (sizeSrc + SHA1_BLOCK_SIZE - 1) / SHA1_BLOCK_SIZE * SHA1_BLOCK_SIZE + (uint)sizeof(AppendRec); }
