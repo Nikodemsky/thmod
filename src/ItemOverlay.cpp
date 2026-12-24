@@ -135,6 +135,17 @@ namespace {
     // space, matching DimRect, so the borders go back on here. Returns nullptr when the
     // arena is full, and every caller treats that as "no patch" -- degrades to the old
     // behaviour rather than misdrawing.
+    // (thmod) One row of either snapshot below: n pixels of WorkingSurface's row srcRow from column sx on, 0 where
+    // that is outside the surface. Whole pieces instead of a range test per pixel.
+    void SnapshotRow(uchar* out, const uchar* srcRow, int sx, int n)
+    {
+        const int before = sx < 0 ? min(-sx, n) : 0;
+        const int inside = max(0, min(n, (int)WorkingWidth - sx) - before);
+        if (before) memset(out, 0, before);
+        if (inside) memcpy(out + before, srcRow + sx + before, inside);
+        if (before + inside < n) memset(out + before + inside, 0, n - before - inside);
+    }
+
     const uchar* SnapshotRect(int x, int y, int w, int h)
     {
         if (w <= 0 || h <= 0) return nullptr;
@@ -148,10 +159,7 @@ namespace {
             const int sy = y + row + TB;
             if (sy < 0 || sy >= (int)WorkingHeight) { memset(out, 0, w); continue; }
             const uchar* srcRow = WorkingSurface + (size_t)WorkingWidth * sy;
-            for (int col = 0; col < w; ++col) {
-                const int sx = x + col + LB;
-                out[col] = (sx < 0 || sx >= (int)WorkingWidth) ? 0 : srcRow[sx];
-            }
+            SnapshotRow(out, srcRow, x + LB, w);
         }
         gSnapUsed += (int)need;
         return dst;
@@ -547,7 +555,8 @@ namespace {
 
         const int LB = (int)Screen_LeftBorder;
         const int TB = (int)Screen_TopBorder;
-        const uchar* palBytes = (const uchar*)ScreenPalette;
+        uint color[256];    // (thmod) the palette as A8R8G8B8 pixels, alpha 0
+        for (int i = 0; i < 256; ++i) color[i] = (uint)ScreenPalette[i].peRed << 16 | (uint)ScreenPalette[i].peGreen << 8 | ScreenPalette[i].peBlue;
         bool any = false;
 
         // (th4) The dragged item's own 8-bit CEL is drawn by RenderCursor, which runs AFTER
@@ -560,24 +569,21 @@ namespace {
         for (int y = 0; y < d.h; ++y) {
             const int sy = d.y + y + TB;
             if (sy < 0) continue;
+            // (thmod) one table look-up and one 4-byte store per pixel; columns outside the surface are transparent
             const uchar* srcRow  = WorkingSurface + (size_t)WorkingWidth * sy;
             const uchar* snapRow = d.snap + (size_t)y * d.w;
-            uchar* dstRow = (uchar*)lr.pBits + (size_t)y * lr.Pitch;
-            for (int x = 0; x < d.w; ++x) {
-                const int sx = d.x + x + LB;
-                if (sx < 0 || sx >= (int)WorkingWidth) { dstRow[3] = 0; dstRow += 4; continue; }
-                const uchar idx = srcRow[sx];
-                const uchar* p = palBytes + (size_t)idx * sizeof(PALETTEENTRY);
-                dstRow[0] = p[2]; dstRow[1] = p[1]; dstRow[2] = p[0];
-                bool ink = (idx != snapRow[x]);
-                if (ink && haveCursorItem) {
-                    const int px = d.x + x, py = d.y + y;      // screen space, as FitRect gives
-                    if (px >= cx && px < cx + cw && py >= cy && py < cy + ch) ink = false;
-                }
-                dstRow[3] = ink ? 255 : 0;
-                if (ink) any = true;
-                dstRow += 4;
+            uint* dstRow = (uint*)((uchar*)lr.pBits + (size_t)y * lr.Pitch);
+            const int x0 = min(d.w, max(0, -(d.x + LB))), x1 = max(x0, min(d.w, (int)WorkingWidth - (d.x + LB)));
+            const int py = d.y + y;                            // screen space, as FitRect gives
+            const bool cursorRow = haveCursorItem && py >= cy && py < cy + ch;
+            for (int x = 0; x < x0; ++x) dstRow[x] = 0;
+            for (int x = x0; x < x1; ++x) {
+                const uchar idx = srcRow[d.x + LB + x];
+                uint c = color[idx];
+                if (idx != snapRow[x] && !(cursorRow && d.x + x >= cx && d.x + x < cx + cw)) { c |= 0xFF000000u; any = true; }
+                dstRow[x] = c;
             }
+            for (int x = x1; x < d.w; ++x) dstRow[x] = 0;
         }
         gTextTex->UnlockRect(0);
         if (!any) return;
@@ -1072,10 +1078,7 @@ void ItemOverlay_SnapshotDimRect()
         const int sy = d.y + row + TB;
         if (sy < 0 || sy >= (int)WorkingHeight) { memset(out, 0, d.w); continue; }
         const uchar* srcRow = WorkingSurface + (size_t)WorkingWidth * sy;
-        for (int col = 0; col < d.w; ++col) {
-            const int sx = d.x + col + LB;
-            out[col] = (sx < 0 || sx >= (int)WorkingWidth) ? 0 : srcRow[sx];
-        }
+        SnapshotRow(out, srcRow, d.x + LB, d.w);
     }
     d.snap = dst;
     gSnapUsed += (int)need;

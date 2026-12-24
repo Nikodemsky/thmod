@@ -1452,7 +1452,19 @@ int TreeJobsNow = 0, GroundJobsNow = 0;			// cells of this frame that were check
 #endif
 // ONE LINE: a worker thread that runs Run( job ) for every posted job, in order. Made on first use and never
 // destroyed (TreeLine, GroundLine): a worker asleep at exit touches nothing, so there is no destruction order to keep.
-template< class Job, void (*Run)( const Job& ) > struct JobLine {
+// (thmod) One row of a cell (~64 pixels) into the job pool. A memcpy call per row cost more than the copying: ~0.35 ms a
+// frame in the wind (profiler, 2026-12-24). 16 bytes at a time, the last 16 ending exactly at the row's end.
+static __forceinline void CopyRow( uchar* d, const uchar* s, int n )
+{
+	if( n < 16 ){ if( n > 0 ) memcpy( d, s, n ); return; }
+	for( int i = 0; i + 16 <= n; i += 16 ) _mm_storeu_si128( (__m128i*)( d + i ), _mm_loadu_si128( (const __m128i*)( s + i ) ) );
+	_mm_storeu_si128( (__m128i*)( d + n - 16 ), _mm_loadu_si128( (const __m128i*)( s + n - 16 ) ) );
+}
+// (thmod) WAKING THE WORKER costs the main thread more than posting (a lock and a system call), and a worker that is
+// quicker than the tile loop fell asleep again after every job: up to ~1100 wake-ups a frame, ~0.45 ms (profiler,
+// 2026-12-24). So a sleeping worker is woken only for every WAKE-th job, and by Join, which nothing gets past with
+// jobs left. The jobs, their order and their results are the same.
+template< class Job, void (*Run)( const Job& ), int WAKE > struct JobLine {
 	static const int MAX_JOBS = 4096;		// a frame has ~200 tree and ~1100 floor cells
 	Job jobs[ MAX_JOBS ];
 	std::atomic<int> posted{ 0 }, done{ 0 };
@@ -1460,6 +1472,7 @@ template< class Job, void (*Run)( const Job& ) > struct JobLine {
 	std::mutex mtx; std::condition_variable cv;
 	std::thread worker;
 	bool on = false, tried = false;		// main thread only
+	int wokenAt = 0;					// (thmod) main thread only: jobs posted when the worker was last woken
 	void Loop()
 	{
 		for( ;; ){
@@ -1477,8 +1490,16 @@ template< class Job, void (*Run)( const Job& ) > struct JobLine {
 			sleeping.store( false );
 		}
 	}
-	void Join(){ while( done.load() < posted.load() ) std::this_thread::yield(); }	// every posted job done
-	void Reset(){ Join(); posted.store( 0 ); done.store( 0 ); }
+	void Wake(){ std::lock_guard<std::mutex> lk( mtx ); cv.notify_one(); }
+	void Join()	// every posted job done
+	{
+		bool woken = false;	// once is enough: an awake worker stops only when no job is left, and none is posted meanwhile
+		while( done.load() < posted.load() ){
+			if( !woken && sleeping.load() ){ Wake(); woken = true; }
+			std::this_thread::yield();
+		}
+	}
+	void Reset(){ Join(); posted.store( 0 ); done.store( 0 ); wokenAt = 0; }
 	void Inline( const Job& j ){ Join(); Run( j ); }	// right here, after every job posted before it (the order holds)
 	void Post( const Job& j )
 	{
@@ -1490,7 +1511,7 @@ template< class Job, void (*Run)( const Job& ) > struct JobLine {
 		if( n >= MAX_JOBS ){ Inline( j ); return; }	// full (never seen)
 		jobs[ n ] = j;
 		posted.store( n + 1 );
-		if( sleeping.load() ){ std::lock_guard<std::mutex> lk( mtx ); cv.notify_one(); }
+		if( n + 1 - wokenAt >= WAKE && sleeping.load() ){ wokenAt = n + 1; Wake(); }
 	}
 };
 // TREE SCAN (above)
@@ -1663,7 +1684,7 @@ static void TreeScan_RunReal( const TreeJob& j )	// into the real outputs
 	TreeOut out{ SwayPix, SwayPixN, SwayPixCap, Leaves, LeafN, LeafCap, SwayCells, SwayAfter };
 	TreeScan_Run( j, out );
 }
-typedef JobLine< TreeJob, TreeScan_RunReal > TreeLineT;
+typedef JobLine< TreeJob, TreeScan_RunReal, 16 > TreeLineT;
 static TreeLineT& TreeLine(){ static TreeLineT* line = new TreeLineT; return *line; }
 #if TH4_JOBLINES_VERIFY
 // the worker's records against the inline scan's (one result per checked frame with tree cells)
@@ -1714,7 +1735,7 @@ void TownWater_CellBegin( int piece, int x, int y, int row, int col )
 	const int w = LeafX1 - LeafX0;
 	uchar* const snap = JobPool_Alloc( (size_t)w * ( LeafY1 - LeafY0 ) );	// THE JOB LINES: straight into the pool (the worker reads it later)
 	if( !snap ) return;
-	for( int yy = LeafY0; yy < LeafY1; ++yy ) memcpy( snap + (size_t)( yy - LeafY0 ) * w, WorkingSurface + YOffsetHashTable[ yy ] + LeafX0, w );
+	for( int yy = LeafY0; yy < LeafY1; ++yy ) CopyRow( snap + (size_t)( yy - LeafY0 ) * w, WorkingSurface + YOffsetHashTable[ yy ] + LeafX0, w );
 	LeafWas = snap;
 	LeafOn = true;
 }
@@ -1821,7 +1842,7 @@ void TownWater_CellEnd()
 	const int cw = cx1 - cx0;
 	uchar* const now = JobPool_Alloc( (size_t)cw * ( cy1 - cy0 ) );
 	if( !now ){ TreeLine().Inline( j ); return; }
-	for( int yy = cy0; yy < cy1; ++yy ) memcpy( now + (size_t)( yy - cy0 ) * cw, WorkingSurface + YOffsetHashTable[ yy ] + cx0, cw );
+	for( int yy = cy0; yy < cy1; ++yy ) CopyRow( now + (size_t)( yy - cy0 ) * cw, WorkingSurface + YOffsetHashTable[ yy ] + cx0, cw );
 	j.now = now; j.nx0 = cx0; j.ny0 = cy0; j.nstride = cw;
 	TreeLine().Post( j );
 }
@@ -1887,9 +1908,88 @@ static void GlowLeaves( const uchar* frame, int z )
 // (th4) TREE SWAY: the two layers TreeSway.hlsl needs (TREE SWAY above), at PRE-ZOOM resolution
 // (texel = world pixel). The frame it reads is the finished one, after the zoom: pre-zoom pixel
 // (x, y) is the z x z block at (x z, y z), all one colour.
+// (thmod) SWAY BANDS: the work is cut into SWAY_BANDS horizontal bands of the screen, run by the Enriched Light worker
+// pool (Draw.cpp PPLBandsDispatch), which sleeps at this point of the frame. A band writes only its own rows of SwayL1 /
+// SwayL2 and goes through the trees in drawing order, exactly as one pass over the whole screen would, so the layers are
+// the same byte for byte whatever thread runs which band. Everything else a band reads (the frame, SwayCells, SwayPix,
+// SwayAfter, the previous SwayBox) stays unchanged until every band is done.
+namespace {
+const int SWAY_BANDS = 16;
+const size_t SWAY_MT_MIN = 65536;	// less work than this (tree pixels + snapshot pixels): waking the workers is not worth it
+const uchar* SwayFrame = 0; int SwayZ = 1;	// this frame's arguments, for the bands
+}
+static void SwayBand_Run( int band )
+{
+	const uchar* const frame = SwayFrame;
+	const int z = SwayZ, P = WorkingWidth, W = SwayLW, H = SwayLH;
+	const int GW = ScreenWidth, GH = ScreenHeight;
+	const int by0 = H * band / SWAY_BANDS, by1 = H * ( band + 1 ) / SWAY_BANDS;	// this band's rows
+	// forget what the last frame wrote
+	for( int y = max( by0, SwayBox[1] ); y < min( by1, SwayBox[3] ); ++y ){
+		const int n = SwayBox[2] - SwayBox[0];
+		memset( SwayL1 + (size_t)y * W + SwayBox[0], 0, (size_t)n * 4 );
+		memset( SwayL2 + (size_t)y * W + SwayBox[0], 255, n );
+	}
+	// pre-zoom pixel (x, y) of the finished frame = frame[ y z P + x z ]
+	const SwayCell* const cellList = SwayCells.data();
+	const uchar* const after = SwayAfter.data();
+	const int cells = (int)min( SwayCells.size(), (size_t)254 );	// tree numbers 0..253 (A = number + 1, K 255 = none)
+	const __m128i none = _mm_set1_epi8( (char)0xFF );
+	for( int o = 0; o < cells; ++o ){
+		const SwayCell& c = cellList[ o ];
+		const int ew = c.ex1 - c.ex0;
+		const int x0 = c.ex0 - Screen_LeftBorder, y0 = c.ey0 - Screen_TopBorder;	// screen-relative pre-zoom
+		const int x1 = min( W, c.ex1 - Screen_LeftBorder ), y1 = min( H, c.ey1 - Screen_TopBorder );
+		if( y1 <= by0 || y0 >= by1 ) continue;	// not in this band (the box holds all of the tree's pixels)
+		// K: the pixels of this box that never changed after this tree was drawn (not needed without wind: SwayNeedK)
+		if( SwayNeedK ){
+			const __m128i num = _mm_set1_epi8( (char)o );
+			for( int y = max( y0, by0 ); y < min( y1, by1 ); ++y ){
+				if( y * z >= GH ) break;
+				const uchar* aft = after + c.afterOfs + (size_t)( y - y0 ) * ew;
+				uchar* k2 = SwayL2 + (size_t)y * W;
+				const uchar* fr = frame + y * z * P;
+				const int xe = x1 * z <= GW ? x1 : ( GW + z - 1 ) / z;
+				int x = x0;
+				if( z == 1 ) for( ; x + 16 <= xe; x += 16 ){	// 16 at a time; the scalar loop finishes the row and is the reference
+					const __m128i k = _mm_loadu_si128( (const __m128i*)( k2 + x ) );
+					const __m128i same = _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( fr + x ) ), _mm_loadu_si128( (const __m128i*)( aft + ( x - x0 ) ) ) );
+					const __m128i set = _mm_and_si128( _mm_cmpeq_epi8( k, none ), same );
+					_mm_storeu_si128( (__m128i*)( k2 + x ), _mm_or_si128( _mm_and_si128( set, num ), _mm_andnot_si128( set, k ) ) );
+				}
+				for( ; x < xe; ++x ){
+					if( k2[ x ] == 255 && fr[ x * z ] == aft[ x - x0 ] ) k2[ x ] = (uchar)o;
+				}
+			}
+		}
+		// the tree's pixels still showing. TreeScan_Run recorded them row by row, top first, so the band's first one is
+		// found by halving (by hand: std::lower_bound checks the order of the whole range in a Debug build)
+		const SwayPx* q = SwayPix + c.first; const SwayPx* const end = q + c.count;
+		const int firstRel = by0 << 16;
+		for( size_t n = c.count; n > 0; ){
+			const size_t half = n / 2;
+			if( q[ half ].rel < firstRel ){ q += half + 1; n -= half + 1; } else n = half;
+		}
+		while( q < end ){
+			const int py = q->rel >> 16;
+			if( py >= by1 || py * z >= GH ) break;
+			// one row of the tree: the same height, so the same bend weight, for all its pixels
+			int wt = ( q->hgt - SWAY_FOOT_H ) * 255 / ( SWAY_FULL_H - SWAY_FOOT_H );
+			wt = wt < 1 ? 1 : wt > 255 ? 255 : wt;
+			const uint head = (uint)( o + 1 ) << 24 | (uint)wt << 16;
+			const uchar* const fr = frame + py * z * P;
+			uint* const l1 = SwayL1 + (size_t)py * W;
+			const int nextRow = ( py + 1 ) << 16;
+			for( ; q < end && q->rel < nextRow; ++q ){
+				const int px = q->rel & 0xFFFF;
+				if( px >= W || px * z >= GW || fr[ px * z ] != q->val ) continue;	// covered by something drawn later
+				l1[ px ] = head | (uint)q->val << 8 | q->bg;
+			}
+		}
+	}
+}
 static void BuildSwayLayers( const uchar* frame, int z )
 {
-	const int P = WorkingWidth;
 	const int W = ( ScreenWidth + z - 1 ) / z, H = ( ScreenHeight + z - 1 ) / z;	// pre-zoom screen size
 	SwayLayersValid = false;
 	if( SwayLW != W || SwayLH != H ){
@@ -1899,42 +1999,20 @@ static void BuildSwayLayers( const uchar* frame, int z )
 		memset( SwayL1, 0, (size_t)W * H * 4 ); memset( SwayL2, 255, (size_t)W * H );
 		SwayLW = W; SwayLH = H; SwayBox[0] = SwayBox[1] = SwayBox[2] = SwayBox[3] = 0;
 	}
-	// forget what the last frame wrote
-	for( int y = SwayBox[1]; y < SwayBox[3]; ++y ){
-		const int n = SwayBox[2] - SwayBox[0];
-		memset( SwayL1 + (size_t)y * W + SwayBox[0], 0, (size_t)n * 4 );
-		memset( SwayL2 + (size_t)y * W + SwayBox[0], 255, n );
+	// (thmod) SWAY BANDS (above): clear, K and the tree pixels, band by band
+	SwayFrame = frame; SwayZ = z;
+	const bool mt = MultiThreadPixelLight && SwayPixN + SwayAfter.size() >= SWAY_MT_MIN;
+	if( !mt || !PPLBandsDispatch( SwayBand_Run, SWAY_BANDS ) ){
+		for( int b = 0; b < SWAY_BANDS; ++b ) SwayBand_Run( b );
 	}
-	// pre-zoom pixel (x, y) of the finished frame = frame[ y z P + x z ]
-	const int GW = ScreenWidth, GH = ScreenHeight;
+	// the box this frame wrote
 	int bx0 = W, by0 = H, bx1 = 0, by1 = 0;
-	const int cells = (int)min( SwayCells.size(), (size_t)254 );	// tree numbers 0..253 (A = number + 1, K 255 = none)
+	const SwayCell* const cellList = SwayCells.data();
+	const int cells = (int)min( SwayCells.size(), (size_t)254 );
 	for( int o = 0; o < cells; ++o ){
-		const SwayCell& c = SwayCells[ o ];
-		const int ew = c.ex1 - c.ex0;
-		const int x0 = c.ex0 - Screen_LeftBorder, y0 = c.ey0 - Screen_TopBorder;	// screen-relative pre-zoom
-		const int x1 = min( W, c.ex1 - Screen_LeftBorder ), y1 = min( H, c.ey1 - Screen_TopBorder );
-		// K: the pixels of this box that never changed after this tree was drawn (not needed without wind: SwayNeedK)
-		if( SwayNeedK ) for( int y = y0; y < y1; ++y ){
-			if( y * z >= GH ) break;
-			const uchar* aft = SwayAfter.data() + c.afterOfs + (size_t)( y - y0 ) * ew;
-			uchar* k2 = SwayL2 + (size_t)y * W;
-			const uchar* fr = frame + y * z * P;
-			const int xe = x1 * z <= GW ? x1 : ( GW + z - 1 ) / z;
-			for( int x = x0; x < xe; ++x ){
-				if( k2[ x ] == 255 && fr[ x * z ] == aft[ x - x0 ] ) k2[ x ] = (uchar)o;
-			}
-		}
-		bx0 = min( bx0, x0 ); by0 = min( by0, y0 ); bx1 = max( bx1, x1 ); by1 = max( by1, y1 );
-		// the tree's pixels still showing
-		for( size_t k = c.first; k < c.first + c.count; ++k ){
-			const SwayPx& q = SwayPix[ k ];
-			const int px = q.rel & 0xFFFF, py = q.rel >> 16;
-			if( px >= W || py >= H || px * z >= GW || py * z >= GH || frame[ py * z * P + px * z ] != q.val ) continue;	// covered by something drawn later
-			int wt = ( q.hgt - SWAY_FOOT_H ) * 255 / ( SWAY_FULL_H - SWAY_FOOT_H );
-			wt = wt < 1 ? 1 : wt > 255 ? 255 : wt;
-			SwayL1[ (size_t)py * W + px ] = (uint)( o + 1 ) << 24 | (uint)wt << 16 | (uint)q.val << 8 | q.bg;
-		}
+		const SwayCell& c = cellList[ o ];
+		bx0 = min( bx0, c.ex0 - Screen_LeftBorder ); by0 = min( by0, c.ey0 - Screen_TopBorder );
+		bx1 = max( bx1, min( W, c.ex1 - Screen_LeftBorder ) ); by1 = max( by1, min( H, c.ey1 - Screen_TopBorder ) );
 	}
 	if( bx1 <= bx0 || by1 <= by0 ){ SwayBox[0] = SwayBox[1] = SwayBox[2] = SwayBox[3] = 0; return; }
 	SwayBox[0] = max( 0, bx0 ); SwayBox[1] = max( 0, by0 ); SwayBox[2] = bx1; SwayBox[3] = by1;
@@ -2307,7 +2385,7 @@ static void GroundRec_RunReal( const GroundJob& j )	// into the real layers
 {
 	GroundRec_Run( j, GroundOut{ GroundVal, GroundMark, SnowArtLay, SnowDec, GrassCls } );
 }
-typedef JobLine< GroundJob, GroundRec_RunReal > GroundLineT;
+typedef JobLine< GroundJob, GroundRec_RunReal, 128 > GroundLineT;
 static GroundLineT& GroundLine(){ static GroundLineT* line = new GroundLineT; return *line; }
 static void RecordGround( int row, int col, int x, int y )
 {
@@ -2368,7 +2446,7 @@ static void RecordGround( int row, int col, int x, int y )
 	for( int k = 0; k < 32; ++k ){
 		const int yy = y - 31 + k, py = yy - j.T;
 		if( py < 0 || py >= SunGH ) continue;	// GroundRec_Run skips the row too
-		memcpy( box + k * 64 + ( cxa - x ), WorkingSurface + YOffsetHashTable[ yy ] + cxa, cxb - cxa );
+		CopyRow( box + k * 64 + ( cxa - x ), WorkingSurface + YOffsetHashTable[ yy ] + cxa, cxb - cxa );
 	}
 	j.box = box;
 	GroundLine().Post( j );
@@ -4399,6 +4477,12 @@ void TownWater_Render( int z )
 	// replaced (2026-10-02; checked on random cells / zoom 1..3 / off-screen edges).
 	Box box = { W, H, 0, 0 };
 	int riverPixels = 0;
+	// (thmod) the water's first and last + 1 column in each screen row: the river crosses the screen diagonally, so its
+	// box is mostly not water, and steps 2 and 3 below only have to look between these (outside them buf is 0)
+	static std::vector<int> spanBuf;
+	if( (int)spanBuf.size() < 2 * H ) spanBuf.resize( 2 * H );
+	int* const spanLo = spanBuf.data(); int* const spanHi = spanLo + H;
+	for( int y = 0; y < H; ++y ){ spanLo[ y ] = W; spanHi[ y ] = 0; }
 	uchar* mbuf = 0;	// (th4) ICE RIVER: MSurf (above MirrorFill), cleared where the last mirror frame wrote it
 	if( mirror && EnsureMirrorSurface() ){
 		mbuf = MSurf + P * Screen_TopBorder + Screen_LeftBorder;
@@ -4436,7 +4520,28 @@ void TownWater_Render( int z )
 					if( sxa < MPrevBox.x0 ) MPrevBox.x0 = sxa; if( sxb > MPrevBox.x1 ) MPrevBox.x1 = sxb;
 					if( sy < MPrevBox.y0 ) MPrevBox.y0 = sy; if( sy >= MPrevBox.y1 ) MPrevBox.y1 = sy + 1;
 				}
-				for( int sx = sxa; sx < sxb; ++sx ){
+				int sx = sxa;
+#if !TH4_TOWNWATER_DEBUG
+				if( z == 1 && !ma && sxb - sxa >= 16 ){
+					// (thmod) 16 pixels at a time. RIVER ART holds only water entries (0 elsewhere), so "the frame shows the
+					// floor's own entry, and it is a water entry" is one compare; the loop below finishes the row
+					uchar art[ 64 ];
+					memcpy( art, artL + k * 32, 32 ); memcpy( art + 32, artR + k * 32, 32 );
+					const uchar* const a = art + ( Screen_LeftBorder - ox );	// a[ sx ] = the art under screen column sx
+					const __m128i none = _mm_setzero_si128();
+					for( ; sx + 16 <= sxb; sx += 16 ){
+						const __m128i av = _mm_loadu_si128( (const __m128i*)( a + sx ) );
+						const __m128i hit = _mm_andnot_si128( _mm_cmpeq_epi8( av, none ), _mm_cmpeq_epi8( av, _mm_loadu_si128( (const __m128i*)( f + sx ) ) ) );
+						const int bits = _mm_movemask_epi8( hit );
+						if( !bits ) continue;
+						_mm_storeu_si128( (__m128i*)( b + sx ), _mm_or_si128( _mm_and_si128( hit, av ), _mm_andnot_si128( hit, _mm_loadu_si128( (const __m128i*)( b + sx ) ) ) ) );
+						unsigned long i;
+						if( first < 0 ){ _BitScanForward( &i, (unsigned long)bits ); first = sx + (int)i; }
+						_BitScanReverse( &i, (unsigned long)bits ); last = sx + (int)i;
+					}
+				}
+#endif
+				for( ; sx < sxb; ++sx ){
 					const uchar v = f[ sx ];
 #if TH4_TOWNWATER_DEBUG
 					if( !Learned ) ++InRiverCount[ v ];
@@ -4453,6 +4558,7 @@ void TownWater_Render( int z )
 				if( first >= 0 ){
 					if( first < box.x0 ) box.x0 = first; if( last >= box.x1 ) box.x1 = last + 1;
 					if( sy < box.y0 ) box.y0 = sy; if( sy >= box.y1 ) box.y1 = sy + 1;
+					if( first < spanLo[ sy ] ) spanLo[ sy ] = first; if( last >= spanHi[ sy ] ) spanHi[ sy ] = last + 1;	// (thmod)
 				}
 			}
 		}
@@ -4486,9 +4592,9 @@ void TownWater_Render( int z )
 			            + ( up && up[ x ] ) + ( dn && dn[ x ] );
 			km[ x - box.x0 ] = n < 3;
 		};
-		int x = box.x0;
-		for( ; x < box.x1 && x < xa; ++x ) scalar( x );
-		for( ; x + 16 <= xb; x += 16 ){
+		int x = spanLo[ y ]; const int xEnd = spanHi[ y ];	// (thmod) the row's water only; nothing else can be a grain
+		for( ; x < xEnd && x < xa; ++x ) scalar( x );
+		for( ; x + 16 <= min( xb, xEnd ); x += 16 ){
 			const __m128i c = _mm_loadu_si128( (const __m128i*)( row + x ) );
 			__m128i n = _mm_andnot_si128( _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( row + x - z ) ), zero ), one );
 			n = _mm_add_epi8( n, _mm_andnot_si128( _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( row + x + z ) ), zero ), one ) );
@@ -4497,11 +4603,13 @@ void TownWater_Render( int z )
 			const __m128i kill = _mm_andnot_si128( _mm_cmpeq_epi8( c, zero ), _mm_cmplt_epi8( n, three ) );
 			_mm_storeu_si128( (__m128i*)( km + x - box.x0 ), _mm_and_si128( kill, one ) );
 		}
-		for( ; x < box.x1; ++x ) scalar( x );
+		for( ; x < xEnd; ++x ) scalar( x );
 	}
 	for( int y = box.y0; y < box.y1; ++y ){
-		uchar* row = buf + y * P + box.x0;
-		const uchar* km = &killMap[ ( y - box.y0 ) * bw ];
+		if( spanLo[ y ] >= spanHi[ y ] ) continue;	// (thmod) no water in this row
+		uchar* row = buf + y * P + spanLo[ y ];
+		const uchar* km = &killMap[ ( y - box.y0 ) * bw + spanLo[ y ] - box.x0 ];
+		const int bw = spanHi[ y ] - spanLo[ y ];	// this row's water
 		int x = 0;
 		for( ; x + 16 <= bw; x += 16 ){
 			const __m128i keep = _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i*)( km + x ) ), zero );
@@ -4524,8 +4632,8 @@ void TownWater_Render( int z )
 		for( int y = box.y0; y < box.y1; ++y ){
 			uchar* f = frame + y * P;
 			uchar* b = buf + y * P;
-			int x = box.x0;
-			for( ; x + 16 <= box.x1; x += 16 ){
+			int x = spanLo[ y ]; const int xEnd = spanHi[ y ];	// (thmod) the row's water only
+			for( ; x + 16 <= xEnd; x += 16 ){
 				const __m128i bv = _mm_loadu_si128( (const __m128i*)( b + x ) );
 				const __m128i fv = _mm_loadu_si128( (const __m128i*)( f + x ) );
 				const __m128i hit = _mm_andnot_si128( _mm_or_si128( _mm_cmpeq_epi8( bv, zero ), _mm_cmplt_epi8( fv, zero ) ), _mm_set1_epi8( (char)0xFF ) );
@@ -4536,7 +4644,7 @@ void TownWater_Render( int z )
 					f[ x + i ] = v; b[ x + i ] = v;
 				}
 			}
-			for( ; x < box.x1; ++x ){
+			for( ; x < xEnd; ++x ){
 				if( !b[ x ] || f[ x ] >= 128 ) continue;
 				const uchar v = TerrainDark[ f[ x ] ];
 				f[ x ] = v; b[ x ] = v;

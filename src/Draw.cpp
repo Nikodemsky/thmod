@@ -216,46 +216,65 @@ void __fastcall DrawBoxTransparent(int xPosition, int yPosition, int width, int 
 	ItemOverlay_QueueDimRect(xPosition, yPosition, width, height, 0.35f);
 	xPosition += Screen_LeftBorder;
 	yPosition += Screen_TopBorder;
-	size_t position = 0;
-	uchar cutColors = 0;
-	uchar clrVal = 0;
-
-	struct color {
-		inline static void town(const int& position) { WorkingSurface[position] = 252 + (WorkingSurface[position] >> 5); };
-		inline static void dungeon(const int& position) { WorkingSurface[position] = 0 /*252 + (WorkingSurface[position] >> 3)*/; };
-	};
-
-	void (*redrawColor)(const int&) = nullptr;
+	int cutColors = 0;
+	bool town = false;
 
 	switch( Dungeon->graphType ){
-	case DT_0_TOWN : cutColors = 128u; redrawColor = color::town;    break;
-	case DT_4_HELL : cutColors =  16u; redrawColor = color::dungeon; break;
+	case DT_0_TOWN : cutColors = 128; town = true; break;
+	case DT_4_HELL : cutColors =  16; break;
 	case DT_3_CAVE
 	  or DT_5_CRYPT
-	  or DT_6_ABYSS: cutColors =  32u; redrawColor = color::dungeon; break;
+	  or DT_6_ABYSS: cutColors =  32; break;
 	}
 
-	for (int i = 0, j; i < height; ++i) {
-		for (j = 0; j < width; ++j) {
-			position = WorkingWidth * (yPosition + i) + xPosition + j;
-			clrVal = WorkingSurface[position];
-
-			if (clrVal) {
+	// (thmod) the darkened colour depends on the old one alone: worked out once for all 256 instead of for every pixel
+	uchar dark[ 256 ];
+	dark[ 0 ] = 0;
+	for (int clrVal = 1; clrVal < 256; ++clrVal) {
 				if (clrVal < cutColors)
-					redrawColor(position);
+					dark[clrVal] = town ? 252 + (clrVal >> 5) : 0 /*252 + (clrVal >> 3)*/;
 				else if ((clrVal >= 128 && clrVal <= 135) || (clrVal >= 144 && clrVal <= 151) || (clrVal >= 136 && clrVal <= 143) || (clrVal > 152 && clrVal < 159))
-					WorkingSurface[position] = (clrVal & 0b11111000) + ((clrVal & 0b00000111) >> 2) + 6;
+					dark[clrVal] = (clrVal & 0b11111000) + ((clrVal & 0b00000111) >> 2) + 6;
 				else
-					WorkingSurface[position] = (clrVal & 0b11110000) + ((clrVal & 0b00001111) >> 2) + 12;
-				// Approach B (A8L8): WorkingSurface was just rewritten — clear LightSurface
-				// so the new color renders at full brightness (no double-darkening).
-				if (LightSurface) LightSurface[position] = 0;
-				// (th4) Stage 2: same for the alpha overlay under the dimmed box pixel.
-				AlphaOverlayClearPixel(&WorkingSurface[position]);
-				// (th4) Stage 3 (2026-09-05): same for the colored-light tint — the
-				// dimmed box pixel must not be multiplied by the world's light color.
-				TintClearPixel(&WorkingSurface[position]);
+					dark[clrVal] = (clrVal & 0b11110000) + ((clrVal & 0b00001111) >> 2) + 12;
+	}
+
+	// every pixel that is not 0 takes its darkened colour, and with it:
+	//   LightSurface = 0, so the new color renders at full brightness (no double-darkening; Approach B, A8L8)
+	//   (th4) Stage 2: the alpha overlay cleared (as AlphaOverlayClearPixel)
+	//   (th4) Stage 3 (2026-09-05): the colored-light tint cleared (as TintClearPixel) -- the dimmed box pixel must
+	//   not be multiplied by the world's light color
+	const bool overlay = g_ARGBLighting && EnrichedLightUltraAlpha != 0 && AlphaSurface && SpriteLayerSurface;
+	const bool tint = g_ARGBLighting && g_LightTintActive && LightTintSurface;
+	const __m128i none = _mm_setzero_si128();
+	for (int i = 0; i < height; ++i) {
+		const size_t position = (size_t)WorkingWidth * (yPosition + i) + xPosition;
+		const ptrdiff_t pix = WorkingSurface + position - SoftSrcSurfacePtr;	// the overlay and tint surfaces go by this one
+		uchar* const w = WorkingSurface + position;
+		uchar* const l = LightSurface ? LightSurface + position : nullptr;
+		uchar* const a = overlay && pix >= 0 ? AlphaSurface + pix : nullptr;
+		uint* const  s = a ? SpriteLayerSurface + pix : nullptr;
+		uint* const  t = tint && pix >= 0 ? LightTintSurface + pix : nullptr;
+		for (int j = 0; j < width; ) {
+			if (j + 16 <= width && !_mm_movemask_epi8(_mm_cmpeq_epi8(_mm_loadu_si128((const __m128i*)(w + j)), none))) {
+				// (thmod) 16 pixels, none of them 0
+				for (int k = j; k < j + 16; ++k) w[k] = dark[w[k]];
+				if (l) _mm_storeu_si128((__m128i*)(l + j), none);
+				if (a) {
+					_mm_storeu_si128((__m128i*)(a + j), none);
+					for (int k = j; k < j + 16; k += 4) _mm_storeu_si128((__m128i*)(s + k), none);
+				}
+				if (t) for (int k = j; k < j + 16; ++k) t[k] = TINT_WHITE;
+				j += 16;
+				continue;
 			}
+			if (w[j]) {
+				w[j] = dark[w[j]];
+				if (l) l[j] = 0;
+				if (a) { a[j] = 0; s[j] = 0; }
+				if (t) t[j] = TINT_WHITE;
+			}
+			++j;
 		}
 	}
 	// (th4) Box darkened, text not written yet. Copy it so the overlay can lift that
@@ -1011,7 +1030,7 @@ void PPL_NoteRemapAndMask( bool remapIsIdentity )
 }
 
 // dstL for 16 pixels under a known mask kind: lv, or lv with the 0x00-range entries zeroed.
-static inline __m128i PPLMaskedLight( __m128i lv, __m128i sv )
+static __forceinline __m128i PPLMaskedLight( __m128i lv, __m128i sv )
 {
 	if( s_PPLMaskKind == PPLMASK_ALL_FF ) return lv;
 	const __m128i x = _mm_sub_epi8( sv, _mm_set1_epi8( (char)s_PPLMaskLo ) );
@@ -1300,7 +1319,7 @@ static int  s_SSRowCount = 0;   // total number of rows
 static int  s_SSEndX     = 0;   // rightmost pixel column (exclusive)
 static int  s_SSX0       = 0;   // iso projection X0 constant
 static int  s_SSY0       = 0;   // iso projection Y0 constant
-static int  s_SSMode     = 0;   // 0 = per-cell tiles, 1 = old screen-space rows, 2 = V2 field rows
+static int  s_SSMode     = 0;   // 0 = per-cell tiles, 1 = old screen-space rows, 2 = V2 field rows, 3 = palette resolve rows, 4 = bands
 
 static void FillScreenSpaceRow(int wsY, int epoch = -1); // forward decl — defined after PPLPoolDispatch; epoch<0 = never abort (ST/main)
 
@@ -1334,6 +1353,7 @@ static bool    s_V2UseStaticAmbient = false, s_V2ZeroAmbient = false;
 static ResolveMTContext s_ResolveCtx;
 static int              s_ResolveRowStart = 0, s_ResolveRowCount = 0;
 static std::atomic<int> s_ResolveInFlight{0}; // workers currently inside a row (timeout settle only)
+static void           (*s_BandsRun)(int) = nullptr; // (thmod) mode 4: what one item runs (PPLBandsDispatch), published like s_ResolveCtx
 
 // (th4) Stage 4 item 6: epoch accessor for the resolve row function (keeps
 // s_PPLFrameId private to this translation unit).
@@ -1401,6 +1421,9 @@ static void PPLWorkerLoop(int)
 				s_ResolveInFlight.fetch_add(1, std::memory_order_relaxed);
 				ResolveRowMT(s_ResolveRowStart + workIdx, s_ResolveCtx, epoch);
 				s_ResolveInFlight.fetch_sub(1, std::memory_order_relaxed);
+			} else if (mode == 4) {
+				// === (thmod) generic bands: PPLBandsDispatch ===
+				s_BandsRun(workIdx);
 			} else {
 				// === Per-cell mode (legacy): each work item is one (row,col) tile ===
 				int r = s_PPLTiles[workIdx].r, c = s_PPLTiles[workIdx].c;
@@ -1926,6 +1949,19 @@ static bool V2CacheKeyMatches(int baseRow, int baseCol, int offsetX, int offsetY
 		&& memcmp(cacheLut, g_A8L8LightBright, sizeof(cacheLut)) == 0;
 }
 
+// (thmod) V2CacheHit's copy of the light field and its base, one band of rows
+static struct { int startY, endY; } V2Restore;
+static const int V2_RESTORE_BANDS = 8;
+static void V2CacheRestore_Band(int band)
+{
+	const int rows = V2Restore.endY - V2Restore.startY;
+	const int r0 = rows * band / V2_RESTORE_BANDS, r1 = rows * (band + 1) / V2_RESTORE_BANDS;
+	const size_t to = (size_t)(V2Restore.startY + r0) * WorkingWidth, from = (size_t)r0 * WorkingWidth, n = (size_t)(r1 - r0) * WorkingWidth;
+	if (!n) return;
+	memcpy(LightSurface + to, cacheSurf.data() + from, n);
+	memcpy(LightSurfaceBase + to, cacheSurfBase.data() + from, n);
+}
+
 // Cache check + restore.  Returns true (and restores) on a hit.
 static bool V2CacheHit(int baseRow, int baseCol, int offsetX, int offsetY, int zoomFactor, bool dun,
 	const V2Stamp* stamps, int stampCount, int startY, int endY)
@@ -1933,8 +1969,11 @@ static bool V2CacheHit(int baseRow, int baseCol, int offsetX, int offsetY, int z
 	const size_t regionSize = (size_t)(endY - startY) * (size_t)WorkingWidth;
 	if (regionSize > 0 && cacheSurf.size() >= regionSize
 	 && V2CacheKeyMatches(baseRow, baseCol, offsetX, offsetY, zoomFactor, dun, stamps, stampCount)) {
-		memcpy(LightSurface + (size_t)startY * WorkingWidth, cacheSurf.data(), regionSize);
-		memcpy(LightSurfaceBase + (size_t)startY * WorkingWidth, cacheSurfBase.data(), regionSize);
+		// (thmod) in bands on the worker pool, idle here: ~3 MB, every frame the hero stands still
+		V2Restore = { startY, endY };
+		if (!MultiThreadPixelLight || !PPLBandsDispatch(V2CacheRestore_Band, V2_RESTORE_BANDS)) {
+			for (int b = 0; b < V2_RESTORE_BANDS; ++b) V2CacheRestore_Band(b);
+		}
 		// (th4) Stage 3: restore the tint field too — a hit skips the fill,
 		// so LightTintSurface would keep stale content otherwise. Skipped
 		// under the idle gate (no colored light active — nothing reads the
@@ -3185,6 +3224,44 @@ static void FillScreenSpaceLightingV2MT(int baseRow, int baseCol, int offsetX, i
 	}
 }
 
+// ===== (thmod) GENERIC BANDS on the worker pool (s_SSMode == 4) =====
+// Runs run( 0 ) .. run( count - 1 ), each once, on the pool and the calling (render) thread, and returns when ALL of
+// them are done. The items must be independent of each other. Used by TownWater.cpp SWAY BANDS. Returns 1 when the
+// items ran; 0 when the pool is not available (nothing ran: the caller runs them itself).
+// Unlike the light field and the resolve there is no timeout drain: an item writes into plain heap buffers that the
+// caller may free or refill right after, so returning while a worker is still inside one is never safe. Like
+// JobLine::Join (TownWater.cpp) it waits until every item is done.
+int PPLBandsDispatch( void (*run)( int ), int count )
+{
+	if( s_PPLPoolBroken || count <= 0 ) return 0;
+	PPLPoolInit();
+	if( s_PPLWorkerCnt == 0 ) return 0;
+	{
+		std::lock_guard<std::mutex> lk( s_PPLWorkMtx );	// publish everything at once (M2 fix, same as V2MT)
+		s_BandsRun = run;
+		s_SSMode = 4;
+		s_PPLClaimed.store( 0, std::memory_order_relaxed );
+		s_PPLDone.store( 0, std::memory_order_relaxed );
+		s_PPLTotal.store( count, std::memory_order_relaxed );
+		s_PPLFrameId.fetch_add( 1, std::memory_order_relaxed );
+	}
+	s_PPLCvWork.notify_all();
+	bool allDone = false;
+	for( ;; ){	// the render thread takes items too
+		const int i = s_PPLClaimed.fetch_add( 1, std::memory_order_relaxed );
+		if( i >= count ) break;
+		run( i );
+		if( s_PPLDone.fetch_add( 1, std::memory_order_acq_rel ) + 1 >= count ){ allDone = true; break; }
+	}
+	if( !allDone ){
+		std::unique_lock<std::mutex> lk( s_PPLDoneMtx );
+		s_PPLCvDone.wait( lk, [ count ]{ return s_PPLDone.load( std::memory_order_acquire ) >= count; } );
+	}
+	// expire worker epochs at the end of the dispatch (see FillScreenSpaceLightingV2MT)
+	{ std::lock_guard<std::mutex> lk( s_PPLWorkMtx ); s_PPLFrameId.fetch_add( 1, std::memory_order_relaxed ); }
+	return 1;
+}
+
 // ===== Stage 4 item 6 (Option A): MT palette->RGB resolve dispatch =====
 // Dispatches rows of the locked s0 color texture over the persistent PPL pool
 // (s_SSMode == 3). The CALLER holds the D3D lock for the whole dispatch and
@@ -3435,12 +3512,16 @@ static void TownNight_ApplyToLight( int zoomFactor )
 	const int sx0 = Screen_LeftBorder, sy0 = Screen_TopBorder;
 	const int w = ScreenWidth / zoomFactor, h = ScreenHeight / zoomFactor;
 	const uchar Lb = (uchar)L;
-	for( int y = sy0; y < sy0 + h; ++y ){
-		uchar* a = LightSurface + y * WorkingWidth + sx0;
-		uchar* b = LightSurfaceBase ? LightSurfaceBase + y * WorkingWidth + sx0 : 0;
-		for( int x = 0; x < w; ++x ){
-			if( a[x] < Lb ) a[x] = Lb;
-			if( b && b[x] < Lb ) b[x] = Lb;
+	// (thmod) 16 pixels at a time: both surfaces, over the whole screen, every frame of the night
+	const __m128i night = _mm_set1_epi8( (char)Lb );
+	uchar* const surfaces[ 2 ] = { LightSurface, LightSurfaceBase };
+	for( uchar* surface : surfaces ){
+		if( !surface ) continue;
+		for( int y = sy0; y < sy0 + h; ++y ){
+			uchar* a = surface + y * WorkingWidth + sx0;
+			int x = 0;
+			for( ; x + 16 <= w; x += 16 ) _mm_storeu_si128( (__m128i*)( a + x ), _mm_max_epu8( _mm_loadu_si128( (const __m128i*)( a + x ) ), night ) );
+			for( ; x < w; ++x ) if( a[x] < Lb ) a[x] = Lb;
 		}
 	}
 }
@@ -3705,7 +3786,118 @@ void __fastcall DrawTransparentCorner(int a1, int a2)
 // (rt) optimization of DrawDunCelTrans, BigFuncWithCELFile and DrawTransparentCorner
 // (th4) TownWater.cpp GrassDecodePiece decodes floor pieces the same way (GRASS) -- a change to the formats here goes there too
 //----- (th2) -------------------------------------------------------------
+// (thmod) ENRICHED LIGHT TILES: PutTile spent most of its time in the CALL of linecpyPerPixel for every pixel row (over
+// 60,000 a frame in town; profiler, 2026-12-24). In the per-pixel light modes a tile row is always a plain full run, and
+// on every level but Hell (the remap table is the identity) its pixels are three straight copies: the colour, the light
+// (PPLMaskedLight) and the wall mark. So the same row loops as in PutTile, with the row copied right here.
+// A run of 16 or more pixels is written as 16-byte blocks, the last one ending exactly at the run's end (it may overlap
+// the block before: the same bytes twice); the same with 8 and 4 bytes for shorter runs. Nothing outside the run is touched.
+struct A8L8TileCtx { ptrdiff_t light, base, wob; const uchar* bmask; };	// surface - WorkingSurface distances (wob 0 = no wall mark)
+static __forceinline void A8L8TileRun( const A8L8TileCtx& t, uchar* d, const uchar* s, int n )
+{
+	uchar* const l = d + t.light; const uchar* const b = d + t.base; uchar* const w = d + t.wob;
+	if( n >= 16 ){
+		const __m128i mark = _mm_set1_epi8( WOB_WALL );
+		for( int i = 0; ; ){
+			const __m128i sv = _mm_loadu_si128( (const __m128i*)( s + i ) ), lv = _mm_loadu_si128( (const __m128i*)( b + i ) );
+			_mm_storeu_si128( (__m128i*)( d + i ), sv );
+			_mm_storeu_si128( (__m128i*)( l + i ), PPLMaskedLight( lv, sv ) );
+			if( t.wob ) _mm_storeu_si128( (__m128i*)( w + i ), mark );
+			if( i + 16 >= n ) return;
+			i = i + 32 <= n ? i + 16 : n - 16;
+		}
+	}
+	if( n >= 8 ){
+		const __m128i mark = _mm_set1_epi8( WOB_WALL );
+		for( int i = 0; ; i = n - 8 ){
+			const __m128i sv = _mm_loadl_epi64( (const __m128i*)( s + i ) ), lv = _mm_loadl_epi64( (const __m128i*)( b + i ) );
+			_mm_storel_epi64( (__m128i*)( d + i ), sv );
+			_mm_storel_epi64( (__m128i*)( l + i ), PPLMaskedLight( lv, sv ) );
+			if( t.wob ) _mm_storel_epi64( (__m128i*)( w + i ), mark );
+			if( i + 8 >= n ) return;
+		}
+	}
+	for( int i = 0; i < n; ++i ){
+		const uchar sv = s[ i ];
+		d[ i ] = sv;
+		l[ i ] = b[ i ] & t.bmask[ sv ];
+		if( t.wob ) w[ i ] = WOB_WALL;
+	}
+}
+static void PutTileA8L8( uchar* DstSurf, int tileType, const char* celPtr )
+{
+	A8L8TileCtx t;
+	t.light = LightSurface - SoftSrcSurfacePtr;
+	t.base  = LightSurfaceBase - SoftSrcSurfacePtr;
+	t.wob   = g_IsDrawingOpaqueWall && WallOcclusionSurface ? WallOcclusionSurface - SoftSrcSurfacePtr : 0;
+	t.bmask = g_PPLBrightnessMask;
+	const int pitch = WorkingWidth;
+	const uchar* s = (const uchar*)celPtr;
+	uchar* const begin = (uchar*)WorkingSurfaceDrawBegin; uchar* const end = (uchar*)WorkingSurfaceDrawEnd;
+	int h, shift, skip;
+	switch( tileType ){
+		case 0: // opaque 32x32 square
+			for( h = 32; h > 0; h--, s += 32, DstSurf -= pitch ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				A8L8TileRun( t, DstSurf, s, 32 );
+			}
+			break;
+		case 1: // runs of opaque pixels and gaps
+			for( h = 32; h > 0; h-- ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				for( int x = 0; x < 32; ){
+					const int run = (signed char)*s++;
+					if( run >= 0 ){
+						x += run;
+						A8L8TileRun( t, DstSurf, s, run );
+						s += run; DstSurf += run;
+					}else{
+						DstSurf -= run; x -= run;
+					}
+				}
+				DstSurf -= pitch + 32;
+			}
+			break;
+		case 2: // left opaque triangle
+			for( shift = 2, h = 32, skip = 30; skip != 32; h--, shift ^= 2 ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				A8L8TileRun( t, DstSurf + skip, s + shift, 32 - skip );
+				s += 32 - ( skip - shift );
+				DstSurf -= pitch;
+				if( h > 17 ) skip -= 2; else skip += 2;
+			}
+			break;
+		case 3: // right opaque triangle
+			for( shift = 0, h = 32, skip = 30; skip != 32; h--, shift ^= 2 ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				A8L8TileRun( t, DstSurf, s + shift, 32 - skip );
+				s += 32 - ( skip - shift );
+				DstSurf -= pitch;
+				if( h > 17 ) skip -= 2; else skip += 2;
+			}
+			break;
+		default: // 4: left opaque trapezoid, the rest: right opaque trapezoid
+			for( shift = tileType == 4 ? 2 : 0, h = 32, skip = 30; h > 16; h--, shift ^= 2 ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				A8L8TileRun( t, tileType == 4 ? DstSurf + skip : DstSurf, s + shift, 32 - skip );
+				s += 32 - ( skip - shift );
+				DstSurf -= pitch;
+				skip -= 2;
+			}
+			for( ; h > 0; h--, s += 32, DstSurf -= pitch ){
+				if( DstSurf >= end || DstSurf < begin ) break;
+				A8L8TileRun( t, DstSurf, s, 32 );
+			}
+			break;
+	}
+}
+
 void PutTile(uchar* DstSurf, int tileType, char* celPtr, int PalIndex){
+	// (thmod) ENRICHED LIGHT TILES (above); Hell and unknown brightness masks keep the general path below
+	if( g_A8L8Lighting && PixelLight && s_PPLRemapIdentity && s_PPLMaskKind != PPLMASK_GENERIC && LightSurface && LightSurfaceBase ){
+		PutTileA8L8( DstSurf, tileType, celPtr );
+		return;
+	}
 	int h, x, shift, skip;
 	uchar* palTable = NULL;
 	uint* mask = (uint*)&FullMask[31];
@@ -7242,8 +7434,33 @@ void ClearTintUnderUI()
 	}
 }
 
+// (thmod) MainDrawFunc's per-frame clear of the visible area, one horizontal band of it: the frame, its light, the wall
+// marks and (Ultra) the overlay pair.
+static const int CLEAR_BANDS = 8;
+static void ClearFrameBand( int band )
+{
+	const int y0 = ScreenHeight * band / CLEAR_BANDS, y1 = ScreenHeight * ( band + 1 ) / CLEAR_BANDS;
+	const bool light = g_A8L8Lighting && LightSurface;
+	const bool overlay = g_ARGBLighting && EnrichedLightUltraAlpha != 0 && AlphaSurface && SpriteLayerSurface;
+	for( int y = y0; y < y1; ++y ){
+		const size_t o = (size_t)WorkingWidth * ( Screen_TopBorder + y ) + Screen_LeftBorder;
+		memset( WorkingSurface + o, 0, ScreenWidth );
+		if( light ) memset( LightSurface + o, 0, ScreenWidth );
+		// (th4) Clear WallOcclusionSurface at frame start so stale values
+		// from previous frames don't cause incorrect silhouette decisions.
+		if( WallOcclusionSurface ) memset( WallOcclusionSurface + o, 0, ScreenWidth );
+		// (th4) Stage 2: clear the overlay surfaces over the visible region
+		// too -- stale pixels from previous frames must not composite (4.7).
+		if( overlay ){
+			memset( AlphaSurface + o, 0, ScreenWidth );
+			memset( SpriteLayerSurface + o, 0, ScreenWidth * sizeof( uint ) );
+		}
+	}
+}
+
 void MainDrawFunc() // DrawAndBlit
 {
+	const DayNightFrameClock oneClock;	// (thmod) palette.cpp: the whole frame is drawn at one moment of the day
 	AspectX = (float) WinWidth / ScreenWidth;
 	AspectY = (float) WinHeight / ScreenHeight;
 	if( gbRunGame ){
@@ -7262,29 +7479,9 @@ void MainDrawFunc() // DrawAndBlit
 			// buffer state the renderer always assumed. Clears WorkingSurface + LightSurface
 			// over the visible area only (panel/globes are redrawn below).
 			{
-				uchar* row = WorkingSurface + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-				for( int r = 0; r < ScreenHeight; ++r, row += WorkingWidth ) memset(row, 0, ScreenWidth);
-				if( g_A8L8Lighting && LightSurface ){
-					uchar* lrow = LightSurface + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-					for( int r = 0; r < ScreenHeight; ++r, lrow += WorkingWidth ) memset(lrow, 0, ScreenWidth);
-				}
-				// (th4) Clear WallOcclusionSurface at frame start so stale values
-				// from previous frames don't cause incorrect silhouette decisions.
-				if (WallOcclusionSurface) {
-					uchar* wrow = WallOcclusionSurface + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-					for (int r = 0; r < ScreenHeight; ++r, wrow += WorkingWidth) memset(wrow, 0, ScreenWidth);
-				}
-				// (th4) Stage 2: clear the overlay surfaces over the visible region
-				// too — stale pixels from previous frames must not composite (§4.7).
-				if (g_ARGBLighting && EnrichedLightUltraAlpha != 0 && AlphaSurface && SpriteLayerSurface) {
-					uchar* arow = AlphaSurface + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-					uint* srow = SpriteLayerSurface + WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-					for (int r = 0; r < ScreenHeight; ++r) {
-						memset(arow, 0, ScreenWidth);
-						memset(srow, 0, ScreenWidth * sizeof(uint));
-						arow += WorkingWidth;
-						srow += WorkingWidth;
-					}
+				// (thmod) in bands on the lighting worker pool (ClearFrameBand, above): ~10 MB a frame under Enriched Light Ultra
+				if( !MultiThreadPixelLight || !g_ARGBLighting || !PPLBandsDispatch( ClearFrameBand, CLEAR_BANDS ) ){
+					for( int b = 0; b < CLEAR_BANDS; ++b ) ClearFrameBand( b );
 				}
 			}
 			if( Dungeon->genType == DT_0_TOWN && !Dungeon->isQuest ){
