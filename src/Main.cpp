@@ -5373,19 +5373,7 @@ void __fastcall KeyPressHandler(WPARAM key)
 			case VK_54_6_KEY or VK_NUMPAD6: beltItemNumberToUse = 6; break; // shift + 6
 			case VK_55_7_KEY or VK_NUMPAD7: beltItemNumberToUse = 7; break; // shift + 7
 			case VK_56_8_KEY or VK_NUMPAD8: beltItemNumberToUse = 8; break; // shift + 8
-			case VK_192_TILDA: // th1 doesn't have status string functional (?)
-				// §10 fix: buf was char[100]; use MaxChatString_128 and snprintf to
-				// prevent latent overflow if version or mode strings grow.
-				char buf[MaxChatString_128];
-				// (th4) This line is INTENTIONALLY NEVER TRANSLATED -- it is a diagnostic
-				// string. It also must not be: it is drawn with the in-game CEL font, and the
-				// RU menu-overlay values that getGameModeName()/DifName() return are encoded
-				// for the title-screen DiabloFont (CP1251 - 0x40), which that font maps to a
-				// blank glyph -- the mode and difficulty names showed as nothing. The *English
-				// accessors return the raw table entries. Do not swap these for L()/LMenu().
-				snprintf(buf, sizeof(buf), "%s, difficulty = %s, mode = %s", SANCTUARY_VERSION_HUMAN_STRING, DifNameEnglish(), getGameModeNameEnglish(player.gameMode));
-				NetSendString(1 << CurrentPlayerIndex, buf);
-				break;
+			case VK_192_TILDA: PlayerData_Toggle(); break; // (thmod) character data on the screen + player_data_output.txt (PlayerData.cpp)
 			}
 		if( beltItemNumberToUse != 0 ){
 			int beltItemIndexToUse = beltItemNumberToUse - 1;
