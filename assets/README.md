@@ -24,8 +24,8 @@ of the ones from the repo, pass more folders; for the same file name the later f
 python tools/pack_assets.py assets/TH_ns_assets my_assets -o TH_ns_assets.mor
 ```
 
-The script writes a plain MPQ v1 archive like `TH4data.mor` (uncompressed, no listfile) and reads
-every file back to check it before it reports success.
+The script writes a plain MPQ v1 archive like `TH4data.mor` (uncompressed, with a listfile, so MPQ
+editors show the folders and file names) and reads every file back to check it before it reports success.
 
 ## Pistoleer look
 

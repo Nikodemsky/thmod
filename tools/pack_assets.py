@@ -4,7 +4,8 @@
 The game opens TH_ns_assets.mor (if it is there) next to TH4data.mor, with a higher
 priority, so any file in it replaces or adds to the game's own data
 (src/Windows.cpp, OpenGameArchives). The archive is a plain MPQ v1 like
-TH4data.mor: files stored uncompressed, no (listfile) / (attributes).
+TH4data.mor: files stored uncompressed, with a (listfile), so MPQ editors show the folders
+and file names (the archive itself keeps only hashes of them).
 
 Usage (from the repo root):
     python tools/pack_assets.py                      # assets/TH_ns_assets -> TH_ns_assets.mor
@@ -28,6 +29,7 @@ MPQ_FILE_EXISTS = 0x80000000
 HASH_EMPTY = 0xFFFFFFFF
 SECTOR_SHIFT = 3  # sectors of 512 << 3 = 4096 bytes, like StormLib's default
 HEADER_SIZE = 32
+LISTFILE = '(listfile)'
 
 
 def _crypt_table():
@@ -93,7 +95,15 @@ def collect(folders):
     return [files[k] for k in sorted(files)]
 
 
+def with_listfile(files):
+    """Add the (listfile): one name per line. The game does not need it, MPQ editors do."""
+    files = [f for f in files if f[0].lower() != LISTFILE]
+    names = sorted((name for name, _ in files), key=str.upper)
+    return files + [(LISTFILE, ''.join(name + '\r\n' for name in names).encode('latin-1'))]
+
+
 def write_archive(out_path, files):
+    files = with_listfile(files)
     hash_size = 16
     while hash_size < len(files) * 2:
         hash_size *= 2
