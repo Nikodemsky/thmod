@@ -94,6 +94,7 @@ bool HydraLogOn = false; // (thmod) debug: "set HydraLog on" -> TH4_hydra.log, M
 bool IsFullScreen = false;
 bool IsThException = false;
 bool IsStartVideo = true;
+bool FastLoading = true; // (thmod)
 bool LoadOnStart = false;
 bool NewGameOnStart = false;
 int DifficultyOnStart = 0;
@@ -283,6 +284,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "showfps", "Show FPS", &cfg<ShowFps>, OFF },
 	{ cfgString, 0, "exception", 0, &cfg<IsThException>, OFF },
 	{ cfgString, MO_BOOL, "startvideo", 0, &cfg<IsStartVideo>, ON },
+	{ cfgString, MO_BOOL, "FastLoading", "Shorter loading screens and removal of fades between levels", &cfg<FastLoading>, ON }, // (thmod)
 	{ cfgString, 0, "loadonstart", 0, &cfg<LoadOnStart> },
 	{ cfgString, 0, "visualonly", 0, &cfg<VisualOnly>, OFF },
 	{ cfgString, 0, "sync", 0, &cfg<SyncTH>, ON },

@@ -1570,6 +1570,9 @@ extern BaseAction BaseActions[ 100 ];
 extern bool	IsFullScreen;
 extern bool	IsThException;
 extern bool	IsStartVideo;
+extern bool	FastLoading; // (thmod) no artificial waiting on the loading screen, short fades between levels
+// (thmod) brightness step of the fades around the loading screen (PaletteFadeIn / PaletteFadeOut): 33 frames, or 9 with FastLoading
+inline int LevelFadeStep(){ return FastLoading ? 32 : 8; }
 extern bool	LoadOnStart;
 extern bool NewGameOnStart;
 extern int DifficultyOnStart;

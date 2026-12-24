@@ -157,6 +157,7 @@ namespace {
 	{ 6, OT_BOOL, AT_LOAD, "SharedStash", "Shared stash for your heroes", "Single player, Easy and Normal. Ask Gillian in town." },
 	{ 6, OT_BOOL, AT_ONCE, "NewDunConfirm", "Ask before going deeper in Ironman", "Single player only." },
 	{ 6, OT_BOOL, AT_ONCE, "lovecraft", "See enemies only when they are close", "Within 3 tiles. Makes the game much harder." },
+	{ 6, OT_BOOL, AT_ONCE, "FastLoading", "Fast loading", "Shorter loading screens and removal of fades between levels." },
 	{ 6, OT_BOOL, AT_ONCE, "startvideo", "Play the intro when the game starts", "Used the next time you start the game." },
 	{ 6, OT_BOOL, AT_ONCE, "skipvictory", "Skip the ending with a click", "Off: the ending has to be watched." },
 	{ 6, OT_BOOL, AT_RESTART, "DiscordRichPresence", "Discord Rich Presence", "Shows your Discord friends what you are playing." },

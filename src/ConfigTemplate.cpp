@@ -18,6 +18,7 @@ set LowCpuUsage off // lowers CPU load but can make interpolation look worse (ji
 set showfps off // toggle in-game display of frames per second
 set Vsync off // toggle vertical synchronization, might be better to set to off if you have visual problems (sometimes g-sync needs it off too)
 set startvideo on // this option defines if cinematics are played when the game starts, set to off if you want to skip cinematics on start
+set FastLoading on // shorter loading screens and fades when you enter another level; set to off for the original ones (at least 1 second), on by default
 set BackgroundDraw on // on by default, setting it to off will stop background rendering
 set DDraw off // game uses Direct3D, with this option you can have DDraw render (lets you play on Linux/iOS, but use it if you know what you're doing - it gives worse visual quality), off by default
 set LimitCpuCore off // limits CPU usage to one core (first), use it in case you have "invalid save file" error when trying to load a save
