@@ -360,8 +360,10 @@ bool CursorInMainPanel()
 		x += (CurCursorWidth / 2); // For items we consider cursor x as item's center
 		y += (CurCursorHeight / 2);
 	}
-	return IsInterface && y > ScreenHeight - 128 && y < ScreenHeight
-		&& x >= ( ScreenWidth - GUI_Width ) / 2 && x < GUI_Width + (ScreenWidth - GUI_Width) / 2;
+	if( IsHudCompact() ) return IsInterface && HudCompact_IsOver( x, y ); // (thmod) not a rectangle
+	const HudRect& art = Hud->art;	// (thmod)
+	return IsInterface && y > HudScreenY(art.y) && y < HudScreenY(art.y + art.h)
+		&& x >= HudScreenX(art.x) && x < HudScreenX(art.x + art.w);
 }
 
 #define check_pi(v) (uint)v <= 3 ? v : -1 // check player index

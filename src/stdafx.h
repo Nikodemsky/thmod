@@ -136,6 +136,7 @@ typedef int LSTATUS;
 #include "ConfigFile.h"
 #include "lib/pklib/pklib.h"
 #include "vars.h" 
+#include "HudLayout.h" // (thmod)
 #include "funcs.h"
 #include "game.h"
 //#define ALLOW_TH1_CONVERTATION

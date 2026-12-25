@@ -97,6 +97,7 @@ add_executable(th2
         src/Tooltip.cpp
         src/CharPanel.cpp
         src/CharPanelMore.cpp
+        src/HudCompact.cpp
         src/PlayerData.cpp
         src/InventoryPanel.cpp
         src/SpellPanel.cpp

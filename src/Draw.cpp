@@ -7392,9 +7392,9 @@ void ClearAlphaOverlayUnderUI()
 	// glyph pixel (DrawLevelInfoText -> DrawLetter) and the globe wells get
 	// their own clears below. Everything else in the strip keeps its
 	// translucency (2026-09-04, Rev 2.35b).
-	const int panelBandX = (ScreenWidth - GUI_Width) / 2;
-	ClearAlphaOverlayScreenRect(panelBandX, ScreenHeight - GUI_MainPanelArtHeight,
-		panelBandX + GUI_Width, ScreenHeight);
+	if (!IsHudCompact()) // (thmod) the compact panel clears its own pixels as it draws them
+	ClearAlphaOverlayScreenRect(HudScreenX(Hud->art.x), HudScreenY(Hud->art.y),
+		HudScreenX(Hud->art.x + Hud->art.w), HudScreenY(Hud->art.y + Hud->art.h));
 
 	// (th4) 2026-09-04: the life/mana orb wells extend ABOVE the panel top and
 	// their glass is semi-transparent — the composite behind the glass must be
@@ -7510,9 +7510,9 @@ void ClearTintUnderUI()
 	// orb glass per pixel (PutWithAlpha), and the animated orb wells per pixel
 	// below (AnimOrbs_ClearTintWells). Everything else in the strip keeps its
 	// tint.
-	const int panelBandX = (ScreenWidth - GUI_Width) / 2;
-	ClearTintScreenRect(panelBandX, ScreenHeight - GUI_MainPanelArtHeight,
-		panelBandX + GUI_Width, ScreenHeight);
+	if (!IsHudCompact()) // (thmod) the compact panel clears its own pixels as it draws them
+	ClearTintScreenRect(HudScreenX(Hud->art.x), HudScreenY(Hud->art.y),
+		HudScreenX(Hud->art.x + Hud->art.w), HudScreenY(Hud->art.y + Hud->art.h));
 	AnimOrbs_ClearTintWells();
 
 	// Tooltips drawn this frame (opaque boxes).
@@ -7765,11 +7765,14 @@ void MainDrawFunc() // DrawAndBlit
 			{	// (th4) UI RECTS (dx_utility.cpp): its black parts never count as world. ONLY THE ART: MainPanelRect is
 				// GUI_MainPanelHeight (144) tall, but DrawMainPanel copies 128 rows -- the top 16 rows of the rect are
 				// world, and as UI they lost the night tint / mist (a bright band above the panel, Mordor 2026-10-05).
-				DisplayObject art = MainPanelRect;
-				art.Top += GUI_MainPanelHeight - 128; art.Heigth -= GUI_MainPanelHeight - 128;
-				HeatMask_AddUiRect( art );
+				if( IsHudCompact() ) HudCompact_AddUiRects(); // (thmod) not a rectangle
+				else{
+					DisplayObject art;
+					SetupDisplayObject( art, HudScreenX(Hud->art.x), HudScreenY(Hud->art.y), Hud->art.w, Hud->art.h ); // (thmod)
+					HeatMask_AddUiRect( art );
+				}
 			}
-			if (!TalkPanelMode) {
+			if (!TalkPanelMode || IsHudCompact()) {
 				DrawXpBar();
 			}
 			DrawLifeGlobeBottom();
@@ -7788,6 +7791,7 @@ void MainDrawFunc() // DrawAndBlit
 		}
 		if (!CurrentMenuWindowPtr && !GamePaused) {
 			Tooltip_ResetLiftRects();   // (th4) clear last frame's lift rects before republishing
+			HudCompact_DrawInfoTip(); // (thmod)
 			Tooltip_Draw(); Tooltip_Draw_2(); Tooltip_Draw_3();
 		}
 		Menu_Draw();

@@ -396,6 +396,21 @@ void __fastcall Tooltip_Draw()
     Tooltip_AddClearRect(tooltipRect);
 }
 
+// ---- (thmod) ---------------------------------------------------------------------------
+// One tooltip above the cursor for this frame only; nothing when an item tooltip is shown.
+void Tooltip_DrawOnce( const vector<string>& lines, int color )
+{
+    if( lines.empty() || !TooltipLines.empty() ) return;
+    const vec2 hotspot = TooltipHotspot, offset = TooltipOffset;
+    Tooltip_SetOffsetTop();
+    for( const string& line : lines ) Tooltip_AddLine( line.c_str(), color );
+    Tooltip_Draw();
+    TooltipLines.clear();
+    TooltipWidth = 0;
+    TooltipHotspot = hotspot;
+    TooltipOffset = offset;
+}
+
 // ---- th2 -------------------------------------------------------------------------------
 void __fastcall Tooltip_Draw_2()
 {

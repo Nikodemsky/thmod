@@ -65,9 +65,8 @@ static const int kGuiH = 480;
 // art occupies the lower-panel globe wells). Tunable if alignment needs nudging.
 // (th4) external linkage: Draw.cpp clears the alpha overlay under the wells
 // (the semi-transparent glass must not reveal an occluded sprite behind it).
-extern const int kLifeGuiX = 96;    // life globe well, panel X
-extern const int kManaGuiX = 461;   // mana globe well, panel X
-extern const int kOrbGuiY = 338;   // panel Y of orb well top  <-- TUNE THIS
+// (thmod) the places are in Hud (HudLayout.h): orbSize, lifeOrbX, manaOrbX, orbY. The compact panel
+// draws the 88x88 frames smaller, so sizes on the screen are Hud->orbSize, not ANIMORBS_SIZE.
 
 // Fill baseline nudge (px): anchors the drained-orb surface bottom relative to
 // the orb art's bottom edge. 0 = fill bottom at art bottom. Negative raises it.
@@ -86,7 +85,7 @@ static const int kFillFeatherPx = 5;
 // regions from WorkingSurface (palette->RGBA) on top of the orbs.
 //
 // HEAD rectangles are in SCREEN pixels relative to each orb's screen position
-// (orb screen origin = panelX + (ScreenWidth-640)/2 , kOrbGuiY + (ScreenHeight-480)).
+// (orb screen origin = panelX + (ScreenWidth-640)/2 , Hud->orbY + (ScreenHeight-480)).
 // Tune these so they cover exactly the head art at the bottom of each well.
 static const bool kRedrawHeads = true;
 static const int  kHeadOffX = 24;   // X inset from orb left edge
@@ -117,7 +116,7 @@ static const int  kHeadSat = 50;   // min saturation (max-min channel) to be "or
 // the digit strips span BETWEEN them, overlapping both, so a single bounding box
 // covers every rect either mode can ask for and any sub-rect just indexes into it.
 // Worst case is about 88 rows of ~460 px = 40 KB, allocated once.
-static const int kKeyBandW = kManaGuiX - kLifeGuiX + ANIMORBS_SIZE; // 453
+static const int kKeyBandW = GUI_Width; // (thmod) the whole panel width: the globes are not at the same x in both layouts
 static const int kKeyBandH = ANIMORBS_SIZE;                        // 88
 static uchar gKeyBand[kKeyBandW * kKeyBandH];
 static int   gKeyBandX = 0, gKeyBandY = 0;   // screen origin of the band
@@ -130,8 +129,6 @@ static const bool kRedrawText = true;
 static const int  kTextHalfW = 40;   // half-width of the strip around center
 static const int  kTextTopOff = 12;   // pixels above the baseline
 static const int  kTextH = 24;   // strip height
-static const int  kTextCenterDX = 182;   // matches Panel.cpp (ScreenWidth/2 +/- 182)
-static const int  kTextBaseY = 89;    // matches Panel.cpp (ScreenHeight - 89)
 static const int  kTextLuma = 140;   // brightness cutoff: pixels >= this are kept as text
 static const int  kTextDarkLuma = 40;    // darkness cutoff: pixels with max channel <= this are candidate outline
 static const int  kTextNeutral = 18;    // max channel spread to count as neutral black (reject dark-colored orb)
@@ -422,9 +419,10 @@ namespace {
         const float oy = (float)((ScreenHeight - 480));
 
         const float fullTop = panelY + oy - 0.5f;
-        const float fullBottom = fullTop + ANIMORBS_SIZE;
+        const float size = (float)Hud->orbSize;	// (thmod)
+        const float fullBottom = fullTop + size;
         const float left = panelX + ox - 0.5f;
-        const float right = left + ANIMORBS_SIZE;
+        const float right = left + size;
 
         // Engine drains bottom-up. ratio is 0..80 where 80 == a FULL orb. Map that
         // onto the art's fillable height (kFillSpanPx, default = full 88px art):
@@ -432,21 +430,21 @@ namespace {
         // Anchor the fill BOTTOM to the orb art bottom (+kFillBottomAdj nudge) and
         // reveal fillPx upward.
         const float fillBottom = fullBottom + (float)kFillBottomAdj;
-        float fillPx = (float)ratio * (float)kFillSpanPx / 80.0f;
+        float fillPx = (float)ratio * (float)kFillSpanPx / 80.0f * size / ANIMORBS_SIZE;
         float top = fillBottom - fillPx;
         float bottom = fillBottom;
         if (bottom > fullBottom) bottom = fullBottom;
         if (top < fullTop)    top = fullTop;
         if (bottom <= top) return;
-        const float vTop = (top - fullTop) / (float)ANIMORBS_SIZE;
-        const float vBottom = (bottom - fullTop) / (float)ANIMORBS_SIZE;
+        const float vTop = (top - fullTop) / size;
+        const float vBottom = (bottom - fullTop) / size;
 
         // Feather the cut edge so it isn't a hard line. The top `feather` px fade
         // alpha 0->1; the rest is solid. Uses a diffuse-modulated vertex format.
         const float feather = (float)kFillFeatherPx;
         float bodyTop = top + feather;
         if (bodyTop > bottom) bodyTop = bottom;
-        const float vBodyTop = (bodyTop - fullTop) / (float)ANIMORBS_SIZE;
+        const float vBodyTop = (bodyTop - fullTop) / size;
 
         OrbVertex2 body[4] = {
             { left,  bodyTop, 0.f, 1.f, 0xFFFFFFFF, 0.f, vBodyTop },
@@ -511,9 +509,9 @@ namespace {
         // Only bother if the cursor overlaps either orb rectangle.
         const int ox = (ScreenWidth - 640) / 2;
         const int oy = (ScreenHeight - 480);
-        const int lifeX = kLifeGuiX + ox, manaX = kManaGuiX + ox, orbY = kOrbGuiY + oy;
-        if (!RectsOverlap(cx, cy, cw, ch, lifeX, orbY, ANIMORBS_SIZE, ANIMORBS_SIZE) &&
-            !RectsOverlap(cx, cy, cw, ch, manaX, orbY, ANIMORBS_SIZE, ANIMORBS_SIZE))
+        const int lifeX = Hud->lifeOrbX + ox, manaX = Hud->manaOrbX + ox, orbY = Hud->orbY + oy;
+        if (!RectsOverlap(cx, cy, cw, ch, lifeX, orbY, Hud->orbSize, Hud->orbSize) &&
+            !RectsOverlap(cx, cy, cw, ch, manaX, orbY, Hud->orbSize, Hud->orbSize))
             return;
 
         // (Re)create the cursor patch texture if it needs to grow.
@@ -767,6 +765,9 @@ namespace {
                             (kb == mx && kb - kg >= kHeadDom && kb - kr >= kHeadDom));
                     dstRow[3] = orbFill ? 0 : 255;
                 }
+                else if (mode == 3) {
+                    dstRow[3] = HudCompact_IsGlobeFront(rx + x, ry + y) ? 255 : 0; // (thmod)
+                }
                 else {
                     dstRow[3] = 255; // opaque
                 }
@@ -807,19 +808,24 @@ namespace {
     {
         const int ox = (ScreenWidth - 640) / 2;
         const int oy = (ScreenHeight - 480);
-        const int lifeX = kLifeGuiX + ox;
-        const int manaX = kManaGuiX + ox;
-        const int orbY = kOrbGuiY + oy;
+        const int lifeX = Hud->lifeOrbX + ox;
+        const int manaX = Hud->manaOrbX + ox;
+        const int orbY = Hud->orbY + oy;
 
-        if (kRedrawHeads) {
+        if (kRedrawHeads && IsHudCompact()) {
+            // (thmod) mode 3: the art says which pixels are in front of the glass, no colour key needed
+            RedrawRectOverOrbs(dev, 0, lifeX, orbY, Hud->orbSize, Hud->orbSize, 3);
+            RedrawRectOverOrbs(dev, 1, manaX, orbY, Hud->orbSize, Hud->orbSize, 3);
+        }
+        else if (kRedrawHeads) {
             // mode 2 = head key: keep static panel art (head), drop globe-fill pixels.
             RedrawRectOverOrbs(dev, 0, lifeX + kHeadOffX, orbY + kHeadOffY, kHeadW, kHeadH, 2);
             RedrawRectOverOrbs(dev, 1, manaX + kHeadOffX, orbY + kHeadOffY, kHeadW, kHeadH, 2);
         }
         if (kRedrawText) {
-            const int ty = ScreenHeight - kTextBaseY - kTextTopOff;
-            const int lifeCx = ScreenWidth / 2 - kTextCenterDX;
-            const int manaCx = ScreenWidth / 2 + kTextCenterDX;
+            const int ty = HudScreenY(Hud->orbNumY) - kTextTopOff;
+            const int lifeCx = HudScreenX(Hud->lifeNumX);
+            const int manaCx = HudScreenX(Hud->manaNumX);
             // mode 1 = brightness key: only the bright digits show, orb shows through.
             RedrawRectOverOrbs(dev, 2, lifeCx - kTextHalfW, ty, kTextHalfW * 2, kTextH, 1, kTextLuma);
             RedrawRectOverOrbs(dev, 3, manaCx - kTextHalfW, ty, kTextHalfW * 2, kTextH, 1, kTextLuma);
@@ -851,8 +857,8 @@ namespace {
                 // intersect tooltip rect with this orb's 88x88 square
                 const int ix = tx > orbX[o] ? tx : orbX[o];
                 const int iy = tyy > orbY ? tyy : orbY;
-                const int ix2 = (tx + tw < orbX[o] + ANIMORBS_SIZE) ? (tx + tw) : (orbX[o] + ANIMORBS_SIZE);
-                const int iy2 = (tyy + th < orbY + ANIMORBS_SIZE) ? (tyy + th) : (orbY + ANIMORBS_SIZE);
+                const int ix2 = (tx + tw < orbX[o] + Hud->orbSize) ? (tx + tw) : (orbX[o] + Hud->orbSize);
+                const int iy2 = (tyy + th < orbY + Hud->orbSize) ? (tyy + th) : (orbY + Hud->orbSize);
                 if (ix2 > ix && iy2 > iy)
                     RedrawRectOverOrbs(dev, 4 + o, ix, iy, ix2 - ix, iy2 - iy, 0);
             }
@@ -1011,8 +1017,8 @@ void AnimOrbs_CaptureKeyBand()
     gKeyBandValid = false;
     if (!(kRedrawHeads || kRedrawText) || !AnimOrbs_Active()) return;
     if (!WorkingSurface) return;
-    gKeyBandX = kLifeGuiX + (ScreenWidth - GUI_Width) / 2;
-    gKeyBandY = kOrbGuiY  + (ScreenHeight - GUI_Height);
+    gKeyBandX = HudScreenX(0);
+    gKeyBandY = HudScreenY(Hud->orbY);
     for (int y = 0; y < kKeyBandH; y++) {
         const int sy = gKeyBandY + y;
         uchar* dst = gKeyBand + (size_t)y * kKeyBandW;
@@ -1033,21 +1039,22 @@ void AnimOrbs_ClearOverlayWells()
     if (!AnimOrbs_Active()) return;
     const int       frame = AnimOrbs_Frame();
     const int       ox = (ScreenWidth - GUI_Width) / 2;
-    const int       y0 = kOrbGuiY + (ScreenHeight - GUI_Height);
-    const int       wellsX[2] = { kLifeGuiX, kManaGuiX };
+    const int       y0 = HudScreenY(Hud->orbY);
+    const int       wellsX[2] = { Hud->lifeOrbX, Hud->manaOrbX };
     OrbSet*         sets[2]  = { &gLife, &gMana };
     for (int w = 0; w < 2; w++) {
         OrbSet& set = *sets[w];
         const uchar* fr = DecodeFrame(set, frame);
         if (!fr) continue;
-        for (int y = 0; y < ANIMORBS_SIZE; y++) {
+        const int size = Hud->orbSize;	// (thmod) nearest frame pixel when the globes are drawn smaller
+        for (int y = 0; y < size; y++) {
             const int sy = y0 + y;
             if (sy < 0 || sy >= ScreenHeight) continue;
-            const uchar* srcRow = fr + (size_t)y * ANIMORBS_SIZE * 4;
+            const uchar* srcRow = fr + (size_t)(y * ANIMORBS_SIZE / size) * ANIMORBS_SIZE * 4;
             uchar* arow = AlphaSurface + WorkingWidth * (Screen_TopBorder + sy) + Screen_LeftBorder + ox + wellsX[w];
             uint*  srow = SpriteLayerSurface + WorkingWidth * (Screen_TopBorder + sy) + Screen_LeftBorder + ox + wellsX[w];
-            for (int x = 0; x < ANIMORBS_SIZE; x++) {
-                if (srcRow[x * 4 + 3] >= kClearGlassAlpha) { arow[x] = 0; srow[x] = 0; }
+            for (int x = 0; x < size; x++) {
+                if (srcRow[x * ANIMORBS_SIZE / size * 4 + 3] >= kClearGlassAlpha) { arow[x] = 0; srow[x] = 0; }
             }
         }
     }
@@ -1065,20 +1072,21 @@ void AnimOrbs_ClearTintWells()
     if (!AnimOrbs_Active()) return;
     const int       frame = AnimOrbs_Frame();
     const int       ox = (ScreenWidth - GUI_Width) / 2;
-    const int       y0 = kOrbGuiY + (ScreenHeight - GUI_Height);
-    const int       wellsX[2] = { kLifeGuiX, kManaGuiX };
+    const int       y0 = HudScreenY(Hud->orbY);
+    const int       wellsX[2] = { Hud->lifeOrbX, Hud->manaOrbX };
     OrbSet*         sets[2]  = { &gLife, &gMana };
     for (int w = 0; w < 2; w++) {
         OrbSet& set = *sets[w];
         const uchar* fr = DecodeFrame(set, frame);
         if (!fr) continue;
-        for (int y = 0; y < ANIMORBS_SIZE; y++) {
+        const int size = Hud->orbSize;	// (thmod) nearest frame pixel when the globes are drawn smaller
+        for (int y = 0; y < size; y++) {
             const int sy = y0 + y;
             if (sy < 0 || sy >= ScreenHeight) continue;
-            const uchar* srcRow = fr + (size_t)y * ANIMORBS_SIZE * 4;
+            const uchar* srcRow = fr + (size_t)(y * ANIMORBS_SIZE / size) * ANIMORBS_SIZE * 4;
             uint* trow = LightTintSurface + WorkingWidth * (Screen_TopBorder + sy) + Screen_LeftBorder + ox + wellsX[w];
-            for (int x = 0; x < ANIMORBS_SIZE; x++) {
-                if (srcRow[x * 4 + 3] >= kClearGlassAlpha) trow[x] = TINT_WHITE;
+            for (int x = 0; x < size; x++) {
+                if (srcRow[x * ANIMORBS_SIZE / size * 4 + 3] >= kClearGlassAlpha) trow[x] = TINT_WHITE;
             }
         }
     }
@@ -1175,8 +1183,8 @@ void AnimOrbs_DrawD3D(IDirect3DDevice9* dev, int targetW, int targetH)
     const int manaRatio = (int)Players[CurrentPlayerIndex].RatioManaGlobe;
     // (th4) the life set follows the panel (WantedLifeFolder). If Health_orb_IA is missing
     // from the data (no frame loaded), the Ice Age globe keeps its static CEL as before.
-    if (gLife.HasArt()) DrawOrbQuad(dev, gLife.tex, kLifeGuiX, kOrbGuiY, lifeRatio);
-    DrawOrbQuad(dev, gMana.tex, kManaGuiX, kOrbGuiY, manaRatio);
+    if (gLife.HasArt()) DrawOrbQuad(dev, gLife.tex, Hud->lifeOrbX, Hud->orbY, lifeRatio);
+    DrawOrbQuad(dev, gMana.tex, Hud->manaOrbX, Hud->orbY, manaRatio);
 
     // Heads + number text must sit on top of the orbs.
     RedrawHeadsAndText(dev);

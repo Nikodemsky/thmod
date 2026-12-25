@@ -411,6 +411,9 @@
     <ClCompile Include="src\CharPanelMore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\HudCompact.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\InventoryPanel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -610,6 +613,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\AnimOrbs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\HudLayout.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\MenuPortrait.h">
