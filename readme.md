@@ -120,6 +120,23 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 All of the "hidden" sublasses can be found under "Outlanders" category in Class selection tab.<br>
 They keep all the native mechanics - it's just have been made easier to find/play them from get-go.
+
+09. **Custom config menu ingame**
+
+* Automatically adds new options from new versions of mod and removes the redundant ones
+* Allows changing options on-the-fly (including resolution / display type)
+* Fallback to the text version of config.ini, if needed
+
+![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
+
+10. Quick character info on ~ hotkey
+
+* Shows much more info
+* Allows to quickly share build info with others
+* The quick info is also added to the player_data_output.txt file in root folder, in case you want to copy specific character info outside the game
+
+![Quick character info](/github-repo-assets/img/quick-info-char.png)
+
 _________________
 
 ### TO DO's
@@ -128,8 +145,6 @@ _________________
 - [ ] Show current debuffs as icons or text infos in UI
 - [ ] Further works on Siegemaster (as of now, it's just baseline)
 - [ ] Rebalance paladin (mostly hammers)
-- [ ] Custom rule for normal mode, allowing to save everywhere (probably same implementation as in Antigrind submod, via GC)
-- [ ] Allow uberbosses in SP (probably also through GC)
 - [ ] Make Midas set actually fully obtainable
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
@@ -159,12 +174,9 @@ _________________
 - [ ] Either additonal coloring for loot or some kind of loot filter system
 - [ ] Temporary buff system from Ogden - maybe cooking from ingredients (original idea from Mordor/TH)
 - [ ] Inventory sorting
-- [ ] Allow jogging/run for SM/Terminator
 - [ ] Allow teleport in Town
 - [ ] More statpoints for shrooms on each difficulty
-- [ ] Double-pistol/Shield for Pistoleer
 - [ ] Quick identify-all and repair-all through hotkeys (for example shift+lclick)
-- [ ] Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
 - [ ] Redesign of the ingame UI (the always visible one)
 - [ ] Shared stash/loot for Multiplayer
@@ -174,18 +186,23 @@ and more.
 
 ## Finshed
 
-- [x] ~~Show current statcap~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~Show current statcap~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
 - [x] ~~Further balance for new hydramancer's synergies~~ Mostly done
-- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~Revamp house textures for Ravenholm~~ done: [pull-2](https://github.com/Nikodemsky/thmod/pull/2/changes) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Fix collision for Ravenholm buildings~~ done: [4693d34](https://github.com/Nikodemsky/thmod/pull/4/changes/4693d34553dede3308488787e20208faf344263c) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: [pull-3](https://github.com/Nikodemsky/thmod/pull/3/changes) / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: [pull-5](https://github.com/Nikodemsky/thmod/pull/5)
-- [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: [pull-6](https://github.com/Nikodemsky/thmod/pull/6)
-- [x] ~~Sessions and deaths number for characters~~ done: [pull-9](https://github.com/Nikodemsky/thmod/pull/9), [pull-10](https://github.com/Nikodemsky/thmod/pull/10); the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
-- [x] ~~New character selection meta info~~ done: [pull-11](https://github.com/Nikodemsky/thmod/pull/11)
-- [x] ~~Come up with proper title for the submod~~ done: It's "Sanctuary".
+- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~Revamp house textures for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/2/changes / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Fix collision for Ravenholm buildings~~ done: https://github.com/Nikodemsky/thmod/pull/4/changes/4693d34553dede3308488787e20208faf344263c / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/3/changes / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/5
+- [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/6
+- [x] ~~Sessions and deaths number for characters~~ done: https://github.com/Nikodemsky/thmod/pull/9, https://github.com/Nikodemsky/thmod/pull/10; the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
+- [x] ~~New character selection meta info~~ done: https://github.com/Nikodemsky/thmod/pull/11
+- [x] ~~Come up with proper title for the submod~~ done: It's "Sanctuary"
+- [x] ~~Custom rule for normal mode, allowing to save everywhere (probably same implementation as in Antigrind submod, via GC)~~ done: https://github.com/Nikodemsky/thmod/pull/23
+- [x] ~~Allow uberbosses in SP (probably also through GC)~~ done: https://github.com/Nikodemsky/thmod/pull/23
+- [x] ~~Allow jogging/run for SM/Terminator~~ done: https://github.com/Nikodemsky/thmod/pull/23
+- [x] ~~Double-pistol/Shield for Pistoleer~~ mostly done: https://github.com/Nikodemsky/thmod/pull/15, still considering the shield
+- [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/thmod/pull/23
 
 _________________
 
@@ -193,7 +210,7 @@ _________________
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
 * Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or plucked by hand
-
+* There might be some issues with languages other than english - there's a lot of new texts, that might not be covered in non-standard language of your choosing - if you find any, please report those as issues tagged appropriately
 _________________
 
 ### Roadmap
