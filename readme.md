@@ -133,7 +133,7 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 * Shows much more info
 * Allows to quickly share build info with others
-* The quick info is also added to the player_data_output.txt file in root folder, in case you want to copy specific character info outside the game
+* The quick info is also added to the `player_data_output.txt` file in root folder, in case you want to copy specific character info outside the game
 
 ![Quick character info](/github-repo-assets/img/quick-info-char.png)
 
@@ -186,13 +186,13 @@ and more.
 
 ## Finshed
 
-- [x] ~~Show current statcap~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~Show current statcap~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
 - [x] ~~Further balance for new hydramancer's synergies~~ Mostly done
-- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2 / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~Revamp house textures for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/2/changes / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Fix collision for Ravenholm buildings~~ done: https://github.com/Nikodemsky/thmod/pull/4/changes/4693d34553dede3308488787e20208faf344263c / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/3/changes / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~Revamp house textures for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/2 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Fix collision for Ravenholm buildings~~ done: https://github.com/Nikodemsky/thmod/pull/4 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
+- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/3 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
 - [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/5
 - [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/6
 - [x] ~~Sessions and deaths number for characters~~ done: https://github.com/Nikodemsky/thmod/pull/9, https://github.com/Nikodemsky/thmod/pull/10; the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
