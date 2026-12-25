@@ -894,32 +894,10 @@ void __fastcall ChangeItemBacklight(int xPos, int yPos, int width, int height, i
 }
 
 //----- (0041F147) --------------------------------------------------------
-void DrawBeltInventory()
+// (thmod) can the item on the cursor go to the belt (split from DrawBeltInventory)
+bool IsHeldItemForBelt( const Item& curItem )
 {
-	Player& player = Players[CurrentPlayerIndex];
-	int curScrX = CursorX + Screen_LeftBorder;
-	int curScrY = CursorY + Screen_TopBorder;
-	int shadowColor = -1;
-	bool useRecolor = true;
-	extern bool InventoryTurnOffRedColorItems;
-
-	// (rt) same as the inventory drawing: optimized by computing cell coordinates instead of storing them
-	// (rt) and the drawing is the same too, except a digit is drawn in the bottom-right corner of the cells
-	// (rt) that hold a usable item
-	if( TalkPanelMode ){
-		return;
-	}
-	CopyFromMainPanelToWorkingSurface(205, 21, 232, 28, 269 + (Screen_LeftBorder - 64), 517);
-
-	for( int i = 0; i < IS_8_Belt_Count; ++i ){
-		Item& item = player.BeltInventory[i];
-		int cellLeft = Belt->rect.Left + i * (CELL_SIZE + 1);
-
-		// (rt) Highlight items on the belt
-		Item& curItem = player.ItemOnCursor;
-		useRecolor = true;
-
-		if (Cur.GraphicsID >= CM_12_ITEMS_PICS_START
+	return Cur.GraphicsID >= CM_12_ITEMS_PICS_START
 			&& curItem.ItemCode == IC_0_OTHER
 			&& curItem.TypeID == ITEM_3_JEWELRY_POTION_RELICT
 			&& is(curItem.MagicCode,
@@ -950,7 +928,37 @@ void DrawBeltInventory()
 				MC_48_RUNE_OF_LIGHTNING,
 				MC_49_RUNE_OF_SHOCK,
 				MC_50_RUNE_OF_BLAZE,
-				MC_51_RUNE_OF_STONE ) ) {
+				MC_51_RUNE_OF_STONE );
+}
+
+void DrawBeltInventory()
+{
+	Player& player = Players[CurrentPlayerIndex];
+	int curScrX = CursorX + Screen_LeftBorder;
+	int curScrY = CursorY + Screen_TopBorder;
+	int shadowColor = -1;
+	bool useRecolor = true;
+	extern bool InventoryTurnOffRedColorItems;
+
+	// (rt) same as the inventory drawing: optimized by computing cell coordinates instead of storing them
+	// (rt) and the drawing is the same too, except a digit is drawn in the bottom-right corner of the cells
+	// (rt) that hold a usable item
+	if( IsHudCompact() ){ HudCompact_DrawBelt(); return; } // (thmod)
+	if( TalkPanelMode ){
+		return;
+	}
+	const HudRect& cells = Hud->beltArt; // (thmod) panel art row 0 = GUI row GUI_Height - GUI_MainPanelHeight
+	CopyFromMainPanelToWorkingSurface(cells.x, cells.y - HUD_ART_Y, cells.w, cells.h, cells.x + Screen_LeftBorder, cells.y + Screen_TopBorder);
+
+	for( int i = 0; i < IS_8_Belt_Count; ++i ){
+		Item& item = player.BeltInventory[i];
+		int cellLeft = Belt->rect.Left + i * (CELL_SIZE + 1);
+
+		// (rt) Highlight items on the belt
+		Item& curItem = player.ItemOnCursor;
+		useRecolor = true;
+
+		if( IsHeldItemForBelt( curItem ) ){
 			shadowColor = blColor.overcells;
 			// if (!curItem.IsReqMet) shadowColor = 208;			
 			if (curScrX >= cellLeft - 14

@@ -214,6 +214,7 @@
     <ClCompile Include="src\CastSprites.cpp" />
     <ClCompile Include="src\CharPanel.cpp" />
     <ClCompile Include="src\CharPanelMore.cpp" />
+    <ClCompile Include="src\HudCompact.cpp" />
     <ClCompile Include="src\CharSlots.cpp" />
     <ClCompile Include="src\CodeSave.cpp" />
     <ClCompile Include="src\Config.cpp" />
@@ -357,6 +358,7 @@
   <ItemGroup>
     <ClInclude Include="src\BitsBytes.h" />
     <ClInclude Include="src\AnimOrbs.h" />
+    <ClInclude Include="src\HudLayout.h" />
     <ClInclude Include="src\MenuPortrait.h" />
     <ClInclude Include="src\LangPack.h" />
     <ClInclude Include="src\LinuxCompat.h" />

@@ -27,6 +27,13 @@ python tools/pack_assets.py assets/TH_ns_assets my_assets -o TH_ns_assets.mor
 The script writes a plain MPQ v1 archive like `TH4data.mor` (uncompressed, with a listfile, so MPQ
 editors show the folders and file names) and reads every file back to check it before it reports success.
 
+## Compact bottom panel
+
+`CtrlPan\HudCompact.CEL`, `HudCompactButtons.CEL` and `HudChat.CEL` are the art of the small bottom panel
+(Options > Interface > HUD Type, `set HudType Compact` in config.ini). If one of them is missing, the panel
+of the original game is used. The frames are listed at the top of `src/HudCompact.cpp`, the positions are
+in `src/HudLayout.h`.
+
 ## Pistoleer look
 
 A Guardian with the **Pistoleer** trait is drawn from his own warrior sprites instead of the

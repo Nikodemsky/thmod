@@ -32,7 +32,7 @@ BaseSlot BaseSlots[IS_count] = {
   //{ IS_RightHand2, 249,  32,  2, 4, SL_WEAPON, EL_1_ONE_HANDED },
   //{ IS_RightHand3, 249,  32,  2, 4, SL_WEAPON, EL_1_ONE_HANDED },
 	{ IS_Inventory,   17, 222, 10, 7, SL_INV,    EL_7_INVENTORY  },
-	{ IS_Belt,       205,  20,  8, 1, SL_INV,    EL_8_BELT,      MainPanelRect },
+	{ IS_Belt,         0,   0,  8, 1, SL_INV,    EL_8_BELT,      MainPanelRect }, // (thmod) place and shape: Hud (HudLayout.h), see SetupInvPanel
 	{ IS_Talisman,    17, 222, 10, 7, SL_INV,    EL_7_INVENTORY  }, // (rt) sigils can go into the normal one, but will only work in the additional one?
 };
 // (rt) data versioning must be added before extending the structs in th2
@@ -56,6 +56,10 @@ void SetupInvPanel(int playerIndex)
 	ItemCells.clear();
 
 	for( BaseSlot base: BaseSlots ){
+		if( base.id == IS_Belt ){ // (thmod) the slot is relative to MainPanelRect, which is the bottom GUI_MainPanelHeight rows
+			base.x = Hud->beltX[0]; base.y = Hud->beltY[0] - HUD_ART_Y;
+			base.c = Hud->beltCols; base.r = Hud->beltRows;
+		}
 		
 		//---------------------------------
 		if (Players && playerIndex >= 0 && playerIndex < PlayersMax_4) {// was just "Players" check up to v0.387
@@ -100,6 +104,7 @@ void SetupInvPanel(int playerIndex)
 		// TODO: check this out
 		short w = CELL_SIZE + (base.equipLoc >= EL_7_INVENTORY); // (rt) Slots are 28px wide, inventory and belt 29px
 		short h = CELL_SIZE + (base.equipLoc == EL_7_INVENTORY); // (rt) 28 px Inventory cells are 29px high
+		if( base.id == IS_Belt ){ w = Hud->beltCellW; h = Hud->beltCellH; } // (thmod)
 
 		DisplayObject rect;
 		rect.Left   = base.x + base.panel.Left + Screen_LeftBorder;
@@ -113,6 +118,7 @@ void SetupInvPanel(int playerIndex)
 		for( short r = 0; r < base.r; ++r ) for( short c = 0; c < base.c; ++c ){
 			short x = base.x + c * w;
 			short y = base.y + r * h;
+			if( base.id == IS_Belt ){ x = Hud->beltX[c]; y = Hud->beltY[r] - HUD_ART_Y; } // (thmod)
 			ItemCells.emplace_back(ItemCell{x, y, w, h, r, c, Slots.back()});
 		}
 	}
@@ -288,6 +294,9 @@ static bool CursorPointsAtCell(int mX, int mY, const ItemCell& cell) {
 	return true;
 }
 
+// (thmod) the compact panel has two rows of belt cells
+static int BeltIndex( const ItemCell& cell ){ return cell.r * Hud->beltCols + cell.c; }
+
 static ItemCell * GetCellUnderCursor(int mX, int mY) {
 	ItemCell* foundCell = nullptr;
 	for (ItemCell& cell : ItemCells) {
@@ -383,7 +392,7 @@ int __fastcall TakeInvItemToCursor( int playerIndex, int mX, int mY, bool gearSw
 			}
 		}
 	}else{ // belt
-		Item& item = player.BeltInventory[cell.c];
+		Item& item = player.BeltInventory[BeltIndex(cell)];
 		if( item.ItemCode != IC_M1_NONE ){
 			cursorItem = item;
 			item.ItemCode = IC_M1_NONE;
@@ -605,7 +614,7 @@ void __fastcall PutCursorItemToInv( int playerIndex, int mX, int mY )
 	Item& bodyItem = player.OnBodySlots[ slot.id ];
 	Item& leftHand = player.OnBodySlots[ IS_LeftHand ];
 	Item& rightHand = player.OnBodySlots[ IS_RightHand ];
-	Item& beltItem = player.BeltInventory[ cell.c ];
+	Item& beltItem = player.BeltInventory[ cell.slot.id == IS_Belt ? BeltIndex(cell) : 0 ]; // (thmod) used only for the belt
 
 	if( slot.slotType != SL_INV && cursorItem.SpellIndex && cursorItem.CurCharges > 0 ){
 		player.CurrentSpellIndex = cursorItem.SpellIndex;
@@ -923,11 +932,11 @@ int GetSlotMouseAbove_Inv()
 		item = &currentSlots[itemIndex];
 		// (rt) Add the item's bounding square.
 	}else{ // belt
-		item = &player.BeltInventory[cell.c];
-		if( player.BeltInventory[cell.c].ItemCode == IC_M1_NONE ){
+		item = &player.BeltInventory[BeltIndex(cell)];
+		if( item->ItemCode == IC_M1_NONE ){
 			return -1;
 		}
-		invIndex = cell.c + IS_50_47_Belt_Start;
+		invIndex = BeltIndex(cell) + IS_50_47_Belt_Start;
 	}
 
 	if( invIndex < IS_Inventory ){

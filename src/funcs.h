@@ -2595,6 +2595,7 @@ int GetChainActivationRadius(); // Missile.cpp
 void __fastcall CalcBaseLifeMana(int playerIndex, int vitality, int magic, int clvl, int& life, int& mana); // Player.cpp
 void ToggleCharMorePanel();
 void CharPanelMore_Draw();
+void SetupPanelButtons(); // Panel.cpp
 void CharPanelMore_LoadGfx();
 void CharPanelMore_FreeGfx();
 void CharPanelTabs_Setup();

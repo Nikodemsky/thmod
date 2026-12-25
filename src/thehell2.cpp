@@ -488,25 +488,26 @@ void DrawXpBar()
 
 	if (charLevel >= PlayerMaxLevel() || player.Xp < prevLvlUp) return;
 
+	const HudRect& bar = Hud->xp;	// (thmod)
 	int barSize;
 	uchar barColor;
 	i64 topValue = nextLvlUp - prevLvlUp;
 	i64 curValue = player.Xp - prevLvlUp;
 
 	if (curValue < topValue) {
-		barSize = int(curValue * 300 / topValue);
-		barColor = barSize > 297 ? 146 : 196 - barSize / 60 % 5;
+		barSize = int(curValue * bar.w / topValue);
+		barColor = barSize > bar.w - 3 ? 146 : 196 - barSize / (bar.w / 5) % 5;
 	}
 	else {
-		barSize = 300;
+		barSize = bar.w;
 		barColor = 138;
 	}
 
-	int xPos = (ScreenWidth - GUI_Width) / 2 + 172 + Screen_LeftBorder;
-	int yPos = ScreenHeight - GUI_Height + 472 + Screen_TopBorder;
+	int xPos = HudScreenX(bar.x) + Screen_LeftBorder;
+	int yPos = HudScreenY(bar.y) + Screen_TopBorder;
 	uchar* barStart;
 
-	for (int i = 0; i < 2; ++i) {
+	for (int i = 0; i < bar.h; ++i) {
 		barStart = &WorkingSurface[YOffsetHashTable[yPos + i] + xPos];
 		memset(barStart, barColor, barSize);
 	}
@@ -528,7 +529,7 @@ int __fastcall VariatePotionsByDifficulty( int randAdd, int addFromMax )
 //----- (00708E60) --------------------------------------------------------
 bool Belt5_8Fix()
 {
-	return CursorY >= ScreenHeight - GUI_Height + 352 || CursorX <= GUI_PanelWidth + ScreenWidth - GUI_Width;
+	return CursorY >= HudScreenY(Hud->art.y) || CursorX <= GUI_PanelWidth + ScreenWidth - GUI_Width;
 }
 
 //----- (00708E90) --------------------------------------------------------

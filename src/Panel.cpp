@@ -23,10 +23,10 @@ int InfoLineYOffsets[5][5] = {// (rt) reworked original offset array; only y cha
 // (rt) optimization
 __forceinline bool CursorIntoSpellIcon()
 {
-	int spellIconLeft = 565 + (ScreenWidth - GUI_Width) / 2;
-	int spellIconUp = 416 + ScreenHeight - GUI_Height;
-	int spellIconWidth = 56;
-	int spellIconHeight = 56;
+	int spellIconLeft = HudScreenX(Hud->spell.x);
+	int spellIconUp = HudScreenY(Hud->spell.y);
+	int spellIconWidth = Hud->spell.w;
+	int spellIconHeight = Hud->spell.h;
 	int spellIconRight = spellIconLeft + spellIconWidth;
 	int spellIconDown = spellIconUp + spellIconHeight;
 
@@ -36,10 +36,10 @@ __forceinline bool CursorIntoSpellIcon()
 // (rt) optimization
 bool CursorIntoBelt()
 {
-	int const beltLeft = 191 + (ScreenWidth - GUI_Width) / 2;
-	int const beltWidth = 248;
-	int const beltTop = 353 + ScreenHeight - GUI_Height;
-	int const beltHeight = 31;
+	int const beltLeft = HudScreenX(Hud->beltHit.x);
+	int const beltWidth = Hud->beltHit.w;
+	int const beltTop = HudScreenY(Hud->beltHit.y);
+	int const beltHeight = Hud->beltHit.h;
 	int x = CursorX;
 	int y = CursorY;
 	if (Cur.GraphicsID >= CM_12_ITEMS_PICS_START) {
@@ -64,10 +64,10 @@ bool CursorIntoMainPanelButton(Button& b)
 // (rt) optimization
 bool CursorIntoLevelUpButton()
 {
-	int buttonLeft = 40 + (ScreenWidth - GUI_Width) / 2;
-	int buttonUp = 313 + ScreenHeight - GUI_Height;
-	int buttonWidth = 41;
-	int buttonHeight = 22;
+	int buttonLeft = HudScreenX(Hud->statUp.x);
+	int buttonUp = HudScreenY(Hud->statUp.y);
+	int buttonWidth = Hud->statUp.w;
+	int buttonHeight = Hud->statUp.h;
 	int buttonRight = buttonLeft + buttonWidth;
 	int buttonDown = buttonUp + buttonHeight;
 
@@ -503,7 +503,9 @@ void DrawSpellButton()
 	else {
 		iconIndex = getSpellIcon(spellNum);
 	}
-	DrawSpellIcon(565 + Screen_LeftBorder + (ScreenWidth - GUI_Width) / 2, 471 + Screen_TopBorder + ScreenHeight - GUI_Height, Data_SpelIconCEL, iconIndex, 56, spellType);
+	if (IsHudCompact()) { HudCompact_DrawSpell(iconIndex, spellType); return; } // (thmod)
+	DrawSpellIcon(HudScreenX(Hud->spell.x) + Screen_LeftBorder, HudScreenY(Hud->spell.y + Hud->spell.h - 1) + Screen_TopBorder,
+		Data_SpelIconCEL, iconIndex, Hud->spell.w, spellType);
 }
 
 //----- (00403CCD) --------------------------------------------------------
@@ -904,7 +906,7 @@ void __fastcall PutWithAlpha(uchar* srcSurface, int srcWidth, int srcOffset, uch
 //----- (0040468D) -------------------------------------------------------- interface
 void DrawLifeGlobeTop()
 {
-	if (!IsInterface) return;
+	if (!IsInterface || IsHudCompact()) return;
 	Player& player = Players[CurrentPlayerIndex];
 	if (player.MaxCurLife > 0) {
 		player.RatioLifeGlobe = ftol(double(player.CurLife) / double(player.MaxCurLife) * 80.);
@@ -927,6 +929,10 @@ void DrawLifeGlobeTop()
 void DrawLifeGlobeBottom()
 {
 	Player& player = Players[CurrentPlayerIndex];
+	if (IsHudCompact()) { // (thmod) the globe itself is a part of HudCompact_DrawPanel
+		if (ShowNumbersOnHealth) HudCompact_DrawNumber(Hud->lifeNumX, player.CurLife >> 6);
+		return;
+	}
 	int lifeOrbHeight;
 	if (player.MaxCurLife > 0) {
 		lifeOrbHeight = ftol(double(player.CurLife) / double(player.MaxCurLife) * 80.0);
@@ -963,7 +969,7 @@ void DrawLifeGlobeBottom()
 //----- (004047E7) -------------------------------------------------------- interface
 void DrawManaGlobeTop()
 {
-	if (!IsInterface) return;
+	if (!IsInterface || IsHudCompact()) return;
 	Player& player = Players[CurrentPlayerIndex];
 	// (rt) in TH 1 this function, unlike the other three globe functions, has no ratio calculation for some reason
 	// (rt) but if this block is removed, the mana orb is drawn without its top, while TH 1 draws it correctly; the cause is not found yet
@@ -1029,6 +1035,11 @@ void DrawManaGlobeBottom()
 		ratioManaGlobe = 0;
 	}
 	Players[CurrentPlayerIndex].RatioManaGlobe = ratioManaGlobe;
+	if (IsHudCompact()) { // (thmod) the globe itself is a part of HudCompact_DrawPanel
+		if (ShowNumbersOnMana) HudCompact_DrawNumber(Hud->manaNumX, player.CurMana >> 6);
+		DrawSpellButton();
+		return;
+	}
 	if (ratioManaGlobe > 69) {
 		ratioManaGlobe = 69;// (rt) Magic number: how far the orb sinks below the panel. Should be moved into constants
 	}
@@ -1135,7 +1146,9 @@ void MayBeViewInit()
 	MaybeNeedDrawInfoPanel = 0;
 	IsCursorOnLevelUpButton = false;
 	IsCursorOnPerkUpButton = false;
+	HudCompact_LoadGfx(); // (thmod)
 	InitPanelButtons();
+	Hud_Apply();
 	Data_CharButCEL = (char*)LoadFile("Data\\CharBut.CEL");
 	AttributeUpAvail[0] = 0;
 	AttributeUpAvail[1] = 0;
@@ -1288,18 +1301,8 @@ void SetupDisplayObjects()
 // A vertical bar on the main panel showing how LIT the Thief's tile is. Full dark: no bar.
 // Fully lit: full bar, gold. LightMap semantics: 0 = fully lit .. 15 = pitch dark (see the
 // darkLevel memset in GenerateMap.cpp), so displayed level = 15 - LightMap[tile].
-// POSITION/SIZE: SAME coordinate frame as the ModButtons table in dataseg.cpp (buttons at
-// x=7..82, MENU at y=444, TALK/CHAT column at x=87..120), mapped to the surface with the
-// EXACT formula the button draw uses (Surface_DrawCEL call in DrawButtons: +Screen_LeftBorder,
-// +(ScreenWidth-GUI_Width)/2, +178, +ScreenHeight-GUI_Height). v1 used the panel-blit frame
-// and landed among the buttons -- do not go back to that. These constants are MEANT to be
-// eyeballed and tuned freely; current guess: right of the TALK/CHAT column, under the orb.
-enum {
-	THIEF_BAR_X = 86,	// ModButtons-frame X: snug to the G/S column (ends x=82)
-	THIEF_BAR_Y = 400,	// ModButtons-frame Y of bar TOP
-	THIEF_BAR_W = 6,
-	THIEF_BAR_H = 56,	// bar grows upward from its bottom edge as light increases
-};
+// POSITION/SIZE: (thmod) Hud->thief (HudLayout.h). MEANT to be eyeballed and tuned freely.
+// The bar grows upward from its bottom edge as light increases.
 void DrawThiefLightLevelBar()
 {
 	if( !HasTrait(CurrentPlayerIndex, TraitId::Thief) ) return;
@@ -1307,13 +1310,14 @@ void DrawThiefLightLevelBar()
 	if( !In112(player.Row, player.Col) ) return;
 	int lightLevel = 15 - LightMap[player.Row][player.Col];	// 0 = full dark .. 15 = fully lit
 	LimitToRange(lightLevel, 0, 15);
+	const HudRect& bar = Hud->thief;
 	// thin (1px) outline around the gauge, ALWAYS drawn while the trait is active -- so the
 	// player sees the empty gauge in full darkness instead of nothing at all
 	{
 		const uchar outlineColor = 203; // dark gold, from the same stable ramp as the fill
-		int oX = THIEF_BAR_X + Screen_LeftBorder + (ScreenWidth - GUI_Width) / 2 - 1;
-		int oY = THIEF_BAR_Y + 178 + ScreenHeight - GUI_Height - 1;
-		int oW = THIEF_BAR_W + 2, oH = THIEF_BAR_H + 2;
+		int oX = HudScreenX(bar.x) + Screen_LeftBorder - 1;
+		int oY = HudScreenY(bar.y) + Screen_TopBorder - 1;
+		int oW = bar.w + 2, oH = bar.h + 2;
 		for( int x = 0; x < oW; x++ ){
 			WorkingSurface[oX + x + WorkingWidth *  oY          ] = outlineColor;
 			WorkingSurface[oX + x + WorkingWidth * (oY + oH - 1)] = outlineColor;
@@ -1350,13 +1354,12 @@ void DrawThiefLightLevelBar()
 		else if( lightLevel >=  5 ) color = 194;	// lit        (L188)
 		else                        color = 196;	// just revealed 3-4 (L140)
 	}
-	int filled = THIEF_BAR_H * lightLevel / 15;
-	// mirror the button-draw mapping exactly (see Surface_DrawCEL call in DrawButtons)
-	int dstX = THIEF_BAR_X + Screen_LeftBorder + (ScreenWidth - GUI_Width) / 2;
-	int dstY = THIEF_BAR_Y + 178 + ScreenHeight - GUI_Height;
-	for( int y = THIEF_BAR_H - filled; y < THIEF_BAR_H; y++ ){
+	int filled = bar.h * lightLevel / 15;
+	int dstX = HudScreenX(bar.x) + Screen_LeftBorder;
+	int dstY = HudScreenY(bar.y) + Screen_TopBorder;
+	for( int y = bar.h - filled; y < bar.h; y++ ){
 		int rowOfs = dstX + WorkingWidth * (dstY + y);
-		for( int x = 0; x < THIEF_BAR_W; x++ ){
+		for( int x = 0; x < bar.w; x++ ){
 			WorkingSurface[rowOfs + x] = color;
 			// Approach B (A8L8): keep the bar at full brightness like other panel pixels
 			if( LightSurface ) LightSurface[rowOfs + x] = 0;
@@ -1373,7 +1376,8 @@ void DrawMainPanel()
 	// (Draw.cpp ~6749/6751) while Terminator Seeing calls it AFTER (~6772) -- see the
 	// note beside AnimOrbs_InvalidateKeyBand.
 	AnimOrbs_InvalidateKeyBand();
-	CopyFromMainPanelToWorkingSurface(0, MainPanelSelector + 16, GUI_Width/*ScreenWidth*/, 128, Screen_LeftBorder, 512);
+	if (IsHudCompact()) HudCompact_DrawPanel(); // (thmod)
+	else CopyFromMainPanelToWorkingSurface(0, MainPanelSelector + 16, GUI_Width/*ScreenWidth*/, 128, Screen_LeftBorder, 512);
 	DrawInfoPanel();
 	DrawThiefLightLevelBar();	// (th4) THIEF: no-op for everyone else
 }
@@ -1388,7 +1392,24 @@ void InitPanelButtons()
 	CtrlPan_P8But2CEL = (char*)LoadFile("CtrlPan\\P8But2.CEL");
 	CtrlPan_TalkButtCEL = (char*)LoadFile("CtrlPan\\TalkButt.CEL");
 	CtrlPan_LogButtonCEL = (char*)LoadFile("data\\logbutton.cel");
+	SetupPanelButtons();
+}
+
+//----- (thmod) -----------------------------------------------------------
+static void SetPvPButtonPics()
+{
+	const int first = IsHudCompact() ? 21 : 3; // peaceful up, down, hostile up, down
+	Buttons[B_PVP].pic[0] = IsPlayerFriendly ? first     : first + 2;
+	Buttons[B_PVP].pic[1] = IsPlayerFriendly ? first + 1 : first + 3;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The part of InitPanelButtons that depends on the layout: also called when the HUD type changes
+void SetupPanelButtons()
+{
 	Buttons = ModButtons;
+	if (IsHudCompact()) HudCompact_SetupButtons();
+	SetPvPButtonPics();
 	MainPanelButtonFlag = 0;
 	for (auto& b : Buttons) {
 		b.pressed = 0;
@@ -1733,8 +1754,7 @@ void  TogglePvP()
 	IsPlayerFriendly = !IsPlayerFriendly;
 	Players[CurrentPlayerIndex].IsPlayerEnemy = !IsPlayerFriendly;//Update current player's PvP state LOCALLY, then force sync elsewhere
 	SendCmdPvP(0, CurrentPlayerIndex, Players[CurrentPlayerIndex].IsPlayerEnemy);
-	Buttons[B_PVP].pic[0] = IsPlayerFriendly ? 3 : 5;
-	Buttons[B_PVP].pic[1] = IsPlayerFriendly ? 4 : 6;
+	SetPvPButtonPics();
 	PlayGlobalSound(S_75_I_TITLEMOV);
 }
 
@@ -1773,6 +1793,7 @@ void FreePanels()
 	FreeMemZero(FontSpriteSmall);
 	FreeMemZero(Data_CharCEL);
 	CharPanelMore_FreeGfx(); // (thmod)
+	HudCompact_FreeGfx(); // (thmod)
 	FreeMemZero(Data_SpelIconCEL_2);
 	FreeMemZero(Data_SpelIconCEL);
 	FreeMemZero(Data_HotkeyIconsCEL);
@@ -1975,7 +1996,8 @@ void DrawInfoPanel()
 	}
 LABEL_34:
 	if (InfoPanelHeader[0] || InfoPanelLinesUsed) {
-		InfoPanel_Draw();
+		if (IsHudCompact()) HudCompact_QueueInfoTip(); // (thmod) no text field on the small panel: a tooltip at the cursor
+		else InfoPanel_Draw();
 	}
 }
 
@@ -2263,19 +2285,18 @@ void DrawLevelUpButton()
 	else {
 		picNumber = 3;
 	}
-	DrawText((ScreenWidth - GUI_Width) / 2, 303 + ScreenHeight - GUI_Height, 120 + (ScreenWidth - GUI_Width) / 2, L("Stats"), 0);
-	DrawPlusCEL(40 + (ScreenWidth - GUI_Width) / 2, 335 + ScreenHeight - GUI_Height, picNumber);
+	const HudRect& text = Hud->statUpText;
+	DrawText(HudScreenX(text.x), HudScreenY(text.y), HudScreenX(text.x + text.w), L("Stats"), 0);
+	DrawPlusCEL(HudScreenX(Hud->statUp.x), HudScreenY(Hud->statUp.y + Hud->statUp.h), picNumber);
 }
-
-const int perksUpXOffset = 530;
 
 //----- (th2) -------------------------------------------------------------
 bool CursorIntoPerkUpButton()
 {
-	int buttonLeft = perksUpXOffset + 40 + (ScreenWidth - GUI_Width) / 2;
-	int buttonUp = 313 + ScreenHeight - GUI_Height;
-	int buttonWidth = 41;
-	int buttonHeight = 22;
+	int buttonLeft = HudScreenX(Hud->perkUp.x);
+	int buttonUp = HudScreenY(Hud->perkUp.y);
+	int buttonWidth = Hud->perkUp.w;
+	int buttonHeight = Hud->perkUp.h;
 	int buttonRight = buttonLeft + buttonWidth;
 	int buttonDown = buttonUp + buttonHeight;
 
@@ -2316,8 +2337,9 @@ void DrawPerkUpButton()
 		picNumber = 3;
 	}
 
-	DrawText(perksUpXOffset + (ScreenWidth - GUI_Width) / 2, 303 + ScreenHeight - GUI_Height, perksUpXOffset + 120 + (ScreenWidth - GUI_Width) / 2, L("Perks"), 0);
-	DrawPlusCEL(perksUpXOffset + 40 + (ScreenWidth - GUI_Width) / 2, 335 + ScreenHeight - GUI_Height, picNumber);
+	const HudRect& text = Hud->perkUpText;
+	DrawText(HudScreenX(text.x), HudScreenY(text.y), HudScreenX(text.x + text.w), L("Perks"), 0);
+	DrawPlusCEL(HudScreenX(Hud->perkUp.x), HudScreenY(Hud->perkUp.y + Hud->perkUp.h), picNumber);
 }
 
 //----- (004069B9) --------------------------------------------------------
@@ -2649,6 +2671,7 @@ void DrawTalkPanel()
 	if (!TalkPanelMode) {
 		return;
 	}
+	if (IsHudCompact()) { HudCompact_DrawChat(); return; } // (thmod)
 	int startX = 111 + Screen_LeftBorder; // th 175
 	CopyFromMainPanelToWorkingSurface(175, MainPanelSelector + 20, 294, 5, 175 + Screen_LeftBorder, 516); // (rt) The topmost line
 	for (int i = 0; i < 10; i++) {
@@ -2737,7 +2760,7 @@ char* DrawTalkText(const char* pszStr, int x, int y, long* plOffset, char fontCo
 //----- (00407745) -------------------------------------------------------- interface
 bool TalkPanel_CheckMouseClick()
 {
-	if (!TalkPanelMode) {
+	if (!TalkPanelMode || IsHudCompact()) { // (thmod) the small chat window has no VOICE buttons
 		return 0;
 	}
 
@@ -2755,7 +2778,7 @@ bool TalkPanel_CheckMouseClick()
 //----- (004077A0) -------------------------------------------------------- interface
 void TalkPanel_LButtonUp()
 {
-	if (!TalkPanelMode) {
+	if (!TalkPanelMode || IsHudCompact()) {
 		return;
 	}
 

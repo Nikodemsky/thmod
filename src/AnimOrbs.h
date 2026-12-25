@@ -35,14 +35,7 @@ struct IDirect3DDevice9;
 #define ANIMORBS_FRAME_COUNT  1500
 #define ANIMORBS_SIZE         88
 
-// Globe well placement in GUI space, shared with Draw.cpp (which clears the
-// alpha overlay under the wells so the semi-transparent glass never reveals an
-// occluded sprite). Keep in sync with the orb quad placement in AnimOrbs.cpp.
-extern const int kLifeGuiX;   // life globe well, panel X
-// mana globe well, panel X
-extern const int kManaGuiX;
-// panel Y of orb well top
-extern const int kOrbGuiY;
+// (thmod) Globe well placement: Hud->orbSize, lifeOrbX, manaOrbX, orbY (HudLayout.h).
 
 // Default animation rate. Tunable at runtime via AnimOrbs_SetFps() (trial & error).
 #define ANIMORBS_DEFAULT_FPS  1

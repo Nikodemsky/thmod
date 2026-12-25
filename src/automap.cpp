@@ -1762,7 +1762,7 @@ bool isPointInPanel( int x, int y )
     {
         return  true;
     }
-    if( yS >= ScreenHeight - 136 && x >= (WorkingWidth - GUI_Width) / 2 && x <= (WorkingWidth - GUI_Width) / 2 + GUI_Width )
+    if( IsHudCompact() ? HudCompact_HidesMap( xS, yS ) : yS >= HudScreenY(Hud->art.y - 8) && x >= HudScreenX(Hud->art.x) + Screen_LeftBorder && x <= HudScreenX(Hud->art.x + Hud->art.w) + Screen_LeftBorder )
     {
         return true;
     }
@@ -1826,9 +1826,34 @@ void __fastcall AutomapDrawPoint( int xPos, int yPos )
 	//}
 }
 
+static void AutomapDrawLinePart( int x1, int y1, int x2, int y2, uchar color );
+
+//----- (thmod) -----------------------------------------------------------
+// The blended map is drawn over the finished frame, so nothing of it may lie on the panel. A line with
+// an end on the classic panel is left out. The compact panel is not a rectangle and has the world right
+// next to it: there the line is cut at the edge of the panel, pixel by pixel.
+void __fastcall AutomapDrawLine( int x1, int y1, int x2, int y2, uchar color )
+{
+	const int shift = AutomapShadowPass ? 1 : 0; // the shadow is drawn one pixel lower and to the right
+	if( ! MapBlend || ! DrawMode || ! IsHudCompact()
+	 || ! HudCompact_IsNear( min( x1, x2 ) - Screen_LeftBorder, min( y1, y2 ) - Screen_TopBorder, max( x1, x2 ) - Screen_LeftBorder + 1, max( y1, y2 ) - Screen_TopBorder + 1 ) ){
+		AutomapDrawLinePart( x1, y1, x2, y2, color );
+		return;
+	}
+	const int dx = x2 - x1, dy = y2 - y1, steps = max( abs( dx ), abs( dy ) );
+	auto at = [ steps ]( int from, int delta, int i ){ return from + ( steps ? (int) floor( double( delta ) * i / steps + 0.5 ) : 0 ); };
+	int first = -1; // start of the visible part
+	for( int i = 0; i <= steps + 1; ++i ){
+		const bool isSeen = i <= steps && ! HudCompact_HidesMap( at( x1, dx, i ) + shift - Screen_LeftBorder, at( y1, dy, i ) + shift - Screen_TopBorder );
+		if( isSeen ){ if( first < 0 ) first = i; continue; }
+		if( first >= 0 ) AutomapDrawLinePart( at( x1, dx, first ), at( y1, dy, first ), at( x1, dx, i - 1 ), at( y1, dy, i - 1 ), color );
+		first = -1;
+	}
+}
+
 // (rt) the function is completely rewritten, following Bresenham's algorithm.
 //----- (00419AAF) --------------------------------------------------------
-void __fastcall AutomapDrawLine( int x1, int y1, int x2, int y2, uchar color )
+static void AutomapDrawLinePart( int x1, int y1, int x2, int y2, uchar color )
 {
 	if( AutomapShadowPass ){ ++x1; ++y1; ++x2; ++y2; color = 0; }	// (th4) AUTOMAP SHADOW (entry 0 = black)
 	AutomapCurrentDrawColor = color;

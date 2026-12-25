@@ -84,6 +84,7 @@ set showMonsterHealthBar on // toggle displaying monster info above their heads,
 set AlternativeMonsterBarBorder on // set to 'off' if you want rectangular border around monster hp bar (on by default)
 set showVersionOnScreen off // set to 'on' to see game version and more on the top of the screen (off by default)
 set RedInactiveSpellIcons off // shows inactive spell icons in red if 'on', grey if 'off' (off by default)
+set HudType Default // bottom panel: 'Default' or 'Compact', a smaller one that covers less of the screen (needs Sanctuary.mor)
 set centeredpanels off // toggle panels layout mode (centered: on, album: off) (off by default)
 set NpcSign on // show exclamation marks above NPCs if they have a quest or message for you (on by deafult)
 set ShowObjectsOnMiniMap off // 'on' makes highlight chests and barrels on automap in all modes, 'off' leaves that active only in Ironman and Survival modes
