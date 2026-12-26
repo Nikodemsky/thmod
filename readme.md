@@ -170,6 +170,7 @@ _________________
 - [ ] Make Midas set actually fully obtainable
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
+- [ ] Update languages packs with missing strings
 
 ## Under Consideration
 
@@ -208,6 +209,7 @@ and more.
 
 - [ ] More custom sprites for characters
 - [ ] Auto-updater (probably Windows only, maybe with some kind of compability layer for Linux)
+- [ ] Change the engine to actually draw interface and fonts, instead of upscaling static images for every single thing
 
 ## Finished
 
@@ -259,9 +261,11 @@ _________________
 \- [Samuel Couture](https://www.behance.net/scoutart) for great art of Gunsliger, which was used as reference for new Pistoleer<br>
 \- [Mam BA](https://www.artstation.com/mamamba) for outstanding art of old warrior, which was used as reference for new Guardian<br>
 \- [brush dog](https://www.artstation.com/brushdog) for terrific art of heavy armour, which was used as reference for heavy armour variant for Guardian<br>
+\- [Aerlynn](https://github.com/muitdebos) for providing comphehensive documention for Blender, that helped A LOT in the process of extracting frames for sprites
 
 <br>
 
-\- [Mordor](https://www.patreon.com/cw/thmod) for making The Hell mod and keeping it alive for so long<br>
+\- [Mordor](https://discord.com/users/318418200805113857) for making The Hell mod and keeping it alive for so long<br>
+\- [rexorcorum](https://discord.com/users/378541242377830400) for providing a lot of useful advices in the process of making new sprites<br>
 \- All of the other people, who contributed to The Hell mod over the years - I probably don't even know most of you, but just so you know, I really appreciate all of your work<br>
 \- Original/old Blizzard team, you made my childhood awesome
