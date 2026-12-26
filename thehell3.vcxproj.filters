@@ -793,6 +793,9 @@
     <FxCompile Include="src\NpcMark.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="src\NpcMarkPixel.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
     <FxCompile Include="src\Breath.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>

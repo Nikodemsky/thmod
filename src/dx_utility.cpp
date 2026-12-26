@@ -1916,6 +1916,8 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 //   NpcSign on/off      NpcMark.hlsl      DEFAULT ON. The Diablo II-style "!" bubble over an NPC with something to
 //                                         say (NpcMark.cpp). NOT world-masked: each mark has its own small cover
 //                                         box, so the UI stays on top (NpcMark_Present, after the flame halos).
+//   QuestMarkerType 0..6 NpcMarkPixel.hlsl DEFAULT 0 = the bubble. 1 ... 6: a pixel-art exclamation mark, crown or
+//                                         star in its place, still (odd) or moving (even).
 //   SunRays 0..10       SunRays.hlsl      DEFAULT ON (2). Shafts of sunlight falling through the tree crowns of
 //                                         the normal town on SUNNY days (Weather.cpp Weather_SunQ8: half the
 //                                         days, never the day after a storm, not Classic / Ice Age), during
@@ -1946,6 +1948,7 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 #include "FlameGlow.h"
 #include "SunRays.h"
 #include "NpcMark.h"
+#include "NpcMarkPixel.h"
 #include "Grass.h"
 #include "GrassCompose.h"
 #include "SnowGround.h"
@@ -1959,6 +1962,7 @@ static IDirect3DPixelShader9* BreathPS[2] = { 0, 0 };	// (th4) COLD BREATH (belo
 static IDirect3DPixelShader9* FlameGlowPS[2] = { 0, 0 };	// (th4) FLAME HALOS (below)
 static IDirect3DPixelShader9* SunRaysPS[2] = { 0, 0 };	// (th4) SUN RAYS (below)
 static IDirect3DPixelShader9* NpcMarkPS[2] = { 0, 0 };	// (th4) NPC MARKS (below, NpcMark_Present)
+static IDirect3DPixelShader9* NpcMarkPixelPS[2] = { 0, 0 };	// (Sanctuary) its pixel-art looks (QuestMarkerType)
 static LPDIRECT3DTEXTURE9 NpcMarkTex[2] = { 0, 0 };		// their cover cells, L8, DYNAMIC (default pool), only grows
 static IDirect3DPixelShader9* GrassPS[2] = { 0, 0 };	// (th4) GRASS (below, Grass_Present)
 static IDirect3DPixelShader9* GrassComposePS[2] = { 0, 0 };	// its GrassResolution 1 / 2 compose pass (GrassCompose.hlsl)
@@ -2012,7 +2016,7 @@ static const float LEVELUP_SEC = 1.6f;
 
 static void Atmos_Release( int slot )
 {
-	IDirect3DPixelShader9** ps[] = { &CloudsPS[slot], &TrailsPS[slot], &TrailsShowPS[slot], &LevelUpPS[slot], &TreeSwayPS[slot], &WetPS[slot], &BreathPS[slot], &FlameGlowPS[slot], &SunRaysPS[slot], &NpcMarkPS[slot], &GrassPS[slot], &GrassComposePS[slot], &SnowGroundPS[slot], &IceRiverPS[slot] };
+	IDirect3DPixelShader9** ps[] = { &CloudsPS[slot], &TrailsPS[slot], &TrailsShowPS[slot], &LevelUpPS[slot], &TreeSwayPS[slot], &WetPS[slot], &BreathPS[slot], &FlameGlowPS[slot], &SunRaysPS[slot], &NpcMarkPS[slot], &NpcMarkPixelPS[slot], &GrassPS[slot], &GrassComposePS[slot], &SnowGroundPS[slot], &IceRiverPS[slot] };
 	LPDIRECT3DTEXTURE9* sw[] = { &SwayL1Tex[slot], &SwayL2Tex[slot], &SwayPalTex[slot], &WetTex[slot], &SunGroundTex[slot], &NpcMarkTex[slot], &GrassLayTex[slot], &GrassBlkTex[slot], &GrassCellTex[slot], &GrassIdxTex[slot], &GrassWorldTex[slot], &GrassPalTex[slot], &GrassGameTex[slot], &GrassLowTex[slot], &SnowLayTex[slot], &SnowLutTex[slot], &IceRiverTex[slot], &IceNoiseTex[slot] };
 	IceRiverTexW[slot] = IceRiverTexH[slot] = 0; IceRiverMapOk[slot] = false;
 	GrassLayW[slot] = GrassLayH[slot] = GrassBlkW[slot] = GrassBlkH[slot] = GrassCellW[slot] = GrassCellH[slot] = 0; GrassCellGen[slot] = 0;
@@ -3660,15 +3664,22 @@ static void FlameGlow_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, in
 // copy and no mask pass, and a frame without a mark costs nothing. Premultiplied alpha-blended quads, one per
 // mark; called after the breath and before frost / retro / PostFx.hlsl. Classic and the no-shader modes get the
 // old 8-bit mark instead (NpcMark.cpp NpcMark_Flush). KNOWN-GOOD CHECK: NpcMark.cpp's header.
+// (Sanctuary) QuestMarkerType 1 ... 6 draws NpcMarkPixel.hlsl's marks the same way; if that shader cannot be
+// created, the bubble.
 static void NpcMark_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot )
 {
 	const int MAXN = 16;
 	float pos[ MAXN ][ 2 ], reach[ 4 ] = { 0, 0, 0, 0 }, scale = 1.0f, redLens[ 3 ] = { 0, 0, 0 }, redInk[ 3 ] = { 0, 0, 0 };
-	int box[ MAXN ][ 4 ];
+	int box[ MAXN ][ 4 ], who[ MAXN ];
 	bool red = false;
-	const int n = NpcMark_List( pos, box, MAXN, reach, scale, red, redLens, redInk );
+	const int n = NpcMark_List( pos, box, MAXN, reach, scale, red, redLens, redInk, who );
 	if( n <= 0 ) return;
-	if( !NpcMarkPS[ slot ] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_npcmark, &NpcMarkPS[ slot ] ) ){
+	static bool pixelFailed = false;
+	const int type = pixelFailed ? 0 : QuestMarkerType;
+	if( type && !NpcMarkPixelPS[ slot ] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_npcmarkpixel, &NpcMarkPixelPS[ slot ] ) ){
+		NpcMarkPixelPS[ slot ] = 0; pixelFailed = true; return;	// the bubble from the next frame on
+	}
+	if( !type && !NpcMarkPS[ slot ] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_npcmark, &NpcMarkPS[ slot ] ) ){
 		NpcMarkPS[ slot ] = 0; NpcMark_GpuFailed(); return;	// the 8-bit mark from the next frame on
 	}
 	D3DSURFACE_DESC dd;
@@ -3713,7 +3724,7 @@ static void NpcMark_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int 
 	dev->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
 	dev->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
 	dev->SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, FALSE );
-	dev->SetPixelShader( NpcMarkPS[ slot ] );
+	dev->SetPixelShader( type ? NpcMarkPixelPS[ slot ] : NpcMarkPS[ slot ] );
 	dev->SetTexture( 0, tex );
 	dev->SetFVF( D3DFVF_XYZRHW | D3DFVF_TEX1 );
 	const float fade = PaletteFadeLevel >= 256 ? 1.0f : PaletteFadeLevel / 256.0f;	// palette fades (warps, the ESC menu)
@@ -3734,10 +3745,13 @@ static void NpcMark_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int 
 		// c0: one window px in the mark's px (edge softness), the fade, the red screen; c3: this mark's cover
 		// cell -- its px = cell origin + game px - box origin, game px = centre + mark px * s
 		const float cellX = (float)( ( i % 4 ) * cw + 1 ), cellY = (float)( ( i / 4 ) * ch + 1 );
+		// c0.w, c2.x: NpcMarkPixel.hlsl only -- its clock (every NPC a little apart; 84 s = a whole number of all its
+		// periods), < 0 for the marks that stand still, and the shape
+		const float sec = type && type % 2 == 0 ? fmodf( AtmosSec + who[ i ] * 0.9f, 84.0f ) : -1.0f;
 		const float c[ 4 ][ 4 ] = {
-			{ 1.0f / ( s * min( kx, ky ) ), fade, red ? 1.0f : 0.0f, 0 },
+			{ 1.0f / ( s * min( kx, ky ) ), fade, red ? 1.0f : 0.0f, sec },
 			{ redLens[ 0 ], redLens[ 1 ], redLens[ 2 ], 0 },
-			{ redInk[ 0 ], redInk[ 1 ], redInk[ 2 ], 0 },
+			{ type ? (float)( ( type + 1 ) / 2 ) : redInk[ 0 ], redInk[ 1 ], redInk[ 2 ], 0 },
 			{ s / TW, s / TH, ( cellX + cx - bx ) / TW, ( cellY + cy - by ) / TH },
 		};
 		dev->SetPixelShaderConstantF( 0, &c[ 0 ][ 0 ], 4 );
