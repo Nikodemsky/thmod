@@ -944,15 +944,18 @@ void DrawBeltInventory()
 	// (rt) and the drawing is the same too, except a digit is drawn in the bottom-right corner of the cells
 	// (rt) that hold a usable item
 	if( IsHudCompact() ){ HudCompact_DrawBelt(); return; } // (thmod)
-	if( TalkPanelMode ){
+	if( TalkPanelMode && ! IsHudShaped() ){
 		return;
 	}
 	const HudRect& cells = Hud->beltArt; // (thmod) panel art row 0 = GUI row GUI_Height - GUI_MainPanelHeight
-	CopyFromMainPanelToWorkingSurface(cells.x, cells.y - HUD_ART_Y, cells.w, cells.h, cells.x + Screen_LeftBorder, cells.y + Screen_TopBorder);
+	if( cells.w ) CopyFromMainPanelToWorkingSurface(cells.x, cells.y - HUD_ART_Y, cells.w, cells.h, cells.x + Screen_LeftBorder, cells.y + Screen_TopBorder);
 
 	for( int i = 0; i < IS_8_Belt_Count; ++i ){
 		Item& item = player.BeltInventory[i];
-		int cellLeft = Belt->rect.Left + i * (CELL_SIZE + 1);
+		// (thmod) the cell can be bigger than the 28x28 item picture, which is then in the middle at its own size
+		const int slotW = IsHudShaped() ? Hud->beltCellW : CELL_SIZE, slotH = Hud->beltCellH;
+		const int slotLeft = HudScreenX(Hud->beltX[i]) + Screen_LeftBorder, slotDown = Belt->rect.Down;
+		const int cellLeft = slotLeft + (slotW - CELL_SIZE) / 2, cellDown = slotDown - (slotH - CELL_SIZE) / 2;
 
 		// (rt) Highlight items on the belt
 		Item& curItem = player.ItemOnCursor;
@@ -961,8 +964,8 @@ void DrawBeltInventory()
 		if( IsHeldItemForBelt( curItem ) ){
 			shadowColor = blColor.overcells;
 			// if (!curItem.IsReqMet) shadowColor = 208;			
-			if (curScrX >= cellLeft - 14
-				&& curScrX <= cellLeft + 14
+			if (curScrX >= slotLeft - 14
+				&& curScrX <= slotLeft + slotW - 14
 				&& curScrY >= Belt->rect.Top - 14
 				&& curScrY <= Belt->rect.Down - 15)
 			{
@@ -972,7 +975,7 @@ void DrawBeltInventory()
 				else
 					shadowColor = blColor.notavailable;
 			}
-			CustomShadowItemSlot( cellLeft, Belt->rect.Down, CELL_SIZE, CELL_SIZE, shadowColor, 1);
+			CustomShadowItemSlot( slotLeft, slotDown, slotW, slotH, shadowColor, 1);
 			useRecolor = false;
 		}
 
@@ -984,7 +987,7 @@ void DrawBeltInventory()
 		uint8_t colorMark = InventoryBackgroundOldStyle ? 0 : GetItemBackgroundColorType(item);
 
 		if (useRecolor) { // (rt) skip recolouring if it was already coloured further up
-			ShadowItemSlot(cellLeft, Belt->rect.Down, CELL_SIZE, CELL_SIZE, colorMark);
+			ShadowItemSlot(slotLeft, slotDown, slotW, slotH, colorMark);
 		}
 		//if( !strcmp( item.Name, "Potion of Mana" ) ) __debugbreak();
 		int graphicValue = item.GraphicValue + CM_12_ITEMS_PICS_START;
@@ -1002,21 +1005,22 @@ void DrawBeltInventory()
 				colorOfBorder = 229;
 			}
 		}
-		ItemCEL_Draw( overlayGfx, cellLeft, Belt->rect.Down, itemsCELArray, graphicValue, itemWidth, 0, 8, (int)!(item.IsReqMet || InventoryTurnOffRedColorItems || itemUnderCursor) | item.mirrorImage << 1, colorOfBorder);
-		ItemOverlay_Queue(overlayGfx, cellLeft, Belt->rect.Down, itemWidth, ItemHeightTable[overlayGfx], item.mirrorImage != 0, colorOfBorder, (int)!(item.IsReqMet || InventoryTurnOffRedColorItems || itemUnderCursor) | item.mirrorImage << 1);	// (th4)
+		ItemCEL_Draw( overlayGfx, cellLeft, cellDown, itemsCELArray, graphicValue, itemWidth, 0, 8, (int)!(item.IsReqMet || InventoryTurnOffRedColorItems || itemUnderCursor) | item.mirrorImage << 1, colorOfBorder);
+		ItemOverlay_Queue(overlayGfx, cellLeft, cellDown, itemWidth, ItemHeightTable[overlayGfx], item.mirrorImage != 0, colorOfBorder, (int)!(item.IsReqMet || InventoryTurnOffRedColorItems || itemUnderCursor) | item.mirrorImage << 1);	// (th4)
 
 		if( BaseItems[item.baseItemIndex].UseOnceFlag && item.IsReqMet && item.ItemCode != IC_11_GOLD ){
 			int charIndex = '1' + i;
 			uchar letterId = FontIndexSmall[Codepage[charIndex]];
-			int letterX = cellLeft + CELL_SIZE - FontWidthSmall[letterId];
+			const int margin = slotW > CELL_SIZE ? 1 : 0; // (thmod)
+			int letterX = slotLeft + slotW - margin - FontWidthSmall[letterId], letterY = slotDown - margin;
 			// (th4) The RGBA overlay icon draws after the 8-bit pass and covered this digit.
 			// Claim the glyph rect with a snapshot taken BEFORE the digit is drawn: the digit
 			// becomes ink and is re-drawn on top of the icon (same mechanism as tooltips).
 			// Factor 1.0f = no dimming; generous margins are free with ink keying.
-			ItemOverlay_QueueDimRect(letterX - (int)Screen_LeftBorder - 2, Belt->rect.Down - (int)Screen_TopBorder - 14,
+			ItemOverlay_QueueDimRect(letterX - (int)Screen_LeftBorder - 2, letterY - (int)Screen_TopBorder - 14,
 				FontWidthSmall[letterId] + 4, 28, 1.0f);
 			ItemOverlay_SnapshotDimRect();
-			DrawLetter(Belt->rect.Down * WorkingWidth + letterX, letterId, 0);
+			DrawLetter(letterY * WorkingWidth + letterX, letterId, 0);
 		}
 	}
 }

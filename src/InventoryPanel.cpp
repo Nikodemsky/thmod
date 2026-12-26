@@ -118,8 +118,12 @@ void SetupInvPanel(int playerIndex)
 		for( short r = 0; r < base.r; ++r ) for( short c = 0; c < base.c; ++c ){
 			short x = base.x + c * w;
 			short y = base.y + r * h;
-			if( base.id == IS_Belt ){ x = Hud->beltX[c]; y = Hud->beltY[r] - HUD_ART_Y; } // (thmod)
-			ItemCells.emplace_back(ItemCell{x, y, w, h, r, c, Slots.back()});
+			short cellW = w;
+			if( base.id == IS_Belt ){ // (thmod)
+				x = Hud->beltX[c]; y = Hud->beltY[r] - HUD_ART_Y;
+				if( c + 1 < base.c ) cellW = Hud->beltX[c + 1] - x; // the line between two cells belongs to the left one
+			}
+			ItemCells.emplace_back(ItemCell{x, y, cellW, h, r, c, Slots.back()});
 		}
 	}
 

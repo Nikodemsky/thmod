@@ -30,7 +30,7 @@ namespace {
 		const Choice* choices; int min, max, step;
 	};
 
-	const Choice HudTypeChoices[] = { { "Default", "Default", HUD_DEFAULT }, { "Compact", "Compact", HUD_COMPACT }, { nullptr } };
+	const Choice HudTypeChoices[] = { { "Default", "Default", HUD_DEFAULT }, { "DefaultNoBox", "Default - no black box", HUD_NO_BOX }, { "Compact", "Compact", HUD_COMPACT }, { nullptr } };
 	const Choice PlayerRunningSoundsChoices[] = { { "0", "Never", 0 }, { "1", "Walking", 1 }, { "2", "Always", 2 }, { nullptr } };
 	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "winoff", "Window", 2 }, { nullptr } }; // enum WindowMode; "off": see WindowModeFromText
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
@@ -96,7 +96,7 @@ namespace {
 
 	// Interface
 	{ 3, OT_LANGUAGE, AT_RESTART, "language", "Language", "More languages appear when their packs are installed." },
-	{ 3, OT_CHOICE, AT_ONCE, "HudType", "HUD Type", "Compact: a smaller bottom panel, more of the world.", HudTypeChoices },
+	{ 3, OT_CHOICE, AT_ONCE, "HudType", "HUD Type", "No black box and Compact show more of the world, texts are at the cursor.", HudTypeChoices },
 	{ 3, OT_BOOL, AT_ONCE, "showNumbersOnHealth", "HP value on the orb", "Always shows current and maximum life." },
 	{ 3, OT_BOOL, AT_ONCE, "showNumbersOnMana", "MP value on the orb", "Always shows current and maximum mana." },
 	{ 3, OT_BOOL, AT_LOAD, "panel", "Blue mana orb", "Blue instead of black." },
@@ -421,9 +421,8 @@ namespace {
 		LimitToRange( v, 0, PositionCount( o ) - 1 );
 		return v;
 	}
-	string GetLabel( const Option& o )
+	string LabelAt( const Option& o, int pos )
 	{
-		const int pos = GetPosition( o );
 		switch( o.type ){
 		case OT_BOOL: case OT_WALK: return pos ? "On" : "Off";
 		case OT_NUMBER:
@@ -436,6 +435,7 @@ namespace {
 		default:            return pos ? to_string( pos ) : "Off";
 		}
 	}
+	string GetLabel( const Option& o ){ return LabelAt( o, GetPosition( o ) ); }
 
 	void SetPosition( const Option& o, int pos )
 	{
@@ -1096,7 +1096,11 @@ int OptionsMenu_MouseButton( bool isDown )
 	}else if( PositionCount( o ) == 2 ){
 		Step( o, 1, true ); // on / off: anywhere in the row
 	}else{ // the left half of the value: back, the right half: forward
-		const int half = max( TextWidth( Gold16, GetLabel( o ).c_str() ) / 2, 20 );
+		// The halves of the widest value, not of the shown one: else the middle moves with every click, and clicks
+		// at one place can go to and fro between two values and never reach the third.
+		int width = 40;
+		for( int i = 0, n = PositionCount( o ); i < n; ++i ) width = max( width, TextWidth( Gold16, LabelAt( o, i ).c_str() ) );
+		const int half = width / 2;
 		if( CursorX >= right - half * 2 - 8 ) Step( o, CursorX < right - half ? -1 : 1, true );
 	}
 	return 1;

@@ -1762,7 +1762,7 @@ bool isPointInPanel( int x, int y )
     {
         return  true;
     }
-    if( IsHudCompact() ? HudCompact_HidesMap( xS, yS ) : yS >= HudScreenY(Hud->art.y - 8) && x >= HudScreenX(Hud->art.x) + Screen_LeftBorder && x <= HudScreenX(Hud->art.x + Hud->art.w) + Screen_LeftBorder )
+    if( IsHudShaped() ? HudCompact_HidesMap( xS, yS ) : yS >= HudScreenY(Hud->art.y - 8) && x >= HudScreenX(Hud->art.x) + Screen_LeftBorder && x <= HudScreenX(Hud->art.x + Hud->art.w) + Screen_LeftBorder )
     {
         return true;
     }
@@ -1835,7 +1835,7 @@ static void AutomapDrawLinePart( int x1, int y1, int x2, int y2, uchar color );
 void __fastcall AutomapDrawLine( int x1, int y1, int x2, int y2, uchar color )
 {
 	const int shift = AutomapShadowPass ? 1 : 0; // the shadow is drawn one pixel lower and to the right
-	if( ! MapBlend || ! DrawMode || ! IsHudCompact()
+	if( ! MapBlend || ! DrawMode || ! IsHudShaped()
 	 || ! HudCompact_IsNear( min( x1, x2 ) - Screen_LeftBorder, min( y1, y2 ) - Screen_TopBorder, max( x1, x2 ) - Screen_LeftBorder + 1, max( y1, y2 ) - Screen_TopBorder + 1 ) ){
 		AutomapDrawLinePart( x1, y1, x2, y2, color );
 		return;
