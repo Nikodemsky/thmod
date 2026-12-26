@@ -35,6 +35,7 @@ namespace {
 	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "winoff", "Window", 2 }, { nullptr } }; // enum WindowMode; "off": see WindowModeFromText
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
 	const Choice GrassResolutionChoices[] = { { "0", "High", 0 }, { "1", "Medium", 1 }, { "2", "Low", 2 }, { nullptr } };
+	const Choice QuestMarkerTypeChoices[] = { { "0", "Default", 0 }, { "1", "Exclamation mark - static", 1 }, { "2", "Exclamation mark - animated", 2 }, { "3", "Crown - static", 3 }, { "4", "Crown - animated", 4 }, { "5", "Star - static", 5 }, { "6", "Star - animated", 6 }, { nullptr } };
 	const Choice FullscreenFXChoices[] = { { "0", "None", 0 }, { "1", "Vignette", 1 }, { "2", "Fog of war", 2 }, { "3", "Both", 3 }, { "5", "Bloom", 5 }, { nullptr } };
 	const Choice RetroModeChoices[] = { { "0", "Off", 0 }, { "1", "Game Boy", 1 }, { "2", "Game Boy Pocket", 2 }, { "3", "Virtual Boy", 3 }, { "4", "CGA", 4 }, { "5", "EGA", 5 }, { "6", "C64", 6 }, { "7", "NES", 7 }, { "8", "Amber monitor", 8 }, { "9", "Green monitor", 9 }, { "10", "Sepia", 10 }, { "11", "1-bit Mac", 11 }, { "12", "Newspaper", 12 }, { "13", "Pixelate", 13 }, { "14", "PS1", 14 }, { "15", "PC-98", 15 }, { "16", "ZX Spectrum", 16 }, { "17", "ASCII", 17 }, { "18", "Teletext", 18 }, { "19", "VHS", 19 }, { nullptr } };
 
@@ -103,7 +104,8 @@ namespace {
 	{ 3, OT_BOOL, AT_LOAD, "potion", "Blue mana potions", "Blue instead of black." },
 	{ 3, OT_BOOL, AT_ONCE, "centeredpanels", "Centered panels", "Off: panels open at the edges of the screen." },
 	{ 3, OT_BOOL, AT_ONCE, "OnScreenTextOutline", "Dark outline around on-screen text", "Makes text easier to read on bright ground." },
-	{ 3, OT_BOOL, AT_ONCE, "NpcSign", "Mark townsfolk who have news", "An exclamation mark over their heads." },
+	{ 3, OT_BOOL, AT_ONCE, "NpcSign", "Mark townsfolk who have news", "A marker over their heads." },
+	{ 3, OT_CHOICE, AT_ONCE, "QuestMarkerType", "Quest marker type", "The look of the marker over townsfolk who have news.", QuestMarkerTypeChoices },
 	{ 3, OT_BOOL, AT_ONCE, "SecondaryTooltip", "Compare items with your equipment", "Shows your worn item next to the one you point at." },
 	{ 3, OT_BOOL, AT_ONCE, "ShowItemLevelOnGround", "Show required level of dropped items", "Only for unidentified magic items." },
 	{ 3, OT_BOOL, AT_ONCE, "InventoryBackgroundColorBlue", "Blue background for item slots", "Off: the background is red." },

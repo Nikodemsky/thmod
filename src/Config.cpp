@@ -153,6 +153,7 @@ int GroundMist = 5;   // (th4) town ground mist strength, fixed at 5 -- config r
 int Antialiasing = 0; // (th4) 0 off, 1 FXAA, 2 SMAA; a separate pass, dx_utility.cpp AntialiasPresent
 bool RandomizeSPQuests = true;
 bool NpcSign = true;
+int QuestMarkerType = 0;     // (Sanctuary) the look of the NpcSign mark: 0 the "!" bubble, 1 / 2 exclamation mark, 3 / 4 crown, 5 / 6 star (still / moving) -- dx_utility.cpp NpcMark_Present
 bool ShowObjectsOnMiniMap = false;
 bool BlueTownPortal = false;
 bool NewShortcuts = true;
@@ -340,6 +341,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_INT, "FullscreenFX", 0, &cfg<FullscreenFX> },
 	{ cfgString, MO_BOOL, "RandomizeSPQuests", 0, &cfg<RandomizeSPQuests>, ON },
 	{ cfgString, MO_BOOL, "NpcSign", 0, &cfg<NpcSign>, ON },
+	{ cfgString, MO_INT, "QuestMarkerType", 0, &cfg<QuestMarkerType> },	// (Sanctuary)
 	{ cfgString, MO_BOOL, "ShowObjectsOnMiniMap", 0, &cfg<ShowObjectsOnMiniMap>, OFF },
 	{ cfgString, MO_BOOL, "BlueTownPortal", 0, &cfg<BlueTownPortal>, OFF },
 	{ cfgString, MO_BOOL, "NewShortcuts", 0, &cfg<NewShortcuts>, ON },
@@ -553,6 +555,7 @@ void GetUserParameters()
 	{ const char* v = cfg<ColdBreath>; ColdBreath = ( !v || !*v ) ? 5 : fxLevel( v, 5 ); }	// (th4) on by default: an absent key and "on" are 5
 	{ const char* v = cfg<GrassBlades>; GrassBlades = ( !v || !*v ) ? 10 : fxLevel( v, 10 ); }	// (th4) on by default: an absent key and "on" are 10 (Mordor's pick)
 	{ const char* v = cfg<GrassResolution>; GrassResolution = ( !v || !*v ) ? 2 : atoi( v ); if( GrassResolution < 0 || GrassResolution > 2 ) GrassResolution = 2; }	// (th4) absent = 2, half the game's resolution
+	{ const char* v = cfg<QuestMarkerType>; QuestMarkerType = v ? atoi( v ) : 0; if( QuestMarkerType < 0 || QuestMarkerType > 6 ) QuestMarkerType = 0; }	// (Sanctuary) absent = 0, the "!" bubble
 	ReceivedDamageThreshold = atoi(cfg<ReceivedDamageThreshold>);
 	MonsterReceivedDamageThreshold = atoi(cfg<MonsterReceivedDamageThreshold>);
 	PlayerRunningSounds = atoi(cfg<PlayerRunningSounds>);

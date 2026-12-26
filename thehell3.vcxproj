@@ -575,6 +575,14 @@
       <ObjectFileOutput>
       </ObjectFileOutput>
     </FxCompile>
+    <FxCompile Include="src\NpcMarkPixel.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>main_npcmarkpixel</EntryPointName>
+      <ShaderModel>3.0</ShaderModel>
+      <HeaderFileOutput>$(ProjectDir)\src\NpcMarkPixel.h</HeaderFileOutput>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+    </FxCompile>
     <FxCompile Include="src\Breath.hlsl">
       <ShaderType>Pixel</ShaderType>
       <EntryPointName>main_breath</EntryPointName>

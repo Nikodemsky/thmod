@@ -16,6 +16,9 @@
 // went on with its NPC's cell -- so every roof, wall or tree of a cell drawn LATER (in front) painted over it.
 // Now the loop only notes it, and the mark goes on after the whole world.
 //
+// WHICH LOOK (Sanctuary, config QuestMarkerType): 0 = the bubble, 1 ... 6 = the pixel-art marks of
+// NpcMarkPixel.hlsl (exclamation mark, crown, star; each still or moving). Only the true-colour way has them.
+//
 // TWO WAYS TO DRAW IT:
 //   TRUE COLOUR, the normal case: NpcMark.hlsl (the shape, colours and "!" are all there -- no art file),
 //     drawn by dx_utility.cpp NpcMark_Present inside PostFxPresent, after the world effects and before the
@@ -66,19 +69,21 @@
 namespace {
 
 // How far the mark reaches from its centre, 1x game px, its haze included -- NpcMark.hlsl's shape must fit
-// inside (BUBBLE 14 x 9.5, the tail's tip 14.5 down, the haze GLOW_W 2.0 fades out ~8 px past the edge).
+// inside (BUBBLE 14 x 9.5, the tail's tip 14.5 down, the haze GLOW_W 2.0 fades out ~8 px past the edge), and so
+// must NpcMarkPixel.hlsl's marks, their glow and movement included.
 // They size the quad (dx_utility.cpp NpcMark_Present) and the cover box.
 const int NPC_MARK_LEFT = 22, NPC_MARK_RIGHT = 22, NPC_MARK_UP = 18, NPC_MARK_DOWN = 23;
 const int BOX_MARGIN = 2;		// the cover box is this much bigger: the box and the quad round differently
 const int MAX_MARKS = 16;		// dx_utility.cpp NpcMark_Present asks for at most this many
 
-struct Note { int x, y; };		// pre-zoom WorkingSurface px: the mark's centre
+struct Note { int x, y, who; };	// pre-zoom WorkingSurface px: the mark's centre; whose it is
 Note Notes[ MAX_MARKS ];
 int NoteN = 0;
 
 struct Mark {
 	int x, y;					// the DRAWN frame: screen game px, Alt+Z and the Perspective warp applied
 	int bx, by, bw, bh;			// the cover box: screen game px, where the mark SHOWS (the wheel zoom applied)
+	int who;					// whose it is: sets its movement apart from the others'
 	int snap;					// its world pixels start at Snap[ snap ] (and SnapL[ snap ]), bw x bh
 };
 Mark Marks[ MAX_MARKS ];
@@ -121,10 +126,10 @@ void NpcMark_BeginFrame()
 	NoteN = 0;
 }
 
-void NpcMark_Note( int x, int y )
+void NpcMark_Note( int x, int y, int who )
 {
 	for( int i = 0; i < NoteN; ++i ) if( Notes[ i ].x == x && Notes[ i ].y == y ) return;
-	if( NoteN < MAX_MARKS ) Notes[ NoteN++ ] = { x, y };
+	if( NoteN < MAX_MARKS ) Notes[ NoteN++ ] = { x, y, who };
 }
 
 // (th4) Draw.cpp DrawIsoLand, right after the tile loop (next to FlushOverheadHpBars, before Alt+Z's stretch):
@@ -156,7 +161,7 @@ void NpcMark_SnapshotWorld()
 		int y0 = sy - CeilPos( NPC_MARK_UP * s ) - BOX_MARGIN, y1 = sy + CeilPos( NPC_MARK_DOWN * s ) + BOX_MARGIN;
 		if( x0 < 0 ) x0 = 0; if( y0 < 0 ) y0 = 0; if( x1 > W ) x1 = W; if( y1 > H ) y1 = H;
 		if( x0 >= x1 || y0 >= y1 ) continue;	// off screen
-		Marks[ MarkN ] = { x, y, x0, y0, x1 - x0, y1 - y0, (int)need };
+		Marks[ MarkN ] = { x, y, x0, y0, x1 - x0, y1 - y0, Notes[ i ].who, (int)need };
 		need += (size_t)( x1 - x0 ) * ( y1 - y0 );
 		++MarkN;
 	}
@@ -194,8 +199,8 @@ void NpcMark_OnRedScreen( const uchar* xlat, int minIndex )
 // (th4) dx_utility.cpp NpcMark_Present: the marks of the last drawn frame. pos = centre in the DRAWN frame
 // (screen game px; THE VIEW still to apply), box = the cover box (screen game px: x, y, w, h), reach = the
 // mark's extent from its centre (1x px: left, up, right, down), scale = Alt+Z's factor; under the red screen
-// red = true and redLens / redInk = its colours (0..1). Returns how many (0 = nothing to draw now).
-int NpcMark_List( float (*pos)[2], int (*box)[4], int maxMarks, float* reach, float& scale, bool& red, float* redLens, float* redInk )
+// red = true and redLens / redInk = its colours (0..1); who = whose mark it is. Returns how many (0 = nothing to draw now).
+int NpcMark_List( float (*pos)[2], int (*box)[4], int maxMarks, float* reach, float& scale, bool& red, float* redLens, float* redInk, int* who )
 {
 	if( !gbRunGame || MarkW != ScreenWidth || MarkH != ScreenHeight ) return 0;
 	if( PaletteFadeLevel <= 0 ){ MarkN = 0; return 0; }	// faded to black: whatever comes next draws its own world
@@ -204,6 +209,7 @@ int NpcMark_List( float (*pos)[2], int (*box)[4], int maxMarks, float* reach, fl
 		const Mark& m = Marks[ i ];
 		pos[ i ][ 0 ] = (float)m.x; pos[ i ][ 1 ] = (float)m.y;
 		box[ i ][ 0 ] = m.bx; box[ i ][ 1 ] = m.by; box[ i ][ 2 ] = m.bw; box[ i ][ 3 ] = m.bh;
+		who[ i ] = m.who;
 	}
 	reach[ 0 ] = (float)NPC_MARK_LEFT; reach[ 1 ] = (float)NPC_MARK_UP; reach[ 2 ] = (float)NPC_MARK_RIGHT; reach[ 3 ] = (float)NPC_MARK_DOWN;
 	scale = MarkScale;

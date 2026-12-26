@@ -108,11 +108,11 @@ void Flames_Render( int zoomFactor );//	Flames (th4) Draw.cpp right after DrawIs
 int Flames_Halos( float* pos, float* col, int maxHalos );//	Flames (th4) dx_utility.cpp FlameGlow_Present: the halos of the last drawn frame
 // (th4) NpcMark.cpp -- NPC MARKS: the Diablo II-style "!" bubble over an NPC with something to say (config NpcSign)
 void NpcMark_BeginFrame();//	NpcMark (th4) Draw.cpp DrawIsoLand start: forget last frame's notes
-void NpcMark_Note( int x, int y );//	NpcMark (th4) TownMap.cpp / Draw.cpp: a mark centred here (pre-zoom WorkingSurface px: tile x + 32, tile y - 103)
+void NpcMark_Note( int x, int y, int who );//	NpcMark (th4) TownMap.cpp / Draw.cpp: a mark centred here (pre-zoom WorkingSurface px: tile x + 32, tile y - 103); who = the NPC's index
 void NpcMark_Flush();//	NpcMark (th4) Draw.cpp DrawIsoLand after the tile loop: the old 8-bit mark where no shader runs, and in Classic
 void NpcMark_SnapshotWorld();//	NpcMark (th4) Draw.cpp right after HeatHaze_SnapshotWorld: positions + the world pixels of the cover boxes
 void NpcMark_OnRedScreen( const uchar* xlat, int minIndex );//	NpcMark (th4) Panel.cpp DrawRedScreen: the same remap on the cover copies
-int NpcMark_List( float (*pos)[2], int (*box)[4], int maxMarks, float* reach, float& scale, bool& red, float* redLens, float* redInk );//	NpcMark (th4) dx_utility.cpp NpcMark_Present
+int NpcMark_List( float (*pos)[2], int (*box)[4], int maxMarks, float* reach, float& scale, bool& red, float* redLens, float* redInk, int* who );//	NpcMark (th4) dx_utility.cpp NpcMark_Present
 void NpcMark_Cover( int i, uchar* dst, int pitch, const int (*rects)[4], int rectN );//	NpcMark (th4) dx_utility.cpp NpcMark_Present: what the UI drew over mark i
 void NpcMark_GpuFailed();//	NpcMark (th4) dx_utility.cpp: NpcMark.hlsl failed to create, the 8-bit mark from now on
 void LevelUpFx_Start();//	dx_utility (th4) config LevelUpGlow: start the golden glow (Player.cpp NextPlayerLevel)

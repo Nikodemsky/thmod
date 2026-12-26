@@ -199,7 +199,7 @@ void __fastcall DrawDynamicObjectsTown(uchar* surfaceDest, int row, int col, int
 		// (th4) NPC MARK: only noted here and drawn after the whole world (NpcMark.cpp) -- drawn here, with this cell,
 		// the roofs and walls of the cells drawn later (in front) covered it
 		if( NpcSign && IsTownerHasActiveSpeech( CurrentPlayerIndex, townerIndex ) ){
-            NpcMark_Note( playerOffsetX + 32, playerOffsetY - 103 );
+            NpcMark_Note( playerOffsetX + 32, playerOffsetY - 103, townerIndex );
         }
 	}
 	if( FlagMap[row][col] & CF_32_PLAYER_HORIZONTAL ){

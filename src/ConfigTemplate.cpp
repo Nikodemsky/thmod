@@ -87,6 +87,7 @@ set RedInactiveSpellIcons off // shows inactive spell icons in red if 'on', grey
 set HudType Default // bottom panel: 'Default', 'DefaultNoBox' (the same without the black text box, its texts are shown at the cursor) or 'Compact', a smaller one that covers less of the screen (needs Sanctuary.mor)
 set centeredpanels off // toggle panels layout mode (centered: on, album: off) (off by default)
 set NpcSign on // show exclamation marks above NPCs if they have a quest or message for you (on by deafult)
+set QuestMarkerType 0 // look of the mark above NPCs (needs NpcSign on): 0 = default bubble, 1 = exclamation mark, 2 = animated exclamation mark, 3 = crown, 4 = animated crown, 5 = star, 6 = animated star. Default is 0.
 set ShowObjectsOnMiniMap off // 'on' makes highlight chests and barrels on automap in all modes, 'off' leaves that active only in Ironman and Survival modes
 set ShowMonsterStunThreshold off // displays monster current stun threshold on monster HP bar when set to 'on' (off by default)
 set CanSwitchPerkSynergyPanel off // allows using left and right arrow keys to switch between Perks and Synergies windows
