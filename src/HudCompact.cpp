@@ -1,20 +1,24 @@
 #include "stdafx.h"
 #include <unordered_map>
-// (thmod) HudCompact.cpp -- the small bottom panel (option HudType "Compact").
+// (thmod) HudCompact.cpp -- the bottom panels that are not a rectangle (option HudType).
 //
-// The buttons of the classic panel at their full size, globes at 0.8, two rows of belt cells and no
+// "Compact": the buttons of the classic panel at their full size, globes at 0.8, two rows of belt cells and no
 // black text field, so it covers about half of the area. What the text field said comes in a
-// tooltip at the cursor, and the chat has its own window above the panel. Every position is in
-// HudCompactGui (HudLayout.h); the classic drawing code asks IsHudCompact() and hands over.
+// tooltip at the cursor, and the chat has its own window above the panel.
+// "DefaultNoBox": the classic panel without the text field, belt and experience bar in its place.
+// Every position is in HudLayout.h; the classic drawing code asks IsHudShaped() (both) or
+// IsHudCompact() and hands over. Buttons, belt, spell icon and numbers of DefaultNoBox are classic.
 //
 // Art (assets/TH_ns_assets/CtrlPan, in Sanctuary.mor; without it the panel stays classic):
 //   HudCompact.CEL         640x144, frames 1-3: full globes with black mana, blue mana, Ice Age;
 //                          4: empty globes; 5: everything that is not glass (the horns and the
 //                          heads in front of the globes too). Transparent around the panel.
+//   HudNoBox.CEL           the same frames of the panel without the text field
 //   HudCompactButtons.CEL  frames up, down: 1-8 C P Q S (37x29), 9-10 MENU (75x29), 11-12 SPELLS,
 //                          13-14 INV, 15-16 MAP (77x25); 22x22: 17-18 chat, 19-22 player attack
 //                          (peaceful, hostile), 23-28 time speed (3 speeds), 29-30 chat log
-//   HudChat.CEL            377 wide, frames 1-3: the chat window for 1, 2, 3 lines (17, 30, 43 high)
+//   HudChat.CEL            the chat window, 17 + 13 per line high; frames 1-3: 377 wide, 1-3 lines;
+//                          4-8: 248 wide, 1-5 lines (DefaultNoBox)
 
 const HudLayout* Hud = &HudClassic;
 
@@ -23,8 +27,9 @@ bool IsHeldItemForBelt( const Item& curItem ); // Item.cpp
 void Tooltip_DrawOnce( const vector<string>& lines, int color ); // Tooltip.cpp
 
 namespace {
-	enum { ART_W = GUI_Width, ART_H = GUI_MainPanelHeight, FRAME_EMPTY = 4, FRAME_FRONT = 5, BUTTON_FRAMES = 30 };
-	enum { CHAT_X = 132, CHAT_BOTTOM = 372, CHAT_W = 377, CHAT_TEXT_X = 8, CHAT_TEXT_W = 361, CHAT_LINE_H = 13, CHAT_LINES = 3 };
+	enum { ART_W = GUI_Width, ART_H = GUI_MainPanelHeight, FRAME_EMPTY = 4, FRAME_FRONT = 5, BUTTON_FRAMES = 30, CHAT_FRAMES = 8 };
+	enum { CHAT_TEXT_X = 8, CHAT_LINE_H = 13 };
+	int ChatTextW(){ return Hud->chatW - 2 * CHAT_TEXT_X; }
 
 	struct Art {
 		uchar pixel[ ART_H ][ ART_W ];
@@ -32,13 +37,18 @@ namespace {
 	};
 	struct Run { short x, y, w; };
 
-	Art* Full  = nullptr; // full globes
-	Art* Empty = nullptr; // empty globes
-	Art* Front = nullptr; // no globes: what stands in front of them and around them
-	uchar IsLiquid[ ART_H ][ ART_W ]; // the glass: Full but not Front
-	vector<Run> PanelRuns;            // rows of solid pixels of Empty
-	HudRect Liquid[ 2 ];              // life, mana: the area of the liquid, art pixels
-	vector<HudRect> UiRects;          // rectangles that lie wholly inside the panel, art pixels
+	struct Panel {
+		Art full;   // full globes
+		Art empty;  // empty globes
+		Art front;  // no globes: what stands in front of them and around them
+		uchar isLiquid[ ART_H ][ ART_W ]; // the glass: full but not front
+		vector<Run> runs;            // rows of solid pixels of empty
+		HudRect liquid[ 2 ];         // life, mana: the area of the liquid, art pixels
+		vector<HudRect> uiRects;     // rectangles that lie wholly inside the panel, art pixels
+	};
+	Panel* CompactPanel = nullptr;
+	Panel* NoBoxPanel = nullptr;
+	const Panel& ThePanel(){ return IsHudCompact() ? *CompactPanel : *NoBoxPanel; } // only while IsHudShaped()
 	char* HudButtonsCEL = nullptr;
 	char* HudChatCEL = nullptr;
 
@@ -89,47 +99,46 @@ namespace {
 		TintClearRow( dst, n );
 	}
 
-	void FindLiquid()
+	void FindLiquid( Panel& p )
 	{
 		for( int g = 0; g < 2; ++g ){
 			int x0 = ART_W, y0 = ART_H, x1 = 0, y1 = 0;
 			for( int y = 0; y < ART_H; ++y ) for( int x = g * ART_W / 2; x < ( g + 1 ) * ART_W / 2; ++x ){
-				IsLiquid[ y ][ x ] = Full->solid[ y ][ x ] && ! Front->solid[ y ][ x ];
-				if( ! IsLiquid[ y ][ x ] ) continue;
+				p.isLiquid[ y ][ x ] = p.full.solid[ y ][ x ] && ! p.front.solid[ y ][ x ];
+				if( ! p.isLiquid[ y ][ x ] ) continue;
 				x0 = min( x0, x ); x1 = max( x1, x + 1 );
 				y0 = min( y0, y ); y1 = max( y1, y + 1 );
 			}
-			Liquid[ g ] = { x0, y0, x1 - x0, y1 - y0 };
+			p.liquid[ g ] = { x0, y0, x1 - x0, y1 - y0 };
 		}
 	}
 
-	void FindRuns()
+	void FindRuns( Panel& p )
 	{
-		PanelRuns.clear();
+		p.runs.clear();
 		for( int y = 0; y < ART_H; ++y ) for( int x = 0; x < ART_W; ){
-			if( ! Empty->solid[ y ][ x ] ){ ++x; continue; }
+			if( ! p.empty.solid[ y ][ x ] ){ ++x; continue; }
 			int end = x;
-			while( end < ART_W && Empty->solid[ y ][ end ] ) ++end;
-			PanelRuns.push_back( { (short) x, (short) y, short( end - x ) } );
+			while( end < ART_W && p.empty.solid[ y ][ end ] ) ++end;
+			p.runs.push_back( { (short) x, (short) y, short( end - x ) } );
 			x = end;
 		}
 	}
 
 	// See HeatMask_AddUiRect: rectangles, so the round parts are cut into bands of a few rows.
 	// Only columns that belong to the panel in every row of the band, never a pixel of the world.
-	void FindUiRects()
+	void FindUiRects( Panel& p )
 	{
 		enum { BAND = 12, MIN_W = 8 };
-		UiRects.clear();
-		const int top = HudCompactGui.art.y - HUD_ART_Y;
-		for( int y = top; y < ART_H; y += BAND ){
+		p.uiRects.clear();
+		for( int y = 0; y < ART_H; y += BAND ){
 			const int h = min( (int) BAND, ART_H - y );
-			auto isSolid = [&]( int x ){ for( int i = 0; i < h; ++i ) if( ! Full->solid[ y + i ][ x ] ) return false; return true; };
+			auto isSolid = [&]( int x ){ for( int i = 0; i < h; ++i ) if( ! p.empty.solid[ y + i ][ x ] ) return false; return true; };
 			for( int x = 0; x < ART_W; ){
 				if( ! isSolid( x ) ){ ++x; continue; }
 				int end = x;
 				while( end < ART_W && isSolid( end ) ) ++end;
-				if( end - x >= MIN_W ) UiRects.push_back( { x, y, end - x, h } );
+				if( end - x >= MIN_W ) p.uiRects.push_back( { x, y, end - x, h } );
 				x = end;
 			}
 		}
@@ -234,14 +243,14 @@ namespace {
 	{
 		vector<pair<const char*, const char*>> lines;
 		const char* begin = TalkPanelMessage;
-		while( (int) lines.size() < CHAT_LINES ){
+		while( (int) lines.size() < Hud->chatLines ){
 			const char* p = begin, *space = nullptr;
 			int width = 0;
 			while( *p ){
 				int letter, w;
 				const int step = ChiNextSmall( (const uchar*) p, &letter, &w );
 				if( *p == ' ' ) space = p;
-				else if( width + w + 1 > CHAT_TEXT_W ) break;
+				else if( width + w + 1 > ChatTextW() ) break;
 				width += w + 1;
 				p += step;
 			}
@@ -253,46 +262,58 @@ namespace {
 		}
 		return lines;
 	}
-	HudRect ChatRect( int lines ){ const int h = 17 + CHAT_LINE_H * ( lines - 1 ); return { CHAT_X, CHAT_BOTTOM + 1 - h, CHAT_W, h }; }
+	HudRect ChatRect( int lines ){ const int h = 17 + CHAT_LINE_H * ( lines - 1 ); return { Hud->chatX, Hud->chatBottom + 1 - h, Hud->chatW, h }; }
 }
 
 //----- (thmod) -----------------------------------------------------------
-bool HudCompact_HasGfx(){ return Full && HudButtonsCEL && HudChatCEL; }
+bool HudCompact_HasGfx(){ return CompactPanel && NoBoxPanel && HudButtonsCEL && HudChatCEL; }
+
+//----- (thmod) -----------------------------------------------------------
+static Panel* LoadPanel( const char* name )
+{
+	char* art = LoadOptional( name );
+	if( ! art ) return nullptr;
+	if( *(const uint*) art < FRAME_FRONT ){ FreeMemZero( art ); return nullptr; } // from an older Sanctuary.mor
+	const bool iceage = Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) && ! UserPotionB && ! UserPanelB;
+	Panel* p = new Panel{};
+	DecodeFrame( art, UserPanelB ? 2 : iceage ? 3 : 1, ART_W, ART_H, p->full.pixel[ 0 ], p->full.solid[ 0 ] );
+	DecodeFrame( art, FRAME_EMPTY, ART_W, ART_H, p->empty.pixel[ 0 ], p->empty.solid[ 0 ] );
+	DecodeFrame( art, FRAME_FRONT, ART_W, ART_H, p->front.pixel[ 0 ], p->front.solid[ 0 ] );
+	FreeMemZero( art );
+	FindLiquid( *p );
+	FindRuns( *p );
+	FindUiRects( *p );
+	return p;
+}
+
+//----- (thmod) -----------------------------------------------------------
+static char* LoadFrames( const char* name, uint count )
+{
+	char* cel = LoadOptional( name );
+	if( cel && *(const uint*) cel != count ) FreeMemZero( cel ); // from an older Sanctuary.mor
+	return cel;
+}
 
 //----- (thmod) -----------------------------------------------------------
 // With a hero in the game: the globes depend on the options and on the hero like the classic art (MayBeViewInit)
 void HudCompact_LoadGfx()
 {
 	HudCompact_FreeGfx();
-	char* art = LoadOptional( "CtrlPan\\HudCompact.CEL" );
-	HudButtonsCEL = LoadOptional( "CtrlPan\\HudCompactButtons.CEL" );
-	HudChatCEL = LoadOptional( "CtrlPan\\HudChat.CEL" );
-	if( HudButtonsCEL && *(const uint*) HudButtonsCEL != BUTTON_FRAMES ) FreeMemZero( HudButtonsCEL ); // from an older Sanctuary.mor
-	if( ! art ) return;
-	if( *(const uint*) art < FRAME_FRONT ){ FreeMemZero( art ); return; } // from an older Sanctuary.mor
-	const bool iceage = Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) && ! UserPotionB && ! UserPanelB;
-	Full = new Art{};
-	Empty = new Art{};
-	Front = new Art{};
-	DecodeFrame( art, UserPanelB ? 2 : iceage ? 3 : 1, ART_W, ART_H, Full->pixel[ 0 ], Full->solid[ 0 ] );
-	DecodeFrame( art, FRAME_EMPTY, ART_W, ART_H, Empty->pixel[ 0 ], Empty->solid[ 0 ] );
-	DecodeFrame( art, FRAME_FRONT, ART_W, ART_H, Front->pixel[ 0 ], Front->solid[ 0 ] );
-	FreeMemZero( art );
+	HudButtonsCEL = LoadFrames( "CtrlPan\\HudCompactButtons.CEL", BUTTON_FRAMES );
+	HudChatCEL = LoadFrames( "CtrlPan\\HudChat.CEL", CHAT_FRAMES );
+	CompactPanel = LoadPanel( "CtrlPan\\HudCompact.CEL" );
+	NoBoxPanel = LoadPanel( "CtrlPan\\HudNoBox.CEL" );
 	void* palette = LoadFile( "Levels\\TownData\\Town.pal" );
 	memcpy( UiPalette, palette, sizeof UiPalette );
 	FreeMemZero( palette );
-	FindLiquid();
-	FindRuns();
-	FindUiRects();
 }
 
 //----- (thmod) -----------------------------------------------------------
 void HudCompact_FreeGfx()
 {
 	Hud = &HudClassic; // until Hud_Apply
-	delete Full;  Full = nullptr;
-	delete Empty; Empty = nullptr;
-	delete Front; Front = nullptr;
+	delete CompactPanel; CompactPanel = nullptr;
+	delete NoBoxPanel;   NoBoxPanel = nullptr;
 	FreeMemZero( HudButtonsCEL );
 	FreeMemZero( HudChatCEL );
 	SmallItems.clear();
@@ -302,7 +323,7 @@ void HudCompact_FreeGfx()
 //----- (thmod) -----------------------------------------------------------
 void Hud_Apply()
 {
-	Hud = HudType == HUD_COMPACT && HudCompact_HasGfx() ? &HudCompactGui : &HudClassic;
+	Hud = ! HudCompact_HasGfx() ? &HudClassic : HudType == HUD_COMPACT ? &HudCompactGui : HudType == HUD_NO_BOX ? &HudNoBoxGui : &HudClassic;
 	SetupPanelButtons();
 	SetupDisplayObjects(); // the belt cells
 }
@@ -331,7 +352,8 @@ void HudCompact_SetupButtons()
 //----- (thmod) -----------------------------------------------------------
 void HudCompact_DrawPanel()
 {
-	for( const Run& r: PanelRuns ) PutPixels( SurfaceAt( r.x, HUD_ART_Y + r.y ), &Empty->pixel[ r.y ][ r.x ], r.w );
+	const Panel& p = ThePanel();
+	for( const Run& r: p.runs ) PutPixels( SurfaceAt( r.x, HUD_ART_Y + r.y ), &p.empty.pixel[ r.y ][ r.x ], r.w );
 
 	Player& player = Players[ CurrentPlayerIndex ];
 	auto ratio = []( int cur, int maximum ){ return maximum > 0 ? clamp( ftol( double( max( cur, 0 ) ) / double( maximum ) * 80. ), 0, 80 ) : 0; };
@@ -339,13 +361,13 @@ void HudCompact_DrawPanel()
 	player.RatioManaGlobe = ratio( player.CurMana, player.MaxCurMana );
 	const int ratios[ 2 ] = { (int) player.RatioLifeGlobe, (int) player.RatioManaGlobe };
 	for( int g = 0; g < 2; ++g ){
-		const HudRect& l = Liquid[ g ];
+		const HudRect& l = p.liquid[ g ];
 		const int bottom = l.y + l.h;
 		for( int y = bottom - ( ratios[ g ] * l.h + 79 ) / 80; y < bottom; ++y ) for( int x = l.x; x < l.x + l.w; ){
-			if( ! IsLiquid[ y ][ x ] ){ ++x; continue; }
+			if( ! p.isLiquid[ y ][ x ] ){ ++x; continue; }
 			int end = x;
-			while( end < l.x + l.w && IsLiquid[ y ][ end ] ) ++end;
-			PutPixels( SurfaceAt( x, HUD_ART_Y + y ), &Full->pixel[ y ][ x ], end - x );
+			while( end < l.x + l.w && p.isLiquid[ y ][ end ] ) ++end;
+			PutPixels( SurfaceAt( x, HUD_ART_Y + y ), &p.full.pixel[ y ][ x ], end - x );
 			x = end;
 		}
 	}
@@ -425,7 +447,7 @@ void HudCompact_DrawChat()
 {
 	const auto lines = ChatLines();
 	const HudRect box = ChatRect( (int) lines.size() );
-	Surface_DrawCEL( HudScreenX( box.x ) + Screen_LeftBorder, HudScreenY( box.y + box.h - 1 ) + Screen_TopBorder, HudChatCEL, (int) lines.size(), box.w );
+	Surface_DrawCEL( HudScreenX( box.x ) + Screen_LeftBorder, HudScreenY( box.y + box.h - 1 ) + Screen_TopBorder, HudChatCEL, Hud->chatFirstPic + (int) lines.size() - 1, box.w );
 	uchar* dst = nullptr;
 	for( size_t i = 0; i < lines.size(); ++i ){
 		dst = SurfaceAt( box.x + CHAT_TEXT_X, box.y + 13 + CHAT_LINE_H * (int) i ); // the bottom row of the letters
@@ -438,7 +460,7 @@ void HudCompact_DrawChat()
 	}
 	const char* end = lines.back().second;
 	if( *end ) TalkPanelMessage[ end - TalkPanelMessage ] = 0; // no room for more, as on the classic panel
-	const int spinX = min( TextWidth( lines.back().first, end ), (int) CHAT_TEXT_W - 12 );
+	const int spinX = min( TextWidth( lines.back().first, end ), ChatTextW() - 12 );
 	Surface_DrawCelTo( SurfaceAt( box.x + CHAT_TEXT_X + spinX, box.y + 13 + CHAT_LINE_H * ( (int) lines.size() - 1 ) ), PentSpn2CELPtr, PentSpn2PicIndex, 12 );
 	if( IsMainDraw ) PentSpn2PicIndex = ( PentSpn2PicIndex & 7 ) + 1;
 }
@@ -451,7 +473,7 @@ void HudCompact_AddUiRects()
 		SetupDisplayObject( rect, HudScreenX( r.x ), HudScreenY( r.y + y ), r.w, r.h );
 		HeatMask_AddUiRect( rect );
 	};
-	for( const HudRect& r: UiRects ) add( r, HUD_ART_Y );
+	for( const HudRect& r: ThePanel().uiRects ) add( r, HUD_ART_Y );
 	for( const Button& b: Buttons ) if( b.active && b.y < Hud->art.y ) add( { b.x, b.y, b.w, b.h }, 0 );
 	if( TalkPanelMode ) add( ChatRect( (int) ChatLines().size() ), 0 );
 }
@@ -464,7 +486,7 @@ bool HudCompact_IsOver( int x, int y )
 	for( const Button& b: Buttons ) if( b.active && IsInside( { b.x, b.y, b.w, b.h }, x, y ) ) return true;
 	if( TalkPanelMode && IsInside( ChatRect( (int) ChatLines().size() ), x, y ) ) return true;
 	y -= HUD_ART_Y;
-	return x >= 0 && x < ART_W && y >= 0 && y < ART_H && Full->solid[ y ][ x ];
+	return x >= 0 && x < ART_W && y >= 0 && y < ART_H && ThePanel().full.solid[ y ][ x ];
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -483,7 +505,7 @@ bool HudCompact_HidesMap( int x, int y )
 bool HudCompact_IsNear( int x0, int y0, int x1, int y1 )
 {
 	const HudRect& a = Hud->art;
-	return x1 >= HudScreenX( a.x ) && x0 < HudScreenX( a.x + a.w ) && y1 >= HudScreenY( ChatRect( CHAT_LINES ).y ); // the chat window is the highest part
+	return x1 >= HudScreenX( a.x ) && x0 < HudScreenX( a.x + a.w ) && y1 >= HudScreenY( min( ChatRect( Hud->chatLines ).y, min( Hud->statUp.y, a.y ) ) ); // the highest part
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -492,7 +514,7 @@ bool HudCompact_IsGlobeFront( int x, int y )
 {
 	x -= HudScreenX( 0 );
 	y -= HudScreenY( HUD_ART_Y );
-	return x >= 0 && x < ART_W && y >= 0 && y < ART_H && Front->solid[ y ][ x ];
+	return x >= 0 && x < ART_W && y >= 0 && y < ART_H && ThePanel().front.solid[ y ][ x ];
 }
 
 //----- (thmod) -----------------------------------------------------------

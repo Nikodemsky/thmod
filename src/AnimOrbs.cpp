@@ -812,7 +812,7 @@ namespace {
         const int manaX = Hud->manaOrbX + ox;
         const int orbY = Hud->orbY + oy;
 
-        if (kRedrawHeads && IsHudCompact()) {
+        if (kRedrawHeads && IsHudShaped()) {
             // (thmod) mode 3: the art says which pixels are in front of the glass, no colour key needed
             RedrawRectOverOrbs(dev, 0, lifeX, orbY, Hud->orbSize, Hud->orbSize, 3);
             RedrawRectOverOrbs(dev, 1, manaX, orbY, Hud->orbSize, Hud->orbSize, 3);

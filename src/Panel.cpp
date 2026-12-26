@@ -906,7 +906,7 @@ void __fastcall PutWithAlpha(uchar* srcSurface, int srcWidth, int srcOffset, uch
 //----- (0040468D) -------------------------------------------------------- interface
 void DrawLifeGlobeTop()
 {
-	if (!IsInterface || IsHudCompact()) return;
+	if (!IsInterface || IsHudShaped()) return;
 	Player& player = Players[CurrentPlayerIndex];
 	if (player.MaxCurLife > 0) {
 		player.RatioLifeGlobe = ftol(double(player.CurLife) / double(player.MaxCurLife) * 80.);
@@ -933,6 +933,7 @@ void DrawLifeGlobeBottom()
 		if (ShowNumbersOnHealth) HudCompact_DrawNumber(Hud->lifeNumX, player.CurLife >> 6);
 		return;
 	}
+	if (!IsHudShaped()) {
 	int lifeOrbHeight;
 	if (player.MaxCurLife > 0) {
 		lifeOrbHeight = ftol(double(player.CurLife) / double(player.MaxCurLife) * 80.0);
@@ -949,6 +950,7 @@ void DrawLifeGlobeBottom()
 	}
 	if (lifeOrbHeight && !AnimOrbs_Active()) {
 		CopyFromMainPanelToWorkingSurface(96, 85 - lifeOrbHeight, 88, lifeOrbHeight, 96 + Screen_LeftBorder, 581 - lifeOrbHeight);
+	}
 	}
 	if (ShowNumbersOnHealth) {
 		const char* separator = "/";
@@ -969,7 +971,7 @@ void DrawLifeGlobeBottom()
 //----- (004047E7) -------------------------------------------------------- interface
 void DrawManaGlobeTop()
 {
-	if (!IsInterface || IsHudCompact()) return;
+	if (!IsInterface || IsHudShaped()) return;
 	Player& player = Players[CurrentPlayerIndex];
 	// (rt) in TH 1 this function, unlike the other three globe functions, has no ratio calculation for some reason
 	// (rt) but if this block is removed, the mana orb is drawn without its top, while TH 1 draws it correctly; the cause is not found yet
@@ -1040,6 +1042,7 @@ void DrawManaGlobeBottom()
 		DrawSpellButton();
 		return;
 	}
+	if (!IsHudShaped()) {
 	if (ratioManaGlobe > 69) {
 		ratioManaGlobe = 69;// (rt) Magic number: how far the orb sinks below the panel. Should be moved into constants
 	}
@@ -1048,6 +1051,7 @@ void DrawManaGlobeBottom()
 	}
 	if (ratioManaGlobe && !AnimOrbs_Active()) {
 		CopyFromMainPanelToWorkingSurface(464, 85 - ratioManaGlobe, 88, ratioManaGlobe, 464 + Screen_LeftBorder, 581 - ratioManaGlobe);
+	}
 	}
 
 	if (ShowNumbersOnMana) {
@@ -1376,7 +1380,7 @@ void DrawMainPanel()
 	// (Draw.cpp ~6749/6751) while Terminator Seeing calls it AFTER (~6772) -- see the
 	// note beside AnimOrbs_InvalidateKeyBand.
 	AnimOrbs_InvalidateKeyBand();
-	if (IsHudCompact()) HudCompact_DrawPanel(); // (thmod)
+	if (IsHudShaped()) HudCompact_DrawPanel(); // (thmod)
 	else CopyFromMainPanelToWorkingSurface(0, MainPanelSelector + 16, GUI_Width/*ScreenWidth*/, 128, Screen_LeftBorder, 512);
 	DrawInfoPanel();
 	DrawThiefLightLevelBar();	// (th4) THIEF: no-op for everyone else
@@ -1996,7 +2000,7 @@ void DrawInfoPanel()
 	}
 LABEL_34:
 	if (InfoPanelHeader[0] || InfoPanelLinesUsed) {
-		if (IsHudCompact()) HudCompact_QueueInfoTip(); // (thmod) no text field on the small panel: a tooltip at the cursor
+		if (IsHudShaped()) HudCompact_QueueInfoTip(); // (thmod) no text field on the panel: a tooltip at the cursor
 		else InfoPanel_Draw();
 	}
 }
@@ -2671,7 +2675,7 @@ void DrawTalkPanel()
 	if (!TalkPanelMode) {
 		return;
 	}
-	if (IsHudCompact()) { HudCompact_DrawChat(); return; } // (thmod)
+	if (IsHudShaped()) { HudCompact_DrawChat(); return; } // (thmod)
 	int startX = 111 + Screen_LeftBorder; // th 175
 	CopyFromMainPanelToWorkingSurface(175, MainPanelSelector + 20, 294, 5, 175 + Screen_LeftBorder, 516); // (rt) The topmost line
 	for (int i = 0; i < 10; i++) {
@@ -2760,7 +2764,7 @@ char* DrawTalkText(const char* pszStr, int x, int y, long* plOffset, char fontCo
 //----- (00407745) -------------------------------------------------------- interface
 bool TalkPanel_CheckMouseClick()
 {
-	if (!TalkPanelMode || IsHudCompact()) { // (thmod) the small chat window has no VOICE buttons
+	if (!TalkPanelMode || IsHudShaped()) { // (thmod) the small chat window has no VOICE buttons
 		return 0;
 	}
 
@@ -2778,7 +2782,7 @@ bool TalkPanel_CheckMouseClick()
 //----- (004077A0) -------------------------------------------------------- interface
 void TalkPanel_LButtonUp()
 {
-	if (!TalkPanelMode || IsHudCompact()) {
+	if (!TalkPanelMode || IsHudShaped()) {
 		return;
 	}
 

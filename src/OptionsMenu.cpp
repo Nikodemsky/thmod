@@ -30,7 +30,7 @@ namespace {
 		const Choice* choices; int min, max, step;
 	};
 
-	const Choice HudTypeChoices[] = { { "Default", "Default", HUD_DEFAULT }, { "Compact", "Compact", HUD_COMPACT }, { nullptr } };
+	const Choice HudTypeChoices[] = { { "Default", "Default", HUD_DEFAULT }, { "DefaultNoBox", "Default - no black box", HUD_NO_BOX }, { "Compact", "Compact", HUD_COMPACT }, { nullptr } };
 	const Choice PlayerRunningSoundsChoices[] = { { "0", "Never", 0 }, { "1", "Walking", 1 }, { "2", "Always", 2 }, { nullptr } };
 	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "winoff", "Window", 2 }, { nullptr } }; // enum WindowMode; "off": see WindowModeFromText
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
@@ -96,7 +96,7 @@ namespace {
 
 	// Interface
 	{ 3, OT_LANGUAGE, AT_RESTART, "language", "Language", "More languages appear when their packs are installed." },
-	{ 3, OT_CHOICE, AT_ONCE, "HudType", "HUD Type", "Compact: a smaller bottom panel, more of the world.", HudTypeChoices },
+	{ 3, OT_CHOICE, AT_ONCE, "HudType", "HUD Type", "No black box and Compact show more of the world, texts are at the cursor.", HudTypeChoices },
 	{ 3, OT_BOOL, AT_ONCE, "showNumbersOnHealth", "HP value on the orb", "Always shows current and maximum life." },
 	{ 3, OT_BOOL, AT_ONCE, "showNumbersOnMana", "MP value on the orb", "Always shows current and maximum mana." },
 	{ 3, OT_BOOL, AT_LOAD, "panel", "Blue mana orb", "Blue instead of black." },

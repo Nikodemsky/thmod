@@ -308,7 +308,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, 0, "runindungeon", 0, &cfg<RunInDungeon>, ON },
 	{ cfgString, MO_INT, "language", "Interface language (0 = English, 1 = Russian, 2 = Indonesian, 3 = Portuguese, 4 = Spanish, 5 = Italian, 6 = French, 7 = Polish, 8 = Chinese, 9 = German, 10 = Turkish, 11 = Korean, 12 = Danish, 13 = Bulgarian, 14 = Dutch, 15 = Ukrainian, 16 = Japanese, 17 = Arabic, 18 = Hindi, 19 = Swahili)", &cfg<GameLanguage> },
 	{ cfgString, 0, "centeredpanels", 0, &cfg<PanelsOnCenter>, OFF },
-	{ cfgString, 0, "HudType", 0, &cfg<HudType> }, // (thmod) Default / Compact
+	{ cfgString, 0, "HudType", 0, &cfg<HudType> }, // (thmod) Default / DefaultNoBox / Compact
 	{ cfgString, MO_BOOL, "mapitem", 0, &cfg<MapItem>, ON },
 	{ cfgString, MO_BOOL, "lovecraft", 0, &cfg<Lovecraft>, OFF },      // Gribnik
 	{ cfgString, MO_BOOL, "mapblend", 0, &cfg<MapBlend>, ON },
@@ -556,7 +556,7 @@ void GetUserParameters()
 	ReceivedDamageThreshold = atoi(cfg<ReceivedDamageThreshold>);
 	MonsterReceivedDamageThreshold = atoi(cfg<MonsterReceivedDamageThreshold>);
 	PlayerRunningSounds = atoi(cfg<PlayerRunningSounds>);
-	{ const char* v = cfg<HudType>; HudType = v && !_stricmp( v, "Compact" ) ? HUD_COMPACT : HUD_DEFAULT; } // (thmod)
+	{ const char* v = cfg<HudType>; HudType = v && !_stricmp( v, "Compact" ) ? HUD_COMPACT : v && !_stricmp( v, "DefaultNoBox" ) ? HUD_NO_BOX : HUD_DEFAULT; } // (thmod)
 	GameLanguage = atoi(cfg<GameLanguage>);
 	if( GameLanguage < 0 || GameLanguage >= LANG_COUNT ) GameLanguage = LANG_EN;
 	#if CHEATS

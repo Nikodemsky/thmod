@@ -3,7 +3,9 @@
 // The numbers used to be spelled out at every place that draws a part and again at every
 // place that tests the cursor against it. They live here now, once per layout:
 //   HudClassic     the panel of the game (option HudType "Default")
-//   HudCompactGui  the small panel (option HudType "Compact"), drawn by HudCompact.cpp
+//   HudCompactGui  the small panel (option HudType "Compact")
+//   HudNoBoxGui    the panel of the game without the black text field ("DefaultNoBox")
+// The last two are not rectangles: HudCompact.cpp draws them, IsHudShaped() is true.
 //
 // All coordinates are in the 640x480 GUI space with the panel at the bottom centre:
 //   screen x = x + (ScreenWidth - GUI_Width) / 2,  screen y = y + ScreenHeight - GUI_Height
@@ -33,6 +35,8 @@ struct HudLayout
 	int     orbSize;		// animated globes (AnimOrbs.cpp): the 88x88 frames are drawn this big
 	int     lifeOrbX, manaOrbX, orbY;
 	int     lifeNumX, manaNumX, orbNumY; // numbers on the globes: centre and baseline
+	int     chatX, chatBottom, chatW;	// chat window: left edge, last row, width (HudCompact.cpp)
+	int     chatLines, chatFirstPic;	// most lines; the frame of HudChat.CEL for one line
 };
 
 enum { HUD_ART_Y = GUI_Height - GUI_MainPanelHeight }; // 336
@@ -75,12 +79,36 @@ inline constexpr HudLayout HudCompactGui = {
 	/* thief      */ { 115, 428,   6,  44 },
 	/* orbs       */ 70, 40, 536, 396,
 	/* numbers    */ 74, 570, 440, // the 24 rows AnimOrbs lifts over the globe start below the reflection
+	/* chat       */ 132, 372, 377, 3, 1,
 };
 
-enum { HUD_DEFAULT, HUD_COMPACT };		// option HudType
+// HudClassic with the belt and the experience bar where the text field was. The chat window is in the
+// gap over them, 5 px from the bar (its top edge is row 430) and from the wings of the globes.
+inline constexpr HudLayout HudNoBoxGui = {
+	/* art        */ {   0, 340, 640, 140 },
+	/* spell      */ { 565, 416,  56,  56 },
+	/* beltHit    */ { 167, 437, 308,  37 },
+	/* beltArt    */ {},
+	/* beltX      */ { 168, 207, 246, 285, 323, 361, 400, 439 },
+	/* beltY      */ { 437 },
+	/* cols, rows */ 8, 1,
+	/* belt cell  */ 34, 35, // bigger than the item pictures, which stay 28x28 in the middle
+	/* statUp     */ {  40, 313,  41,  22 },
+	/* perkUp     */ { 570, 313,  41,  22 },
+	/* statUpText */ {   0, 303, 120,   0 },
+	/* perkUpText */ { 530, 303, 120,   0 },
+	/* xp         */ { 169, 433, 305,   2 },
+	/* thief      */ {  86, 418,   6,  56 },
+	/* orbs       */ 88, 96, 461, 338,
+	/* numbers    */ 138, 502, 391,
+	/* chat       */ 203, 424, 248, 5, 4,
+};
+
+enum { HUD_DEFAULT, HUD_COMPACT, HUD_NO_BOX };		// option HudType
 extern int HudType;						// Config.cpp
 extern const HudLayout* Hud;			// the layout in use (HudCompact.cpp)
 inline bool IsHudCompact(){ return Hud == &HudCompactGui; }
+inline bool IsHudShaped(){ return Hud != &HudClassic; }	// drawn by HudCompact.cpp: world between its parts, tooltip for the text field, small chat window
 void Hud_Apply();						// HudType or the art changed
 
 inline int HudScreenX( int x ){ return x + (ScreenWidth - GUI_Width) / 2; }
