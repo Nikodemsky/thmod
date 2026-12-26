@@ -1398,7 +1398,7 @@ void InitPanelButtons()
 //----- (thmod) -----------------------------------------------------------
 static void SetPvPButtonPics()
 {
-	const int first = IsHudCompact() ? 21 : 3; // peaceful up, down, hostile up, down
+	const int first = IsHudCompact() ? 19 : 3; // peaceful up, down, hostile up, down
 	Buttons[B_PVP].pic[0] = IsPlayerFriendly ? first     : first + 2;
 	Buttons[B_PVP].pic[1] = IsPlayerFriendly ? first + 1 : first + 3;
 }
