@@ -5,7 +5,7 @@ Custom mod for Diablo/Hellfire, based on The Hell 4 source.
 ## Installation
 
 1. Grab latest version of submod from [releases](https://github.com/Nikodemsky/thmod/releases/latest)
-2. Use your own copy of v0.744 or [download backup](https://drive.google.com/file/d/1p50lTU8JDtfFM8lgLKiXp9vUwr3V4ROT/view)
+2. Use your own copy of v0.774 or [download backup](https://drive.google.com/file/d/1p50lTU8JDtfFM8lgLKiXp9vUwr3V4ROT/view)
 3. Unpack submod and put the .exe file in the root folder of the main mod (replace existing .exe file)
 
 > [!IMPORTANT]
@@ -44,6 +44,50 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 ![Cap stats panel tab](/github-repo-assets/img/capstats-tab-1.jpg)
 
+07. **Custom meta menu for character selection**
+
+* More informative, than vanilla equivalent
+* Adds custom values: playtime overall, sessions and deaths
+* Adds quick list of chosen traits/GS's
+
+![Character select meta menu](/github-repo-assets/img/character-select-meta-menu.png)
+
+08. **Streamlined choosing of "hidden" subclasses/GC's**
+
+![Streamlined hidden classes 01](/github-repo-assets/img/hidden-classes-01.png)<br>
+![Streamlined hidden classes 02](/github-repo-assets/img/hidden-classes-02.png)
+
+All of the "hidden" sublasses can be found under "Outlanders" category in Class selection tab.<br>
+They keep all the native mechanics - it's just have been made easier to find/play them from get-go.
+
+09. **Custom config menu ingame**
+
+* Automatically adds new options from new versions of mod and removes the redundant ones
+* Allows changing options on-the-fly (including resolution / display type)
+* Fallback to the text version of config.ini, if needed
+
+![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
+
+10. Quick character info on ~ hotkey
+
+* Shows much more info
+* Allows to quickly share build info with others
+* The quick info is also added to the `player_data_output.txt` file in root folder, in case you want to copy specific character info outside the game
+
+![Quick character info](/github-repo-assets/img/quick-info-char.png)
+
+11. Custom bottom HUD/UI ingame
+
+* Comes with two versions: with no black box and compact
+* Both versions uses tooltips as replacements for infos about chests/shrines/barells etc.
+
+![Custom HUD 01](/github-repo-assets/img/custom-bottom-hud-01.png)<br>
+![Custom HUD 02](/github-repo-assets/img/custom-bottom-hud-02.png)
+
+12. Three, new custom made quest markers
+
+* Comes in two versions - static and animated
+
 ### Mechanics:
 
 01. **New GC for Hydramancer - Inquisitor's favour**, converts Acid element to holy one for hydras;
@@ -78,14 +122,14 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 03. **Linux compability layer for wine/proton**
 * Works with `set DDraw off`
 * Enabled by default, no need for additional configurations
-* <ins>Incorporated into main mod, as of v0.811</ins>
+* <ins>Incorporated into The Hell 4, as of v0.811</ins>
 * Tested on KDE/Xfce/Gnome/Cinnamon desktop enviroments
 
 04. **Ravenholm revisited**
 * Custom textures for buildings
 * Fixed collision
 * Added minimap rendering support
-* <ins>Incorporated into main mod, as of v0.820</ins>
+* <ins>Incorporated into The Hell 4, as of v0.820</ins>
 
 ![Ravenholm 1](/github-repo-assets/img/ravenholm-1.jpg)
 
@@ -95,7 +139,7 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 * Based on completely new 3D model
 * Uses profesionally made (paid) animations
-* <ins>Absorbed into the main mod, as of v0.853</ins>
+* <ins>Absorbed into The Hell 4, as of v0.853</ins>
 
 06. **Custom sprites for Guardian**
 
@@ -103,59 +147,31 @@ tracks aggroed monsters on the minimap, based on implementation of StArchon/Godr
 
 * Based on completely new 3D model
 * Uses profesionally made (paid) animations
-* <ins>Absorbed into the main mod, as of v0.870</ins>
+* <ins>Absorbed into The Hell 4, as of v0.870</ins>
 
-07. **Custom meta menu for character selection**
+### Content:
 
-* More informative, than vanilla equivalent
-* Adds custom values: playtime overall, sessions and deaths
-* Adds quick list of chosen traits/GS's
+01. **New weapon variation for Pistoleer - double gun**
 
-![Character select meta menu](/github-repo-assets/img/character-select-meta-menu.png)
-
-08. **Streamlined choosing of "hidden" subclasses/GC's**
-
-![Streamlined hidden classes 01](/github-repo-assets/img/hidden-classes-01.png)<br>
-![Streamlined hidden classes 02](/github-repo-assets/img/hidden-classes-02.png)
-
-All of the "hidden" sublasses can be found under "Outlanders" category in Class selection tab.<br>
-They keep all the native mechanics - it's just have been made easier to find/play them from get-go.
-
-09. **Custom config menu ingame**
-
-* Automatically adds new options from new versions of mod and removes the redundant ones
-* Allows changing options on-the-fly (including resolution / display type)
-* Fallback to the text version of config.ini, if needed
-
-![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
-
-10. Quick character info on ~ hotkey
-
-* Shows much more info
-* Allows to quickly share build info with others
-* The quick info is also added to the `player_data_output.txt` file in root folder, in case you want to copy specific character info outside the game
-
-![Quick character info](/github-repo-assets/img/quick-info-char.png)
+* Available through "Ambidextrous" perk
+* Uses custom sprites
 
 _________________
 
 ### TO DO's
 
-- [ ] Add image reference to custom functionalities in readme / Partially done
 - [ ] Show current debuffs as icons or text infos in UI
 - [ ] Further works on Siegemaster (as of now, it's just baseline)
 - [ ] Rebalance paladin (mostly hammers)
 - [ ] Make Midas set actually fully obtainable
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
-- [ ] Batch transmutes in at Cain (idea from StArchon/Godroll)
-- [ ] More custom sprites for characters
 
 ## Under Consideration
 
 - [ ] Custom mechanics for Super Mutant GC
 - [ ] Achievements
-- [ ] Custom greetings for npc's
+- [ ] Custom greetings for npc's (VA)
 - [ ] Some custom works on Warlord
 - [ ] Custom spells
 - [ ] Some works on summoners, possibly synergies
@@ -165,7 +181,7 @@ _________________
 - [ ] High-level drops
 - [ ] Custom works on Gladiatrix, possibly give better chance to drop sigils, in certain circumstances
 - [ ] Custom works on Psion
-- [ ] Custom sprites for characters, along with Blender template for easy batching for spritesheets
+- [ ] Custom sprites for characters, along with Blender export template for easy batching of spritesheets
 - [ ] Custom UI icons for vulnerabilities
 - [ ] New biomes
 - [ ] New monsters (with custom/unique sprites)
@@ -178,13 +194,17 @@ _________________
 - [ ] More statpoints for shrooms on each difficulty
 - [ ] Quick identify-all and repair-all through hotkeys (for example shift+lclick)
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
-- [ ] Redesign of the ingame UI (the always visible one)
 - [ ] Shared stash/loot for Multiplayer
+- [ ] Cow level
 
 <br>
 and more.
 
-## Finshed
+## Long-term goals
+
+- [ ] More custom sprites for characters
+
+## Finished
 
 - [x] ~~Show current statcap~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
 - [x] ~~Further balance for new hydramancer's synergies~~ Mostly done
@@ -203,6 +223,7 @@ and more.
 - [x] ~~Allow jogging/run for SM/Terminator~~ done: https://github.com/Nikodemsky/thmod/pull/23
 - [x] ~~Double-pistol/Shield for Pistoleer~~ mostly done: https://github.com/Nikodemsky/thmod/pull/15, still considering the shield
 - [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/thmod/pull/23
+- [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/thmod/pull/26 / https://github.com/Nikodemsky/thmod/pull/27
 
 _________________
 
@@ -217,11 +238,11 @@ _________________
 
 Currently on the scope:
 
-1. Small changes - ubers in SP, custom rules for normal mode, Midas set, etc.
-2. Ground work for v.10 of the mod
+1. Ground work for v.10 of the mod
 
-Siegemaster is currently on hold and temporarily hidden.<br>
-As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later.
+> [!NOTE]
+> Siegemaster is currently on hold and is temporarily hidden.<br>
+> As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later - ideally, as whole new class.
 
 \+ sometime in the future, update mod base along with newly provided source (for now latest is v.744).
 
