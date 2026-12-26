@@ -149,6 +149,10 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 * Uses profesionally made (paid) animations
 * <ins>Absorbed into The Hell 4, as of v0.870</ins>
 
+07. **Optimizations**
+
+A LOT of optimizations has been done - not only to bump FPS count, but also to reduce the download size.
+
 ### Content:
 
 01. **New weapon variation for Pistoleer - double gun**
@@ -203,6 +207,7 @@ and more.
 ## Long-term goals
 
 - [ ] More custom sprites for characters
+- [ ] Auto-updater (probably Windows only, maybe with some kind of compability layer for Linux)
 
 ## Finished
 
