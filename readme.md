@@ -1,10 +1,10 @@
 ![Sanctuary-logo](/github-repo-assets/img/sanctuary-title1.png)
 
-Custom mod for Diablo/Hellfire, based on The Hell 4 source.
+Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 
 ## Installation
 
-1. Grab latest version of submod from [releases](https://github.com/Nikodemsky/thmod/releases/latest)
+1. Grab latest version of submod from [releases](https://github.com/Nikodemsky/sanctuary/releases/latest)
 2. Use your own copy of v0.774 or [download backup](https://drive.google.com/file/d/1p50lTU8JDtfFM8lgLKiXp9vUwr3V4ROT/view)
 3. Unpack submod and put the .exe file in the root folder of the main mod (replace existing .exe file)
 
@@ -112,8 +112,8 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 02. **Rich presence for Discord**
 
-![Rich presence - Discord 1](/github-repo-assets/img/rich-presence-1.jpg) <br>
-![Rich presence - Discord 2](/github-repo-assets/img/rich-presence-2.jpg)
+![Rich presence - Discord 1](/github-repo-assets/img/rich-presence-1b.jpg) <br>
+![Rich presence - Discord 2](/github-repo-assets/img/rich-presence-2b.jpg)
 
 > [!NOTE]
 > enabled by default, disable by setting:
@@ -211,24 +211,24 @@ and more.
 
 ## Finished
 
-- [x] ~~Show current statcap~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
+- [x] ~~Show current statcap~~ done: [e9b2d92](https://github.com/Nikodemsky/sanctuary/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.06)
 - [x] ~~Further balance for new hydramancer's synergies~~ Mostly done
-- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: [e9b2d92](https://github.com/Nikodemsky/thmod/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/thmod/releases/tag/v0.06)
-- [x] ~~Revamp house textures for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/2 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Fix collision for Ravenholm buildings~~ done: https://github.com/Nikodemsky/thmod/pull/4 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: https://github.com/Nikodemsky/thmod/pull/3 / [v0.07](https://github.com/Nikodemsky/thmod/releases/tag/v0.07)
-- [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/5
-- [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: https://github.com/Nikodemsky/thmod/pull/6
-- [x] ~~Sessions and deaths number for characters~~ done: https://github.com/Nikodemsky/thmod/pull/9, https://github.com/Nikodemsky/thmod/pull/10; the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
-- [x] ~~New character selection meta info~~ done: https://github.com/Nikodemsky/thmod/pull/11
+- [x] ~~Time counter, for ingame time spent on specific character (probably same implementation, as in for Godroll)~~ done: [e9b2d92](https://github.com/Nikodemsky/sanctuary/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.06)
+- [x] ~~New, custom tab with additional info, or stricly technical info for the current character~~ done: [e9b2d92](https://github.com/Nikodemsky/sanctuary/commit/e9b2d92270f30c1819b36c111efd33823c990ab2) / [v0.06](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.06)
+- [x] ~~Revamp house textures for Ravenholm~~ done: https://github.com/Nikodemsky/sanctuary/pull/2 / [v0.07](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.07)
+- [x] ~~Fix collision for Ravenholm buildings~~ done: https://github.com/Nikodemsky/sanctuary/pull/4 / [v0.07](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.07)
+- [x] ~~Add minimap rendering fix/support for Ravenholm~~ done: https://github.com/Nikodemsky/sanctuary/pull/3 / [v0.07](https://github.com/Nikodemsky/sanctuary/releases/tag/v0.07)
+- [x] ~~Custom sprites for pistoleer (including custom casting animations)~~ done: https://github.com/Nikodemsky/sanctuary/pull/5
+- [x] ~~Custom sprites for Guardian (including custom casting animations)~~ done: https://github.com/Nikodemsky/sanctuary/pull/6
+- [x] ~~Sessions and deaths number for characters~~ done: https://github.com/Nikodemsky/sanctuary/pull/9, https://github.com/Nikodemsky/sanctuary/pull/10; the original suggestion for sessions number came from someone in TH4 Discord, but couldn't find the author/reflink, please contact me to add proper ref if you happen to know where it is
+- [x] ~~New character selection meta info~~ done: https://github.com/Nikodemsky/sanctuary/pull/11
 - [x] ~~Come up with proper title for the submod~~ done: It's "Sanctuary"
-- [x] ~~Custom rule for normal mode, allowing to save everywhere (probably same implementation as in Antigrind submod, via GC)~~ done: https://github.com/Nikodemsky/thmod/pull/23
-- [x] ~~Allow uberbosses in SP (probably also through GC)~~ done: https://github.com/Nikodemsky/thmod/pull/23
-- [x] ~~Allow jogging/run for SM/Terminator~~ done: https://github.com/Nikodemsky/thmod/pull/23
-- [x] ~~Double-pistol/Shield for Pistoleer~~ mostly done: https://github.com/Nikodemsky/thmod/pull/15, still considering the shield
-- [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/thmod/pull/23
-- [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/thmod/pull/26 / https://github.com/Nikodemsky/thmod/pull/27
+- [x] ~~Custom rule for normal mode, allowing to save everywhere (probably same implementation as in Antigrind submod, via GC)~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
+- [x] ~~Allow uberbosses in SP (probably also through GC)~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
+- [x] ~~Allow jogging/run for SM/Terminator~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
+- [x] ~~Double-pistol/Shield for Pistoleer~~ mostly done: https://github.com/Nikodemsky/sanctuary/pull/15, still considering the shield
+- [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
+- [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/sanctuary/pull/26 / https://github.com/Nikodemsky/sanctuary/pull/27
 
 _________________
 

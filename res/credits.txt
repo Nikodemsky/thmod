@@ -1,10 +1,9 @@
-Diablo: The Hell 4
+Sanctuary
 
-The Hell 4 mod
-Mordor and The Hell team
+Uses heavily modified The Hell 4 as baseline
 
 Based on Diablo and Hellfire
 Blizzard North / Synergistic Software
 
 Local modifications
-thmod - github.com/Nikodemsky/thmod
+thmod - github.com/Nikodemsky/sanctuary
